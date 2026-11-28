@@ -5,16 +5,27 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
-*Updated Nov. 28, 2026, 10:20 a.m. CST: EPA said that day that the continuous lead
-monitors used total-suspended-particulate (TSP) inlets, which take in large particles as
-well as fine ones, and that it switched them off at 3 p.m. on Nov. 26. An inlet too
-small for coarse particles is therefore no longer one of the explanations for the
-near-zero readings. EPA also posted its first lab results: no lead found in 38 water samples taken at public water
-supplies after the detonation. Results for its air-sample cassettes, soil, dust wipes,
-and tap water were still pending. EPA's release refers to "the area that the plume actually
-traveled" without saying where that was (EPA 2026d). The maker's published detection
-limit for lead on this kind of monitor is 0.0064 µg/m³ for 5-minute samples (SCI 2024);
-points 3 and 4 under "What it shows" say what follows from it.*
+*Updated Nov. 28, 2026, 11:30 a.m. CST: adds the maker's published detection limit for
+lead on this kind of monitor, 0.0064 µg/m³ for 5-minute samples (SCI 2024), and how EPA
+says it averaged the readings; points 3 and 4 under "What it shows" say what follows.
+Because EPA says the monitors used TSP inlets, which take in large particles as well as
+fine ones, an inlet too small for coarse particles is no longer one of the explanations
+for the near-zero readings. Also noted: EPA's first lab results found no lead in 38 water
+samples taken at public water supplies after the detonation; results for its air-sample
+cassettes, soil, dust wipes, and tap water were still pending; and its release refers to
+"the area that the plume actually traveled" without saying where that was (EPA 2026d).*
+
+*Updated Nov. 28, 2026, 10:19 a.m. CST: EPA's Nov. 28 news release (EPA 2026d) says the
+continuous lead monitors used total suspended particulate (TSP) inlets and that their 0.0
+readings are "zero detect or non-detect"; the brief no longer says the inlet is
+unpublished. The release also says the monitors reported 0.0 µg/m³ for 30 consecutive hours
+after the blast, though EPA's public feed shows small nonzero readings in that time
+(Table 3), and that they were switched off at 3 p.m. CT on Nov. 26, though the feed shows
+readings from AS03 until 7:21 a.m. CST on Nov. 27.*
+
+*Corrected Nov. 28, 2026, 2:18 a.m. CST: an earlier version said EPA's DustTrak monitors
+record particles "not lead." Their maker's description says what they measure, not what
+they can't, so that is removed.*
 
 *Corrected Nov. 26, 2026, 8:00 p.m. CST: an earlier version said soil samples would find lead
 that came down. For the amounts modeled here, bulk soil samples probably can't show it;
@@ -146,8 +157,9 @@ values (µg/m³) and the instruments EPA lists. Model estimates, not measurement
 - **Filter cassettes** are at every one of these sites. A lab measures the lead on the
   filter. AS06 and AS12 matter most: they are in the body of the rerun cloud and read
   almost nothing on the forecast path, so a result there separates the two paths.
-- **DustTrak particle monitors** are at AS06 and AS35. They record airborne particles
-  continuously, not lead. A record from AS06 for 9 to 11 a.m. on Nov. 25 would show
+- **DustTrak particle monitors** are at AS06 and AS35. They give real-time readings of
+  the mass of particles in the air, by light scattering (TSI 2026). A record from AS06
+  for 9 to 11 a.m. on Nov. 25 would show
   whether a particle cloud passed, and when, without waiting for a lab.
 - **The Army's own samplers.** Its permit application describes 24-hour filter samples at
   ten locations and five response samples during the event (U.S. Army 2026b). Their locations are not
@@ -231,13 +243,15 @@ measurements. The last column says where the site falls on the Army's final grou
 | All four | 263 | 246 | 0.010 | 0.006 |
 <!-- /table:readings -->
 
-EPA calls these "Xact stations monitoring for lead." On Nov. 28 it said they used
-total-suspended-particulate (TSP) inlets "to ensure larger particles would be captured if
-detected," averaged over five minutes from 7 a.m. to 2 p.m. on the day of the detonation
-and over an hour otherwise, and were switched off at 3 p.m. on Nov. 26 (EPA 2026d). EPA
-describes the readings as 0.0 µg/m³, "zero detect or non-detect"; the public feed's
-values in Table 3 are small, and not all of them are zero. EPA has not published the
-monitors' model or detection limit, or how the public feed treats small values.
+EPA calls these "Xact stations monitoring for lead." Its Nov. 28 news release says they
+used total suspended particulate (TSP) inlets "to ensure larger particles would be captured
+if detected," and averaged over five minutes from 7 a.m. to 2 p.m. on the day of the
+detonation and over an hour otherwise (EPA 2026d). The release says the monitors reported
+0.0 µg/m³, "zero detect or non-detect," for 30 consecutive hours after the blast; the
+feed's own readings in that time include the small nonzero values in the table above. The
+release says the monitors were switched off at 3 p.m. CT on Nov. 26; EPA's public feed
+nonetheless shows readings from AS03 until 7:21 a.m. CST on Nov. 27. EPA has not published
+the monitors' model or detection limit, or how the public feed treats small values.
 
 The maker's ambient model, the Xact 625i, has a 5-minute mode and a low-volume TSP inlet
 among its options. Its datasheet gives detection limits for lead of 6.4 ng/m³
@@ -389,7 +403,7 @@ actually released, and it may have been much less.
 
 **What can the monitors detect?**
 EPA says they are Xact monitors, which measure metals on a filter tape by X-ray
-fluorescence, and that they were fitted with total-suspended-particulate inlets so that
+fluorescence, and that they were fitted with total suspended particulate (TSP) inlets so that
 larger particles would be captured too (EPA 2026d). It hasn't said which model or what
 detection limit. The maker's datasheet for its ambient model, the Xact 625i, gives a
 detection limit for lead of 0.0064 µg/m³ for 5-minute samples, which EPA used from 7 a.m.
@@ -455,11 +469,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   Ammunition Plant controlled detonation. News release, Nov. 25, 2026,
   https://www.epa.gov/newsreleases/epa-collects-over-1200-air-land-and-water-samples-ahead-iowa-army-ammunition-plant.
 - EPA, 2026d: EPA releases initial water source lab results indicating Wednesday's
-  controlled detonation in Iowa did not result in an elevation of lead in water bodies
-  that serve as sources of drinking water. News release, Nov. 28, 2026,
+  controlled detonation in Iowa did not result in an elevation of lead in water bodies that
+  serve as sources of drinking water. News release, Nov. 28, 2026,
   https://www.epa.gov/newsreleases/epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled.
-  Source of the monitors' inlets, averaging times, and shutdown, and of the first lab
-  results.
+  Source of the monitors' TSP inlets, averaging times, "zero detect or non-detect", and
+  the switch-off at 3 p.m. CT Nov. 26, and of the first lab results.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
@@ -480,6 +494,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077,
   doi:10.1175/BAMS-D-14-00110.1.
+- TSI, 2026: DustTrak II aerosol monitor 8530. Product page, TSI Incorporated,
+  https://tsi.com/products/aerosol-and-dust-monitors/aerosol-and-dust-monitors/dusttrak-ii-aerosol-monitor-8530
+  (retrieved Nov. 28, 2026).
 - U.S. Army, 2026a: Public advisory maps, "Mitigated 0.26" dispersion and deposition,
   detonation 25 Nov 2026 0900 CST, issued Nov. 25, 2026, a/o 250700NOV26 (in
   `data/army/`; the ground map only).

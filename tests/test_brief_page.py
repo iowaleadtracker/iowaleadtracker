@@ -186,13 +186,13 @@ def test_brief_reports_what_epa_said_about_the_monitors_inlets() -> None:
     """Updated Nov. 28: TSP inlets, so a too-small inlet is no longer offered as a reason."""
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     assert "Updated Nov. 28, 2026" in readme
-    assert "total-suspended-particulate (TSP) inlets" in readme
+    assert "total suspended particulate (TSP) inlets" in readme
     assert "so that one no longer stands" in readme
     assert "inlet size" not in readme  # it is no longer something EPA hasn't said
     assert "- EPA, 2026d:" in readme
-    assert fs.EPA_NOV28_URL in readme
+    assert fs.EPA_WATER_URL in readme
     refs = [r for r in works_cited.REFERENCES if isinstance(r, str)]
-    assert any(r.startswith("EPA Press Office, 2026:") and fs.EPA_NOV28_URL in r for r in refs)
+    assert any(r.startswith("EPA Press Office, 2026:") and fs.EPA_WATER_URL in r for r in refs)
 
 
 def test_brief_gives_the_monitors_published_detection_limit() -> None:
@@ -213,10 +213,11 @@ def test_brief_gives_the_monitors_published_detection_limit() -> None:
 
 
 def test_revision_notes_are_timestamped_newest_first() -> None:
-    """Each "Corrected" or "Updated" note at the top gives its date and time, newest first.
+    """Each revision note at the top gives its date and time, newest first.
 
     A date alone can't tell two revisions on the same day apart, so every note starts with
-    the month, day, year and the time in Central time, like "Nov. 28, 2026, 10:20 a.m. CST".
+    "Corrected" or "Updated", then the month, day, year and the time in Central time, like
+    "Nov. 28, 2026, 10:19 a.m. CST". A note that starts "Revised" is one without that form.
     """
     readme = brief_page.README.read_text(encoding="utf-8")
     top = readme.split("\n## ")[0]
@@ -224,8 +225,8 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
         r"\*(?:Corrected|Updated) (Nov|Dec)\. (\d{1,2}), (\d{4}), "
         r"(\d{1,2}):(\d\d) ([ap])\.m\. CST: "
     )
-    notes = [p for p in top.split("\n\n") if re.match(r"\*(Corrected|Updated)\b", p)]
-    assert len(notes) >= 2
+    notes = [p for p in top.split("\n\n") if re.match(r"\*(Corrected|Updated|Revised)\b", p)]
+    assert len(notes) >= 4
     when = []
     for note in notes:
         m = stamp.match(note)

@@ -79,13 +79,17 @@ const mapFrame = (page) => page.frameLocator("iframe#map");
 async function mapReady(page, base) {
   const src = await page.locator("iframe#map").getAttribute("src");
   const want = new URL(src, base).href.split("#")[0];
-  // say what was seen, so a failure tells a missing frame from a slow one
-  const state = async () => {
-    const f = page.frames().find((fr) => fr.url().split("#")[0] === want);
-    if (!f) return `no frame at ${want} (frames: ${page.frames().map((fr) => fr.url()).join(", ")})`;
-    return f.evaluate(() => (document.getElementById("loading") ? `loading: ${document.getElementById("loading").textContent}`
-      : document.getElementById("title")?.textContent ? "ready" : "no map on the page")).catch((e) => `frame busy: ${e.message.split("\n")[0]}`);
-  };
+  // Say what was seen, so a failure tells a missing frame from a slow one. The frame is read
+  // through the <iframe> element (same origin), not Playwright's list of frames: under load,
+  // Playwright's Firefox can keep the previous URL in that list after the frame has loaded
+  // the new map, which failed this check on maps that had in fact loaded.
+  const state = () => page.evaluate((target) => {
+    const w = document.getElementById("map").contentWindow, here = w.location.href.split("#")[0];
+    if (here !== target) return `the frame is at ${here}, not ${target}`;
+    const d = w.document;
+    return d.getElementById("loading") ? `loading: ${d.getElementById("loading").textContent}`
+      : d.getElementById("title")?.textContent ? "ready" : "no map on the page";
+  }, want).catch((e) => `frame busy: ${e.message.split("\n")[0]}`);
   await expect.poll(state, { message: `the map ${src} loads`, timeout: 20000 }).toBe("ready");
 }
 // Pick a menu value as a reader does: only when it changes. (Setting a menu to its current
@@ -140,6 +144,37 @@ test.describe("landing page", () => {
       n++;
     }
     expect(n).toBeGreaterThan(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("#references opens the references, after the About note on a first visit", async ({ page }) => {
+    const errors = await open(page, "/#references");
+    await expect(page.locator("dialog#note")).toHaveAttribute("open", "");   // first visit: the note first
+    await expect(page.locator("dialog#cite")).not.toHaveAttribute("open", "");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog#cite")).toHaveAttribute("open", "");   // then the references
+    await page.keyboard.press("Escape");
+    await page.goto(origin + "/#references");                               // a later visit: straight there
+    await expect(page.locator("dialog#cite")).toHaveAttribute("open", "");
+    await expect(page.locator("dialog#note")).not.toHaveAttribute("open", "");
+    expect(errors).toEqual([]);
+  });
+
+  test("the map's detection-limit link opens the references on the page around it", async ({ page }) => {
+    const errors = await open(page, "/");
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    const map = mapFrame(page);
+    test.skip(!(await map.locator("#siteswrap").isVisible()), "the opening map has no EPA sites");
+    await map.locator("#showSites").check();
+    await map.locator("#sitepick").selectOption("AS01");
+    const link = map.locator("#legsite a.reflink").first();
+    await expect(link).toHaveAttribute("href", "/#references");
+    const tabs = page.context().pages().length;
+    await link.click();
+    await expect(page.locator("dialog#cite")).toHaveAttribute("open", "");
+    expect(page.context().pages().length).toBe(tabs);   // in place, not a new tab
+    await expect(page.locator("dialog#cite")).toContainText("McFate, L., 2026d");
     expect(errors).toEqual([]);
   });
 
