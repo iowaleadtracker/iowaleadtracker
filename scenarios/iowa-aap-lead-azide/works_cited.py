@@ -754,6 +754,20 @@ CHANGES = [
     (
         "Nov. 28",
         (
+            "The preliminary analysis adds the maker&rsquo;s published detection limit for lead "
+            "on the kind of monitor EPA used (0.0064 &micro;g/m&sup3; for 5-minute samples) and "
+            "what follows from it at the nearest monitor, and how EPA says it averaged the "
+            "readings (over five minutes from 7 a.m. to 2 p.m. on the day of the blast, hourly "
+            "otherwise). It no longer lists an inlet too small for coarse particles as a "
+            "possible reason for the near-zero readings, since EPA says the monitors used total "
+            "suspended particulate inlets (EPA Press Office 2026). Each of its revision notes "
+            "now gives the time as well as the date. Its finding about where the monitors sat "
+            "is unchanged. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
             "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, off "
             "by default, shows sites from EPA&rsquo;s public map: its four continuous lead "
             "monitors, its air sampling sites, and its soil and water sampling locations (so "
