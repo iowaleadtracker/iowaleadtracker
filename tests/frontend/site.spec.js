@@ -199,6 +199,31 @@ test.describe("landing page", () => {
     if (isMobile) await expect(page.locator(".bottomnav")).toBeVisible();   // the phone's section bar
     expect(errors).toEqual([]);
   });
+
+  // Phones: the frame is as tall as the map page, so the page scrolls as one and the frame
+  // never scrolls on its own (on an iPhone a two-finger drag on the map would then scroll
+  // the frame). Safari gives the map's height messages the wrong source, which once left
+  // the frame at its 1200px default; the model switch changes the map page's height.
+  test("phones: the map frame keeps the map page's height", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the frame grows to its content on narrow screens only");
+    const errors = await open(page, "/");
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    const heights = () => page.evaluate(() => {
+      const f = document.getElementById("map");
+      return [Math.round(f.getBoundingClientRect().height), Math.ceil(f.contentDocument.body.getBoundingClientRect().height)];
+    });
+    const same = async () => { const [frame, content] = await heights(); return Math.abs(frame - content) <= 1 || `frame ${frame}px, map page ${content}px`; };
+    await expect.poll(same, { message: "the frame fits the map page" }).toBe(true);
+    for (const v of ["hysplit", "own"]) {
+      const b = mapFrame(page).locator(`#modelseg button[data-v="${v}"]`);
+      if (!(await b.isVisible())) break;                    // a map without the HYSPLIT view
+      await b.tap();
+      await expect(b).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(same, { message: `the frame fits the map page after choosing ${v}` }).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  });
 });
 
 test("every day, case and time on the staged page, and its buttons, load maps", async ({ page }) => {
