@@ -521,6 +521,12 @@ and pushes the new forecasts onto it as one commit, with no separate pull reques
 the repository's Open-Meteo key, so it avoids the free limit a shared address can hit.
 `main` is refused: it only changes through a reviewed pull request.
 
+EPA's sampling sites and lead readings (`epa_sites.json`, from `tools/refresh_epa.py`)
+work the same way: `.github/workflows/refresh-epa.yml` pulls them every 6 hours and
+pushes them to the `epa-refresh` branch with a pull request, only when what EPA posted
+has changed (not just the download time). Run it by hand (Actions → "Refresh EPA data")
+with `branch` to refresh an unmerged branch instead; `main` is refused.
+
 ### More than one day
 
 `DAYS` in `make_map_picker.py` lists the days the main site models. Since Nov. 24 that is only
