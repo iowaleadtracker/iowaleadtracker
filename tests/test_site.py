@@ -17,10 +17,12 @@ import re
 from pathlib import Path
 from typing import Any
 
+import brief_page
 import forecast_summary as fs
 import make_map_picker as site
 import numpy as np
 import pytest
+import site_style
 import staged
 import works_cited
 
@@ -317,6 +319,8 @@ def test_town_caveat_wording() -> None:
 def test_security_headers() -> None:
     assert "frame-ancestors 'self'" in site.CSP
     assert "default-src 'none'" in site.CSP
+    assert "data:" not in site.CSP  # no page loads data: or blob: images
+    assert "blob:" not in site.CSP
     assert "geolocation=()" in site.PERMISSIONS
     assert "Strict-Transport-Security" in site.HEADERS
 
@@ -469,16 +473,11 @@ def test_hashed_names_cover_both_weather_sets(
 def test_hysplit_view_is_offered_and_described() -> None:
     """The archived maps' HYSPLIT button: off by default, labeled, explained as an estimate."""
     assert site.HYSPLIT_OVERLAY.exists()  # saved in the repository: the build never runs HYSPLIT
-    page = load_template()
-    assert '<div class="seg" id="modelseg" role="group" aria-label="Model" hidden>' in page
-    assert '<button data-v="hysplit" aria-pressed="false">NOAA HYSPLIT</button>' in page
-    assert "hy: false" in page  # the site's own model until the reader switches
-    assert 'const OWN = M.homeName || "This model";' in page  # its button: the site's name
-    assert "if (FIELDS.hy_conc) {" in page  # offered only on maps that carry the saved run
-    # the four fixed contour colors of HYSPLIT's own plots, lowest to highest
-    assert "HY_BANDS = [[0, 255, 255], [0, 255, 0], [0, 0, 255], [255, 255, 0]]" in page
-    assert 'x.disabled = S.hy && !["conc", "dep"].includes(x.dataset.v)' in page  # no other views
-    assert "Not a NOAA forecast." in page  # in the legend whenever HYSPLIT shows
+    # The button's behavior (off by default, offered only with a saved run, other views
+    # disabled, "Not a NOAA forecast." in the legend) is checked in the browser:
+    # tests/frontend/map.spec.js. The four fixed contour colors of HYSPLIT's own plots,
+    # lowest to highest:
+    assert "HY_BANDS = [[0, 255, 255], [0, 255, 0], [0, 0, 255], [255, 255, 0]]" in load_template()
     for text in (fs.HYSPLIT_BOX, works_cited.HYSPLIT_METHOD):
         assert "not a measurement" in text
         assert "not a forecast from NOAA" in text
@@ -499,10 +498,7 @@ def test_deposition_view_opens_at_epas_lowest_action_level() -> None:
     args = site.MODEL_ARGS
     assert args[args.index("--dep-scale-min") + 1] == "5ug/ft2"
     assert fs.DEP_LEVELS[0] == ("yellow", 5)  # the level the page already compares against
-    page = load_template()
-    assert "fixDepMin: !!M.depScaleMin" in page  # on when the map carries a minimum
-    assert "function syncMinBox()" in page  # the box follows the view: air or deposition
-    assert 'S.field === "dep" ? (S.fixDepMin && M.depScaleMin) || 0' in page
+    # the box on the map, on by default and following the view: tests/frontend/map.spec.js
     what = next(w for _, w in works_cited.CHANGES if "deposition view" in w)
     assert "hidden, not zero" in what
     assert "not a line between safe and unsafe" in what
@@ -518,10 +514,7 @@ def test_armys_final_maps_are_offered_for_the_blast_they_were_made_for() -> None
     assert site.army_outlines("2026-11-27", "09:00") == []
     for run in site.archived_runs("python"):
         assert "--reference-outlines" in run.cmd
-    page = load_template()
-    assert '<label class="opt" id="refwrap" hidden><input type="checkbox" id="showRef">' in page
-    assert "ref: false" in page  # off until the reader ticks it
-    assert "if (M.outlines) {" in page  # offered only on maps that carry outlines
+    # the box: off until ticked, offered only with outlines: tests/frontend/map.spec.js
     log = next(w for _, w in works_cited.CHANGES if "final forecast&rdquo;" in w)
     for text in (fs.ARMY_BOX, works_cited.ARMY_BOX_METHOD, log):
         assert "26% of the lead airborne" in text
@@ -713,7 +706,7 @@ def test_key_facts_lead_the_summary_and_faq(rendered: tuple[str, list, str]) -> 
     assert summary.index("How the date was set") < summary.index("Court case")
     assert fs.COURT_URL in summary
     when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
-    assert when.startswith("As of this update (")
+    assert when.startswith("The Army carried out the controlled detonation at 9:00 a.m.")
     assert when.index("at 9:00 a.m. CST on Wednesday, Nov. 25") < when.index(fs.TRUMP_HOLD)
     assert "had planned it for about 9 a.m." not in when  # said once, in the first sentence
     assert fs.ADVISORY_NOV24_URL in when
@@ -971,16 +964,27 @@ def test_about_box_leads_with_when() -> None:
     assert cite.index("$why_monday") < cite.index("$cite_html")
     assert fs.TIME_HEAD == "When."
     note = fs.time_note("X")
+    # in reading order: the blast and the advice before it, what officials reported since,
+    # then the Army's maps and where to get help
     assert note.startswith(
-        "As of this update (X), the Army carried out the controlled detonation at 9:00 a.m. "
-        "CST on Wednesday, Nov. 25. In its 3 p.m. CST update, which gives that time, the Army "
-        "said air sensors report no lead detection "
-        "at this time, and that sampling of the ground after the detonation is underway, with "
-        "results to be published when available (Army maps, Nov. 25, 3 p.m.). "
+        "The Army carried out the controlled detonation at 9:00 a.m. CST on Wednesday, Nov. 25 "
+        "(Army maps, Nov. 25, 3 p.m.). Before the blast, FEMA supported relocating residents"
     )
-    resume = " On Wednesday evening, Middletown\u2019s city clerk said the Army, CDC, EPA and"
-    assert f"{fs.EARLY_AIR}{resume} FEMA had confirmed normal activities could resume" in note
-    assert note.count("Follow official instructions.") == 1
+    order = [
+        "Before the blast",
+        "At 3 p.m. CST that day",
+        fs.EARLY_AIR,
+        "That evening",
+        "latest maps",
+        "1-800-621-3362",
+        "(As of X.)",
+    ]
+    assert [note.index(o) for o in order] == sorted(note.index(o) for o in order)
+    assert "Follow official instructions." not in note  # said in the header, caveat and FAQ
+    assert "As of this update" not in note
+    paras = fs.time_note_paragraphs_html("X")
+    assert len(paras) == 3
+    assert paras[1].startswith("At 3 p.m. CST that day")
 
 
 def test_blast_status_says_to_wait_for_the_army() -> None:
@@ -998,9 +1002,14 @@ def test_blast_status_says_to_wait_for_the_army() -> None:
     assert f'href="{fs.ARMY_MAPS_URL}"' in fs.BLAST_STATUS_HTML
     assert f'href="{fs.EPA_VIEWER_URL}"' in fs.BLAST_STATUS_HTML
     assert fs.BLAST_STATUS_HTML.startswith("<b>Official:</b>")
+    # The deference to official instructions is in the header, the About box's When, the
+    # summary's opening caveat and the questions' last answer; the When section itself
+    # reads as facts (Nov. 27).
+    assert "<b>Follow official instructions.</b>" in fs.BLAST_STATUS_HTML
+    assert fs.ABOUT_WHEN.endswith("Follow official instructions.")
+    assert fs.CAVEAT.endswith("Follow official instructions.")
+    assert "Follow instructions from the Army" in fs.SAFETY_ANSWER
     for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        plain = text.replace("<b>", "").replace("</b>", "")
-        assert "Follow official instructions." in plain
         assert "no lead detection at this time" in text
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
     for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
@@ -1031,10 +1040,11 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         assert "early readings only" in text.lower()
         assert "still pending and are needed" in text.replace("</b>", "")
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert "air filters, soil, dust wipes, and tap water" in fs.EARLY_AIR  # what is still out
+    cassettes = "air-sample cassettes at EPA\u2019s other stations, soil, dust wipes, and tap water"
+    assert cassettes in fs.EARLY_AIR  # what is still out
     assert "no lead in 38 water samples" in fs.EARLY_AIR  # EPA's first lab results, Nov. 28
     assert (fs.EPA_NOV28_CITE, fs.EPA_NOV28_URL) in fs.NAMED_SOURCES
-    assert "air filters and surface wipes along that path" in fs.EARLY_AIR_HTML
+    assert "air-sample cassettes and surface wipes along that path" in fs.EARLY_AIR_HTML
     assert fs.EARLY_AIR in fs.time_note("X")
     assert fs.EPA_VIEWER_URL in fs.time_note_html("X")
     assert any(r.startswith("EPA Region 7, 2026:") for r in works_cited.REFERENCES)
@@ -1048,7 +1058,7 @@ def test_window_words_match_the_blast_times() -> None:
     """
     assert site.TIMES == ["09:00"]
     assert fs.BLAST_TIME == "9 a.m."
-    assert f"a blast at {fs.BLAST_TIME}, the time the Army had set." in fs.time_note("X")
+    assert f"a blast at {fs.BLAST_TIME}, the time the Army set." in fs.time_note("X")
     assert [site.label(t) for t in (staged.TIMES[0], staged.TIMES[-1])] == [
         "8:30 a.m.",
         "9:30 a.m.",
@@ -1164,7 +1174,9 @@ def test_link_to_a_day_not_in_this_update_says_so() -> None:
 def test_long_links_wrap_on_phones() -> None:
     """Source URLs shown as link text (the court filing) mustn't push the page sideways."""
     css = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
-    assert re.search(r"\.doc a \{[^}]*overflow-wrap: anywhere", css)
+    assert re.search(r"\.doc a \{[^}]*overflow-wrap: anywhere", site_style.BASE_CSS)
+    assert "<style>\n$base_css\n" in css  # the landing page gets the shared rules
+    assert "<style>\n$base_css\n" in brief_page.PAGE.template  # and so does the brief
     assert re.search(r"dialog a \{[^}]*overflow-wrap: anywhere", css)
 
 
@@ -1373,7 +1385,7 @@ def test_mentions_in_methodology() -> None:
 def test_methodology_and_references_dialog() -> None:
     """The dialog is "Methodology and References" and opens with a short note on the method."""
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
-    assert '<h2 id="cite-h" tabindex="-1" autofocus>Methodology and References</h2>' in page
+    assert '<h2 id="cite-h" tabindex="-1">Methodology and References</h2>' in page
     assert 'aria-haspopup="dialog">Methodology and References</button>' in page
     pct = {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"}
     ctx = {
