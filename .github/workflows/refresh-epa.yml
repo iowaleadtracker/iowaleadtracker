@@ -73,6 +73,7 @@ jobs:
       - name: Download EPA's layers
         id: refresh
         run: |
+          set -o pipefail # a failed download must fail the run, not read as "no change"
           cp "$FILE" "$RUNNER_TEMP/before.json"
           python tools/refresh_epa.py | tee "$RUNNER_TEMP/epa.log"
           # Every pull restamps "retrieved" and the note's "saved ..." time; only a change
@@ -104,7 +105,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ steps.target.outputs.ref }}
         run: |
-          pulled=$(python -c "import json; print(json.load(open('$FILE'))['retrieved'])")
+          pulled=$(python - <<'PY'
+          import datetime as dt, json, os
+          t = dt.datetime.strptime(json.load(open(os.environ["FILE"]))["retrieved"], "%Y-%m-%dT%H:%MZ")
+          t = t.replace(tzinfo=dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-6)))
+          print(f"{t:%b %-d, %-I:%M %p} CST")
+          PY
+          )
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$FILE"
@@ -128,7 +135,7 @@ jobs:
           )
           title="Refresh EPA sampling data (pulled $pulled)"
           {
-            echo "EPA's public sampling sites and lead readings, pulled $pulled by the scheduled refresh (\`tools/refresh_epa.py\`)."
+            echo "EPA's public sampling sites and lead readings, pulled $pulled by the EPA refresh (\`tools/refresh_epa.py\`)."
             echo
             echo '```'
             cat "$RUNNER_TEMP/epa.log"
