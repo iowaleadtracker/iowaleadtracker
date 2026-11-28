@@ -1,0 +1,165 @@
+# Downloads EPA's public sampling sites and lead readings for the map's EPA layer
+# (tools/refresh_epa.py, which writes scenarios/iowa-aap-lead-azide/epa_sites.json) and
+# proposes them as a pull request (main takes changes only through a reviewed pull
+# request). Runs every 6 hours, and by hand: Actions → "Refresh EPA data" → Run workflow.
+# Run by hand with the `branch` input, it refreshes that branch instead and pushes the new
+# file onto it. It never deploys; merging the pull request does
+# (.github/workflows/deploy.yml), so check the news before merging.
+#
+# It touches only epa_sites.json: the modeled maps and the golden test numbers don't change.
+name: Refresh EPA data
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: >-
+          Refresh this branch instead of main, and push the new EPA data onto it (no
+          separate pull request). Pick the same branch under "Use workflow from". Not main.
+        required: false
+        default: ""
+  schedule:
+    - cron: "25 */6 * * *" # off the forecast refreshes' :40 and :10
+
+permissions:
+  contents: write # push the epa-refresh branch
+  pull-requests: write # open or update its pull request
+  actions: write # start CI on that branch (pushes made by this workflow don't)
+
+concurrency:
+  group: refresh-epa
+  cancel-in-progress: false
+
+env:
+  BRANCH: epa-refresh
+  FILE: scenarios/iowa-aap-lead-azide/epa_sites.json
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Which branch?
+        id: target
+        env:
+          TARGET: ${{ inputs.branch }}
+        run: |
+          if [ -z "$TARGET" ]; then
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          elif [ "$TARGET" = "main" ]; then
+            echo "::error::main only changes through a reviewed pull request; leave the branch empty."
+            exit 1
+          elif ! git check-ref-format --branch "$TARGET" >/dev/null 2>&1 \
+              || ! git ls-remote --exit-code "https://github.com/${GITHUB_REPOSITORY}" "refs/heads/$TARGET" >/dev/null; then
+            echo "::error::No branch named $TARGET."
+            exit 1
+          else
+            echo "ref=$TARGET" >> "$GITHUB_OUTPUT"
+            echo "Refreshing branch \`$TARGET\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.target.outputs.ref }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Download EPA's layers
+        id: refresh
+        run: |
+          cp "$FILE" "$RUNNER_TEMP/before.json"
+          python tools/refresh_epa.py | tee "$RUNNER_TEMP/epa.log"
+          # Every pull restamps "retrieved" and the note's "saved ..." time; only a change
+          # in what EPA posted is worth a commit.
+          if python - "$RUNNER_TEMP/before.json" "$FILE" <<'PY'
+          import json, sys
+          old, new = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:])
+          for d in (old, new):
+              d.pop("retrieved", None)
+              d.pop("note", None)
+          sys.exit(0 if old == new else 1)
+          PY
+          then
+            echo "EPA's posted data haven't changed since the saved pull." | tee -a "$GITHUB_STEP_SUMMARY"
+            git checkout -- "$FILE"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            { echo '```'; cat "$RUNNER_TEMP/epa.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Test
+        if: steps.refresh.outputs.changed == 'true'
+        run: python -m pytest -q
+
+      - name: Push the new EPA data onto the chosen branch
+        if: steps.refresh.outputs.changed == 'true' && steps.target.outputs.ref != 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ steps.target.outputs.ref }}
+        run: |
+          pulled=$(python -c "import json; print(json.load(open('$FILE'))['retrieved'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -q -m "Refresh EPA sampling data (pulled $pulled)" \
+            -m "Downloaded by refresh-epa.yml, run by hand on this branch. The modeled maps don't change."
+          git push origin "HEAD:$TARGET"
+          gh workflow run ci.yml --ref "$TARGET"
+          echo "Pushed the new EPA data to \`$TARGET\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Push the branch and open or update the pull request
+        if: steps.refresh.outputs.changed == 'true' && steps.target.outputs.ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pulled=$(python - <<'PY'
+          import datetime as dt, json, os
+          t = dt.datetime.strptime(json.load(open(os.environ["FILE"]))["retrieved"], "%Y-%m-%dT%H:%MZ")
+          t = t.replace(tzinfo=dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-6)))
+          print(f"{t:%b %-d, %-I:%M %p} CST")
+          PY
+          )
+          title="Refresh EPA sampling data (pulled $pulled)"
+          {
+            echo "EPA's public sampling sites and lead readings, pulled $pulled by the scheduled refresh (\`tools/refresh_epa.py\`)."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/epa.log"
+            echo '```'
+            echo
+            echo "Changes: \`epa_sites.json\` only (the map's EPA layer). The modeled maps and golden test numbers don't change. The full test suite passed."
+            echo
+            echo "**Before merging**, check the news and EPA's viewer. Merging deploys iowaleadtracker.com (the Deploy workflow) and updates the GitHub Pages mirror."
+          } > "$RUNNER_TEMP/body.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add "$FILE"
+          git commit -q -F - <<MSG
+          $title
+
+          Downloaded by .github/workflows/refresh-epa.yml. Only the map's EPA
+          layer changes; the modeled maps don't.
+          MSG
+          git push --force origin "$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"
+
+          if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated $(gh pr view "$BRANCH" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
+          elif gh pr create --base main --head "$BRANCH" --title "$title" \
+              --body-file "$RUNNER_TEMP/body.md"; then
+            echo "Opened $(gh pr view "$BRANCH" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            url="https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+            echo "::warning::Couldn't open the pull request (allow GitHub Actions to create pull requests in the repository settings). Open it by hand: $url"
+            echo "Pushed \`$BRANCH\`. Open the pull request by hand: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
