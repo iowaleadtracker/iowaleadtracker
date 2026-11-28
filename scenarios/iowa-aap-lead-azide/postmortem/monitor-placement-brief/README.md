@@ -5,21 +5,31 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
-*Corrected Nov. 26, 2026, 8 p.m. CST: an earlier version said soil samples would find lead
+*Updated Nov. 28, 2026, 11:30 a.m. CST: adds the maker's published detection limit for
+lead on this kind of monitor, 0.0064 µg/m³ for 5-minute samples (SCI 2024), and how EPA
+says it averaged the readings; points 3 and 4 under "What it shows" say what follows.
+Because EPA says the monitors used TSP inlets, which take in large particles as well as
+fine ones, an inlet too small for coarse particles is no longer one of the explanations
+for the near-zero readings. Also noted: EPA's first lab results found no lead in 38 water
+samples taken at public water supplies after the detonation; results for its air-sample
+cassettes, soil, dust wipes, and tap water were still pending; and its release refers to
+"the area that the plume actually traveled" without saying where that was (EPA 2026d).*
+
+*Updated Nov. 28, 2026, 10:19 a.m. CST: EPA's Nov. 28 news release (EPA 2026d) says the
+continuous lead monitors used total suspended particulate (TSP) inlets and that their 0.0
+readings are "zero detect or non-detect"; the brief no longer says the inlet is
+unpublished. The release also says the monitors reported 0.0 µg/m³ for 30 consecutive hours
+after the blast, though EPA's public feed shows small nonzero readings in that time
+(Table 3), and that they were switched off at 3 p.m. CT on Nov. 26, though the feed shows
+readings from AS03 until 7:21 a.m. CST on Nov. 27.*
+
+*Corrected Nov. 28, 2026, 2:18 a.m. CST: an earlier version said EPA's DustTrak monitors
+record particles "not lead." Their maker's description says what they measure, not what
+they can't, so that is removed.*
+
+*Corrected Nov. 26, 2026, 8:00 p.m. CST: an earlier version said soil samples would find lead
 that came down. For the amounts modeled here, bulk soil samples probably can't show it;
 wipes of surfaces near the path can. See "What is needed now."*
-
-*Revised Nov. 28, 2026: an earlier version said EPA's DustTrak monitors record particles
-"not lead." Their maker's description says what they measure, not what they can't, so
-that is removed.*
-
-*Revised Nov. 28, 2026, later: EPA's Nov. 28 news release (EPA 2026d) says the continuous
-lead monitors used total suspended particulate (TSP) inlets and that their 0.0 readings
-are "zero detect or non-detect"; the brief no longer says the inlet is unpublished. The
-release also says the monitors reported 0.0 µg/m³ for 30 consecutive hours after the blast,
-though EPA's public feed shows small nonzero readings in that time (Table 3), and that they
-were switched off at 3 p.m. CT on Nov. 26, though the feed shows readings from AS03 until
-7:21 a.m. CST on Nov. 27.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
 > any government agency. Don't use it to decide if you're safe; follow official
@@ -84,7 +94,8 @@ neither is public yet.**
 
 **1. Lab results from surfaces on the ground.** A sample of what came down doesn't depend
 on an instrument having been in the right place at the right minute, and it catches lead
-on particles too coarse for an air monitor's inlet. But the kind of sample matters,
+on particles that fell out of the air before they reached a monitor. But the kind of
+sample matters,
 because the amounts the models put on the ground are small:
 
 *Table A. Modeled lead on the ground eight hours after the blast, for the 7% case, and
@@ -232,20 +243,36 @@ measurements. The last column says where the site falls on the Army's final grou
 | All four | 263 | 246 | 0.010 | 0.006 |
 <!-- /table:readings -->
 
-EPA calls these "Xact stations monitoring for lead." Its Nov. 28 news release says they used
-total suspended particulate (TSP) inlets, so that larger particles would be caught too, and
-calls their 0.0 readings "zero detect or non-detect" (EPA 2026d). It has not published their
-model or detection limit. The release says the monitors reported 0.0 µg/m³ for 30
-consecutive hours after the blast; the feed's own readings in that time include the small
-nonzero values in the table above. The release says the monitors were switched off at 3 p.m. CT on
-Nov. 26; EPA's public feed nonetheless shows readings from AS03 until 7:21 a.m. CST on
-Nov. 27.
+EPA calls these "Xact stations monitoring for lead." Its Nov. 28 news release says they
+used total suspended particulate (TSP) inlets "to ensure larger particles would be captured
+if detected," and averaged over five minutes from 7 a.m. to 2 p.m. on the day of the
+detonation and over an hour otherwise (EPA 2026d). The release says the monitors reported
+0.0 µg/m³, "zero detect or non-detect," for 30 consecutive hours after the blast; the
+feed's own readings in that time include the small nonzero values in the table above. The
+release says the monitors were switched off at 3 p.m. CT on Nov. 26; EPA's public feed
+nonetheless shows readings from AS03 until 7:21 a.m. CST on Nov. 27. EPA has not published
+the monitors' model or detection limit, or how the public feed treats small values.
+
+The maker's ambient model, the Xact 625i, has a 5-minute mode and a low-volume TSP inlet
+among its options. Its datasheet gives detection limits for lead of 6.4 ng/m³
+(0.0064 µg/m³) for 5-minute samples and 0.13 ng/m³ (0.00013 µg/m³) for hourly ones
+(SCI 2024). Those are the maker's figures, at one standard deviation with no interfering
+elements. They are not a limit measured in the field, and EPA has published none of its
+own. Taken at face value, the 5-minute limit is about 28 times lower than the 0.18 µg/m³
+line drawn on the map.
 
 **4. So the readings alone can't say what happened.** A line of monitors along one
 direction sees a cloud only over a narrow range of directions. In the full analysis the
 four monitors would read 0.18 µg/m³ or more for the 7% case over about 35° of arc, from
 211°–215° to 245°–252°, and over about 27° for a release of 1%. The analyzed path is at
 the southern edge of the first range and outside the second.
+
+What the readings do say is narrower. At AS01 the two reruns give 1.3 and 0.44 µg/m³ for
+the 7% case (Table 2), about 200 and 70 times the maker's 5-minute limit, and AS01's
+highest posted reading was 0.002 µg/m³. If the monitor performed as its datasheet says,
+lead in those amounts did not pass AS01. Either the cloud's edge was south of where the
+reruns put it, by the small margin point 2 describes, or much less lead was in the air
+than the 7% case assumes. The readings can't tell these two apart.
 
 ## How it was made
 
@@ -376,15 +403,21 @@ actually released, and it may have been much less.
 
 **What can the monitors detect?**
 EPA says they are Xact monitors, which measure metals on a filter tape by X-ray
-fluorescence, with total suspended particulate (TSP) inlets (EPA 2026d). It hasn't said
-which model or what detection limit. The full analysis covers what is published for this
-kind of instrument.
+fluorescence, and that they were fitted with total suspended particulate (TSP) inlets so that
+larger particles would be captured too (EPA 2026d). It hasn't said which model or what
+detection limit. The maker's datasheet for its ambient model, the Xact 625i, gives a
+detection limit for lead of 0.0064 µg/m³ for 5-minute samples, which EPA used from 7 a.m.
+to 2 p.m. on the day of the detonation, and 0.00013 µg/m³ for hourly ones (SCI 2024).
+Both are far below the 0.18 µg/m³ line on the map. They are the maker's figures at one
+standard deviation, not a limit measured in the field.
 
 **What other explanations fit the near-zero readings?**
 The full analysis lists them without ranking: little fine lead became
-airborne; the lead was on particles too coarse to stay up or to pass the monitors' inlet;
-a cloud passed south of or over the monitors; the detonation was somewhere else; or the
-public feed doesn't show what the instruments measured.
+airborne; the lead was on particles too coarse to stay up as far as the monitors; a
+cloud passed south of or over the monitors; the detonation was somewhere else; or the
+public feed doesn't show what the instruments measured. An earlier version also listed
+particles too coarse to pass the monitors' inlet. EPA has since said the inlets took in
+particles of all sizes (EPA 2026d), so that one no longer stands.
 
 **What would settle it?**
 Lab results from the ground and from the instruments in the analyzed-weather path; see
@@ -392,7 +425,8 @@ Lab results from the ground and from the instruments in the analyzed-weather pat
 record at AS06 for the morning of Nov. 25, and wipes of surfaces between about
 205° and 245° from the magazines out to 15 miles. Bulk soil samples probably can't: the
 modeled lead on the ground is far less than soil already holds. Also an official
-statement of where the detonation was, and the monitors' model and detection limit.
+statement of where the detonation was and where the plume traveled, and the monitors'
+model and detection limit.
 
 **Has anyone checked this?**
 No one outside the project. It has had AI referee reviews, which found and led to
@@ -438,8 +472,8 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   controlled detonation in Iowa did not result in an elevation of lead in water bodies that
   serve as sources of drinking water. News release, Nov. 28, 2026,
   https://www.epa.gov/newsreleases/epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled.
-  Source of the monitors' TSP inlets, "zero detect or non-detect", and the switch-off at
-  3 p.m. CT Nov. 26.
+  Source of the monitors' TSP inlets, averaging times, "zero detect or non-detect", and
+  the switch-off at 3 p.m. CT Nov. 26, and of the first lab results.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
@@ -451,6 +485,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   Source of the Army's "the EPA has detected zero lead."
 - NOAA: High-Resolution Rapid Refresh (HRRR) forecasts and analyses, and NOAA Air
   Resources Laboratory's archive of HRRR for HYSPLIT.
+- SCI, 2024: Xact 625i Ambient Multi-Metals Monitoring System. Datasheet, Sailbri Cooper
+  Inc. (Cooper Environmental), posted February 2024,
+  https://sci-monitoring.com/wp-content/uploads/2024/02/Xact-625i-Datasheet.pdf (retrieved
+  Nov. 28, 2026). Minimum detection limits for lead: 6.4, 1.0, 0.36, and 0.13 ng/m³ for
+  5-, 15-, 30-, and 60-minute samples, "interference free one sigma." Inlet options:
+  PM10, PM2.5, PM1, and low-volume TSP.
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077,
   doi:10.1175/BAMS-D-14-00110.1.

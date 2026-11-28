@@ -19,6 +19,7 @@ import make_map_picker as site
 import mirror
 import pytest
 import staged
+import works_cited
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -179,3 +180,60 @@ def test_brief_says_what_ground_samples_can_show(page: str) -> None:
     assert "Table B." in page
     assert "soil sampling, can" not in fs.ANALYSIS
     assert "soil samples probably can\u2019t" in fs.ANALYSIS
+
+
+def test_brief_reports_what_epa_said_about_the_monitors_inlets() -> None:
+    """Updated Nov. 28: TSP inlets, so a too-small inlet is no longer offered as a reason."""
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    assert "Updated Nov. 28, 2026" in readme
+    assert "total suspended particulate (TSP) inlets" in readme
+    assert "so that one no longer stands" in readme
+    assert "inlet size" not in readme  # it is no longer something EPA hasn't said
+    assert "- EPA, 2026d:" in readme
+    assert fs.EPA_WATER_URL in readme
+    refs = [r for r in works_cited.REFERENCES if isinstance(r, str)]
+    assert any(r.startswith("EPA Press Office, 2026:") and fs.EPA_WATER_URL in r for r in refs)
+
+
+def test_brief_gives_the_monitors_published_detection_limit() -> None:
+    """The maker's 5-minute limit for lead, and what the reruns' AS01 values are against it."""
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    numbers = json.loads((brief_page.README.parent / "numbers.json").read_text(encoding="utf-8"))
+    monitor = numbers["monitor"]
+    assert monitor["lead_limit_ugm3"]["5"] == pytest.approx(0.0064)  # SCI 2024, lead, 5 minutes
+    assert "6.4 ng/m³ (0.0064 µg/m³) for 5-minute samples" in readme
+    assert f"about {monitor['map_line_over_5min_limit']:.0f} times lower" in readme
+    over = monitor["as01_over_5min_limit"]
+    assert round(over["analysis"], -2) == 200  # "about 200 and 70 times" in the text
+    assert round(over["hysplit"], -1) == 70
+    assert "about 200 and 70 times the maker's 5-minute limit" in readme
+    assert "The readings can't tell these two apart." in readme  # no verdict either way
+    assert "not a limit measured in the field" in readme
+    assert "- SCI, 2024:" in readme
+
+
+def test_revision_notes_are_timestamped_newest_first() -> None:
+    """Each revision note at the top gives its date and time, newest first.
+
+    A date alone can't tell two revisions on the same day apart, so every note starts with
+    "Corrected" or "Updated", then the month, day, year and the time in Central time, like
+    "Nov. 28, 2026, 10:19 a.m. CST". A note that starts "Revised" is one without that form.
+    """
+    readme = brief_page.README.read_text(encoding="utf-8")
+    top = readme.split("\n## ")[0]
+    stamp = re.compile(
+        r"\*(?:Corrected|Updated) (Nov|Dec)\. (\d{1,2}), (\d{4}), "
+        r"(\d{1,2}):(\d\d) ([ap])\.m\. CST: "
+    )
+    notes = [p for p in top.split("\n\n") if re.match(r"\*(Corrected|Updated|Revised)\b", p)]
+    assert len(notes) >= 4
+    when = []
+    for note in notes:
+        m = stamp.match(note)
+        assert m, note[:60]  # the date and the time, in this form
+        mon, day, year, hour, minute, half = m.groups()
+        month = {"Nov": 11, "Dec": 12}[mon]
+        hour24 = int(hour) % 12 + (12 if half == "p" else 0)
+        when.append(dt.datetime(int(year), month, int(day), hour24, int(minute), tzinfo=site.TZ))
+    assert when == sorted(when, reverse=True)  # the latest revision is read first
+    assert len(set(when)) == len(when)  # no two notes share a time
