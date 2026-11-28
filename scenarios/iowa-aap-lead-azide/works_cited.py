@@ -747,6 +747,22 @@ CHANGES = [
     (
         "Nov. 28",
         (
+            "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, off "
+            "by default, shows the sites on EPA&rsquo;s public map: its four continuous lead "
+            "monitors, its air sampling sites, and its soil and water sampling locations, one "
+            "symbol for each kind. A site is filled only once results from it have been posted "
+            "since the blast, in the colors EPA&rsquo;s map uses (gray where EPA uses green); "
+            "today that is the four lead monitors, each labeled with its highest reading. Tap "
+            "or click a site for its results, the Army&rsquo;s published detection limit and a "
+            "link to the site on EPA&rsquo;s map. These are EPA&rsquo;s preliminary "
+            "measurements as posted, not model estimates; a reading near zero doesn&rsquo;t "
+            "show whether a cloud missed the monitor or little lead got out. The maps&rsquo; "
+            "numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
             "The header, the About box, the summary and the questions add EPA&rsquo;s Nov. 28 "
             "news release: its first lab results found no lead in the 38 water samples it took "
             "after the blast at public water supplies (EPA Press Office 2026). Results for tap "

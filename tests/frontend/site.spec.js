@@ -79,13 +79,17 @@ const mapFrame = (page) => page.frameLocator("iframe#map");
 async function mapReady(page, base) {
   const src = await page.locator("iframe#map").getAttribute("src");
   const want = new URL(src, base).href.split("#")[0];
-  // say what was seen, so a failure tells a missing frame from a slow one
-  const state = async () => {
-    const f = page.frames().find((fr) => fr.url().split("#")[0] === want);
-    if (!f) return `no frame at ${want} (frames: ${page.frames().map((fr) => fr.url()).join(", ")})`;
-    return f.evaluate(() => (document.getElementById("loading") ? `loading: ${document.getElementById("loading").textContent}`
-      : document.getElementById("title")?.textContent ? "ready" : "no map on the page")).catch((e) => `frame busy: ${e.message.split("\n")[0]}`);
-  };
+  // Say what was seen, so a failure tells a missing frame from a slow one. The frame is read
+  // through the <iframe> element (same origin), not Playwright's list of frames: under load,
+  // Playwright's Firefox can keep the previous URL in that list after the frame has loaded
+  // the new map, which failed this check on maps that had in fact loaded.
+  const state = () => page.evaluate((want) => {
+    const w = document.getElementById("map").contentWindow, here = w.location.href.split("#")[0];
+    if (here !== want) return `the frame is at ${here}, not ${want}`;
+    const d = w.document;
+    return d.getElementById("loading") ? `loading: ${d.getElementById("loading").textContent}`
+      : d.getElementById("title")?.textContent ? "ready" : "no map on the page";
+  }, want).catch((e) => `frame busy: ${e.message.split("\n")[0]}`);
   await expect.poll(state, { message: `the map ${src} loads`, timeout: 20000 }).toBe("ready");
 }
 // Pick a menu value as a reader does: only when it changes. (Setting a menu to its current
