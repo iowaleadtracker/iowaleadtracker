@@ -1822,6 +1822,8 @@ if (M.outlines) {                                 // outlines from another sourc
 if (SITES) {                                      // measurement sites from another source came with this map
   $("siteswrap").hidden = false;
   $("siteslabel").textContent = SITES.name;
+  S.sites = $("showSites").checked = true;        // on from the start; the box turns them off
+  siteLegend();
   $("showSites").addEventListener("change", (e) => { S.sites = e.target.checked; if (!S.sites) siteSel = null; siteLegend(); schedule(); });
 }
 if (FIELDS.hy_conc) {                             // a saved HYSPLIT run came with this map

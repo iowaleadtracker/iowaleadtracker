@@ -192,6 +192,9 @@ test.describe("landing page", () => {
   test("the summary and questions are there, and the page fits the screen", async ({ page, isMobile }) => {
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
+    // on phones the frame grows to the map page once it loads (taller with EPA's sites on),
+    // which can push the summary down mid-scroll; jump once the map is there
+    await mapReady(page, origin + "/");
     await page.locator("#tosummary").click();
     await expect(page.locator("#summary-h")).toBeInViewport();
     await expect(page.locator("#faq-h")).toHaveCount(1);

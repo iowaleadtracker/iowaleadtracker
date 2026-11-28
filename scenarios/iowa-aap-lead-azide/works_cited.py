@@ -747,7 +747,7 @@ CHANGES = [
     (
         "Nov. 28",
         (
-            "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, off "
+            "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, on "
             "by default, shows sites from EPA&rsquo;s public map: its four continuous lead "
             "monitors, its air sampling sites, and its soil and water sampling locations (so "
             "far all sampled before the blast), one symbol for each kind. A site is filled only "
