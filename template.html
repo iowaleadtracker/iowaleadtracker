@@ -293,7 +293,7 @@ body.embedded > header { display: none; }
   <label class="opt" id="rangewrap">Color scale <input id="decades" type="range" min="2" max="8" value="5" aria-label="Color scale range"> <span id="decout"></span></label>
   <label class="opt" id="envwrap" hidden><input type="checkbox" id="showEnv"> <span id="envlabel"></span></label>
   <label class="opt" id="refwrap" hidden><input type="checkbox" id="showRef"> <span id="reflabel"></span></label>
-  <label class="opt" id="siteswrap" hidden><input type="checkbox" id="showSites"> <span id="siteslabel"></span></label>
+  <label class="opt" id="siteswrap" hidden><input type="checkbox" id="showSites" checked autocomplete="off"> <span id="siteslabel"></span></label>
   <label class="opt"><input type="checkbox" id="showPuffs" checked> puffs</label>
   <label class="opt"><input type="checkbox" id="showWind" checked> wind</label>
   <label class="opt" id="skywrap"><input type="checkbox" id="showSky"> sky cover &amp; rain</label>
@@ -1778,6 +1778,7 @@ function setSystem(sys, fromParent) {
   if (SYS === "metric" && S.units === "ugft2") S.units = "ugm3";
   $("units").value = S.units; overlayKey = "";
   savePrefs(); renderStatic(); syncLocInputs(); render();
+  if (SITES) siteLegend();                        // its distances (a site without an id) are in these units too
   if (!fromParent && window.parent !== window) window.parent.postMessage({ puffUnits: SYS }, location.origin);
 }
 $("sysseg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setSystem(b.dataset.v); });
@@ -1822,7 +1823,7 @@ if (M.outlines) {                                 // outlines from another sourc
 if (SITES) {                                      // measurement sites from another source came with this map
   $("siteswrap").hidden = false;
   $("siteslabel").textContent = SITES.name;
-  S.sites = $("showSites").checked = true;        // on from the start; the box turns them off
+  S.sites = $("showSites").checked = true;        // on from the start (no restored state); the box turns them off
   siteLegend();
   $("showSites").addEventListener("change", (e) => { S.sites = e.target.checked; if (!S.sites) siteSel = null; siteLegend(); schedule(); });
 }

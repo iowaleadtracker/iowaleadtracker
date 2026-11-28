@@ -747,7 +747,14 @@ CHANGES = [
     (
         "Nov. 28",
         (
-            "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, on "
+            "The &ldquo;EPA sampling sites&rdquo; box is now on when a map opens; untick it to "
+            "hide the sites. The maps&rsquo; numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, off "
             "by default, shows sites from EPA&rsquo;s public map: its four continuous lead "
             "monitors, its air sampling sites, and its soil and water sampling locations (so "
             "far all sampled before the blast), one symbol for each kind. A site is filled only "

@@ -166,6 +166,16 @@ test("EPA's sites are on from the start, with a key, turn off, and open in the l
   expect(errors).toEqual([]);
 });
 
+test("the sites key's distances follow the U.S./metric switch", async ({ page }) => {
+  const errors = await openMap(page, fixture("forecast"));
+  const names = () => page.locator("#sitepick option").allTextContents().then((t) => t.join(" "));
+  for (const [sys, unit] of [["metric", / km /], ["us", / mi /]]) {
+    await page.locator(`#sysseg button[data-v="${sys}"]`).click();
+    await expect.poll(names).toMatch(unit);                // sites without an id are named by distance
+  }
+  expect(errors).toEqual([]);
+});
+
 test("a site shows each instrument's results, and says which have none", async ({ page }) => {
   // made-up lab results for one air cassette, to stand in for results EPA hasn't posted
   const data = fixture("forecast"), sites = data.meta.sites;

@@ -220,7 +220,7 @@ test.describe("landing page", () => {
     await expect.poll(same, { message: "the frame fits the map page" }).toBe(true);
     for (const v of ["hysplit", "own"]) {
       const b = mapFrame(page).locator(`#modelseg button[data-v="${v}"]`);
-      if (!(await b.isVisible())) break;                    // a map without the HYSPLIT view
+      await expect(b, "the opening map offers HYSPLIT, whose switch changes the page's height").toBeVisible();
       await b.tap();
       await expect(b).toHaveAttribute("aria-pressed", "true");
       await expect.poll(same, { message: `the frame fits the map page after choosing ${v}` }).toBe(true);
