@@ -747,6 +747,13 @@ CHANGES = [
     (
         "Nov. 28",
         (
+            "The &ldquo;EPA sampling sites&rdquo; box is now on when a map opens; untick it to "
+            "hide the sites. The maps&rsquo; numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
             "The preliminary analysis adds the maker&rsquo;s published detection limit for lead "
             "on the kind of monitor EPA used (0.0064 &micro;g/m&sup3; for 5-minute samples) and "
             "what follows from it at the nearest monitor, and how EPA says it averaged the "

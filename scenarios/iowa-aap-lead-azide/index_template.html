@@ -310,8 +310,12 @@ function setSys(v, tell) {
   if (tell && frame.contentWindow) frame.contentWindow.postMessage({ puffUnits: v }, location.origin);
 }
 document.getElementById('sys').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSys(b.dataset.v, true); });
+// Messages from the map frame. Safari (WebKit) gives the height messages, sent from the map's
+// ResizeObserver, this page as their source instead of the frame; turning those away left the
+// frame shorter than the map page on iPhones, so the frame scrolled on its own and a
+// two-finger drag moved it instead of the map. Only this origin's pages can send either.
 window.addEventListener('message', (e) => {
-  if (e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
+  if ((e.source !== frame.contentWindow && e.source !== window) || e.origin !== location.origin || !e.data) return;
   if (typeof e.data.puffHeight === 'number') {             // phones: frame as tall as the map page
     if (narrow.matches) document.documentElement.style.setProperty('--frameh', Math.max(300, e.data.puffHeight) + 'px');
     return;

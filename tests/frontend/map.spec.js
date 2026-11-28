@@ -107,10 +107,13 @@ test("the Army's zones are off until ticked", async ({ page }) => {
   await expect(page.locator("#legref")).toBeVisible();
 });
 
-test("EPA's sites are off until ticked, with a key, and open in the legend when tapped", async ({ page, isMobile }) => {
+test("EPA's sites are on from the start, with a key, turn off, and open in the legend when tapped", async ({ page, isMobile }) => {
   const data = fixture("forecast"), sites = data.meta.sites;
   const errors = await openMap(page, data);
-  await expect(page.locator("#showSites")).not.toBeChecked();
+  await expect(page.locator("#showSites")).toBeChecked();
+  await expect(page.locator("#legsites")).toBeVisible();
+  await expect(page.locator("#map")).toHaveAttribute("data-site-labels", /^[1-9]/);   // drawn, with labels
+  await page.locator("#showSites").uncheck();
   await expect(page.locator("#legsites")).toBeHidden();
   await page.locator("#showSites").check();
   await expect(page.locator("#legsites")).toBeVisible();
@@ -160,6 +163,16 @@ test("EPA's sites are off until ticked, with a key, and open in the legend when 
   await expect(detail.locator(".sitehead")).toContainText("AS01");
   await page.locator("#showSites").uncheck();
   await expect(detail).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("the sites key's distances follow the U.S./metric switch", async ({ page }) => {
+  const errors = await openMap(page, fixture("forecast"));
+  const names = () => page.locator("#sitepick option").allTextContents().then((t) => t.join(" "));
+  for (const [sys, unit] of [["metric", / km /], ["us", / mi /]]) {
+    await page.locator(`#sysseg button[data-v="${sys}"]`).click();
+    await expect.poll(names).toMatch(unit);                // sites without an id are named by distance
+  }
   expect(errors).toEqual([]);
 });
 

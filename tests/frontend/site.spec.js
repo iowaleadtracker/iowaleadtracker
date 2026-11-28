@@ -192,11 +192,39 @@ test.describe("landing page", () => {
   test("the summary and questions are there, and the page fits the screen", async ({ page, isMobile }) => {
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
+    // on phones the frame grows to the map page once it loads (taller with EPA's sites on),
+    // which can push the summary down mid-scroll; jump once the map is there
+    await mapReady(page, origin + "/");
     await page.locator("#tosummary").click();
     await expect(page.locator("#summary-h")).toBeInViewport();
     await expect(page.locator("#faq-h")).toHaveCount(1);
     expect(await noSideScroll(page)).toBe(true);
     if (isMobile) await expect(page.locator(".bottomnav")).toBeVisible();   // the phone's section bar
+    expect(errors).toEqual([]);
+  });
+
+  // Phones: the frame is as tall as the map page, so the page scrolls as one and the frame
+  // never scrolls on its own (on an iPhone a two-finger drag on the map would then scroll
+  // the frame). Safari gives the map's height messages the wrong source, which once left
+  // the frame at its 1200px default; the model switch changes the map page's height.
+  test("phones: the map frame keeps the map page's height", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the frame grows to its content on narrow screens only");
+    const errors = await open(page, "/");
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    const heights = () => page.evaluate(() => {
+      const f = document.getElementById("map");
+      return [Math.round(f.getBoundingClientRect().height), Math.ceil(f.contentDocument.body.getBoundingClientRect().height)];
+    });
+    const same = async () => { const [frame, content] = await heights(); return Math.abs(frame - content) <= 1 || `frame ${frame}px, map page ${content}px`; };
+    await expect.poll(same, { message: "the frame fits the map page" }).toBe(true);
+    for (const v of ["hysplit", "own"]) {
+      const b = mapFrame(page).locator(`#modelseg button[data-v="${v}"]`);
+      await expect(b, "the opening map offers HYSPLIT, whose switch changes the page's height").toBeVisible();
+      await b.tap();
+      await expect(b).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(same, { message: `the frame fits the map page after choosing ${v}` }).toBe(true);
+    }
     expect(errors).toEqual([]);
   });
 });
