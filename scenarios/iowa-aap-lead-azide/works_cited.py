@@ -748,9 +748,10 @@ CHANGES = [
         "Nov. 28",
         (
             "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, off "
-            "by default, shows the sites on EPA&rsquo;s public map: its four continuous lead "
-            "monitors, its air sampling sites, and its soil and water sampling locations, one "
-            "symbol for each kind. A site is filled only once results from it have been posted "
+            "by default, shows sites from EPA&rsquo;s public map: its four continuous lead "
+            "monitors, its air sampling sites, and its soil and water sampling locations (so "
+            "far all sampled before the blast), one symbol for each kind. A site is filled only "
+            "once results from it have been posted "
             "since the blast, in the colors EPA&rsquo;s map uses (gray where EPA uses green); "
             "today that is the four lead monitors, each labeled with its highest reading. Tap "
             "or click a site for its results, the Army&rsquo;s published detection limit and a "
@@ -769,8 +770,9 @@ CHANGES = [
             "water, soil, dust and air samples are still to come. The preliminary analysis now "
             "gives the continuous lead monitors&rsquo; inlets from the same release (total "
             "suspended particulate) and notes that EPA says they were switched off at 3 p.m. "
-            "Nov. 26, though its feed shows readings from AS03 until 7:21 a.m. Nov. 27. The "
-            "maps did not change."
+            "Nov. 26, though its feed shows readings from AS03 until 7:21 a.m. Nov. 27, and that "
+            "they read 0.0 for 30 hours after the blast, though the feed shows small nonzero "
+            "readings in that time. The maps did not change."
         ),
     ),
     (

@@ -25,7 +25,7 @@
   "soil": {
    "name": "Soil sample",
    "shape": "triangle",
-   "text": "EPA lists where and when it started sampling soil."
+   "text": "EPA lists where and when it started sampling soil. Every soil sample EPA lists here was started before the blast; EPA hasn't posted locations or results for its soil samples taken after it."
   },
   "summa": {
    "name": "Summa canister",
@@ -34,7 +34,7 @@
   "water": {
    "name": "Water sample",
    "shape": "circle",
-   "text": "EPA lists where and when it started sampling water."
+   "text": "EPA lists where and when it started sampling water. Every water sample EPA lists here was started before the blast; EPA hasn't posted locations or results for its water samples taken after it."
   },
   "xact": {
    "limit": {
@@ -45,7 +45,7 @@
    },
    "name": "Xact continuous lead monitor",
    "shape": "diamond",
-   "text": "Collects particles from the air on a filter tape and measures their metals by X-ray fluorescence as it runs, so its readings post without a lab. EPA says it used total suspended particulate (TSP) inlets, to catch larger particles too; it hasn't published the model or detection limit. EPA also says it switched the monitors off at 3 p.m. Nov. 26, though its feed shows AS03 readings until 7:21 a.m. Nov. 27 (EPA, Nov. 28)."
+   "text": "Collects particles from the air on a filter tape and measures their metals by X-ray fluorescence as it runs, so its readings post without a lab. EPA says it used total suspended particulate (TSP) inlets, to catch larger particles too; it hasn't published the model or detection limit. EPA also says they read 0.0 µg/m³ for 30 hours after the blast, though its feed shows some small nonzero readings in that time, and that it switched them off at 3 p.m. Nov. 26, though its feed shows AS03 readings until 7:21 a.m. Nov. 27 (EPA, Nov. 28)."
   }
  },
  "kinds": {
@@ -88,7 +88,7 @@
     "color": "#966400"
    },
    "instrument": "soil",
-   "label": "Soil sampling location",
+   "label": "Soil sampling location (before the blast)",
    "shape": "triangle"
   },
   "water": {
@@ -96,7 +96,7 @@
     "color": "#0000ff"
    },
    "instrument": "water",
-   "label": "Water sampling location",
+   "label": "Water sampling location (before the blast)",
    "shape": "circle"
   }
  },
@@ -111,8 +111,8 @@
   }
  ],
  "name": "EPA sampling sites",
- "note": "EPA's preliminary data as posted, saved Nov. 28, 2026, 9:28 a.m. CST. Only the four continuous lead monitors post results. A reading near zero doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not model estimates.",
- "retrieved": "2026-11-28T15:28Z",
+ "note": "EPA's preliminary data as posted, saved Nov. 28, 2026, 11:14 a.m. CST. Of the sites on EPA's map, only the four continuous lead monitors have posted results. A reading near zero doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not model estimates.",
+ "retrieved": "2026-11-28T17:14Z",
  "sites": [
   {"id": "AS01", "instruments": ["xact", "dusttrak", "arearae", "cassette", "summa"], "kind": "lead", "lat": 40.77722, "lon": -91.32383, "readings": {"arearae": null, "cassette": null, "dusttrak": null, "summa": null, "xact": {"first": "2026-11-25T13:00Z", "last": {"t": "2026-11-26T21:01Z", "v": 0.0}, "max": {"t": "2026-11-25T15:10Z", "v": 0.002084}, "maxBefore": {"t": "2026-11-25T13:00Z", "v": 0.0}, "posted": 84, "unit": "µg/m³", "url": "https://experience.arcgis.com/experience/00329268edc24f068127d26200d35a45/?data_filter=dataSource_1-1a214a59c41-layer-7:Air_Station_ID%3D%27AS01%27", "zero": 82}}},
   {"id": "AS02", "instruments": ["xact", "dusttrak", "arearae", "cassette", "summa"], "kind": "lead", "lat": 40.70835, "lon": -91.44983, "readings": {"arearae": null, "cassette": null, "dusttrak": null, "summa": null, "xact": {"first": "2026-11-25T13:20Z", "last": {"t": "2026-11-26T21:39Z", "v": 0.0}, "max": {"t": "2026-11-25T19:51Z", "v": 0.00427}, "maxBefore": {"t": "2026-11-25T14:41Z", "v": 0.003}, "posted": 85, "unit": "µg/m³", "url": "https://experience.arcgis.com/experience/00329268edc24f068127d26200d35a45/?data_filter=dataSource_1-1a214a59c41-layer-7:Air_Station_ID%3D%27AS02%27", "zero": 83}}},

@@ -124,7 +124,7 @@ test("EPA's sites are off until ticked, with a key, and open in the legend when 
   await expect(detail).toContainText("Continuous lead monitor");
   const xact = as01.readings.xact;
   await expect(detail).toContainText(`${xact.max.v.toFixed(3)} ${xact.unit}`);
-  await expect(detail).toContainText(`${xact.posted} total, ${xact.zero} posted as 0`);
+  await expect(detail).toContainText(`${xact.posted} since the blast, ${xact.zero} posted as 0`);
   // "Measurements collected" links to EPA's map, filtered to this site, in a new tab
   const src = detail.locator("dt a.srclink");
   await expect(src).toHaveText("Measurements collected · on EPA's map ↗");   // says where it goes, for phones without hover text
@@ -177,7 +177,7 @@ test("a site shows each instrument's results, and says which have none", async (
   await page.selectOption("#sitepick", "AS06");
   await expect(detail.locator(".insthead").first()).toHaveText("Air cassette");
   await expect(detail).toContainText("0.123 µg/m³");
-  await expect(detail).toContainText("1 total, 0 posted as 0");
+  await expect(detail).toContainText("1 since the blast, 0 posted as 0");
   await expect(detail.locator("dt", { hasText: "Measurements collected" }).locator("a")).toHaveCount(0);   // no url: plain text
   await expect(detail).toContainText("Also here, no results posted: DustTrak, AreaRAE, Summa canister.");
   await expect(detail).not.toContainText("No results posted.");
@@ -188,8 +188,8 @@ test("a site shows each instrument's results, and says which have none", async (
   await expect(detail.locator(".insthead")).toHaveText([sites.instruments.xact.name, "Air cassette"]);   // each result under its symbol and name
   await expect(detail.locator(".insthead svg")).toHaveCount(2);
   await expect(detail.locator("dt", { hasText: "Army's published detection limit" })).toHaveCount(2);   // both are lead in air
-  await expect(detail).toContainText(`${as01.readings.xact.posted} total, ${as01.readings.xact.zero} posted as 0`);
-  await expect(detail).toContainText("1 total, 1 posted as 0");
+  await expect(detail).toContainText(`${as01.readings.xact.posted} since the blast, ${as01.readings.xact.zero} posted as 0`);
+  await expect(detail).toContainText("1 since the blast, 1 posted as 0");
   await expect(detail).toContainText("Also here, no results posted: DustTrak, AreaRAE, Summa canister.");
   // a site with nothing posted says so
   await page.locator("#siteclose").click();
@@ -368,7 +368,7 @@ test("a site's counts go into the page as text, not markup", async ({ page }) =>
   const errors = await openMap(page, data);
   await page.locator("#showSites").check();
   await page.selectOption("#sitepick", "AS01");
-  await expect(page.locator("#legsite")).toContainText("<b id=injected>84</b> total");
+  await expect(page.locator("#legsite")).toContainText("<b id=injected>84</b> since the blast");
   await expect(page.locator("#injected")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -397,6 +397,20 @@ test("a site's symbol is filled, in EPA's colors, only once it has results since
   await expect(page.locator("#legsites")).toContainText("Filled: results posted since the blast, in the colors EPA’s map uses, except gray where EPA uses green. Outlined: none yet.");
   expect(sites.kinds.lead.fill.breaks[0].color).toBe("#8f8f8f");   // neutral, not EPA's green: no "safe" color
   await expect(page.locator("#legsites")).toContainText("Continuous lead monitor (Xact), highest result below 32 µg/m³");
+  expect(errors).toEqual([]);
+});
+
+test("every site, named or not, is in the \"Details for\" list", async ({ page }) => {
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  // soil and water spots have no id: they are listed by when sampling started and where
+  expect(await page.locator("#sitepick option[value]:not([value=''])").count()).toBe(sites.sites.length);
+  const i = sites.sites.findIndex((s) => s.kind === "water");   // the page keys a site by id, else kind and index
+  await page.selectOption("#sitepick", `water-${i}`);
+  await expect(page.locator("#legsite .sitehead")).toContainText(sites.kinds.water.label);
+  await expect(page.locator("#legsite")).toContainText("No results posted.");
+  await expect(page.locator("#siteclose")).toBeFocused();
   expect(errors).toEqual([]);
 });
 

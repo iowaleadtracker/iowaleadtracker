@@ -146,7 +146,9 @@ body.embedded > header { display: none; }
 .legend.below .lz { font-size: 12.5px; }
 /* measurement sites from another source (--reference-sites): the key, and the tapped site */
 .ssw { flex: none; display: block; }
-#sitepick { font: inherit; font-size: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 4px; }
+/* the key's explanations wrap to the width its symbol rows set, instead of widening it */
+#legsites .lz.muted { display: block; width: 0; min-width: 100%; }
+#sitepick { max-width: 190px; font: inherit; font-size: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 4px; }
 #legsite { width: 0; min-width: max(270px, 100%); font-size: 12px; }   /* the legend's width, at least 270px */
 .legend.below #legsite { width: auto; min-width: 0; }
 #legsite .insthead { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; color: var(--ink); }
@@ -886,11 +888,15 @@ function fmtWhen(iso) {                           // "Nov. 25, 9:10 a.m." in the
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${h % 12 || 12}:${pad(d.getUTCMinutes())} ${h < 12 ? "a.m." : "p.m."}`;
 }
 const hoursBetween = (a, b) => (new Date(b) - new Date(a)) / 3.6e6;
-function fromSource(s) {                          // distance and direction from this map's source
+function fromSourceKm(s) {                        // distance (km) and bearing from this map's source
   const dy = (s.lat - M.lat) * 111.195, dx = (s.lon - M.lon) * 111.195 * Math.cos(M.lat * Math.PI / 180);
-  const brg = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-  return `${fmtDist(Math.hypot(dx, dy))} ${compass(brg)} (${Math.round(brg)}°) of the map's source`;
+  return [Math.hypot(dx, dy), (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360];
 }
+function fromSource(s) {
+  const [km, brg] = fromSourceKm(s);
+  return `${fmtDist(km)} ${compass(brg)} (${Math.round(brg)}°) of the map's source`;
+}
+const whereShort = (s) => { const [km, brg] = fromSourceKm(s); return `${fmtDist(km)} ${compass(brg)}`; };
 const siteLinks = () => ((SITES.links || []).length ? " Source: " + SITES.links.map((l) =>
   /^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>` : esc(l.text)).join(", ") + "." : "");
 // A site's results, by instrument: s.readings[instrument] is a summary, or null until some are
@@ -907,7 +913,7 @@ function resultsDl(r, inst) {
     `<dt>Highest before it</dt><dd>${when(r.maxBefore)}</dd>` +
     `<dt>Latest</dt><dd>${when(r.last)}${age >= 2 ? `<br><span class="muted">${Math.round(age)} h before this copy was saved</span>` : ""}</dd>` +
     // where they are posted: EPA's map, filtered to this site's results (a new tab)
-    `<dt>${r.url && /^https:\/\//i.test(r.url) ? `<a class="srclink" href="${esc(r.url)}" target="_blank" rel="noopener" title="Open EPA's map with this layer filtered to this site's results">Measurements collected<span class="via"><span class="dot"> ·</span> on EPA's map<span aria-hidden="true"> ↗</span></span></a>` : "Measurements collected"}</dt><dd>${esc(r.posted)} total, <span class="nowrap">${esc(r.zero)} posted as 0</span></dd>` +
+    `<dt>${r.url && /^https:\/\//i.test(r.url) ? `<a class="srclink" href="${esc(r.url)}" target="_blank" rel="noopener" title="Open EPA's map with this layer filtered to this site's results">Measurements collected<span class="via"><span class="dot"> ·</span> on EPA's map<span aria-hidden="true"> ↗</span></span></a>` : "Measurements collected"}</dt><dd>${esc(r.posted)} since the blast, <span class="nowrap">${esc(r.zero)} posted as 0</span></dd>` +
     // the number links to where its source is listed; whose limit it is shows on hover
     (L ? `<dt>Army's published detection limit</dt><dd>${L.url && /^(https:\/\/|\/(?!\/))/i.test(L.url)
       ? `<a class="reflink" href="${esc(L.url)}" target="_blank" rel="noopener"${L.label ? ` title="${esc("Source: " + L.label)}"` : ""}>${esc(L.v)} ${esc(L.unit)}</a>`
@@ -935,13 +941,15 @@ function siteLegend() {
         : '<div class="lz muted" style="font-size:11.5px">Tap a site for details.</div>') +
       // the same details without a pointer: pick a site by name, and the map centers on it
       `<label class="lz">Details for <select id="sitepick"><option value="">a site…</option>${kindsInOrder().map(([k, v]) => {
-        const named = SITES.sites.filter((x) => x.kind === k && x.id);
-        return named.length ? `<optgroup label="${esc(v.label)}">${named.map((x) => `<option value="${esc(x.key)}">${esc(x.id)}</option>`).join("")}</optgroup>` : "";
+        // every site, named or not: a spot without an id by when sampling started and where
+        const all = SITES.sites.filter((x) => x.kind === k);
+        return all.length ? `<optgroup label="${esc(v.label)}">${all.map((x) => `<option value="${esc(x.key)}">${esc(x.id || `${x.start ? fmtWhen(x.start) + ", " : ""}${whereShort(x)}`)}</option>`).join("")}</optgroup>` : "";
       }).join("")}</select></label>` +
       `<div class="legnote" style="border-top:0;padding-top:0;margin-top:3px">${esc(SITES.note || "")}${siteLinks()}</div>`;
     $("sitepick").addEventListener("change", (e) => {
       const pick = SITES.sites.find((x) => x.key === e.target.value);
-      if (pick) { centerOnSite(pick); selectSite(pick); $("siteclose").focus(); }
+      // open first, then center: the details make the legend wider than the key
+      if (pick) { selectSite(pick); centerOnSite(pick); schedule(); $("siteclose").focus(); }
     });
     return;
   }
@@ -969,7 +977,7 @@ function siteLegend() {
 // instead of a new tab.
 $("legsite").addEventListener("click", (e) => {
   const a = e.target.closest("a.reflink");
-  if (!a || window.top === window) return;
+  if (!a || window.top === window || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // a new tab or window, as asked
   const u = new URL(a.href);
   if (u.origin !== location.origin || u.hash !== "#references") return;
   e.preventDefault();

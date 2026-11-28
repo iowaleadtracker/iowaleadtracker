@@ -16,8 +16,10 @@ that is removed.*
 *Revised Nov. 28, 2026, later: EPA's Nov. 28 news release (EPA 2026d) says the continuous
 lead monitors used total suspended particulate (TSP) inlets and that their 0.0 readings
 are "zero detect or non-detect"; the brief no longer says the inlet is unpublished. The
-release also says the monitors were switched off at 3 p.m. CT on Nov. 26, though EPA's
-public feed shows readings from AS03 until 7:21 a.m. CST on Nov. 27.*
+release also says the monitors reported 0.0 µg/m³ for 30 consecutive hours after the blast,
+though EPA's public feed shows small nonzero readings in that time (Table 3), and that they
+were switched off at 3 p.m. CT on Nov. 26, though the feed shows readings from AS03 until
+7:21 a.m. CST on Nov. 27.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
 > any government agency. Don't use it to decide if you're safe; follow official
@@ -233,7 +235,9 @@ measurements. The last column says where the site falls on the Army's final grou
 EPA calls these "Xact stations monitoring for lead." Its Nov. 28 news release says they used
 total suspended particulate (TSP) inlets, so that larger particles would be caught too, and
 calls their 0.0 readings "zero detect or non-detect" (EPA 2026d). It has not published their
-model or detection limit. The release says the monitors were switched off at 3 p.m. CT on
+model or detection limit. The release says the monitors reported 0.0 µg/m³ for 30
+consecutive hours after the blast; the feed's own readings in that time include the small
+nonzero values in the table above. The release says the monitors were switched off at 3 p.m. CT on
 Nov. 26; EPA's public feed nonetheless shows readings from AS03 until 7:21 a.m. CST on
 Nov. 27.
 

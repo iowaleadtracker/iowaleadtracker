@@ -22,6 +22,7 @@ lead" (the brief's EPA 2026b). No other site has posted results.
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import json
 import math
@@ -103,9 +104,10 @@ INSTRUMENTS: dict[str, dict[str, Any]] = {
         "text": "Collects particles from the air on a filter tape and measures their metals "
         "by X-ray fluorescence as it runs, so its readings post without a lab. EPA says it "
         "used total suspended particulate (TSP) inlets, to catch larger particles too; it "
-        "hasn't published the model or detection limit. EPA also says it switched the "
-        "monitors off at 3 p.m. Nov. 26, though its feed shows AS03 readings until 7:21 a.m. "
-        "Nov. 27 (EPA, Nov. 28).",
+        "hasn't published the model or detection limit. EPA also says they read 0.0 µg/m³ for "
+        "30 hours after the blast, though its feed shows some small nonzero readings in that "
+        "time, and that it switched them off at 3 p.m. Nov. 26, though its feed shows AS03 "
+        "readings until 7:21 a.m. Nov. 27 (EPA, Nov. 28).",
     },
     "cassette": {
         "name": "Air cassette",
@@ -201,9 +203,10 @@ KINDS: dict[str, dict[str, Any]] = {
     },
 }
 NOTE = (
-    "EPA's preliminary data as posted, saved {when}. Only the four continuous lead "
-    "monitors post results. A reading near zero doesn't show whether a cloud missed the "
-    "monitor or little lead got out. Measurements, not model estimates."
+    "EPA's preliminary data as posted, saved {when}. Of the sites on EPA's map, only the "
+    "four continuous lead monitors have posted results. A reading near zero doesn't show "
+    "whether a cloud missed the monitor or little lead got out. Measurements, not model "
+    "estimates."
 )
 
 
@@ -352,6 +355,18 @@ def summarize(
     out_sites.sort(key=lambda s: s["id"])
     soil_out = sample_spots(soil, "soil")
     water_out = sample_spots(water or [], "water")
+    kinds, instruments = copy.deepcopy(KINDS), copy.deepcopy(INSTRUMENTS)
+    # Every soil and water sample in EPA's layers so far was started before the blast; its
+    # post-blast samples (38 water samples at public water supplies, EPA Press Office 2026)
+    # aren't in them. Say so while that holds; a refresh that finds a later start drops it.
+    event = EVENT.strftime("%Y-%m-%dT%H:%MZ")
+    for kind, spots, what in (("soil", soil_out, "soil"), ("water", water_out, "water")):
+        if spots and all(t < event for s in spots for t in s["starts"]):
+            kinds[kind]["label"] += " (before the blast)"
+            instruments[kind]["text"] += (
+                f" Every {what} sample EPA lists here was started before the blast; EPA "
+                f"hasn't posted locations or results for its {what} samples taken after it."
+            )
     when = retrieved.astimezone(dt.timezone(dt.timedelta(hours=-6)))
     when_text = f"{when:%b. %-d, %Y, %-I:%M} {'a.m.' if when.hour < 12 else 'p.m.'} CST"
     return {
@@ -363,8 +378,8 @@ def summarize(
         ],
         "retrieved": retrieved.astimezone(UTC).strftime("%Y-%m-%dT%H:%MZ"),
         "event": EVENT.strftime("%Y-%m-%dT%H:%MZ"),
-        "kinds": KINDS,
-        "instruments": INSTRUMENTS,
+        "kinds": kinds,
+        "instruments": instruments,
         "sites": out_sites + soil_out + water_out,
     }
 
@@ -415,7 +430,7 @@ def dumps(data: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> None:
     """Download and write (or, with --check, compare) the file."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--check", action="store_true", help="print what changed; write nothing")
+    ap.add_argument("--check", action="store_true", help="print what was found; write nothing")
     ap.add_argument("-o", "--out", type=Path, default=OUT, help=f"default: {OUT.relative_to(ROOT)}")
     a = ap.parse_args(argv)
     data = download()
@@ -427,9 +442,8 @@ def main(argv: list[str] | None = None) -> None:
     )
     for s in lead:
         r = s["readings"]["xact"]
-        sys.stdout.write(
-            f"  {s['id']}: highest {r['max']['v']} at {r['max']['t']}, last {r['last']['t']}\n"
-        )
+        top = f"highest {r['max']['v']} at {r['max']['t']}" if r["max"] else "none since the blast"
+        sys.stdout.write(f"  {s['id']}: {top}, last {r['last']['t']}\n")
     if a.check:
         return
     a.out.write_text(dumps(data), encoding="utf-8")

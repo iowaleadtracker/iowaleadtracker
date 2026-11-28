@@ -83,9 +83,9 @@ async function mapReady(page, base) {
   // through the <iframe> element (same origin), not Playwright's list of frames: under load,
   // Playwright's Firefox can keep the previous URL in that list after the frame has loaded
   // the new map, which failed this check on maps that had in fact loaded.
-  const state = () => page.evaluate((want) => {
+  const state = () => page.evaluate((target) => {
     const w = document.getElementById("map").contentWindow, here = w.location.href.split("#")[0];
-    if (here !== want) return `the frame is at ${here}, not ${want}`;
+    if (here !== target) return `the frame is at ${here}, not ${target}`;
     const d = w.document;
     return d.getElementById("loading") ? `loading: ${d.getElementById("loading").textContent}`
       : d.getElementById("title")?.textContent ? "ready" : "no map on the page";

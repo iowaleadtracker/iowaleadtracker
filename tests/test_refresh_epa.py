@@ -153,3 +153,12 @@ def test_water_sites_are_circles_one_per_spot_and_far_points_left_out() -> None:
     assert out["kinds"]["water"]["shape"] == "circle"
     # the circle is water's alone: no instrument in another kind's details uses it
     assert [k for k, i in out["instruments"].items() if i.get("shape") == "circle"] == ["water"]
+    # all of EPA's water samples so far were started before the blast: the label says so...
+    assert out["kinds"]["water"]["label"] == "Water sampling location (before the blast)"
+    assert "taken after it" in out["instruments"]["water"]["text"]
+    assert epa.KINDS["water"]["label"] == "Water sampling location"  # the module's own untouched
+    # ...and stops saying so once a sample started after it
+    later = [*water, sample("2026-11-26 10:00", 40.60, -91.30)]
+    out = epa.summarize(SITES, READINGS, [], NOW, later)
+    assert out["kinds"]["water"]["label"] == "Water sampling location"
+    assert "taken after it" not in out["instruments"]["water"]["text"]
