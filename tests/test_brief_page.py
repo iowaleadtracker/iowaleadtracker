@@ -210,3 +210,29 @@ def test_brief_gives_the_monitors_published_detection_limit() -> None:
     assert "The readings can't tell these two apart." in readme  # no verdict either way
     assert "not a limit measured in the field" in readme
     assert "- SCI, 2024:" in readme
+
+
+def test_revision_notes_are_timestamped_newest_first() -> None:
+    """Each "Corrected" or "Updated" note at the top gives its date and time, newest first.
+
+    A date alone can't tell two revisions on the same day apart, so every note starts with
+    the month, day, year and the time in Central time, like "Nov. 28, 2026, 10:20 a.m. CST".
+    """
+    readme = brief_page.README.read_text(encoding="utf-8")
+    top = readme.split("\n## ")[0]
+    stamp = re.compile(
+        r"\*(?:Corrected|Updated) (Nov|Dec)\. (\d{1,2}), (\d{4}), "
+        r"(\d{1,2}):(\d\d) ([ap])\.m\. CST: "
+    )
+    notes = [p for p in top.split("\n\n") if re.match(r"\*(Corrected|Updated)\b", p)]
+    assert len(notes) >= 2
+    when = []
+    for note in notes:
+        m = stamp.match(note)
+        assert m, note[:60]  # the date and the time, in this form
+        mon, day, year, hour, minute, half = m.groups()
+        month = {"Nov": 11, "Dec": 12}[mon]
+        hour24 = int(hour) % 12 + (12 if half == "p" else 0)
+        when.append(dt.datetime(int(year), month, int(day), hour24, int(minute), tzinfo=site.TZ))
+    assert when == sorted(when, reverse=True)  # the latest revision is read first
+    assert len(set(when)) == len(when)  # no two notes share a time

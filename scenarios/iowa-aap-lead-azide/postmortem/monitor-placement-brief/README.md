@@ -5,20 +5,20 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
-*Corrected Nov. 26, 2026, 8 p.m. CST: an earlier version said soil samples would find lead
-that came down. For the amounts modeled here, bulk soil samples probably can't show it;
-wipes of surfaces near the path can. See "What is needed now."*
-
-*Updated Nov. 28, 2026: EPA said that day that the continuous lead monitors used
-total-suspended-particulate (TSP) inlets, which take in large particles as well as fine
-ones, and that it switched them off at 3 p.m. on Nov. 26. An inlet too small for coarse
-particles is therefore no longer one of the explanations for the near-zero readings. EPA
-also posted its first lab results: no lead found in 38 water samples taken at public water
+*Updated Nov. 28, 2026, 10:20 a.m. CST: EPA said that day that the continuous lead
+monitors used total-suspended-particulate (TSP) inlets, which take in large particles as
+well as fine ones, and that it switched them off at 3 p.m. on Nov. 26. An inlet too
+small for coarse particles is therefore no longer one of the explanations for the
+near-zero readings. EPA also posted its first lab results: no lead found in 38 water samples taken at public water
 supplies after the detonation. Results for its air-sample cassettes, soil, dust wipes,
 and tap water were still pending. EPA's release refers to "the area that the plume actually
 traveled" without saying where that was (EPA 2026d). The maker's published detection
 limit for lead on this kind of monitor is 0.0064 µg/m³ for 5-minute samples (SCI 2024);
 points 3 and 4 under "What it shows" say what follows from it.*
+
+*Corrected Nov. 26, 2026, 8:00 p.m. CST: an earlier version said soil samples would find lead
+that came down. For the amounts modeled here, bulk soil samples probably can't show it;
+wipes of surfaces near the path can. See "What is needed now."*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
 > any government agency. Don't use it to decide if you're safe; follow official
