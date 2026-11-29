@@ -75,7 +75,12 @@ jobs:
         run: |
           set -o pipefail # a failed download must fail the run, not read as "no change"
           cp "$FILE" "$RUNNER_TEMP/before.json"
-          python tools/refresh_epa.py | tee "$RUNNER_TEMP/epa.log"
+          python tools/refresh_epa.py 2>&1 | tee "$RUNNER_TEMP/epa.log"
+          # EPA layers the script doesn't read yet (new services, filled placeholders)
+          sed -n 's/^warning: //p' "$RUNNER_TEMP/epa.log" | while IFS= read -r w; do
+            echo "::warning::$w"
+            echo "**Warning:** $w" >> "$GITHUB_STEP_SUMMARY"
+          done
           # Every pull restamps "retrieved" and the note's "saved ..." time; only a change
           # in what EPA posted is worth a commit.
           if python - "$RUNNER_TEMP/before.json" "$FILE" <<'PY'

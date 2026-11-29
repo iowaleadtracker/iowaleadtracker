@@ -905,7 +905,19 @@ const siteLinks = () => ((SITES.links || []).length ? " Source: " + SITES.links.
 const mainInst = (s) => { const K = SITES.kinds[s.kind], ids = s.instruments || []; return K.instrument && ids.includes(K.instrument) ? K.instrument : ids[0]; };
 const resultOf = (s, id) => (s.readings && s.readings[id]) || null;
 const headline = (s) => resultOf(s, mainInst(s));
+// Lab results posted one per sample (EPA's water layer): counts, then each sample as posted,
+// with its text result ("NON DETECT") as EPA wrote it. No detection limit is published for them.
+function labResultsDl(r) {
+  const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
+  return `<dl><dt>Results posted</dt><dd>${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it</dd>` +
+    (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
+    (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
+    (r.pending ? `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>` : "") +
+    "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
+    `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}`).join("<br>")}</p>`;
+}
 function resultsDl(r, inst) {
+  if (Array.isArray(r.samples)) return labResultsDl(r);
   const L = inst && inst.limit;                   // a detection limit for this kind of result, if one is published
   const u = esc(r.unit || ""), when = (p) => (p ? `${fmtReading(p.v)} ${u}<br><span class="muted">${fmtWhen(p.t)}</span>` : "none posted");
   const age = SITES.retrieved && r.last ? hoursBetween(r.last.t, SITES.retrieved) : 0;

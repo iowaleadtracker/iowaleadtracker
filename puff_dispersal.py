@@ -1180,6 +1180,22 @@ def _is_number(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+SAMPLE_STATUS = ("nd", "pending", "value")
+
+
+def _sample_ok(x: object) -> bool:
+    """Return whether one lab sample is EPA's number, a time (or none yet) and a result."""
+    return (
+        isinstance(x, dict)
+        and isinstance(x.get("id"), str)
+        and isinstance(x.get("result"), str)
+        and x.get("status") in SAMPLE_STATUS
+        and (x.get("t") is None or bool(ISO_MINUTE.match(str(x["t"]))))
+        and ("v" not in x or _is_number(x["v"]))
+        and (x["status"] == "pending" or x.get("t") is not None)
+    )
+
+
 def _site_result(r: Json) -> Json:
     """Check one instrument's results summary: counts, values and times of the right types.
 
@@ -1200,6 +1216,15 @@ def _site_result(r: Json) -> Json:
                 and ISO_MINUTE.match(str(r[k].get("t")))
             )
             for k in ("max", "maxBefore", "last")
+        )
+        # lab results, one per sample (EPA's water layer): optional counts and a list
+        and all(
+            k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
+            for k in ("before", "nondetect", "pending")
+        )
+        and (
+            "samples" not in r
+            or (isinstance(r["samples"], list) and all(_sample_ok(x) for x in r["samples"]))
         )
     )
     if not ok:
