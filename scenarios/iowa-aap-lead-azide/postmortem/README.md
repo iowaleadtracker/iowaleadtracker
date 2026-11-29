@@ -1225,7 +1225,8 @@ It also reruns the lowest case with the cloud top at 61 m (200 ft) in place of 2
 tracker on the forecast and on analyzed weather, and HYSPLIT on the archive
 (`blast-day/2026-11-25-9am-zhang-top61.CONTROL`), with two two-hour HYSPLIT runs that record
 the lead by height. The results are in `data/low_top.json`. They are not in this paper's
-text or tables yet; the monitor-placement brief reports them under "Limits".
+text or tables yet; the monitor-placement brief reports them in its section "What a lower
+cloud would change".
 
 | Script | Does |
 |---|---|
