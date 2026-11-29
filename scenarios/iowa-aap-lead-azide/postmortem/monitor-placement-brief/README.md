@@ -5,6 +5,14 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
+*Updated Nov. 29, 2026, 5:20 p.m. CST: the brief can now be checked without the longer
+paper it once pointed to. The figures it took from that analysis are recomputed by the
+brief's code from saved results in this repository, and each says which file it comes
+from. Two are stated more exactly: the range of cloud directions the monitors would catch
+(30° to 41° of arc, where the text said "about 35°") and how far the nearby stations
+disagree (55° to 61°, where it said "30° to 60°"). "Limits" now says the nearest airport's
+wind sided with the forecast. No finding changed.*
+
 *Updated Nov. 29, 2026, 3:08 p.m. CST: after a review, the text on the cloud-height test
 says more plainly how little it rests on. It is one run at one height; HYSPLIT's edge then
 sits within about one model cell of AS01; and the tracker's cloud also starts narrower
@@ -255,8 +263,9 @@ measurements. The last column says where the site falls on the Army's final grou
   that, and the other three read essentially nothing.
 - Filter sites AS06 and AS12 are in the body of the analyzed-weather cloud. They read 4 to
   7 µg/m³ in the reruns and almost nothing on the forecast.
-- The edge at AS01 is sharp. The full analysis finds that moving the source half a
-  kilometer, or the wind a few degrees, changes AS01's value several-fold.
+- The edge at AS01 is sharp. With the source moved half a kilometer in each of 24
+  directions, the monitors still catch the 7% case in all 24 on the forecast, but in only
+  15 on analyzed weather, in either model (`../data/monitor_coverage.json`).
 
 **3. The monitors posted almost nothing.**
 
@@ -292,10 +301,12 @@ own. Taken at face value, the 5-minute limit is about 28 times lower than the 0.
 line drawn on the map.
 
 **4. So the readings alone can't say what happened.** A line of monitors along one
-direction sees a cloud only over a narrow range of directions. In the full analysis the
-four monitors would read 0.18 µg/m³ or more for the 7% case over about 35° of arc, from
-211°–215° to 245°–252°, and over about 27° for a release of 1%. The analyzed path is at
-the southern edge of the first range and outside the second.
+direction sees a cloud only over a narrow range of directions. Turning each run's
+cloud about the source in 1° steps, the four monitors would read 0.18 µg/m³ or more for
+the 7% case over 30° to 41° of arc, depending on the run (from 211°–215° to 245°–252°),
+and over 26° to 27° for a release of 1% (from 218°–219° to 245°). The analyzed path is at
+the southern edge of the first range and outside the second
+(`../data/monitor_coverage.json`).
 
 What the readings do say is narrower. At AS01 the two reruns give 1.3 and 0.44 µg/m³ for
 the 7% case (Table 2), about 200 and 70 times the maker's 5-minute limit, and AS01's
@@ -328,16 +339,17 @@ model cell (see "What a lower cloud would change").
 6. **Lower-cloud runs.** The same three runs with the cloud top at 61 m in place of 251 m:
    the tracker with its cloud-height factor changed, and HYSPLIT with only the top of its
    release line changed. Two more HYSPLIT runs, two hours long, record the lead by height
-   every five minutes. The full analysis's `low_top.py` made them and saved the fields
+   every five minutes. `../scripts/low_top.py` made them and saved the fields
    this brief reads.
 
-The full analysis behind this brief, with the weather checks and the sensitivity tests,
-is a longer paper that is still being revised. Its scripts and data are in this
-repository, in the `scripts` and `data` folders beside the brief's folder; they are what
-made the model fields the brief reads. Its text and figures are on the working branch
-[`claude/fervent-turing-led5z2`](https://github.com/iowaleadtracker/iowaleadtracker/tree/claude/fervent-turing-led5z2/scenarios/iowa-aap-lead-azide/postmortem)
-and are not part of the brief. Statements here marked "the full analysis" come from it
-and are not recomputed by the brief's code.
+Everything the brief states can be checked from this repository: the brief's folder, and
+the `data` and `scripts` folders beside it (`../data`, `../scripts`). Those hold the wider
+analysis the brief draws on: the scripts that made the model fields, and their saved
+results. Where the brief quotes a figure from that analysis it names the file, and the
+brief's code recomputes it (`numbers.json`, under `wider`). A longer paper on the same
+analysis is still being revised on the working branch
+[`claude/fervent-turing-led5z2`](https://github.com/iowaleadtracker/iowaleadtracker/tree/claude/fervent-turing-led5z2/scenarios/iowa-aap-lead-azide/postmortem).
+The brief does not depend on it.
 
 ## Limits
 
@@ -346,16 +358,19 @@ and are not recomputed by the brief's code.
 - **The source is from a tip.** If the detonation was somewhere else, the directions to
   the monitors change.
 - **Analyzed weather is a model product.** It blends observations into a forecast. There
-  is no wind measurement at the plant. Surface stations within 16 miles side with the
-  analysis over the forecast but disagree with each other by 30° to 60°.
+  is no wind measurement at the plant. The five surface stations within 16 miles averaged
+  28° and 31° at 9 and 10 a.m., nearer the analysis at the plant (24° and 29°) than the
+  forecast (42° and 44°). But they disagree with each other by 55° to 61°, and the nearest
+  airport, Burlington, read 50° at both hours, nearer the forecast
+  (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`).
 - **The 7% case is an assumption.** No one has published how much lead became airborne.
   The lines show where a cloud would be detectable, not that there was one.
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
   its 26% case. They are on the map to show where the Army's forecast ran.
 - **Cloud height.** Both models spread the release up to about 820 feet (251 m) above the
-  ground, an assumption no one has checked against the blast. A cloud that rose above the
-  modeled top would have gone less far south, in one test run of one model (the full
-  analysis). A lower cloud changes what AS01's readings can show; the next section tests
+  ground, an assumption no one has checked against the blast. A cloud released above
+  the modeled top, between 251 and 502 m, went less far south in one HYSPLIT test: toward
+  222° in its first hour, against 215° (`../data/monitor_coverage.json`). A lower cloud changes what AS01's readings can show; the next section tests
   one.
 - **No peer review.** The only reviews so far were by AI referees.
 
@@ -451,13 +466,19 @@ rewrites `numbers.json`, and rewrites the six tables above from the files in
 [`data/`](data/README.md). It needs the network only for the aerial imagery; `--no-map`
 skips the map. The run takes under a minute.
 
+A reviewer needs three folders and nothing else from the repository: this one, `../data`
+and `../scripts`. Copied out on their own, `brief.py --no-map` reproduces every table and
+every number in `numbers.json`. Remaking the model fields themselves takes HYSPLIT, which
+is NOAA's and is not included (last two rows below).
+
 | To check | Run | Needs |
 |---|---|---|
 | The map and the tables, from the saved fields | `brief.py` | Python; network for imagery |
 | EPA's sites and readings | `epa_fetch.py OUT_DIR` | network; EPA's layer keeps changing, so a new pull will differ |
 | Where the Army's map sits | `place_army_map.py` | network for county boundaries; about a minute |
 | The fields of lead on the ground | `ground_fields.py MAP.html OVERLAY.npz` | the site's built archived-weather map for the Low case (`make_map_picker.py --build`, no network) and the saved HYSPLIT run |
-| The model fields themselves | the full analysis's `../scripts/reproduce.sh` | HYSPLIT 5.4, NOAA ARL's HRRR archive files, about an hour |
+| The figures quoted from the wider analysis (`numbers.json`, `wider`) | `brief.py`, from the saved results in `../data` | Python |
+| The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 
 The code is five short files: `brief.py` (the numbers and tables), `brief_map.py` (the
@@ -533,7 +554,7 @@ Both are far below the 0.18 µg/m³ line on the map. They are the maker's figure
 standard deviation, not a limit measured in the field.
 
 **What other explanations fit the near-zero readings?**
-The full analysis lists them without ranking: little fine lead became
+Several do, and nothing public ranks them: little fine lead became
 airborne; the lead was on particles too coarse to stay up as far as the monitors; a
 cloud passed south of or over the monitors; the detonation was somewhere else; or the
 public feed doesn't show what the instruments measured. An earlier version also listed

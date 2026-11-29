@@ -42,3 +42,17 @@
   ground map, issued Nov. 25, 2026, stamped a/o 250700NOV26.
 - `army_georef.json`: where that picture sits on the ground, written by
   `../place_army_map.py`.
+
+## Results read from the wider analysis
+
+`brief.py` also reads three files from the folder beside the brief's, `../../data`, which
+the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures the brief
+quotes from them (`numbers.json`, under `wider`):
+
+- `monitor_coverage.json` (`monitor_coverage.py`): each run's cloud turned about the source
+  in 1° steps and moved half a kilometer in 24 directions, sampled at the four continuous
+  lead monitors; and a HYSPLIT run released above the modeled top.
+- `station_vs_hrrr.json` (`station_vs_hrrr.py`): the wind at surface stations at 9 and
+  10 a.m. beside NOAA's analysis at the same places.
+- `forecast_vs_analysis.json` (`forecast_vs_analysis.py`): the forecast and analyzed wind
+  at the plant, by height.

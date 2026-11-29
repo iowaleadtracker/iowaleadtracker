@@ -262,6 +262,74 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     }
 
 
+#: The wider analysis's saved results (the folder beside this one), made by its scripts.
+WIDER = HERE.parent / "data"
+SHARES = {"7%": LOW_CASE, "1%": 0.01}
+COVERAGE_RUNS = {
+    "forecast": "tracker forecast",
+    "analysis": "tracker analysis",
+    "hysplit": "hysplit analysis",
+}
+
+
+def spread_deg(directions: list[float]) -> float:
+    """Return the smallest arc, in degrees, that holds every direction."""
+    d = sorted(x % 360 for x in directions)
+    gaps = [b - a for a, b in zip(d, [*d[1:], d[0] + 360], strict=True)]
+    return 360 - max(gaps)
+
+
+def wider_checks() -> dict[str, Any]:
+    """Return the figures the brief quotes from the wider analysis, from its saved results.
+
+    ``../data/monitor_coverage.json`` (``../scripts/monitor_coverage.py``): each run's cloud
+    turned about the source in 1° steps and moved half a kilometer in 24 directions, and a
+    HYSPLIT run released above the modeled top. ``../data/station_vs_hrrr.json`` and
+    ``../data/forecast_vs_analysis.json``: surface winds at stations and at the plant.
+    """
+    cov = json.loads((WIDER / "monitor_coverage.json").read_text())["runs"]
+    line = lib.ARMY_AIR * UG
+    windows: dict[str, Any] = {}
+    shift: dict[str, Any] = {}
+    for run, key in COVERAGE_RUNS.items():
+        windows[run] = {}
+        for label, share in SHARES.items():
+            seen = [
+                x["cloud_bearing"]
+                for x in cov[key]["sweep"]
+                if x["air_100pct_ugm3"] * share >= line
+            ]
+            windows[run][label] = {"from": min(seen), "to": max(seen), "arc": max(seen) - min(seen)}
+        half_km = next(x for x in cov[key]["source_shift"] if x["shift_km"] == 0.5)
+        caught = half_km["directions_caught"]
+        shift[run] = {
+            "directions": half_km["directions"],
+            "caught": {"7%": caught[f"{LOW_CASE:g}"], "1%": caught["0.01"]},
+        }
+    stations = json.loads((WIDER / "station_vs_hrrr.json").read_text())
+    plant = json.loads((WIDER / "forecast_vs_analysis.json").read_text())
+    winds: dict[str, Any] = {}
+    for hour in ("15", "16"):
+        near = [x for x in stations["stations"] if x["miles"] <= 16 and str(x["hour_utc"]) == hour]
+        at_10m = next(x for x in plant[hour] if x["level"] == "10 m")
+        winds[hour] = {
+            "stations": {x["station"]: x["obs_dir"] for x in near},
+            "mean": stations["summary"][f"{hour} UTC, within 16 miles"]["observed_vector_mean_dir"],
+            "spread": spread_deg([x["obs_dir"] for x in near]),
+            "forecast": at_10m["forecast"]["from"],
+            "analysis": at_10m["analysis"]["from"],
+        }
+    return {
+        "windows": windows,
+        "source_shift_half_km": shift,
+        "first_hour_bearing": {
+            "hysplit": cov["hysplit analysis"]["cloud_bearing_hour1"],
+            "hysplit_lofted": cov["hysplit lofted"]["cloud_bearing_hour1"],
+        },
+        "winds_within_16_miles": winds,
+    }
+
+
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     """Compute everything the README quotes."""
     out: dict[str, Any] = {
@@ -287,6 +355,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
         k: nearest_monitor[k] / limit for k in ("analysis", "hysplit")
     }
     out["low_top"] = low_top(grids, out["sites"])
+    out["wider"] = wider_checks()
     return out
 
 

@@ -353,3 +353,51 @@ def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
         sys.path.remove(str(folder))
     saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
     assert json.loads(json.dumps(fresh)) == saved
+
+
+def test_the_brief_stands_on_files_in_this_repository() -> None:
+    """Figures once taken from an unpublished paper are recomputed from saved results here."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    wider = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["wider"]
+    # no claim rests on "the full analysis" any more, and the files it names are here
+    assert "the full analysis" not in readme.lower()
+    assert "The brief does not depend on it." in readme
+    for name in ("monitor_coverage.json", "station_vs_hrrr.json", "forecast_vs_analysis.json"):
+        assert f"`../data/{name}`" in readme
+        assert (folder.parent / "data" / name).is_file()
+    assert (folder.parent / "scripts" / "reproduce.sh").is_file()
+    # the range of cloud directions the four monitors would catch
+    arcs7 = [round(w["7%"]["arc"]) for w in wider["windows"].values()]
+    arcs1 = [round(w["1%"]["arc"]) for w in wider["windows"].values()]
+    assert f"over {min(arcs7)}° to {max(arcs7)}° of arc" in readme
+    assert f"over {min(arcs1)}° to {max(arcs1)}° for a release of 1%" in readme
+    starts = [round(w["7%"]["from"]) for w in wider["windows"].values()]
+    ends = [round(w["7%"]["to"]) for w in wider["windows"].values()]
+    dash = "\u2013"
+    spans = f"from {min(starts)}°{dash}{max(starts)}° to {min(ends)}°{dash}{max(ends)}°"
+    assert spans in readme
+    # the source moved half a kilometer
+    shift = wider["source_shift_half_km"]
+    assert shift["forecast"]["caught"]["7%"] == shift["forecast"]["directions"] == 24
+    assert shift["analysis"]["caught"]["7%"] == shift["hysplit"]["caught"]["7%"] == 15
+    assert (
+        "in all 24 on the forecast, but in only 15 on analyzed weather, in either model" in readme
+    )
+    # a cloud released higher went less far south
+    first = wider["first_hour_bearing"]
+    said = (
+        f"toward {first['hysplit_lofted']:.0f}° in its first hour, against {first['hysplit']:.0f}°"
+    )
+    assert said in readme
+    # the stations: nearer the analysis on average, far apart, the nearest airport with the forecast
+    w15, w16 = wider["winds_within_16_miles"]["15"], wider["winds_within_16_miles"]["16"]
+    assert f"averaged {w15['mean']:.0f}° and {w16['mean']:.0f}° at 9 and 10 a.m." in readme
+    assert f"(24° and {w16['analysis']:.0f}°)" in readme
+    assert round(w15["analysis"]) == 24
+    assert f"forecast ({w15['forecast']}° and {w16['forecast']}°)" in readme
+    assert f"by {w15['spread']:.0f}° to {w16['spread']:.0f}°" in readme
+    for w in (w15, w16):
+        assert abs(w["mean"] - w["analysis"]) < abs(w["mean"] - w["forecast"])
+        assert round(w["stations"]["BRL"]) == 50
+    assert "Burlington, read 50° at both hours, nearer the forecast" in readme
