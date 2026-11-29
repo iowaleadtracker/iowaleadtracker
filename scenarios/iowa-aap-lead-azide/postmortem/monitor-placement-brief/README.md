@@ -5,6 +5,11 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
+*Updated Nov. 29, 2026, 10:20 a.m. CST: "Limits" now says what a lower cloud than the
+one modeled would change. With the cloud top at 200 feet in place of about 820, the rerun
+on analyzed weather puts essentially nothing at AS01, and the forecast still puts AS01
+inside the cloud.*
+
 *Updated Nov. 28, 2026, 11:30 a.m. CST: adds the maker's published detection limit for
 lead on this kind of monitor, 0.0064 µg/m³ for 5-minute samples (SCI 2024), and how EPA
 says it averaged the readings; points 3 and 4 under "What it shows" say what follows.
@@ -272,7 +277,8 @@ the 7% case (Table 2), about 200 and 70 times the maker's 5-minute limit, and AS
 highest posted reading was 0.002 µg/m³. If the monitor performed as its datasheet says,
 lead in those amounts did not pass AS01. Either the cloud's edge was south of where the
 reruns put it, by the small margin point 2 describes, or much less lead was in the air
-than the 7% case assumes. The readings can't tell these two apart.
+than the 7% case assumes. The readings can't tell these two apart. A cloud lower than the one
+modeled would also keep it south of AS01 (see "Limits").
 
 ## How it was made
 
@@ -313,8 +319,17 @@ and are not recomputed by the brief's code.
   The lines show where a cloud would be detectable, not that there was one.
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
   its 26% case. They are on the map to show where the Army's forecast ran.
-- **Cloud height.** A cloud that rose above the modeled top would have gone less far
-  south, in one test run of one model (the full analysis).
+- **Cloud height.** The tracker spreads the release up to about 820 feet (251 m) above the
+  ground, an assumption no one has checked against the blast. A cloud that rose above the
+  modeled top would have gone less far south, in one test run of one model (the full
+  analysis). A lower cloud changes what AS01's readings can show. With the top at 200 feet
+  (61 m), the tracker's rerun on analyzed weather puts under 0.001 µg/m³ at AS01, against
+  1.3 in Table 2: the cloud is narrower and passes south of it. On the forecast, AS01 stays
+  inside the cloud, at 12 µg/m³ against 15. The paths move 2° to 4° south, and the highest
+  values near the source rise about threefold. So with a low cloud on the analyzed path,
+  near-zero readings at AS01 need neither a shifted edge nor a small release. Part of the
+  narrowing comes from the model setting the cloud's starting width from its height.
+  HYSPLIT was not rerun, and the brief's code does not recompute these runs.
 - **No peer review.** The only reviews so far were by AI referees.
 
 ## Reproduce it
