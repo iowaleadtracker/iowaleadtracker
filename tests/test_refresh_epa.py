@@ -152,13 +152,15 @@ def _water(sample: str, when: str | None, lat: float, lon: float, result: str) -
     }
 
 
+# The layer's times are Iowa clock times (CST) stored as UTC (epa.WATER_CLOCK), so these are
+# written as EPA stores them: "08:00" is 8 a.m. CST, 14:00Z, before the 9 a.m. blast.
 WATER = [
-    _water("SW-70-", "2026-11-25 14:00", 40.70, -91.40, "NON DETECT"),  # before the blast
-    _water("SW-70-FD", "2026-11-25 16:30", 40.70, -91.40, "NON DETECT"),  # same spot, after
-    _water("SW-71-", "2026-11-25 17:00", 40.60, -91.30, "0.8"),  # a number, after
-    _water("SW-71-", "2026-11-25 18:00", 40.60, -91.30, "0.3"),
+    _water("SW-70-", "2026-11-25 08:00", 40.70, -91.40, "NON DETECT"),  # before the blast
+    _water("SW-70-FD", "2026-11-25 10:30", 40.70, -91.40, "NON DETECT"),  # same spot, after
+    _water("SW-71-", "2026-11-25 11:00", 40.60, -91.30, "0.8"),  # a number, after
+    _water("SW-71-", "2026-11-25 12:00", 40.60, -91.30, "0.3"),
     _water("", None, 40.80, -91.20, "Pending Sampling on 11/28/26"),  # still to be taken
-    _water("SW-99-", "2026-11-25 16:00", 34.3798, -74.9871, "NON DETECT"),  # in the Atlantic
+    _water("SW-99-", "2026-11-25 10:00", 34.3798, -74.9871, "NON DETECT"),  # in the Atlantic
 ]
 
 
@@ -186,9 +188,27 @@ def test_water_sites_are_circles_one_per_spot_with_each_result() -> None:
     assert out["kinds"]["water"]["label"] == "Water sampling location"
     # the circle is water's alone: no instrument in another kind's details uses it
     assert [k for k, i in out["instruments"].items() if i.get("shape") == "circle"] == ["water"]
-    # the details say what EPA's layer doesn't: no analyte named, no detection limit
+    # the details say what was tested for (EPA's release) and that no detection limit is given
+    assert "total lead" in out["instruments"]["water"]["text"]
     assert "detection limit" in out["instruments"]["water"]["text"]
     assert "only the one continuous lead monitor and 2 water sampling spots have" in out["note"]
+
+
+def test_water_times_are_read_as_iowa_clock_time(capsys: pytest.CaptureFixture[str]) -> None:
+    """EPA's water layer stores CST clock times as UTC: noon there is 18:00Z, after the blast.
+
+    Read as UTC, 35 of EPA's 64 posted results would come before the 9 a.m. blast, though
+    EPA says all 64 are post-detonation samples (EPA Press Office 2026b).
+    """
+    noon = epa.water_sample(
+        _water("SW-76-", "2026-11-25 12:00", 40.36, -91.44, "NON DETECT")["attributes"]
+    )
+    assert noon["t"] == "2026-11-25T18:00Z"
+    assert noon["_ms"] >= epa.EVENT.timestamp() * 1000
+    epa.water_sites([_water("SW-1-", "2026-11-25 12:00", 40.7, -91.4, "NON DETECT")])
+    assert "water results before the blast" not in capsys.readouterr().err
+    epa.water_sites(WATER)  # SW-70 at 8 a.m. CST comes before the blast: say so
+    assert "water results before the blast, check WATER_CLOCK: SW-70" in capsys.readouterr().err
 
 
 def test_water_results_the_map_cant_show_stop_the_refresh() -> None:
