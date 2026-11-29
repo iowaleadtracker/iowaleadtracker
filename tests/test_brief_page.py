@@ -212,6 +212,58 @@ def test_brief_gives_the_monitors_published_detection_limit() -> None:
     assert "- SCI, 2024:" in readme
 
 
+def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
+    """Table 4 and its text: the same runs with the cloud top at 61 m, HYSPLIT included."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    saved = json.loads((folder / "data" / "low_top.json").read_text(encoding="utf-8"))
+    assert "HYSPLIT was not rerun" not in readme
+    assert "Table 4." in page
+    assert "## What a lower cloud would change" in brief_page.README.read_text(encoding="utf-8")
+    # the brief's code, from the saved fields, gets what the full analysis measured
+    for run, tops in low["runs"].items():
+        for top, mine in tops.items():
+            theirs = saved["runs"][run][top]
+            assert mine["path"] == theirs["path"], (run, top)
+            for name, value in theirs["air_ugm3"].items():
+                assert mine["air_ugm3"][name] == pytest.approx(value, rel=1e-5, abs=1e-12)
+            assert mine["highest_air_ugm3"] == pytest.approx(theirs["highest_air_ugm3"], rel=1e-5)
+    assert low["hysplit_ground_61"]["highest_ugft2"] == pytest.approx(
+        saved["runs"]["hysplit"]["61"]["ground"]["highest_ugft2"], rel=1e-5
+    )
+    # what the text says about AS01
+    hysplit, tracker = low["runs"]["hysplit"], low["runs"]["analysis"]
+    assert f"HYSPLIT puts {hysplit['61']['air_ugm3']['AS01']:.2g}, against 0.44" in readme
+    assert tracker["61"]["air_ugm3"]["AS01"] < 0.001  # "under 0.001 µg/m³ there, against 1.3"
+    assert "The tracker puts under 0.001 µg/m³ there, against 1.3" in readme
+    assert (
+        0.0064 < hysplit["61"]["air_ugm3"]["AS01"] < 0.18
+    )  # above the maker's limit, below the line
+    assert f"range from 0 to {hysplit['61']['as01_cells_around_ugm3'][1]:.2g}" in readme
+    edges = [r[t]["north_edge_at_as01"] for r in (hysplit, tracker) for t in ("251", "61")]
+    said = "moves from {:.0f}° to {:.0f}° in HYSPLIT and from {:.0f}° to {:.0f}° in the tracker"
+    assert said.format(*edges) in readme
+    assert edges[0] > 232 > edges[1]  # AS01 is at 232°: inside the line, then outside
+    assert edges[2] > 232 > edges[3]
+    # ... and about how HYSPLIT mixes the two releases
+    by_height = low["hysplit_by_height"]
+    share = {
+        (top, m, k): f"{by_height[top][str(m)][k] * 100:.0f}%"
+        for top in ("251", "61")
+        for m in (5, 15, 30)
+        for k in ("share_below_100m", "share_above_150m")
+    }
+    low5, high5 = share["61", 5, "share_below_100m"], share["251", 5, "share_below_100m"]
+    assert f"{low5} of its low release is still below 100 m, against {high5}" in readme
+    low15, high15 = share["61", 15, "share_above_150m"], share["251", 15, "share_above_150m"]
+    assert f"{low15} of the low release is above 150 m, against {high15}" in readme
+    both = f"({share['61', 30, 'share_above_150m']} and {share['251', 30, 'share_above_150m']})"
+    assert both in readme
+    assert "Neither run says how high the cloud was." in readme  # no verdict
+    assert "safe" not in readme.split("## What a lower cloud would change")[1].split("## ")[0]
+
+
 def test_revision_notes_are_timestamped_newest_first() -> None:
     """Each revision note at the top gives its date and time, newest first.
 
