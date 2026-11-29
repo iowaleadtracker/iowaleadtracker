@@ -261,6 +261,15 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     both = f"({share['61', 30, 'share_above_150m']} and {share['251', 30, 'share_above_150m']})"
     assert both in readme
     assert "Neither run says how high the cloud was." in readme  # no verdict
+    # the Abstract, the Summary and the map page's change log say the same
+    summary = readme.split("## Summary")[1].split("## What is needed now")[0]
+    assert "Rerun with the top at 200 feet" in summary
+    assert "about 0.01 µg/m³, where they gave 1.3 and 0.44" in summary
+    assert round(hysplit["61"]["air_ugm3"]["AS01"], 2) == 0.01
+    assert "both put its edge south of the nearest monitor too" in readme.split("## Summary")[0]
+    newest = works_cited.CHANGES[0][1]
+    assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in newest
+    assert "model estimates, not measurements" in newest
     assert "safe" not in readme.split("## What a lower cloud would change")[1].split("## ")[0]
 
 

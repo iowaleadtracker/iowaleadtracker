@@ -757,6 +757,20 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds a test of how high the cloud rose. Both models "
+            "assume it topped out at about 820 feet, which no one has checked against the "
+            "blast. Rerun with the top at 200 feet on the weather analyzed afterward, both put "
+            "the cloud&rsquo;s edge south of the nearest continuous lead monitor (AS01) as "
+            "well. For the 7% case the tracker then leaves essentially nothing there and "
+            "NOAA&rsquo;s HYSPLIT about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44. On "
+            "the forecast the monitor stays inside the cloud. The analysis says why the two "
+            "models differ; neither run says how high the cloud was. These are model "
+            "estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
         "Nov. 28",
         (
             "Construction Physics, a newsletter (Nov. 28), added to the mentions of the Iowa "

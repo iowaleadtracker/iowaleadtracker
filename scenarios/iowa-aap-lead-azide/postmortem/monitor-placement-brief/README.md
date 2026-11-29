@@ -5,11 +5,12 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
-*Updated Nov. 29, 2026, 2:50 p.m. CST: HYSPLIT has now been rerun with the cloud top at
+*Updated Nov. 29, 2026, 3:05 p.m. CST: HYSPLIT has now been rerun with the cloud top at
 200 feet, and a new section, "What a lower cloud would change," sets it beside the tracker
 (Table 4). In HYSPLIT, too, AS01 falls below the 0.18 line, to about 0.01 µg/m³, but not
-to nothing as in the tracker; the section says why the two models differ. The brief's code
-now recomputes these numbers from saved fields.*
+to nothing as in the tracker; the section says why the two models differ. The Abstract and
+the Summary now mention the test. The brief's code now recomputes these numbers from saved
+fields.*
 
 *Updated Nov. 29, 2026, 10:20 a.m. CST: "Limits" now says what a lower cloud than the
 one modeled would change. With the cloud top at 200 feet in place of about 820, the rerun
@@ -54,7 +55,8 @@ continuous lead monitors (Xact, AS01–AS04) were lined up along that path; mode
 after-the-fact weather analysis put it along about 215°. On that path three monitors were
 outside the modeled cloud and the nearest was on its edge, so their near-zero readings
 can't distinguish between little lead escaping and a cloud that passed just south of
-them.
+them. If the cloud rose less high than the models assume, both put its edge south of the
+nearest monitor too.
 
 ## Summary
 
@@ -74,6 +76,13 @@ to 217°, about 15° south of the forecast and about 20° south of the line of m
 that path three of the four monitors are outside the modeled cloud and the nearest is on
 its edge. The analysis is itself a model product, so this is
 the likely size and direction of the forecast error, not a measured one.
+
+How high the cloud rose matters at that edge. Both models assume it topped out at about
+820 feet, and no one has checked that against the blast. Rerun with the top at 200 feet,
+both put the cloud's edge south of the nearest monitor as well, and the path 1° to 4°
+farther south. For the 7% case the tracker then leaves essentially nothing at that monitor
+and HYSPLIT about 0.01 µg/m³, where they gave 1.3 and 0.44. The two models differ in how
+they carry a low cloud, and neither run says how high the cloud was.
 
 The monitors posted almost nothing. Of 263 readings from the detonation through 6:36 a.m.
 the next day, 246 were zero and the highest was 0.010 µg/m³, about the size of readings
