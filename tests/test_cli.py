@@ -193,9 +193,13 @@ def test_the_saved_epa_sites_load() -> None:
         url = s["readings"]["xact"]["url"]
         assert url.startswith("https://experience.arcgis.com/experience/00329268")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
-    for s in out["sites"]:  # every instrument has an entry; only the Xact monitors have results
+    for s in out["sites"]:  # every instrument has an entry; results only from Xact and water
         assert set(s["readings"]) == set(s["instruments"])
-        assert all((r is not None) == (i == "xact") for i, r in s["readings"].items())
+        assert all((r is not None) == (i in {"xact", "water"}) for i, r in s["readings"].items())
+    # EPA's water results, one per sample, each listed with its result as posted
+    water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
+    assert water
+    assert all(r["unit"] == "µg/L" and r["samples"] for r in water)
     assert "not model estimates" in out["note"]
     # filled only once results are posted, in EPA's colors: one per kind, two breaks for lead;
     # below 32 µg/m³ a neutral gray, not EPA's green, so the map doesn't read as "safe"
