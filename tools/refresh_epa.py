@@ -417,7 +417,7 @@ def water_sites(features: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if len(units) > 1:
         raise ValueError(f"the water layer mixes units: {sorted(units)}")
     unit = (units.pop() if units else "ug/L").replace("ug/", "µg/")
-    out = [
+    out: list[dict[str, Any]] = [
         {
             "lat": lat,
             "lon": lon,

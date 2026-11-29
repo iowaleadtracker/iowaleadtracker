@@ -1043,7 +1043,7 @@ function drawSites() {
     const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && S.z >= 10.5 ? s.id : "";
     // results in air (µg/m³) first, then other units (water, µg/L): values in different units
     // can't be ranked against each other
-    const air = v != null && /\/m³$/.test((r && r.unit) || "");
+    const air = v != null && ((r && r.unit) || "").endsWith("/m³");
     if (text) cands.push({ s, x, y, text, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : v != null ? (air ? 1e9 : 1e6) + v : 0 });
   }
   cands.sort((a, b) => b.rank - a.rank);
