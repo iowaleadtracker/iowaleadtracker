@@ -1221,6 +1221,12 @@ runs HYSPLIT for 8 hours (`blast-day/2026-11-25-9am-{zhang,emerson}.CONTROL` on 
 `data/station_vs_hrrr.json` and the figures. `scripts/tables.py` then rewrites Tables 1 and
 4–14 in this file from those data, so every number in them is in those files.
 
+It also reruns the lowest case with the cloud top at 61 m (200 ft) in place of 251 m: the
+tracker on the forecast and on analyzed weather, and HYSPLIT on the archive
+(`blast-day/2026-11-25-9am-zhang-top61.CONTROL`), with two two-hour HYSPLIT runs that record
+the lead by height. The results are in `data/low_top.json`. They are not in this paper's
+text or tables yet; the monitor-placement brief reports them under "Limits".
+
 | Script | Does |
 |---|---|
 | `lib.py` | readers for the tracker's maps and HYSPLIT's output; zones, centers, overlap |
@@ -1235,6 +1241,9 @@ runs HYSPLIT for 8 hours (`blast-day/2026-11-25-9am-{zhang,emerson}.CONTROL` on 
 | `monitor_coverage.py` | EPA sites in the modeled cloud, the direction sweep, the 1% case, the source-shift test and the higher-cloud run; Tables 9, 10 and 12–14 |
 | `coarse.py` | one particle size at a time in the tracker and HYSPLIT: air at AS01 and lead on the ground; Table 11 |
 | `place_sources.py` | rewrites a HYSPLIT input to release from the sources in `data/source.json` |
+| `low_top.py` | the lowest case with the cloud top at 61 m in place of 251 m, in the tracker and HYSPLIT, measured as the monitor-placement brief measures its fields; `data/low_top.json`, and the fields the brief reads |
+| `run_forecast_case.py` | reruns one of the site's 9 a.m. forecast maps with extra model options (here, the lower cloud top) |
+| `vertical_control.py` | writes the input of a two-hour HYSPLIT run that records the lead in 25 m layers every five minutes |
 | `figure.py` | Figures 1–6 |
 | `georeference.py` | places the Army's final maps by their county lines (needs the network for the county boundaries); output in `data/army_georef.json` |
 | `aerial_map.py` | Figure 7, over aerial imagery (needs the network for the imagery) |

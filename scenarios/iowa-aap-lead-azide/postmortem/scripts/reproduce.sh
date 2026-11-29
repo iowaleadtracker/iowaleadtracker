@@ -6,7 +6,8 @@
 # Run from the repository root. WORK is a scratch folder; steps whose outputs are already
 # there are skipped. Needs HYSPLIT 5.4.2 with ecCodes (for the weather conversion), and
 # the packages in requirements.txt plus matplotlib, scipy and Pillow. FETCH_EPA=1 downloads
-# EPA's layers again instead of using the copy in data/epa.
+# EPA's layers again instead of using the copy in data/epa. LOW_TOP_FIELDS=/path/file.npz
+# also saves the lower-cloud fields for the monitor-placement brief (see low_top.py).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -23,7 +24,10 @@ fi
 FC=$WORK/forecast/scenarios/iowa-aap-lead-azide/outputs/site/maps
 
 # 2. The tracker on analyzed weather, and the sensitivity runs (no network)
-[[ -f $WORK/maps/an_mid_low_cloud.html ]] || "$P/scripts/run_tracker.sh" "$WORK/maps"
+[[ -f $WORK/maps/an_low_top61.html ]] || "$P/scripts/run_tracker.sh" "$WORK/maps"
+# ... and the 9 a.m. forecast map for the lowest case with the cloud top at 61 m
+[[ -f $WORK/maps/fc_low_top61.html ]] || python3 "$P/scripts/run_forecast_case.py" \
+  "$WORK/forecast" low "$WORK/maps/fc_low_top61.html" --church-factor 0.12155
 
 # 3. HYSPLIT, 9 a.m. to 5 p.m. Reference runs: NOAA ARL's archived HRRR on native levels.
 #    Sensitivity run: the raw hourly analyses on pressure levels.
@@ -55,6 +59,20 @@ hysplit src_analyses_zhang 2026-11-25-9am-zhang-analyses "$ARL" &
 wait
 hysplit src_arl_coarse 2026-11-25-9am-coarse-early2h "${ARCHIVE[0]}" &  # coarse sizes, 2 hours
 hysplit src_arl_lofted 2026-11-25-9am-zhang-lofted "${ARCHIVE[@]}" &  # released at 251-502 m, 4 hours
+hysplit src_arl_top61 2026-11-25-9am-zhang-top61 "${ARCHIVE[@]}" &  # cloud top at 61 m, not 251 m
+wait
+vertical() {  # vertical RUN_NAME SOURCE_RUN: the same release for 2 hours, lead by height
+  local r=$WORK/$1
+  [[ -s $r/cvert ]] && return
+  mkdir -p "$r"
+  python3 "$P/scripts/vertical_control.py" "$WORK/$2/CONTROL" "$r/CONTROL"
+  cp "$BD/SETUP.CFG" "$r/"
+  for f in ASCDATA.CFG LANDUSE.ASC ROUGLEN.ASC; do ln -sf "$HYSPLIT_DIR/bdyfiles/$f" "$r/$f"; done
+  for f in "${ARCHIVE[@]}"; do ln -sf "$WORK/$f" "$r/$f"; done
+  (cd "$r" && "$HYSPLIT_DIR/exec/hycs_std" > hycs_std.log 2>&1)
+}
+vertical vert_arl_zhang src_arl_zhang &
+vertical vert_arl_top61 src_arl_top61 &
 wait
 
 # 4. EPA's public layers
@@ -69,6 +87,10 @@ cache=$WORK/forecast/scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json
 python3 "$P/scripts/forecast_vs_analysis.py" "$cache" "$WORK" "$ARL" > "$P/data/forecast_vs_analysis.json"
 python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/station_vs_hrrr.json"
 (cd "$P/scripts" && python3 monitor_coverage.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" ../data/epa "$WORK/src_arl_lofted") > "$P/data/monitor_coverage.json"
+# The same case with the cloud top at 61 m. A ninth argument, a file name, also saves the
+# fields the monitor-placement brief reads (its data/low_top_fields.npz).
+(cd "$P/scripts" && python3 low_top.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" "$WORK/src_arl_top61" \
+  ../data/epa "$WORK/vert_arl_zhang" "$WORK/vert_arl_top61" ${LOW_TOP_FIELDS:+"$LOW_TOP_FIELDS"}) > "$P/data/low_top.json"
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"

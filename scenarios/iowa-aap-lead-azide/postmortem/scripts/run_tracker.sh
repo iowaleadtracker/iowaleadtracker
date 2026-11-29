@@ -31,3 +31,6 @@ run an_mid_half --airborne-fraction 0.26 --respirable-fraction 0.5
 run an_mid_vd1 --release-case army-26 --vd-extra 0.01
 run an_mid_emerson --release-case army-26 --deposition emerson
 run an_mid_low_cloud --release-case army-26 --church-factor 0.3
+# The lowest case with the cloud top at 61.0 m (200 ft) in place of 250.9 m: the default
+# factor for an earth-covered charge is 0.5, and 0.5 x 61.0 / 250.9 = 0.12155 (low_top.py)
+run an_low_top61 --release-case ap42-floor --church-factor 0.12155
