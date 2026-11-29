@@ -91,11 +91,14 @@ MENTIONS = [
         "https://www.construction-physics.com/p/reading-list-11282026",
     ),
 ]
+#: A bulleted list, one mention per line, in the order of MENTIONS.
 MENTIONS_HTML = (
-    "; ".join(
-        f'<a href="{url}" rel="noopener">{outlet}</a>, {date}' for outlet, date, url in MENTIONS
+    '<ul class="mentions">'
+    + "".join(
+        f'<li><a href="{url}" rel="noopener">{outlet}</a>, {date}</li>'
+        for outlet, date, url in MENTIONS
     )
-    + "."
+    + "</ul>"
 )
 ACCESSED = "accessed 20 November 2026"
 
@@ -757,7 +760,7 @@ CHANGES = [
         "Nov. 28",
         (
             "Construction Physics, a newsletter (Nov. 28), added to the mentions of the Iowa "
-            "Lead Tracker. The maps did not change."
+            "Lead Tracker, which are now a bulleted list. The maps did not change."
         ),
     ),
     (
