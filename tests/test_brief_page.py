@@ -410,3 +410,22 @@ def test_the_brief_stands_on_files_in_this_repository() -> None:
         assert abs(w["mean"] - w["analysis"]) < abs(w["mean"] - w["forecast"])
         assert round(w["stations"]["BRL"]) == 50
     assert "Burlington, read 50° at both hours, nearer the forecast" in readme
+
+
+def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
+    """The date in the first line is EPA's readings'; later EPA counts are cited as EPA's."""
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    top = readme.split("## Abstract")[0]
+    assert "EPA's readings are as of Nov. 26, 2026, 6:40 a.m. CST" in top
+    assert "later gave the count as 1,632 (EPA 2026d)" in readme
+    assert "results for 64 water samples taken after the detonation" in readme
+    assert "no detections of lead associated with the detonation (EPA 2026e)" in readme
+    assert "- EPA, 2026e: New lab results:" in readme
+    assert works_cited_has("new-lab-results-epa-provides-public-update")
+    assert "HYSPLIT 5.4.2" in readme
+    assert "HYSPLIT 5.4," not in readme
+
+
+def works_cited_has(fragment: str) -> bool:
+    """Return whether the site's references list a source whose link holds ``fragment``."""
+    return any(isinstance(r, str) and fragment in r for r in works_cited.REFERENCES)

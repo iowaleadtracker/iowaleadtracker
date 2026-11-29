@@ -2,10 +2,11 @@
 
 **Iowa Lead Tracker (iowaleadtracker.com) · Preliminary analysis, pending peer review**
 
-A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
-after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
+A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 6:40 a.m.
+CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
+Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 5:29 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 5:38 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -116,9 +117,13 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   addition would be under 1 mg/kg. So a soil result that matches the baseline would not
   show that no lead came down. The models cover only fine dust carried downwind; they say
   nothing about coarser debris close to the magazines.
-- **There is a baseline.** EPA says it collected more than 1,200 air, land, and water
-  samples before the detonation (EPA 2026c). This brief has not worked out what water
-  samples could show.
+- **There is a baseline.** EPA said before the detonation that it had collected more than
+  1,200 air, land, and water samples (EPA 2026c), and later gave the count as 1,632
+  (EPA 2026d).
+- **Water results have been posted.** EPA says it has released results for 64 water
+  samples taken after the detonation, from drinking water sources and recreational
+  waters, with no detections of lead associated with the detonation (EPA 2026e). This
+  brief has not worked out what water samples could show about where a cloud went.
 
 **2. Results from the instruments already in the analyzed-weather path.** EPA's site list
 has 43 sites. Besides the nearest continuous lead monitor, eight of them are places where a
@@ -425,7 +430,7 @@ is NOAA's and is not included (last two rows below).
 | Where the Army's map sits | `place_army_map.py` | network for county boundaries; about a minute |
 | The fields of lead on the ground | `ground_fields.py MAP.html OVERLAY.npz` | the site's built archived-weather map for the Low case (`make_map_picker.py --build`, no network) and the saved HYSPLIT run |
 | The figures quoted from the wider analysis (`numbers.json`, `wider`) | `brief.py`, from the saved results in `../data` | Python |
-| The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4, NOAA ARL's HRRR archive files, about an hour |
+| The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4.2, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 
 The code is five short files: `brief.py` (the numbers and tables), `brief_map.py` (the
@@ -573,6 +578,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   https://www.epa.gov/newsreleases/epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled.
   Source of the monitors' TSP inlets, averaging times, "zero detect or non-detect", and
   the switch-off at 3 p.m. CT Nov. 26, and of the first lab results.
+- EPA, 2026e: New lab results: EPA provides public update on latest sample results
+  regarding Army's controlled detonation in Iowa. News release, Nov. 28, 2026,
+  https://www.epa.gov/newsreleases/new-lab-results-epa-provides-public-update-latest-sample-results-regarding-armys.
+  Source of the 64 post-detonation water results.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
@@ -608,6 +617,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 5:38 p.m. CST: four statements brought up to date. The first line now
+says its date is that of EPA's readings, not of the brief. EPA's count of samples taken
+before the detonation is given as it later stated it, 1,632 (EPA 2026d). "What is needed
+now" notes that EPA has posted 64 water results from after the detonation, with no
+detections of lead associated with it (EPA 2026e). The HYSPLIT version is given in full,
+5.4.2. No finding changed.*
 
 *Updated Nov. 29, 2026, 5:29 p.m. CST: the revision notes moved from the top of the brief to
 this section. The answer to "How much does the location matter?" now gives the count
