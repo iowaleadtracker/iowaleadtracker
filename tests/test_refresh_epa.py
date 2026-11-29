@@ -237,3 +237,48 @@ def test_new_epa_layers_are_reported() -> None:
         for name in [*sorted(epa.READ), *sorted(epa.SKIPPED), "IAAAP_Dust_Results"]
     ] + [{"type": "Web Map", "url": None}]
     assert epa.unread_layers(items) == ["IAAAP_Dust_Results"]
+
+
+def test_an_empty_layer_stops_the_refresh_instead_of_emptying_the_map() -> None:
+    """A renamed or removed layer reads as no records: that must not save an empty map."""
+    epa.require_records({"water results": WATER, "soil sampling": SOIL})
+    with pytest.raises(SystemExit, match="water results layer came back empty"):
+        epa.require_records({"water results": [], "soil sampling": SOIL})
+
+
+def test_the_layer_check_only_warns(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A failure to list EPA's layers is a warning; the refresh itself goes on."""
+
+    def offline(*_a: object, **_k: object) -> None:
+        raise OSError("offline")
+
+    monkeypatch.setattr(epa.urllib.request, "urlopen", offline)
+    epa.check_layers_safely(object())  # no exception
+    assert "warning: couldn't check EPA's list of layers" in capsys.readouterr().err
+
+
+def test_water_results_that_arent_numbers_or_known_words_stop_the_refresh() -> None:
+    for text in ("nan", "inf", "-inf", "see lab"):
+        with pytest.raises(ValueError, match="unknown water result"):
+            epa.water_result(text)
+    assert epa.water_result("0.5") == ("value", 0.5)
+    assert epa.water_result(" non detect ") == ("nd", None)
+    assert epa.water_result(None) == ("pending", None)
+
+
+def test_the_water_description_and_note_follow_the_data() -> None:
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER)
+    text = out["instruments"]["water"]["text"]
+    assert "micrograms per liter (µg/L)" in text
+    assert "NON DETECT" in text
+    assert "a number" in text  # SW-71 posted numbers
+    assert "a sample still to come" in text
+    only_nd = [w for w in WATER if w["attributes"]["Results_Text"] == "NON DETECT"]
+    text = epa.summarize(SITES, READINGS, [], NOW, only_nd)["instruments"]["water"]["text"]
+    assert "a number" not in text
+    # with nothing posted anywhere, the note says so plainly
+    assert epa.posted_text([], []) == "None of the sites on EPA's map have posted results."
+    note = epa.summarize(SITES, [], [], NOW)["note"]
+    assert "None of the sites on EPA's map have posted results." in note

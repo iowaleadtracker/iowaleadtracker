@@ -140,9 +140,9 @@ INSTRUMENTS: dict[str, dict[str, Any]] = {
         "name": "Water sample",
         "shape": "circle",
         # EPA's water results layer (IAAAP_Water_Sampling_Locations, read Nov. 28, 2026):
-        # fields External_Sample_Number, Date_Collected, Results_Text, Result_Units only
-        "text": "Water collected for a lab to test. EPA posts each sample's result as text, "
-        "in micrograms per liter (so far \u201cNON DETECT\u201d or a sample still to come); "
+        # fields External_Sample_Number, Date_Collected, Results_Text, Result_Units only.
+        # summarize() adds what its results are, from the data (water_text).
+        "text": "Water collected for a lab to test. EPA posts each sample's result as text; "
         "it doesn't say what was tested for or give a detection limit, so a non-detect "
         "doesn't show how little was there.",
     },
@@ -212,9 +212,9 @@ KINDS: dict[str, dict[str, Any]] = {
     },
 }
 NOTE = (
-    "EPA's preliminary data as posted, saved {when}. Of the sites on EPA's map, only {which} "
-    "have posted results. A reading near zero doesn't show whether a cloud missed the monitor "
-    "or little lead got out. Measurements, not model estimates."
+    "EPA's preliminary data as posted, saved {when}. {which} A reading near zero doesn't "
+    "show whether a cloud missed the monitor or little lead got out. Measurements, not model "
+    "estimates."
 )
 
 
@@ -330,11 +330,14 @@ def water_result(text: str | None) -> tuple[str, float | None]:
         return "nd", None
     if not t or t.lower().startswith("pending"):
         return "pending", None
+    msg = f"unknown water result {t!r}: decide how the map shows it in water_result()"
     try:
-        return "value", float(t)
+        v = float(t)
     except ValueError:
-        msg = f"unknown water result {t!r}: decide how the map shows it in water_result()"
         raise ValueError(msg) from None
+    if not math.isfinite(v):  # "nan", "inf": not a measurement
+        raise ValueError(msg)
+    return "value", v
 
 
 def water_sample(a: dict[str, Any]) -> dict[str, Any]:
@@ -399,14 +402,18 @@ def water_sites(features: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """
     spots: dict[tuple[float, float], list[dict[str, Any]]] = {}
     units = set()
+    nowhere = []
     for ft in features:
         a = ft["attributes"]
         if a.get("Latitude") is None or a.get("Longitude") is None:
+            nowhere.append(a.get("External_Sample_Number") or "?")
             continue
         sample = water_sample(a)
         if sample["status"] != "pending":
             units.add((a.get("Result_Units") or "").strip())
         spots.setdefault((round(a["Latitude"], 5), round(a["Longitude"], 5)), []).append(sample)
+    if nowhere:
+        warn(f"left out {len(nowhere)} water samples without a location: {', '.join(nowhere)}")
     if len(units) > 1:
         raise ValueError(f"the water layer mixes units: {sorted(units)}")
     unit = (units.pop() if units else "ug/L").replace("ug/", "µg/")
@@ -444,7 +451,29 @@ def posted_text(air: list[dict[str, Any]], water: list[dict[str, Any]]) -> str:
     done = [s for s in water if s["readings"]["water"]["posted"] + s["readings"]["water"]["before"]]
     if done:
         which.append(f"{len(done)} water sampling spot{'s' * (len(done) != 1)}")
-    return " and ".join(which) or "none"
+    if not which:
+        return "None of the sites on EPA's map have posted results."
+    return f"Of the sites on EPA's map, only {' and '.join(which)} have posted results."
+
+
+def water_text(water: list[dict[str, Any]]) -> str:
+    """Return what EPA's water results are so far, in words, from the saved spots."""
+    rs = [s["readings"]["water"] for s in water]
+    seen = {x["status"] for r in rs for x in r["samples"]}
+    if not seen:
+        return ""
+    unit = next(r["unit"] for r in rs)
+    kinds = [
+        w
+        for st, w in (
+            ("nd", "\u201cNON DETECT\u201d"),
+            ("value", "a number"),
+            ("pending", "a sample still to come"),
+        )
+        if st in seen
+    ]
+    named = {"µg/L": "micrograms per liter (µg/L)"}.get(unit, unit)
+    return f" Results are in {named}; so far each is {' or '.join(kinds)}."
 
 
 def summarize(
@@ -498,6 +527,7 @@ def summarize(
     soil_out = sample_spots(soil, "soil")
     water_out = water_sites(water or [])
     kinds, instruments = copy.deepcopy(KINDS), copy.deepcopy(INSTRUMENTS)
+    instruments["water"]["text"] += water_text(water_out)
     # Every soil sample in EPA's layer so far was started before the blast; its post-blast
     # samples aren't in it. Say so while that holds; a refresh that finds a later start drops
     # it. (Water results carry their own collection times.)
@@ -579,6 +609,28 @@ def check_layers(epa_fetch: Any) -> None:  # noqa: ANN401 - the brief's module
         n = len(epa_fetch.query(f"{base}/{layer}/query", returnGeometry="false"))
         if n > 1:
             warn(f"EPA's {what} placeholder layer now has {n} records: read it")
+        elif n == 0:
+            warn(f"EPA's {what} placeholder layer is empty or gone: look for its replacement")
+
+
+def check_layers_safely(epa_fetch: Any) -> None:  # noqa: ANN401 - the brief's module
+    """Run check_layers; any failure in it is only a warning, and the refresh goes on."""
+    try:
+        check_layers(epa_fetch)
+    except Exception as e:  # noqa: BLE001 - advisory: the lead readings must still refresh
+        warn(f"couldn't check EPA's list of layers: {e!r}")
+
+
+def require_records(layers: dict[str, list[Any]]) -> None:
+    """Stop if a layer came back with no records.
+
+    A layer EPA renamed or removed answers with an error, which reads as no records; saving
+    that would take its sites off the map as if EPA had withdrawn them.
+    """
+    empty = [name for name, got in layers.items() if not got]
+    if empty:
+        msg = f"EPA's {', '.join(empty)} layer came back empty: check it still exists (READ)"
+        raise SystemExit(msg)
 
 
 def download() -> dict[str, Any]:
@@ -587,7 +639,7 @@ def download() -> dict[str, Any]:
     import epa_fetch  # noqa: PLC0415 - the brief's module, found through the path above
 
     check_viewer()
-    check_layers(epa_fetch)
+    check_layers_safely(epa_fetch)
     now = dt.datetime.now(UTC)
     sites = epa_fetch.query(epa_fetch.SITES, orderByFields="Station_ID")
     recs = [
@@ -618,6 +670,14 @@ def download() -> dict[str, Any]:
         sys.stdout.write(
             f"left out {len(far)} sample records more than {MAX_MILES:.0f} miles away\n"
         )
+    require_records(
+        {
+            "air sampling sites": sites,
+            "Xact readings": recs,
+            "soil sampling": soil,
+            "water results": water,
+        }
+    )
     return summarize(sites, recs, soil, now, water)
 
 
