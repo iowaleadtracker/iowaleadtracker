@@ -18,7 +18,8 @@
   quotes HYSPLIT's reach from the map's own cells, so it can differ from this file's by
   a fraction of a mile.
 - `low_top_fields.npz`: the same three fields as `model_fields.npz` with the cloud top at
-  61.0 m (200 ft) in place of 250.9 m and nothing else changed: arrays `forecast_*`,
+  61.0 m (200 ft) in place of 250.9 m. Nothing else changed in HYSPLIT; in the tracker the
+  cloud's starting width and layer depth are set from the top and shrink with it: arrays `forecast_*`,
   `analysis_*` and `hysplit_*`, each with `lon`, `lat` and `air`. Also `hysplit_dep` with
   `hysplit_dep_lon` and `hysplit_dep_lat`: that HYSPLIT run's lead on the ground eight
   hours after the blast (kg/m²), averaged to a 0.006° grid and cut as the `hysplit` field

@@ -5,10 +5,17 @@
 A short, reproducible brief on one map. As of Nov. 26, 2026, 6:40 a.m. CST, about 22 hours
 after the Army detonated its lead azide stockpile at the Iowa Army Ammunition Plant.
 
+*Updated Nov. 29, 2026, 3:08 p.m. CST: after a review, the text on the cloud-height test
+says more plainly how little it rests on. It is one run at one height; HYSPLIT's edge then
+sits within about one model cell of AS01; and the tracker's cloud also starts narrower
+when its top is lower. Table 4 now lists all four continuous lead monitors. No number
+changed.*
+
 *Updated Nov. 29, 2026, 3:05 p.m. CST: HYSPLIT has now been rerun with the cloud top at
 200 feet, and a new section, "What a lower cloud would change," sets it beside the tracker
 (Table 4). In HYSPLIT, too, AS01 falls below the 0.18 line, to about 0.01 µg/m³, but not
-to nothing as in the tracker; the section says why the two models differ. The Abstract and
+to nothing as in the tracker, and by a margin of about one model cell; the section says
+why the two models differ. It is one test at one height. The Abstract and
 the Summary now mention the test. The brief's code now recomputes these numbers from saved
 fields.*
 
@@ -55,8 +62,8 @@ continuous lead monitors (Xact, AS01–AS04) were lined up along that path; mode
 after-the-fact weather analysis put it along about 215°. On that path three monitors were
 outside the modeled cloud and the nearest was on its edge, so their near-zero readings
 can't distinguish between little lead escaping and a cloud that passed just south of
-them. If the cloud rose less high than the models assume, both put its edge south of the
-nearest monitor too.
+them. In one test with the cloud top at 200 feet in place of about 820, both put its edge
+south of the nearest monitor too, in one of them by about a single model cell.
 
 ## Summary
 
@@ -78,11 +85,14 @@ its edge. The analysis is itself a model product, so this is
 the likely size and direction of the forecast error, not a measured one.
 
 How high the cloud rose matters at that edge. Both models assume it topped out at about
-820 feet, and no one has checked that against the blast. Rerun with the top at 200 feet,
-both put the cloud's edge south of the nearest monitor as well, and the path 1° to 4°
-farther south. For the 7% case the tracker then leaves essentially nothing at that monitor
-and HYSPLIT about 0.01 µg/m³, where they gave 1.3 and 0.44. The two models differ in how
-they carry a low cloud, and neither run says how high the cloud was.
+820 feet, and no one has checked that against the blast. Rerun once with the top at 200 feet,
+the one lower height tested, both put the cloud's edge south of the nearest monitor as
+well, and the path 1° to 4° farther south. For the 7% case the tracker then leaves
+essentially nothing at that monitor and HYSPLIT about 0.01 µg/m³, where they gave 1.3 and
+0.44. HYSPLIT's edge is then within about one model cell of the monitor, and its value
+there is still above the maker's limit for the instrument. The two models differ in how
+they carry a low cloud, the tracker's cloud also starts narrower when its top is lower,
+and neither run says how high the cloud was.
 
 The monitors posted almost nothing. Of 263 readings from the detonation through 6:36 a.m.
 the next day, 246 were zero and the highest was 0.010 µg/m³, about the size of readings
@@ -292,9 +302,9 @@ the 7% case (Table 2), about 200 and 70 times the maker's 5-minute limit, and AS
 highest posted reading was 0.002 µg/m³. If the monitor performed as its datasheet says,
 lead in those amounts did not pass AS01. Either the cloud's edge was south of where the
 reruns put it, by the small margin point 2 describes, or much less lead was in the air
-than the 7% case assumes. The readings can't tell these two apart. A cloud lower than the
-one modeled would also put its edge south of AS01, in both models (see "What a lower cloud
-would change").
+than the 7% case assumes. The readings can't tell these two apart. In one test with the
+cloud top at 200 feet, both models also put the edge south of AS01, HYSPLIT by about one
+model cell (see "What a lower cloud would change").
 
 ## How it was made
 
@@ -352,8 +362,10 @@ and are not recomputed by the brief's code.
 Both models spread the release up a vertical line to about 820 feet (251 m) above the
 ground. That top comes from a formula for blasts in the open air, halved as a rough
 allowance for a charge inside an earth-covered magazine. No one has checked it against
-this blast. The runs here repeat the 7% case with the top at 200 feet (61 m) and nothing
-else changed.
+this blast. The runs here repeat the 7% case once, with the top at 200 feet (61 m), the
+only lower height tested. In HYSPLIT nothing else changed. In the tracker the cloud's
+starting width and the depth of its layers are set from the top, so they shrink with it:
+the starting width from about 63 m to 15 m.
 
 *Table 4. The three runs for the 7% case with the cloud top at 251 m, as in Tables 1 and
 2, and at 61 m: the direction from the modeled source at which the modeled air is highest,
@@ -367,6 +379,9 @@ as 0. Model estimates, not measurements.*
 | Path at 10 miles | 229° | 226° | 214° | 212° | 216° | 213° |
 | Path at 20 miles | 231° | 229° | 216° | 214° | 217° | 215° |
 | AS01, µg/m³ | 15 | 12 | 1.3 | 0 | 0.44 | 0.011 |
+| AS02, µg/m³ | 2.5 | 1.0 | 0 | 0 | 0.015 | 0.034 |
+| AS03, µg/m³ | 1.5 | 1.2 | 0 | 0 | 0 | 0 |
+| AS04, µg/m³ | 0.76 | 0.5 | 0 | 0 | 0 | 0 |
 | AS06, µg/m³ | 0.011 | 0.79 | 5.9 | 1.9 | 6.4 | 5.7 |
 | AS12, µg/m³ | 0 | 0 | 6.8 | 9.3 | 4.0 | 3.9 |
 | AS13, µg/m³ | 1.1 | 1.8 | 0.58 | 0.0071 | 1.0 | 0.89 |
@@ -383,6 +398,12 @@ as 0. Model estimates, not measurements.*
   its distance, the edge of the 0.18 line moves from 234° to 229° in HYSPLIT and
   from 236° to 225° in the tracker.
 - **On the forecast, AS01 stays inside the cloud,** at 12 µg/m³ against 15.
+- **The other three monitors hardly change on analyzed weather.** AS03 and AS04 stay at
+  essentially nothing in both models. At AS02, HYSPLIT's value goes from 0.015 to
+  0.034 µg/m³: it rises, where AS01's falls. Values this small in HYSPLIT come from a
+  few of its particles and vary from cell to cell, as AS01's 0.011 does, so neither
+  should be read as exact. On the forecast, the tracker's values at the three fall by a
+  fifth to three fifths.
 - **The paths move 1° to 4° south** in all three runs.
 - **Farther out, HYSPLIT hardly changes and the tracker changes a lot.** HYSPLIT's values
   at AS06, AS12, and AS13 fall by 2% to 15%. The tracker's, on analyzed weather, fall
@@ -518,9 +539,12 @@ particles too coarse to pass the monitors' inlet. EPA has since said the inlets 
 particles of all sizes (EPA 2026d), so that one no longer stands.
 
 **What if the cloud was lower than the models assume?**
-Then its edge passes south of AS01 in both models, and near-zero readings there are close
-to what the 7% case gives. HYSPLIT changes little beyond the first few miles; the tracker's
-cloud narrows more, partly because of how that model carries a low cloud. See "What a
+One lower height was tested, 200 feet. With it the cloud's edge passes south of AS01 in
+both models on the analyzed weather, in HYSPLIT by about one model cell. The tracker then
+puts essentially nothing at AS01 for the 7% case. HYSPLIT puts about 0.01 µg/m³, about
+five times AS01's highest posted reading. HYSPLIT changes little beyond the first few
+miles; the tracker's cloud narrows more, partly because of how that model carries a low
+cloud. On the forecast, AS01 stays inside the cloud. See "What a
 lower cloud would change."
 
 **What would settle it?**

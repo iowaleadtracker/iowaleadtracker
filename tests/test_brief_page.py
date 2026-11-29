@@ -263,10 +263,12 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     assert "Neither run says how high the cloud was." in readme  # no verdict
     # the Abstract, the Summary and the map page's change log say the same
     summary = readme.split("## Summary")[1].split("## What is needed now")[0]
-    assert "Rerun with the top at 200 feet" in summary
+    assert "Rerun once with the top at 200 feet, the one lower height tested" in summary
     assert "about 0.01 µg/m³, where they gave 1.3 and 0.44" in summary
     assert round(hysplit["61"]["air_ugm3"]["AS01"], 2) == 0.01
-    assert "both put its edge south of the nearest monitor too" in readme.split("## Summary")[0]
+    abstract = readme.split("## Summary")[0]
+    assert "In one test with the cloud top at 200 feet" in abstract
+    assert "both put its edge south of the nearest monitor too" in abstract
     newest = works_cited.CHANGES[0][1]
     assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in newest
     assert "model estimates, not measurements" in newest
@@ -298,3 +300,56 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
         when.append(dt.datetime(int(year), month, int(day), hour24, int(minute), tzinfo=site.TZ))
     assert when == sorted(when, reverse=True)  # the latest revision is read first
     assert len(set(when)) == len(when)  # no two notes share a time
+
+
+def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
+    """One height, one run each: the text says so, and Table 4 lists every lead monitor."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    table = text[text.index("<!-- table:low_top -->") : text.index("<!-- /table:low_top -->")]
+    for name in ("AS01", "AS02", "AS03", "AS04", "AS06", "AS12", "AS13"):
+        assert f"| {name}, µg/m³ |" in table
+    # not "a lower cloud" in general: one height was run
+    assert "If the cloud rose less high than the models assume" not in readme
+    assert "the one lower height tested" in readme
+    assert "the only lower height tested" in readme
+    assert "by about a single model cell" in readme  # the Abstract, on HYSPLIT's margin
+    # the tracker's low cloud also starts narrower, and the text says by how much
+    assert "nothing else changed" not in readme.replace("In HYSPLIT nothing else changed", "")
+    start = low["start"]["tracker"]
+    widths = (start["251"]["sigma_y_m"], start["61"]["sigma_y_m"])
+    assert "from about {:.0f} m to {:.0f} m".format(*widths) in readme
+    # AS02 in HYSPLIT rises where AS01 falls, and the text gives both values
+    hysplit = low["runs"]["hysplit"]
+    as02 = [hysplit[top]["air_ugm3"]["AS02"] for top in ("251", "61")]
+    assert as02[1] > as02[0]
+    assert "HYSPLIT's value goes from {:.2g} to {:.2g} µg/m³".format(*as02) in readme
+    fall = [
+        1
+        - low["runs"]["forecast"]["61"]["air_ugm3"][k]
+        / low["runs"]["forecast"]["251"]["air_ugm3"][k]
+        for k in ("AS02", "AS03", "AS04")
+    ]
+    assert 0.2 <= min(fall) < max(fall) <= 0.6  # "fall by a fifth to three fifths"
+    assert "fall by a fifth to three fifths" in readme
+
+
+def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
+    """numbers.json is what brief.py gets from the saved fields (needs the brief's packages)."""
+    for package in ("scipy", "matplotlib", "PIL"):
+        pytest.importorskip(package)
+    import sys  # noqa: PLC0415 - only where those packages are installed
+
+    folder = brief_page.README.parent
+    sys.path.insert(0, str(folder))
+    try:
+        import brief  # noqa: PLC0415
+        import brief_lib  # noqa: PLC0415
+
+        fresh = brief.numbers(brief_lib.load_fields())["low_top"]
+    finally:
+        sys.path.remove(str(folder))
+    saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    assert json.loads(json.dumps(fresh)) == saved

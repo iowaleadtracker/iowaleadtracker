@@ -61,7 +61,8 @@ LOW_CASE = 0.07  # share of the lead airborne in the case the fields are for
 XACT_LIMIT = {5: 6.4e-3, 15: 1.0e-3, 30: 0.36e-3, 60: 0.13e-3}
 # The cloud-top test: the published runs' top and the lower one, m above the ground.
 TOPS_M = {"251": 250.9, "61": 61.0}
-LOW_TOP_SITES = ("AS01", "AS06", "AS12", "AS13")  # the sites Table 4 lists
+# The sites Table 4 lists: the four continuous lead monitors, then the filter sites of Table 2.
+LOW_TOP_SITES = (*XACT, *FILTER)
 
 
 def nearest(grid: lib.Grid, lat: float, lon: float) -> float:
@@ -219,6 +220,9 @@ def cells_around(grid: lib.Grid, lat: float, lon: float) -> list[float]:
     glon, glat, air = grid
     j = round((lat - glat[0]) / (glat[1] - glat[0]))
     i = round((lon - glon[0]) / (glon[1] - glon[0]))
+    if not (1 <= j < air.shape[0] - 1 and 1 <= i < air.shape[1] - 1):
+        msg = "the point is at the edge of the saved field: no 3 x 3 cells around it"
+        raise ValueError(msg)
     near = air[j - 1 : j + 2, i - 1 : i + 2] * UG
     return [float(np.min(near)), float(np.max(near))]
 
