@@ -63,6 +63,21 @@ def load_fields() -> dict[str, Grid]:
     return {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in RUNS}
 
 
+def load_low_top() -> dict[str, Grid]:
+    """Read the same three fields with the cloud top at 61 m, and HYSPLIT's ground field.
+
+    The ground field is under ``hysplit_dep`` (lon, lat, kg/m²); see data/README.md.
+    """
+    z = np.load(DATA / "low_top_fields.npz")
+    out = {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in RUNS}
+    out["hysplit_dep"] = (
+        z["hysplit_dep_lon"],
+        z["hysplit_dep_lat"],
+        z["hysplit_dep"].astype(float),
+    )
+    return out
+
+
 def _nearest_piece(mask: np.ndarray) -> np.ndarray:
     """Return the connected piece of a mask that starts nearest the plume tip.
 

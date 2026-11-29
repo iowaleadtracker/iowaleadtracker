@@ -17,6 +17,20 @@
   (`overlay_0900.npz` in the scenario's `hysplit-archived/` folder). The site's summary
   quotes HYSPLIT's reach from the map's own cells, so it can differ from this file's by
   a fraction of a mile.
+- `low_top_fields.npz`: the same three fields as `model_fields.npz` with the cloud top at
+  61.0 m (200 ft) in place of 250.9 m. Nothing else changed in HYSPLIT; in the tracker the
+  cloud's starting width and layer depth are set from the top and shrink with it: arrays `forecast_*`,
+  `analysis_*` and `hysplit_*`, each with `lon`, `lat` and `air`. Also `hysplit_dep` with
+  `hysplit_dep_lon` and `hysplit_dep_lat`: that HYSPLIT run's lead on the ground eight
+  hours after the blast (kg/m²), averaged to a 0.006° grid and cut as the `hysplit` field
+  of `ground_fields.npz` is. All for the 7% case. Written by the full analysis's
+  `../../scripts/low_top.py` (`reproduce.sh` with `LOW_TOP_FIELDS` set).
+- `low_top.json`: what that script measured in all six runs (both tops, three runs), and
+  two things that can't be worked out from fields at the ground: how the tracker starts
+  its cloud (`start`), and the share of HYSPLIT's lead below 100 m and above 150 m at
+  times after the blast (`hysplit_by_height`), from two two-hour HYSPLIT runs that record
+  the lead in 25 m layers every five minutes. `brief.py` recomputes the measures from the
+  fields and reads only those two from this file; a test checks the two sets agree.
 - `source.json`: where the release is modeled from: the two magazines, as latitude and
   longitude and as offsets from the point the site used for the whole plant.
 - `epa/epa_air_stations.csv`, `epa/epa_xact_public_viewer.csv`: EPA's public site list and
@@ -28,3 +42,17 @@
   ground map, issued Nov. 25, 2026, stamped a/o 250700NOV26.
 - `army_georef.json`: where that picture sits on the ground, written by
   `../place_army_map.py`.
+
+## Results read from the wider analysis
+
+`brief.py` also reads three files from the folder beside the brief's, `../../data`, which
+the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures the brief
+quotes from them (`numbers.json`, under `wider`):
+
+- `monitor_coverage.json` (`monitor_coverage.py`): each run's cloud turned about the source
+  in 1° steps and moved half a kilometer in 24 directions, sampled at the four continuous
+  lead monitors; and a HYSPLIT run released above the modeled top.
+- `station_vs_hrrr.json` (`station_vs_hrrr.py`): the wind at surface stations at 9 and
+  10 a.m. beside NOAA's analysis at the same places.
+- `forecast_vs_analysis.json` (`forecast_vs_analysis.py`): the forecast and analyzed wind
+  at the plant, by height.
