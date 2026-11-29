@@ -276,7 +276,7 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
 
 
 def test_revision_notes_are_timestamped_newest_first() -> None:
-    """Each revision note at the top gives its date and time, newest first.
+    """Each revision note gives its date and time, newest first, in a section at the end.
 
     A date alone can't tell two revisions on the same day apart, so every note starts with
     "Corrected" or "Updated", then the month, day, year and the time in Central time, like
@@ -284,11 +284,16 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
     """
     readme = brief_page.README.read_text(encoding="utf-8")
     top = readme.split("\n## ")[0]
+    # the top carries one line with the latest time and a link down to the history
+    assert not re.search(r"^\*(Corrected|Updated|Revised)\b", top, flags=re.MULTILINE)
+    assert "[revision history](#revision-history)" in top
+    assert readme.rstrip().split("\n## ")[-1].startswith("Revision history\n")  # the last section
+    history = readme.split("\n## Revision history\n")[1]
     stamp = re.compile(
         r"\*(?:Corrected|Updated) (Nov|Dec)\. (\d{1,2}), (\d{4}), "
         r"(\d{1,2}):(\d\d) ([ap])\.m\. CST: "
     )
-    notes = [p for p in top.split("\n\n") if re.match(r"\*(Corrected|Updated|Revised)\b", p)]
+    notes = [p for p in history.split("\n\n") if re.match(r"\*(Corrected|Updated|Revised)\b", p)]
     assert len(notes) >= 4
     when = []
     for note in notes:
@@ -300,6 +305,9 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
         when.append(dt.datetime(int(year), month, int(day), hour24, int(minute), tzinfo=site.TZ))
     assert when == sorted(when, reverse=True)  # the latest revision is read first
     assert len(set(when)) == len(when)  # no two notes share a time
+    newest = stamp.match(notes[0])
+    assert newest  # the line at the top gives the newest note's time
+    assert f"*Last updated {newest.group(0)[len('*Updated ') : -2]}." in top
 
 
 def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
@@ -362,7 +370,8 @@ def test_the_brief_stands_on_files_in_this_repository() -> None:
     wider = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["wider"]
     # no claim rests on "the full analysis" any more, and the files it names are here
     assert "the full analysis" not in readme.lower()
-    assert "The brief does not depend on it." in readme
+    assert "fervent-turing" not in readme  # no pointer to a working branch
+    assert "working branch" not in readme
     for name in ("monitor_coverage.json", "station_vs_hrrr.json", "forecast_vs_analysis.json"):
         assert f"`../data/{name}`" in readme
         assert (folder.parent / "data" / name).is_file()
