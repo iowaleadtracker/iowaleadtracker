@@ -484,7 +484,7 @@ CBS2_RESUME_URL = (
 )
 CBS2_RESUME_CITE = "CBS2 Iowa, Nov. 25"
 # EPA's news release of Nov. 28, 2026, "EPA Releases Initial Water Source Lab Results ...",
-# read in full Nov. 28 (EPA Press Office 2026 in works_cited.py): no lead found in the 38
+# read in full Nov. 28 (EPA Press Office 2026a in works_cited.py): no lead found in the 38
 # water samples taken after the detonation at public water supplies (finished treated
 # drinking water and untreated water at the intake); results for tap water, soil, dust and
 # air samples still to come at epa.gov/IowaData. It also says the Xact monitors used total

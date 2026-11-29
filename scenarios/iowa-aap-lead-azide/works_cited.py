@@ -165,12 +165,21 @@ REFERENCES = [
     "Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in "
     "radiative effect estimates. <i>Proc. Natl. Acad. Sci. USA</i>, <b>117</b>, "
     "26&thinsp;076&ndash;26&thinsp;082, " + doi("10.1073/pnas.2014761117") + ".",
-    "EPA Press Office, 2026: EPA releases initial water source lab results indicating "
+    "EPA Press Office, 2026a: EPA releases initial water source lab results indicating "
     "Wednesday&rsquo;s controlled detonation in Iowa did not result in an elevation of lead in "
     "water bodies that serve as sources of drinking water. News release, U.S. Environmental "
     "Protection Agency, 28 November 2026, accessed 28 November 2026, "
     + _a(
         "https://www.epa.gov/newsreleases/epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled"
+    )
+    + ".",
+    # read Nov. 29: "results for 64 post-detonation water samples, both drinking water
+    # sources and recreational sources, have been released", each on EPA's Iowa Data map
+    "EPA Press Office, 2026b: New lab results: EPA provides public update on latest sample "
+    "results regarding Army&rsquo;s controlled detonation in Iowa. News release, U.S. "
+    "Environmental Protection Agency, 28 November 2026, accessed 29 November 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-public-update-latest-sample-results-regarding-armys"
     )
     + ".",
     "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
@@ -772,6 +781,19 @@ CHANGES = [
         ),
     ),
     (
+        "Nov. 29",
+        (
+            "On the maps, every water sampling site in the &ldquo;EPA sampling sites&rdquo; box "
+            "now counts as sampled after the blast, with its collection times corrected. "
+            "EPA&rsquo;s map stores Iowa clock times as if they were UTC, so 35 of its 64 water "
+            "results had been read as taken before the 9 a.m. blast; EPA says all 64 are "
+            "post-detonation samples (EPA Press Office 2026b). Each read &ldquo;NON "
+            "DETECT.&rdquo; A water site&rsquo;s details now say EPA tests water for total lead "
+            "(EPA Press Office 2026a) and still give no detection limit. The lead monitors&rsquo; "
+            "times were already right. The maps&rsquo; numbers did not change."
+        ),
+    ),
+    (
         "Nov. 28",
         (
             "Construction Physics, a newsletter (Nov. 28), added to the mentions of the Iowa "
@@ -794,7 +816,7 @@ CHANGES = [
             "readings (over five minutes from 7 a.m. to 2 p.m. on the day of the blast, hourly "
             "otherwise). It no longer lists an inlet too small for coarse particles as a "
             "possible reason for the near-zero readings, since EPA says the monitors used total "
-            "suspended particulate inlets (EPA Press Office 2026). Each of its revision notes "
+            "suspended particulate inlets (EPA Press Office 2026a). Each of its revision notes "
             "now gives the time as well as the date. Its finding about where the monitors sat "
             "is unchanged. The maps did not change."
         ),
@@ -821,7 +843,7 @@ CHANGES = [
         (
             "The header, the About box, the summary and the questions add EPA&rsquo;s Nov. 28 "
             "news release: its first lab results found no lead in the 38 water samples it took "
-            "after the blast at public water supplies (EPA Press Office 2026). Results for tap "
+            "after the blast at public water supplies (EPA Press Office 2026a). Results for tap "
             "water, soil, dust and air samples are still to come. The preliminary analysis now "
             "gives the continuous lead monitors&rsquo; inlets from the same release (total "
             "suspended particulate) and notes that EPA says they were switched off at 3 p.m. "

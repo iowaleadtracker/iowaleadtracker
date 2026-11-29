@@ -192,7 +192,7 @@ def test_brief_reports_what_epa_said_about_the_monitors_inlets() -> None:
     assert "- EPA, 2026d:" in readme
     assert fs.EPA_WATER_URL in readme
     refs = [r for r in works_cited.REFERENCES if isinstance(r, str)]
-    assert any(r.startswith("EPA Press Office, 2026:") and fs.EPA_WATER_URL in r for r in refs)
+    assert any(r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r for r in refs)
 
 
 def test_brief_gives_the_monitors_published_detection_limit() -> None:
