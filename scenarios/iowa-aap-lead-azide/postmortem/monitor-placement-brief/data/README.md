@@ -24,7 +24,7 @@
   `hysplit_dep_lon` and `hysplit_dep_lat`: that HYSPLIT run's lead on the ground eight
   hours after the blast (kg/m²), averaged to a 0.006° grid and cut as the `hysplit` field
   of `ground_fields.npz` is. All for the 7% case. Written by the full analysis's
-  `scripts/low_top.py` (`reproduce.sh` with `LOW_TOP_FIELDS` set), on the working branch.
+  `../../scripts/low_top.py` (`reproduce.sh` with `LOW_TOP_FIELDS` set).
 - `low_top.json`: what that script measured in all six runs (both tops, three runs), and
   two things that can't be worked out from fields at the ground: how the tracker starts
   its cloud (`start`), and the share of HYSPLIT's lead below 100 m and above 150 m at

@@ -332,9 +332,11 @@ model cell (see "What a lower cloud would change").
    this brief reads.
 
 The full analysis behind this brief, with the weather checks and the sensitivity tests,
-is a longer paper that is still being revised. It is on the working branch
+is a longer paper that is still being revised. Its scripts and data are in this
+repository, in the `scripts` and `data` folders beside the brief's folder; they are what
+made the model fields the brief reads. Its text and figures are on the working branch
 [`claude/fervent-turing-led5z2`](https://github.com/iowaleadtracker/iowaleadtracker/tree/claude/fervent-turing-led5z2/scenarios/iowa-aap-lead-azide/postmortem)
-and is not part of the brief's folder. Statements here marked "the full analysis" come from it
+and are not part of the brief. Statements here marked "the full analysis" come from it
 and are not recomputed by the brief's code.
 
 ## Limits
@@ -455,7 +457,7 @@ skips the map. The run takes under a minute.
 | EPA's sites and readings | `epa_fetch.py OUT_DIR` | network; EPA's layer keeps changing, so a new pull will differ |
 | Where the Army's map sits | `place_army_map.py` | network for county boundaries; about a minute |
 | The fields of lead on the ground | `ground_fields.py MAP.html OVERLAY.npz` | the site's built archived-weather map for the Low case (`make_map_picker.py --build`, no network) and the saved HYSPLIT run |
-| The model fields themselves | the full analysis's `scripts/reproduce.sh`, on the working branch | HYSPLIT 5.4, NOAA ARL's HRRR archive files, about an hour |
+| The model fields themselves | the full analysis's `../scripts/reproduce.sh` | HYSPLIT 5.4, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 
 The code is five short files: `brief.py` (the numbers and tables), `brief_map.py` (the

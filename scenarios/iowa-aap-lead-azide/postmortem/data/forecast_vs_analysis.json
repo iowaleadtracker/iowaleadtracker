@@ -1,0 +1,1028 @@
+{
+ "15": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 3.7,
+    "from": 42
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 3.733630940518894,
+    "from": 24.046629694512376
+   },
+   "dir_error": 17.953370305487624,
+   "speed_error_ms": -0.033630940518893926
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 5.11,
+    "from": 44
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 41.0,
+    "ms": 4.9,
+    "from": 43
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 43.0,
+    "ms": 4.6141087980237305,
+    "from": 29.898901838614563
+   },
+   "dir_error": 13.101098161385437,
+   "speed_error_ms": 0.2858912019762698
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 240.0,
+    "ms": 7.77,
+    "from": 57
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 241.0,
+    "ms": 7.150524456289902,
+    "from": 47.83411101630651
+   },
+   "dir_error": 9.165888983693492,
+   "speed_error_ms": 0.6194755437100978
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 447.0,
+    "ms": 8.2,
+    "from": 60
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 448.0,
+    "ms": 8.266196223173026,
+    "from": 55.34868408799548
+   },
+   "dir_error": 4.65131591200452,
+   "speed_error_ms": -0.06619622317302643
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 658.0,
+    "ms": 9.43,
+    "from": 58
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 659.0,
+    "ms": 9.278469701410897,
+    "from": 59.56576424655657
+   },
+   "dir_error": -1.5657642465565687,
+   "speed_error_ms": 0.15153029858910294
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 873.0,
+    "ms": 10.07,
+    "from": 63
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 874.0,
+    "ms": 10.469479452198184,
+    "from": 65.14841414028785
+   },
+   "dir_error": -2.148414140287855,
+   "speed_error_ms": -0.39947945219818415
+  }
+ ],
+ "16": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 4.61,
+    "from": 44
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 4.965883607174054,
+    "from": 28.91244947220315
+   },
+   "dir_error": 15.08755052779685,
+   "speed_error_ms": -0.35588360717405365
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 5.74,
+    "from": 45
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 39.0,
+    "ms": 5.6,
+    "from": 45
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 42.0,
+    "ms": 6.020797289396148,
+    "from": 32.10625595511783
+   },
+   "dir_error": 12.893744044882169,
+   "speed_error_ms": -0.42079728939614824
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 239.0,
+    "ms": 7.18,
+    "from": 50
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 241.0,
+    "ms": 7.184705978674423,
+    "from": 34.7960262782683
+   },
+   "dir_error": 15.2039737217317,
+   "speed_error_ms": -0.004705978674423683
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 445.0,
+    "ms": 8.6,
+    "from": 57
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 447.0,
+    "ms": 8.7,
+    "from": 46.39718102729637
+   },
+   "dir_error": 10.60281897270363,
+   "speed_error_ms": -0.09999999999999964
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 656.0,
+    "ms": 10.32,
+    "from": 60
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 658.0,
+    "ms": 9.626006440887103,
+    "from": 55.15426658020027
+   },
+   "dir_error": 4.845733419799728,
+   "speed_error_ms": 0.6939935591128972
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 871.0,
+    "ms": 10.93,
+    "from": 65
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 873.0,
+    "ms": 10.295630140987,
+    "from": 60.94539590092285
+   },
+   "dir_error": 4.054604099077153,
+   "speed_error_ms": 0.6343698590129989
+  }
+ ],
+ "17": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.32,
+    "from": 53
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.464430436925701,
+    "from": 37.77030144862641
+   },
+   "dir_error": 15.229698551373588,
+   "speed_error_ms": -0.1444304369257008
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 6.66,
+    "from": 53
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 48.0,
+    "ms": 6.24,
+    "from": 53
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 40.0,
+    "ms": 6.594694837519019,
+    "from": 40.69553103949204
+   },
+   "dir_error": 12.304468960507961,
+   "speed_error_ms": -0.35469483751901887
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 249.0,
+    "ms": 7.14,
+    "from": 54
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 240.0,
+    "ms": 7.64198926981712,
+    "from": 42.87890360333853
+   },
+   "dir_error": 11.121096396661471,
+   "speed_error_ms": -0.5019892698171207
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 455.0,
+    "ms": 8.32,
+    "from": 54
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 446.0,
+    "ms": 8.207313811473275,
+    "from": 46.97493401088195
+   },
+   "dir_error": 7.025065989118048,
+   "speed_error_ms": 0.11268618852672496
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 666.0,
+    "ms": 8.95,
+    "from": 65
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 657.0,
+    "ms": 9.183681179135085,
+    "from": 54.75242494165377
+   },
+   "dir_error": 10.247575058346229,
+   "speed_error_ms": -0.23368117913508613
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 881.0,
+    "ms": 9.87,
+    "from": 72
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 872.0,
+    "ms": 10.242070103255493,
+    "from": 62.68439202655776
+   },
+   "dir_error": 9.31560797344224,
+   "speed_error_ms": -0.37207010325549383
+  }
+ ],
+ "18": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.83,
+    "from": 54
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 6.220128616033596,
+    "from": 40.17760568389497
+   },
+   "dir_error": 13.822394316105033,
+   "speed_error_ms": -0.3901286160335955
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 7.25,
+    "from": 54
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 44.0,
+    "ms": 6.95,
+    "from": 54
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 33.0,
+    "ms": 7.247068372797375,
+    "from": 39.400660663479414
+   },
+   "dir_error": 14.599339336520586,
+   "speed_error_ms": -0.29706837279737464
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 245.0,
+    "ms": 7.88,
+    "from": 55
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 234.0,
+    "ms": 8.213403679352428,
+    "from": 42.03906386583628
+   },
+   "dir_error": 12.960936134163717,
+   "speed_error_ms": -0.3334036793524282
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 452.0,
+    "ms": 8.92,
+    "from": 53
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 441.0,
+    "ms": 8.556284240252891,
+    "from": 44.52649194126508
+   },
+   "dir_error": 8.473508058734922,
+   "speed_error_ms": 0.3637157597471088
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 663.0,
+    "ms": 8.74,
+    "from": 61
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 651.0,
+    "ms": 8.823831367382311,
+    "from": 51.441600099335005
+   },
+   "dir_error": 9.558399900664995,
+   "speed_error_ms": -0.08383136738231123
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 878.0,
+    "ms": 9.42,
+    "from": 70
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 867.0,
+    "ms": 9.302150289046077,
+    "from": 63.15949046678679
+   },
+   "dir_error": 6.840509533213208,
+   "speed_error_ms": 0.11784971095392294
+  }
+ ],
+ "19": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 6.3,
+    "from": 52
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 6.296824596572465,
+    "from": 47.309026511268144
+   },
+   "dir_error": 4.690973488731856,
+   "speed_error_ms": 0.00317540342753464
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 8.01,
+    "from": 52
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 32.0,
+    "ms": 7.36,
+    "from": 51
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 25.0,
+    "ms": 7.286288492778748,
+    "from": 46.6683374482933
+   },
+   "dir_error": 4.3316625517067,
+   "speed_error_ms": 0.07371150722125197
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 234.0,
+    "ms": 8.66,
+    "from": 52
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 228.0,
+    "ms": 8.809086218218097,
+    "from": 50.52754015165618
+   },
+   "dir_error": 1.4724598483438172,
+   "speed_error_ms": -0.14908621821809653
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 441.0,
+    "ms": 9.43,
+    "from": 51
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 435.0,
+    "ms": 9.360021367496978,
+    "from": 53.25252904713608
+   },
+   "dir_error": -2.252529047136079,
+   "speed_error_ms": 0.06997863250302139
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 652.0,
+    "ms": 9.52,
+    "from": 58
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 646.0,
+    "ms": 9.569221493935649,
+    "from": 55.645663344960326
+   },
+   "dir_error": 2.354336655039674,
+   "speed_error_ms": -0.04922149393564901
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 868.0,
+    "ms": 10.61,
+    "from": 68
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 862.0,
+    "ms": 10.034440691936945,
+    "from": 60.113473059575995
+   },
+   "dir_error": 7.886526940424005,
+   "speed_error_ms": 0.5755593080630543
+  }
+ ],
+ "20": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.74,
+    "from": 45
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 6.020797289396147,
+    "from": 45.39038604364225
+   },
+   "dir_error": -0.39038604364225193,
+   "speed_error_ms": -0.2807972893961468
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 7.37,
+    "from": 46
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 35.0,
+    "ms": 6.74,
+    "from": 45
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 20.0,
+    "ms": 6.794115100585211,
+    "from": 47.38594403038883
+   },
+   "dir_error": -2.3859440303888277,
+   "speed_error_ms": -0.05411510058521074
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 238.0,
+    "ms": 8.14,
+    "from": 46
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 223.0,
+    "ms": 8.438601779915912,
+    "from": 49.325060434738475
+   },
+   "dir_error": -3.325060434738475,
+   "speed_error_ms": -0.2986017799159111
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 446.0,
+    "ms": 9.06,
+    "from": 52
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 431.0,
+    "ms": 8.886506625215558,
+    "from": 50.93741609948154
+   },
+   "dir_error": 1.0625839005184616,
+   "speed_error_ms": 0.17349337478444227
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 658.0,
+    "ms": 9.25,
+    "from": 51
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 643.0,
+    "ms": 9.280086206496145,
+    "from": 52.88313931672974
+   },
+   "dir_error": -1.8831393167297392,
+   "speed_error_ms": -0.03008620649614535
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 874.0,
+    "ms": 9.84,
+    "from": 61
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 859.0,
+    "ms": 9.48736001214247,
+    "from": 57.48248938495448
+   },
+   "dir_error": 3.5175106150455235,
+   "speed_error_ms": 0.35263998785752904
+  }
+ ],
+ "21": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.83,
+    "from": 54
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.60802995712398,
+    "from": 53.99729530596511
+   },
+   "dir_error": 0.0027046940348895987,
+   "speed_error_ms": 0.22197004287601985
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 7.75,
+    "from": 55
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 33.0,
+    "ms": 7.08,
+    "from": 52
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 21.0,
+    "ms": 6.989277502002621,
+    "from": 56.08256946302964
+   },
+   "dir_error": -4.0825694630296425,
+   "speed_error_ms": 0.09072249799737886
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 236.0,
+    "ms": 8.98,
+    "from": 54
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 224.0,
+    "ms": 9.433981132056603,
+    "from": 57.994616791916485
+   },
+   "dir_error": -3.994616791916485,
+   "speed_error_ms": -0.45398113205660273
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 444.0,
+    "ms": 9.17,
+    "from": 55
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 432.0,
+    "ms": 10.22154587134451,
+    "from": 59.420773127510984
+   },
+   "dir_error": -4.420773127510984,
+   "speed_error_ms": -1.0515458713445103
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 656.0,
+    "ms": 10.2,
+    "from": 59
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 644.0,
+    "ms": 10.655045753069295,
+    "from": 60.78870774227187
+   },
+   "dir_error": -1.7887077422718676,
+   "speed_error_ms": -0.45504575306929596
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 872.0,
+    "ms": 10.69,
+    "from": 63
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 861.0,
+    "ms": 10.959014554237987,
+    "from": 64.6040881508294
+   },
+   "dir_error": -1.6040881508293978,
+   "speed_error_ms": -0.26901455423798737
+  }
+ ],
+ "22": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.19,
+    "from": 43
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 4.87954915950234,
+    "from": 48.114870742779544
+   },
+   "dir_error": -5.114870742779544,
+   "speed_error_ms": 0.31045084049766025
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 7.8,
+    "from": 45
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 28.0,
+    "ms": 6.59,
+    "from": 46
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 22.0,
+    "ms": 6.080296045424104,
+    "from": 53.69550287742476
+   },
+   "dir_error": -7.695502877424758,
+   "speed_error_ms": 0.5097039545758957
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 231.0,
+    "ms": 9.76,
+    "from": 52
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 225.0,
+    "ms": 9.257429448826494,
+    "from": 63.7117378750998
+   },
+   "dir_error": -11.7117378750998,
+   "speed_error_ms": 0.5025705511735055
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 439.0,
+    "ms": 9.69,
+    "from": 60
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 434.0,
+    "ms": 10.584894897919394,
+    "from": 67.79652146794263
+   },
+   "dir_error": -7.796521467942625,
+   "speed_error_ms": -0.8948948979193947
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 652.0,
+    "ms": 11.61,
+    "from": 64
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 646.0,
+    "ms": 11.416216536138407,
+    "from": 71.08891992543613
+   },
+   "dir_error": -7.08891992543613,
+   "speed_error_ms": 0.1937834638615925
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 869.0,
+    "ms": 12.17,
+    "from": 69
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 862.0,
+    "ms": 11.99208072020865,
+    "from": 73.52957156039139
+   },
+   "dir_error": -4.529571560391389,
+   "speed_error_ms": 0.17791927979135025
+  }
+ ],
+ "23": [
+  {
+   "level": "10 m",
+   "forecast": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 4.08,
+    "from": 35
+   },
+   "analysis": {
+    "level": "10 m",
+    "agl_m": 10,
+    "ms": 5.2497618993626745,
+    "from": 44.02552994653843
+   },
+   "dir_error": -9.025529946538427,
+   "speed_error_ms": -1.1697618993626744
+  },
+  {
+   "level": "80 m",
+   "forecast": {
+    "level": "80 m",
+    "agl_m": 80,
+    "ms": 7.41,
+    "from": 38
+   },
+   "analysis": null
+  },
+  {
+   "level": "1000 hPa",
+   "forecast": {
+    "level": "1000 hPa",
+    "agl_m": 23.0,
+    "ms": 6.02,
+    "from": 36
+   },
+   "analysis": {
+    "level": "1000 hPa",
+    "agl_m": 24.0,
+    "ms": 6.726812023536855,
+    "from": 41.987212495816664
+   },
+   "dir_error": -5.987212495816664,
+   "speed_error_ms": -0.7068120235368553
+  },
+  {
+   "level": "975 hPa",
+   "forecast": {
+    "level": "975 hPa",
+    "agl_m": 226.0,
+    "ms": 9.97,
+    "from": 50
+   },
+   "analysis": {
+    "level": "975 hPa",
+    "agl_m": 226.0,
+    "ms": 10.339245620450265,
+    "from": 48.136358368332594
+   },
+   "dir_error": 1.8636416316674058,
+   "speed_error_ms": -0.36924562045026477
+  },
+  {
+   "level": "950 hPa",
+   "forecast": {
+    "level": "950 hPa",
+    "agl_m": 435.0,
+    "ms": 9.96,
+    "from": 59
+   },
+   "analysis": {
+    "level": "950 hPa",
+    "agl_m": 434.0,
+    "ms": 11.963277142990545,
+    "from": 51.78897457443878
+   },
+   "dir_error": 7.211025425561218,
+   "speed_error_ms": -2.0032771429905445
+  },
+  {
+   "level": "925 hPa",
+   "forecast": {
+    "level": "925 hPa",
+    "agl_m": 648.0,
+    "ms": 10.79,
+    "from": 67
+   },
+   "analysis": {
+    "level": "925 hPa",
+    "agl_m": 646.0,
+    "ms": 12.870120434556936,
+    "from": 57.05078488340956
+   },
+   "dir_error": 9.949215116590437,
+   "speed_error_ms": -2.080120434556937
+  },
+  {
+   "level": "900 hPa",
+   "forecast": {
+    "level": "900 hPa",
+    "agl_m": 864.0,
+    "ms": 10.9,
+    "from": 72
+   },
+   "analysis": {
+    "level": "900 hPa",
+    "agl_m": 863.0,
+    "ms": 13.19280106724876,
+    "from": 63.434948822922024
+   },
+   "dir_error": 8.565051177077976,
+   "speed_error_ms": -2.29280106724876
+  }
+ ]
+}
