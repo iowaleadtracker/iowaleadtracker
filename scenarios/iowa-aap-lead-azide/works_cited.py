@@ -81,6 +81,15 @@ MENTIONS = [
     # alternative Iowa Lead Tracker, which is independent of the Army, is also tracking the
     # plume."
     ("Snopes", "Nov. 25, 2026", "https://www.snopes.com/fact-check/army-lead-azide-food-supply/"),
+    # B. Potter, "Reading List 11/28/2026," Construction Physics (newsletter), published
+    # Nov. 28, 2026; read in full Nov. 28. A link in a weekly reading list, not a news story.
+    # It says: "And because we're in a Golden Age of dashboards, someone built an online
+    # tracker estimating the dispersal of the resulting dust cloud. [Iowa Lead Tracker]"
+    (
+        "Construction Physics (newsletter)",
+        "Nov. 28, 2026",
+        "https://www.construction-physics.com/p/reading-list-11282026",
+    ),
 ]
 MENTIONS_HTML = (
     "; ".join(
@@ -744,6 +753,13 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Nov. 28",
+        (
+            "Construction Physics, a newsletter (Nov. 28), added to the mentions of the Iowa "
+            "Lead Tracker. The maps did not change."
+        ),
+    ),
     (
         "Nov. 28",
         (
