@@ -254,7 +254,7 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    assert works_cited.CHANGES[0][0] == "Nov. 28"  # the newest entry (the monitors' limit)
+    assert works_cited.CHANGES[0][0] == "Nov. 29"  # the newest entry (water sample times)
     assert any("opens on a 9 a.m. blast, the low case, and archived weather" in w for w in nov26)
     assert any(
         "Opening on the low case is not a finding that little lead got out." in w for w in nov26
@@ -1048,7 +1048,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert fs.EPA_WATER_URL in fs.BLAST_STATUS_HTML
     assert fs.EPA_WATER_URL in fs.about_time_html("X")
     assert any(
-        r.startswith("EPA Press Office, 2026:") and fs.EPA_WATER_URL in r
+        r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
         for r in works_cited.REFERENCES
     )
     assert "air-sample cassettes and surface wipes along that path" in fs.EARLY_AIR_HTML

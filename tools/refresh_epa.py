@@ -46,6 +46,15 @@ LAT0, LON0 = 40.825518, -91.266502
 #: The detonation, 9 a.m. CST Nov. 25, 2026 (as the brief's RELEASE_UTC): readings at or
 #: after it are "since the blast", earlier ones are the baseline.
 EVENT = dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC)
+#: EPA's water results layer marks its Date_Collected field as UTC, but its times are the
+#: clock time in Iowa (CST, UTC-6): read as UTC, 35 of its 64 results (6:00 a.m. to 8:50 a.m.
+#: CST Nov. 25) would come before the 9 a.m. blast, yet EPA says all 64 are "post-detonation
+#: water samples" with results on this map (EPA Press Office 2026b in works_cited), and its
+#: pre-blast baseline found lead at four places (EPA Press Office 2026a) where this layer has
+#: no detection. Read as CST they run from noon to 7:37 p.m., all after the blast. The Xact
+#: layer's times are UTC: its monitors stop near 21:00Z Nov. 26, the 3 p.m. CST switch-off
+#: EPA gives. water_sites() warns if a result still comes before the blast.
+WATER_CLOCK = dt.timedelta(hours=6)
 # EPA's original viewer (cited in works_cited.py) now only shows this newer app inside it,
 # "Iowa Army Ammunition Plant Response Sample Data Viewer", so links go to the newer one.
 VIEWER = "https://experience.arcgis.com/experience/00329268edc24f068127d26200d35a45"
@@ -84,7 +93,7 @@ BRIEF_URL = "https://iowaleadtracker.com/monitor-placement/"
 #: shown from the data (``readings``), not written here. Keep these to what the sources say,
 #: and don't say what an instrument can't measure unless its source says so:
 #: Xact and the air cassette from the monitor-placement brief (EPA 2026a, 2026b there), and
-#: the Xact's inlets from EPA's Nov. 28 news release (EPA Press Office 2026 in works_cited);
+#: the Xact's inlets from EPA's Nov. 28 news release (EPA Press Office 2026a in works_cited);
 #: DustTrak from TSI's DustTrak II 8530 page, AreaRAE from Honeywell's AreaRAE Pro RAEMet
 #: sensor page, the Summa canister from EPA Compendium Method TO-15 (EPA/625/R-96/010b,
 #: 1999). All three are in works_cited.py (checked 28 November 2026).
@@ -141,10 +150,12 @@ INSTRUMENTS: dict[str, dict[str, Any]] = {
         "shape": "circle",
         # EPA's water results layer (IAAAP_Water_Sampling_Locations, read Nov. 28, 2026):
         # fields External_Sample_Number, Date_Collected, Results_Text, Result_Units only.
-        # summarize() adds what its results are, from the data (water_text).
-        "text": "Water collected for a lab to test. EPA posts each sample's result as text; "
-        "it doesn't say what was tested for or give a detection limit, so a non-detect "
-        "doesn't show how little was there.",
+        # What was tested for is from EPA's Nov. 28 release (EPA Press Office 2026a): "All
+        # water and dust wipe sampling will be analyzed for total lead only." It gives no
+        # detection limit. summarize() adds what its results are, from the data (water_text).
+        "text": "Water collected for a lab to test for total lead (EPA, Nov. 28). EPA posts "
+        "each sample's result as text and hasn't published a detection limit, so a "
+        "non-detect doesn't show how little was there.",
     },
     "soil": {
         "name": "Soil sample",
@@ -344,6 +355,8 @@ def water_sample(a: dict[str, Any]) -> dict[str, Any]:
     """Return one sample of EPA's water layer: its number, time, result as posted, status."""
     status, v = water_result(a.get("Results_Text"))
     when = a.get("Date_Collected")
+    if when is not None:  # CST clock time stored as UTC (WATER_CLOCK)
+        when += WATER_CLOCK.total_seconds() * 1000
     if status != "pending" and when is None:
         msg = f"water sample {a.get('External_Sample_Number')!r} has a result but no time"
         raise ValueError(msg)
@@ -414,6 +427,15 @@ def water_sites(features: list[dict[str, Any]]) -> list[dict[str, Any]]:
         spots.setdefault((round(a["Latitude"], 5), round(a["Longitude"], 5)), []).append(sample)
     if nowhere:
         warn(f"left out {len(nowhere)} water samples without a location: {', '.join(nowhere)}")
+    event_ms = EVENT.timestamp() * 1000
+    early = sorted(
+        x["id"] or "?"
+        for xs in spots.values()
+        for x in xs
+        if x["status"] != "pending" and x["_ms"] < event_ms
+    )
+    if early:  # EPA has said every water result it has posted is post-detonation
+        warn(f"water results before the blast, check WATER_CLOCK: {', '.join(early)}")
     if len(units) > 1:
         raise ValueError(f"the water layer mixes units: {sorted(units)}")
     unit = (units.pop() if units else "ug/L").replace("ug/", "µg/")
