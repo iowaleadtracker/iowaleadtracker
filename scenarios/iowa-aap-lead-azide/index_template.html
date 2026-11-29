@@ -74,6 +74,8 @@ $base_css
   dialog ul.refs li { margin: 0 0 7px; padding-left: 2em; text-indent: -2em; }
   dialog ul.changes { margin: 0 0 10px; padding-left: 1.2em; }
   dialog ul.changes li { margin: 0 0 5px; }
+  dialog ul.mentions { margin: 0 0 10px; padding-left: 1.2em; }
+  dialog ul.mentions li { margin: 0 0 5px; }
   dialog a { color: var(--blue); overflow-wrap: anywhere; }
   dialog table { border-collapse: collapse; font-size: 13px; }
   dialog th, dialog td { border-bottom: 1px solid var(--silver); padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
@@ -181,7 +183,8 @@ $base_css
     $court_sources.</p>
   <p><b>$earlier_head</b> $why_tuesday Sources: $tuesday_sources. $why_monday Source:
     <a href="$army_url" rel="noopener">$army_cite</a>.</p>
-  <p><b>$mentions_head</b> $mentions_html</p>
+  <p><b>$mentions_head</b></p>
+  $mentions_html
   $cite_html
   <form method="dialog"><button type="submit">Close</button></form>
 </dialog>

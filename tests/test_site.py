@@ -1382,7 +1382,11 @@ def test_mentions_in_methodology() -> None:
     """News mentions sit in Methodology and References (not About) and link the outlet."""
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     assert "$mentions_html" not in dialog(page, "note")
-    assert "<p><b>$mentions_head</b> $mentions_html</p>" in dialog(page, "cite")
+    assert "<p><b>$mentions_head</b></p>\n  $mentions_html\n" in dialog(page, "cite")
+    html = works_cited.MENTIONS_HTML
+    assert html.startswith('<ul class="mentions">')
+    assert html.endswith("</ul>")
+    assert html.count("<li>") == len(works_cited.MENTIONS)
     assert works_cited.MENTIONS_HEAD == "Mentions of the Iowa Lead Tracker."
     for outlet, date, url in works_cited.MENTIONS:
         assert f'<a href="{url}" rel="noopener">{outlet}</a>, {date}' in works_cited.MENTIONS_HTML

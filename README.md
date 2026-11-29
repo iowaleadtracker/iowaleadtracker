@@ -109,6 +109,8 @@ bad.
 - Snopes, Nov. 25, 2026, "Did Army detonate lead azide stockpile in crucial area for US
   food supply? Here's context":
   <https://www.snopes.com/fact-check/army-lead-azide-food-supply/>
+- Construction Physics (newsletter), Nov. 28, 2026, "Reading List 11/28/2026":
+  <https://www.construction-physics.com/p/reading-list-11282026>
 
 ## License
 
