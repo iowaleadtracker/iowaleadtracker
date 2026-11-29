@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
+from typing import TYPE_CHECKING
 
 import pytest
 
+import puff_dispersal as puff
 from tools import refresh_epa as epa
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 UTC = dt.timezone.utc
 
@@ -131,34 +137,148 @@ def test_the_file_is_json_with_a_site_per_line() -> None:
     assert text.count('\n  {"') == len(data["sites"])
 
 
-def test_water_sites_are_circles_one_per_spot_and_far_points_left_out() -> None:
-    """EPA's water samples: one circle per spot with every start time; none 960 mi away."""
+def _water(sample: str, when: str | None, lat: float, lon: float, result: str) -> dict:
+    """Return a record of EPA's water results layer (IAAAP_Water_Sampling_Locations)."""
+    return {
+        "attributes": {
+            "External_Sample_Number": sample,
+            "Latitude": lat,
+            "Longitude": lon,
+            "Date_Collected": _ms(when) if when else None,
+            "Results_Text": result,
+            "Result_Units": "ug/L" if when else None,
+        },
+        "geometry": {"x": lon, "y": lat},
+    }
 
-    def sample(when: str, lat: float, lon: float) -> dict[str, object]:
-        return {
-            "attributes": {"Sample_Start_Date_Time": _ms(when)},
-            "geometry": {"x": lon, "y": lat},
-        }
 
-    water = [
-        sample("2026-11-21 16:00", 40.70, -91.40),
-        sample("2026-11-21 16:15", 40.70, -91.40),  # the same spot again
-        sample("2026-11-22 09:00", 34.3798, -74.9871),  # in the Atlantic, as in EPA's layer
+WATER = [
+    _water("SW-70-", "2026-11-25 14:00", 40.70, -91.40, "NON DETECT"),  # before the blast
+    _water("SW-70-FD", "2026-11-25 16:30", 40.70, -91.40, "NON DETECT"),  # same spot, after
+    _water("SW-71-", "2026-11-25 17:00", 40.60, -91.30, "0.8"),  # a number, after
+    _water("SW-71-", "2026-11-25 18:00", 40.60, -91.30, "0.3"),
+    _water("", None, 40.80, -91.20, "Pending Sampling on 11/28/26"),  # still to be taken
+    _water("SW-99-", "2026-11-25 16:00", 34.3798, -74.9871, "NON DETECT"),  # in the Atlantic
+]
+
+
+def test_water_sites_are_circles_one_per_spot_with_each_result() -> None:
+    """EPA's water results: one circle per spot, its samples listed as posted."""
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER)
+    w = {s.get("id", "pending"): s for s in out["sites"] if s["kind"] == "water"}
+    assert sorted(w) == ["SW-70, SW-70-FD", "SW-71", "pending"]  # none 960 miles away
+    r = w["SW-70, SW-70-FD"]["readings"]["water"]
+    assert r["unit"] == "µg/L"
+    assert (r["posted"], r["before"], r["nondetect"], r["pending"]) == (1, 1, 2, 0)
+    assert r["max"] is None  # "NON DETECT" is not a number, and not 0
+    assert r["zero"] == 0
+    assert [(x["id"], x["t"], x["result"]) for x in r["samples"]] == [
+        ("SW-70", "2026-11-25T14:00Z", "NON DETECT"),
+        ("SW-70-FD", "2026-11-25T16:30Z", "NON DETECT"),
     ]
-    out = epa.summarize(SITES, READINGS, [], NOW, water)
-    w = [s for s in out["sites"] if s["kind"] == "water"]
-    assert len(w) == 1
-    assert w[0]["starts"] == ["2026-11-21T16:00Z", "2026-11-21T16:15Z"]
-    assert w[0]["readings"] == {"water": None}
+    r = w["SW-71"]["readings"]["water"]
+    assert r["max"] == {"v": 0.8, "t": "2026-11-25T17:00Z"}
+    assert r["last"] == {"v": 0.3, "t": "2026-11-25T18:00Z"}
+    r = w["pending"]["readings"]["water"]  # listed, but no result to count
+    assert (r["posted"], r["before"], r["pending"]) == (0, 0, 1)
+    assert r["samples"][0]["t"] is None
     assert out["kinds"]["water"]["shape"] == "circle"
+    assert out["kinds"]["water"]["label"] == "Water sampling location"
     # the circle is water's alone: no instrument in another kind's details uses it
     assert [k for k, i in out["instruments"].items() if i.get("shape") == "circle"] == ["water"]
-    # all of EPA's water samples so far were started before the blast: the label says so...
-    assert out["kinds"]["water"]["label"] == "Water sampling location (before the blast)"
-    assert "taken after it" in out["instruments"]["water"]["text"]
-    assert epa.KINDS["water"]["label"] == "Water sampling location"  # the module's own untouched
-    # ...and stops saying so once a sample started after it
-    later = [*water, sample("2026-11-26 10:00", 40.60, -91.30)]
-    out = epa.summarize(SITES, READINGS, [], NOW, later)
-    assert out["kinds"]["water"]["label"] == "Water sampling location"
-    assert "taken after it" not in out["instruments"]["water"]["text"]
+    # the details say what EPA's layer doesn't: no analyte named, no detection limit
+    assert "detection limit" in out["instruments"]["water"]["text"]
+    assert "only the one continuous lead monitor and 2 water sampling spots have" in out["note"]
+
+
+def test_water_results_the_map_cant_show_stop_the_refresh() -> None:
+    with pytest.raises(ValueError, match="unknown water result"):
+        epa.summarize(
+            SITES, READINGS, [], NOW, [_water("SW-1", "2026-11-25 16:00", 40.7, -91.4, "see lab")]
+        )
+    bad = _water("SW-1", None, 40.7, -91.4, "NON DETECT")
+    with pytest.raises(ValueError, match="no time"):
+        epa.summarize(SITES, READINGS, [], NOW, [bad])
+    mg = _water("SW-2", "2026-11-25 16:00", 40.6, -91.4, "NON DETECT")
+    mg["attributes"]["Result_Units"] = "mg/L"
+    with pytest.raises(ValueError, match="mixes units"):
+        epa.summarize(SITES, READINGS, [], NOW, [WATER[0], mg])
+
+
+def test_the_saved_file_passes_the_maps_checks_with_water_results(tmp_path: Path) -> None:
+    """The page's own checks (puff_dispersal) accept the water results, and refuse bad ones."""
+    data = epa.summarize(SITES, READINGS, SOIL, NOW, WATER)
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    ns = argparse.Namespace(reference_sites=str(path))
+    assert puff._reference_sites(ns) is not None
+    s = next(x for x in data["sites"] if x.get("id") == "SW-71")
+    s["readings"]["water"]["samples"][0]["t"] = "<img src=x>"
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    with pytest.raises(SystemExit, match="results summary"):
+        puff._reference_sites(ns)
+
+
+def test_soil_says_before_the_blast_until_a_later_sample() -> None:
+    out = epa.summarize(SITES, READINGS, SOIL, NOW)
+    assert out["kinds"]["soil"]["label"] == "Soil sampling location (before the blast)"
+    assert "taken after it" in out["instruments"]["soil"]["text"]
+    assert epa.KINDS["soil"]["label"] == "Soil sampling location"  # the module's own untouched
+    later = [*SOIL, {**SOIL[0], "attributes": {"Sample_Start_Date_Time": _ms("2026-11-26 10:00")}}]
+    out = epa.summarize(SITES, READINGS, later, NOW)
+    assert out["kinds"]["soil"]["label"] == "Soil sampling location"
+
+
+def test_new_epa_layers_are_reported() -> None:
+    """EPA adds layers without notice: any IAAAP service the refresh doesn't know is named."""
+    base = "https://services.arcgis.com/x/arcgis/rest/services"
+    items = [
+        {"type": "Feature Service", "url": f"{base}/{name}/FeatureServer"}
+        for name in [*sorted(epa.READ), *sorted(epa.SKIPPED), "IAAAP_Dust_Results"]
+    ] + [{"type": "Web Map", "url": None}]
+    assert epa.unread_layers(items) == ["IAAAP_Dust_Results"]
+
+
+def test_an_empty_layer_stops_the_refresh_instead_of_emptying_the_map() -> None:
+    """A renamed or removed layer reads as no records: that must not save an empty map."""
+    epa.require_records({"water results": WATER, "soil sampling": SOIL})
+    with pytest.raises(SystemExit, match="water results layer came back empty"):
+        epa.require_records({"water results": [], "soil sampling": SOIL})
+
+
+def test_the_layer_check_only_warns(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A failure to list EPA's layers is a warning; the refresh itself goes on."""
+
+    def offline(*_a: object, **_k: object) -> None:
+        raise OSError("offline")
+
+    monkeypatch.setattr(epa.urllib.request, "urlopen", offline)
+    epa.check_layers_safely(object())  # no exception
+    assert "warning: couldn't check EPA's list of layers" in capsys.readouterr().err
+
+
+def test_water_results_that_arent_numbers_or_known_words_stop_the_refresh() -> None:
+    for text in ("nan", "inf", "-inf", "see lab"):
+        with pytest.raises(ValueError, match="unknown water result"):
+            epa.water_result(text)
+    assert epa.water_result("0.5") == ("value", 0.5)
+    assert epa.water_result(" non detect ") == ("nd", None)
+    assert epa.water_result(None) == ("pending", None)
+
+
+def test_the_water_description_and_note_follow_the_data() -> None:
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER)
+    text = out["instruments"]["water"]["text"]
+    assert "micrograms per liter (µg/L)" in text
+    assert "NON DETECT" in text
+    assert "a number" in text  # SW-71 posted numbers
+    assert "a sample still to come" in text
+    only_nd = [w for w in WATER if w["attributes"]["Results_Text"] == "NON DETECT"]
+    text = epa.summarize(SITES, READINGS, [], NOW, only_nd)["instruments"]["water"]["text"]
+    assert "a number" not in text
+    # with nothing posted anywhere, the note says so plainly
+    assert epa.posted_text([], []) == "None of the sites on EPA's map have posted results."
+    note = epa.summarize(SITES, [], [], NOW)["note"]
+    assert "None of the sites on EPA's map have posted results." in note

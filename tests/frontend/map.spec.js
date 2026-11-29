@@ -215,6 +215,37 @@ test("a site shows each instrument's results, and says which have none", async (
   expect(errors).toEqual([]);
 });
 
+test("a water spot lists each lab sample as EPA posted it, with no number where there is none", async ({ page }) => {
+  const data = fixture("forecast"), sites = data.meta.sites;
+  // a spot with a non-detect since the blast (filled), and one with a sample still to come
+  const water = sites.sites.filter((s) => s.kind === "water");
+  const after = water.find((s) => s.id && s.readings.water.posted > 0 && s.readings.water.nondetect > 0);
+  const pending = water.find((s) => s.readings.water.pending > 0);
+  expect(after).toBeTruthy();
+  expect(pending).toBeTruthy();
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  const key = (s) => s.id || `${s.kind}-${sites.sites.indexOf(s)}`;   // as the page keys a site
+  await page.selectOption("#sitepick", key(after));
+  await expect(detail.locator(".insthead").first()).toHaveText(sites.instruments.water.name);
+  await expect(detail).toContainText(`${after.readings.water.posted} collected since the blast`);
+  await expect(detail).toContainText("NON DETECT");
+  for (const x of after.readings.water.samples) await expect(detail.locator(".samples")).toContainText(x.id);
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail).not.toContainText("Highest since the blast");   // a non-detect isn't a number
+  await expect(detail).not.toContainText("posted as 0");
+  await expect(detail).not.toContainText("Army's published detection limit");   // that one is for lead in air
+  // filled in EPA's blue: results were posted from it since the blast
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.water.fill.color);
+  await page.locator("#siteclose").click();
+  // a sample still to be collected: listed as such, not counted
+  await page.selectOption("#sitepick", key(pending));
+  await expect(detail).toContainText("Still to come");
+  await expect(detail.locator(".samples")).toContainText("not yet collected");
+  expect(errors).toEqual([]);
+});
+
 test("closing a site's details: focus goes to the list, Escape closes too, and the × fits a finger", async ({ page, isMobile }) => {
   const errors = await openMap(page, fixture("forecast"));
   await page.locator("#showSites").check();
@@ -417,11 +448,11 @@ test("every site, named or not, is in the \"Details for\" list", async ({ page }
   const data = fixture("forecast"), sites = data.meta.sites;
   const errors = await openMap(page, data);
   await page.locator("#showSites").check();
-  // soil and water spots have no id: they are listed by when sampling started and where
+  // soil spots have no id: they are listed by when sampling started and where
   expect(await page.locator("#sitepick option[value]:not([value=''])").count()).toBe(sites.sites.length);
-  const i = sites.sites.findIndex((s) => s.kind === "water");   // the page keys a site by id, else kind and index
-  await page.selectOption("#sitepick", `water-${i}`);
-  await expect(page.locator("#legsite .sitehead")).toContainText(sites.kinds.water.label);
+  const i = sites.sites.findIndex((s) => s.kind === "soil" && !s.id);   // the page keys a site by id, else kind and index
+  await page.selectOption("#sitepick", `soil-${i}`);
+  await expect(page.locator("#legsite .sitehead")).toContainText(sites.kinds.soil.label);
   await expect(page.locator("#legsite")).toContainText("No results posted.");
   await expect(page.locator("#siteclose")).toBeFocused();
   expect(errors).toEqual([]);
