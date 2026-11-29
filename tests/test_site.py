@@ -1384,7 +1384,8 @@ def test_mentions_in_methodology() -> None:
     assert "$mentions_html" not in dialog(page, "note")
     assert "<p><b>$mentions_head</b></p>\n  $mentions_html\n" in dialog(page, "cite")
     html = works_cited.MENTIONS_HTML
-    assert html.startswith('<ul class="mentions">') and html.endswith("</ul>")
+    assert html.startswith('<ul class="mentions">')
+    assert html.endswith("</ul>")
     assert html.count("<li>") == len(works_cited.MENTIONS)
     assert works_cited.MENTIONS_HEAD == "Mentions of the Iowa Lead Tracker."
     for outlet, date, url in works_cited.MENTIONS:
