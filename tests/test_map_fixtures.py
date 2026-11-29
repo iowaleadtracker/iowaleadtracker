@@ -49,5 +49,6 @@ def test_fixtures_cover_the_site_features() -> None:
     forecast, archived = _load("forecast"), _load("archived")
     assert "skyGrid" in forecast["meta"]  # the weather layer
     assert "outlines" in forecast["meta"]  # the Army's zones
+    assert "boundary" in forecast["meta"]  # DoD's plant boundary
     assert forecast["meta"].get("ensemble")  # the weather-model spread
     assert archived["meta"].get("hysplit")  # the NOAA HYSPLIT overlay

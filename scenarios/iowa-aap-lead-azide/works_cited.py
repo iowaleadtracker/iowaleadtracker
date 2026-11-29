@@ -415,6 +415,14 @@ REFERENCES = [
     "Army Ammunition Plant in Middletown, Iowa. U.S. Army Sustainment Command, 18 November 2026, "
     + _a("https://d34w7g4gy10iej.cloudfront.net/pubs/pdf_78366.pdf")
     + ".",
+    # The plant's outline on the maps (plant-boundary/make_boundary.py). The layer's
+    # description and its "DoD Sites - Boundary" layer were read on 29 November 2026.
+    "U.S. Department of Defense, 2026: Military Installations, Ranges, and Training Areas "
+    "(MIRTA): DoD Sites &ndash; Boundary. Defense Installations Spatial Data Infrastructure "
+    "(DISDI) Program, hosted by the U.S. Army Corps of Engineers, data last edited "
+    "3 November 2026, accessed 29 November 2026, "
+    + _a("https://www.arcgis.com/home/item.html?id=fc0f38c5a19a46dbacd92f2fb823ef8c")
+    + ".",
     "U.S. Department of Justice, 2026: Respondents&rsquo; notice of the Army&rsquo;s intent to "
     "respond to immediate threat under RCRA&rsquo;s emergency exclusion. <i>Iowa Environmental "
     "Council v. U.S. Environmental Protection Agency</i>, No. 26-3374, U.S. Court of Appeals for "
@@ -465,7 +473,9 @@ def data_credits(models: list[str]) -> str:
         "providers (World Light Gray Canvas, World Dark Gray Canvas, World Topographic Map, and "
         "World Imagery), including &copy; "
         + _a("https://www.openstreetmap.org/copyright", "OpenStreetMap contributors")
-        + " (Open Database License)."
+        + " (Open Database License). The plant&rsquo;s boundary: U.S. Department of Defense "
+        "(MIRTA), hosted by the U.S. Army Corps of Engineers; for planning only, not a "
+        "surveyed property line."
     )
 
 

@@ -213,6 +213,27 @@ def test_the_saved_epa_sites_load() -> None:
     assert fills["water"] == {"color": "#0000ff"}
 
 
+def test_site_boundary_is_checked(tmp_path: Path) -> None:
+    """A boundary file needs a name and closed lines of [latitude, longitude] points."""
+    ring = [[40.8, -91.3], [40.8, -91.2], [40.7, -91.2], [40.8, -91.3]]
+    good = {"name": "Plant", "note": "n", "lines": [ring]}
+    path = tmp_path / "boundary.json"
+    path.write_text(json.dumps(good), encoding="utf-8")
+    ns = argparse.Namespace(site_boundary=str(path))
+    assert puff._site_boundary(ns) == {"name": "Plant", "note": "n", "links": [], "lines": [ring]}
+    assert puff._site_boundary(argparse.Namespace(site_boundary=None)) is None
+    for bad in (
+        {"name": "x"},
+        {"name": "x", "lines": []},
+        {"name": "x", "lines": [ring[:-1]]},  # not closed
+        {"name": "x", "lines": [[["40", "-91"]] * 4]},
+        {**good, "links": [{"text": "map", "url": "javascript:alert(1)"}]},
+    ):
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(SystemExit, match="--site-boundary"):
+            puff._site_boundary(ns)
+
+
 def test_reference_outlines_are_checked(tmp_path: Path) -> None:
     """A file of outlines needs a name and zones of [latitude, longitude] lines."""
     good = {

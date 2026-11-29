@@ -538,6 +538,14 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         '"dep" a list of zones, each a label and lines of [latitude, longitude] points',
     )
     p.add_argument(
+        "--site-boundary",
+        default=None,
+        metavar="FILE",
+        help="outline the release site's grounds on the map (for example an agency's "
+        "boundary of the plant), with a box to hide it: a JSON file with a name, a note, "
+        '"links" and "lines", each a closed line of [latitude, longitude] points',
+    )
+    p.add_argument(
         "--reference-sites",
         default=None,
         metavar="FILE",
@@ -1131,6 +1139,36 @@ def _reference_outlines(a: argparse.Namespace) -> Json | None:
         raise SystemExit(f"--reference-outlines: {e!r}") from None
 
 
+def _closed_lines(lines: Json) -> Json:
+    """Return a boundary's lines, checked: each closed, of [latitude, longitude] points."""
+    if not (isinstance(lines, list) and lines and all(_is_line(ln) for ln in lines)):
+        msg = "lines must be a list of lines of [latitude, longitude] points"
+        raise ValueError(msg)
+    if any(len(ln) < 4 or ln[0] != ln[-1] for ln in lines):  # a triangle at least, closed
+        msg = "each line must be closed: at least 4 points, the last the first"
+        raise ValueError(msg)
+    return lines
+
+
+def _site_boundary(a: argparse.Namespace) -> Json | None:
+    """Return the outline of ``--site-boundary`` for the page, or nothing without it."""
+    path = getattr(a, "site_boundary", None)
+    if not path:
+        return None
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        links = [(str(ln["text"]), str(ln["url"])) for ln in data.get("links", [])]
+        lines = _closed_lines(data["lines"])
+        return {
+            "name": str(data["name"]),
+            "note": str(data.get("note", "")),
+            "links": [{"text": t, "url": _https(u)} for t, u in links],
+            "lines": lines,
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"--site-boundary: {e!r}") from None
+
+
 SITE_SHAPES = ("diamond", "square", "square-dot", "triangle", "circle")
 
 
@@ -1642,6 +1680,9 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
     outlines = _reference_outlines(a)
     if outlines:
         payload["meta"]["outlines"] = outlines
+    boundary = _site_boundary(a)
+    if boundary:
+        payload["meta"]["boundary"] = boundary
     sites = _reference_sites(a)
     if sites:
         payload["meta"]["sites"] = sites
