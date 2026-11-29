@@ -209,7 +209,7 @@ def cut(lat: np.ndarray, lon: np.ndarray, a: np.ndarray, keep: np.ndarray) -> Cu
 
 
 def save_fields(path: Path, low: dict[str, lib.Fields]) -> None:
-    """Write the 61 m fields the brief's code reads: air for each run, ground for two."""
+    """Write the 61 m fields the brief's code reads: air for each run, HYSPLIT's ground."""
     out: dict[str, np.ndarray] = {}
     for name, f in low.items():
         la, lo = f.mesh()
@@ -217,12 +217,11 @@ def save_fields(path: Path, low: dict[str, lib.Fields]) -> None:
         box &= (lo >= WINDOW["west"]) & (lo <= WINDOW["east"])
         c = cut(f.lat, f.lon, worst_hour(f), box)
         out |= {f"{name}_lat": c["lat"], f"{name}_lon": c["lon"], f"{name}_air": c["field"]}
-        if name == "forecast":
-            continue
-        dep = f.dep[max(f.dep)]
-        glat, glon, gdep = coarsen(f.lat, f.lon, dep) if name == "hysplit" else (f.lat, f.lon, dep)
-        c = cut(glat, glon, gdep, gdep >= GROUND_KEEP)
-        out |= {f"{name}_dep_lat": c["lat"], f"{name}_dep_lon": c["lon"], f"{name}_dep": c["field"]}
+    # lead on the ground at the end, averaged as the brief's own HYSPLIT ground field is
+    f = low["hysplit"]
+    glat, glon, gdep = coarsen(f.lat, f.lon, f.dep[max(f.dep)])
+    c = cut(glat, glon, gdep, gdep >= GROUND_KEEP)
+    out |= {"hysplit_dep_lat": c["lat"], "hysplit_dep_lon": c["lon"], "hysplit_dep": c["field"]}
     np.savez_compressed(path, **out)  # type: ignore[arg-type]
 
 
