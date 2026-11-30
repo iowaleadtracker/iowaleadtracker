@@ -183,5 +183,57 @@
   "files": [
    "hy_an_bottom_heavy.npz"
   ]
+ },
+ "hy_an_east": {
+  "cells": [
+   700,
+   717
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 156.4589240388159,
+  "highest_5min_ugm3": 1190.418288388173,
+  "megabytes": 3.803678,
+  "files": [
+   "hy_an_east.npz"
+  ]
+ },
+ "hy_an_north": {
+  "cells": [
+   693,
+   714
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 151.92236246797108,
+  "highest_5min_ugm3": 1289.3034408989479,
+  "megabytes": 3.775481,
+  "files": [
+   "hy_an_north.npz"
+  ]
+ },
+ "hy_an_south": {
+  "cells": [
+   696,
+   714
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 172.16159638640724,
+  "highest_5min_ugm3": 1498.0656715124496,
+  "megabytes": 3.821074,
+  "files": [
+   "hy_an_south.npz"
+  ]
+ },
+ "hy_an_west": {
+  "cells": [
+   695,
+   732
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 169.69132824821523,
+  "highest_5min_ugm3": 1520.3618204395752,
+  "megabytes": 3.795413,
+  "files": [
+   "hy_an_west.npz"
+  ]
  }
 }

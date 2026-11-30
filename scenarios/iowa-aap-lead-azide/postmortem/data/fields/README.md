@@ -46,12 +46,14 @@ airborne, two magazines, 9 a.m. CST. Model estimates, not measurements.
 | `hy_fc_251.npz` (in two parts) | the 13Z HRRR forecast, from NOAA's archive of the raw forecast on pressure levels (a reconstruction of the site's 9 a.m. forecast) | 251 m | the same |
 | `hy_fc_115.npz` (in two parts) | the same forecast | 115 m | the same |
 | `hy_fc_61.npz` (in two parts) | the same forecast | 61 m | the same |
-| `hy_an_bottom_heavy.npz` | NOAA ARL's archived HRRR | 251 m, with all of the lead between 10 and 125 m (a sensitivity run) | the same |
-| `hy_an_top_heavy.npz` | NOAA ARL's archived HRRR | 251 m, with all of the lead between 125 and 251 m (a sensitivity run) | the same |
+| `hy_an_top_heavy.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: all of the lead between 125 and 250.9 m | the same |
+| `hy_an_bottom_heavy.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: all of the lead between 10 and 125 m | the same |
+| `hy_an_north.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: both sources 300 m north | the same |
+| `hy_an_south.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: both sources 300 m south | the same |
+| `hy_an_east.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: both sources 300 m east | the same |
+| `hy_an_west.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: both sources 300 m west | the same |
 
-Not saved yet: the rest of the sensitivity runs (source position, blast time, release
-over time, turbulence and mixing settings). Their runs were still computing when this was
-written; each file is added as its run finishes.
+Not saved yet (their runs were still computing): `t0850`, `t0910`, `slow61`, `kblt1`, `kblt3`, `kblt5`, `kmixd1`, `kmixd2`, `kmixd3`, `kmix0_50`, `kmix0_250`, `split`. Each file is added as its run finishes.
 
 The arrays have the tracker files' names, units and orientation, on HYSPLIT's own cells
 (not regridded), each file cut to where its run puts anything by the same thresholds.
