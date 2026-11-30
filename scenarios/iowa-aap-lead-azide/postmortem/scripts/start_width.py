@@ -13,9 +13,9 @@ cloud about 110 to 200 m across in its first half minute, a sigma of very roughl
 top (``--church-factor 0.22917 --cloud-radius-frac 0.3043``: ``an_115w35.html``,
 ``fc_115w35.html``), beside the same runs with the tracker's own width. Each is measured
 as ``low_top.py`` measures its runs. ``air_between_cells_ugm3`` adds each site's value read
-between the four nearest cell centers: the model fits its grid to the cloud, so a change
-of width can move the grid by part of a cell, and where the cloud is a few cells wide the
-value in the nearest cell alone can change severalfold from that.
+between the four nearest cell centers. On the model's own grid, which it fits to the cloud,
+a change of width moved the grid by part of a cell and changed some nearest-cell values
+severalfold; ``reproduce.sh`` now runs this on the fixed fine grid, where that can't happen.
 """
 
 from __future__ import annotations

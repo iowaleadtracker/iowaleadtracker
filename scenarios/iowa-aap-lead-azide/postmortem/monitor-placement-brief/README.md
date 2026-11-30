@@ -2,11 +2,13 @@
 
 **Iowa Lead Tracker (iowaleadtracker.com) · Preliminary analysis, pending peer review**
 
-A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 6:40 a.m.
-CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
-Ammunition Plant. The model runs and the text have been revised since; see the line below.
+A short, reproducible brief on one map. EPA's continuous-monitor readings are as of Nov. 26, 2026,
+6:40 a.m. CST, about 22 hours after the Army detonated its lead azide stockpile at the
+Iowa Army Ammunition Plant; its air filter results, and the last column of Table 4, are as
+EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
+revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 2:33 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 3:06 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -70,9 +72,12 @@ filters' sampling times, the air flow through them, the lab method or its detect
 so a non-detect can't yet be turned into "less than this much lead." For the 7% case the
 reruns would have put roughly half a microgram to five micrograms of lead on those two
 filters, depending on the flow, if they ran while the cloud passed. Whether a lab would
-have reported that depends on the limit EPA has not given. If its limit and flow are
-ordinary ones, non-detects at AS06 and AS12 would point to less lead in the air than the
-7% case, or to a cloud that was not where either model puts it. Until EPA publishes them,
+have reported that depends on the limit and the flow, which EPA has not given. If the
+lab's limit was below about half a microgram a filter, or the flow was 10 liters a minute
+or more with a limit near one microgram, non-detects at AS06 and AS12 would point to less
+lead in the air than the 7% case, or to a cloud that was not where either model puts it.
+At a low flow and a limit near one microgram, they would fit the 7% case. Until EPA
+publishes them,
 the filter results can't settle it, and neither can the continuous monitors' readings.
 Wipes of surfaces along the path are still needed, with their methods. Bulk soil samples
 probably can't settle it: the lead the models put on the ground is far less than soil
@@ -240,8 +245,8 @@ measurements. The last column says where the site falls on the Army's final grou
 - On analyzed weather AS01 is on the cloud's edge: the tracker puts 0.064 µg/m³ there and
   HYSPLIT 0.44, one on each side of the map's 0.18 line. The other three read essentially
   nothing.
-- Filter sites AS06 and AS12 are in the body of the analyzed-weather cloud. They read 4 to
-  8 µg/m³ in the reruns and almost nothing on the forecast.
+- Filter sites AS06 and AS12 are in the body of the analyzed-weather cloud. The reruns put
+  4 to 8 µg/m³ there and almost nothing on the forecast.
 - The edge at AS01 is sharp. With the source moved half a kilometer in each of 24
   directions, the monitors still catch the 7% case in all 24 on the forecast, but in only
   15 on analyzed weather, in either model (`../data/monitor_coverage.json`; this test
@@ -401,7 +406,7 @@ latest on Nov. 26 and 27, 312 of them zero, and each monitor's highest was uncha
 Table 3. Those are EPA's preliminary values. They are about the size of
 readings these instruments posted before the detonation, so they do not by themselves
 show lead from the blast. For the filter samplers the column gives EPA's posted result:
-"non-detect," with no detection limit given (Table 8).*
+"non-detect," with no detection limit given (Table 15).*
 
 <!-- table:low_top -->
 | | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 115 m | HYSPLIT, archived weather, top 61 m | HYSPLIT, forecast weather, top 251 m | HYSPLIT, forecast weather, top 115 m | HYSPLIT, forecast weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 30, 6:49 a.m. CST |
@@ -524,7 +529,8 @@ KCRG's live coverage from the ground the cloud fades from sight within about a m
 This is a reading by eye from one clip, good to about 5 m at each end, and not a survey.
 It is an upper limit as far as the camera's angle goes: if the drone looked along the line
 between the magazines at an angle, a pixel spans less and every height is lower. Trees
-hide the clouds' feet, which could add 10 to 20 m. Where the drone was is not known. The
+hide the clouds' feet, which could add 10 to 20 m. Where the drone was is not known. The scale is taken from the first of the two frames; if
+the camera moved or zoomed between them, the later heights and the rate of rise are off. The
 white cloud is what the camera could see, which is not the same as where the lead went,
 and it says nothing about how high the cloud finally rose. No frame of the video is in
 this repository, because the footage is not ours to republish; `data/video_sources.md`
@@ -541,14 +547,16 @@ tracker's values in every table of this brief are now on the finer cells it test
 **Averaging time.** The tables above give each run's highest hourly mean. EPA's continuous
 monitors posted a reading about every five minutes, and the modeled cloud passes a monitor
 in much less than an hour, so its short averages are far higher than its hourly mean.
-Table 5 gives them for AS01, from the tracker's one-minute steps. HYSPLIT's output here is
-hourly, so it is not in the table.
+Table 5 gives them for AS01, from the tracker's one-minute steps. HYSPLIT's 5-minute
+values are in Tables 12 and 13.
 
 *Table 5. AS01 in the six tracker runs of Table 4, 7% case: the highest hourly mean lead
-in air at the ground, as in Table 4, and the highest means over any 15 and any 5 minutes,
+in air at the ground, and the highest means over any 15 and any 5 minutes,
 µg/m³; when the modeled air first passes the maker's 5-minute limit for the monitor
 (0.0064 µg/m³), and for how many minutes it is above it. Values below 0.001 are shown as
-0. Model estimates, not measurements.*
+0. The hourly means here are averaged from the one-minute steps, and can differ in the last
+figure from Table 4's, which are read from the model's saved hourly maps. Model estimates,
+not measurements.*
 
 <!-- table:short_peaks -->
 | Tracker run | AS01, highest hourly mean | Highest 15-minute mean | Highest 5-minute mean | First above the 5-minute limit | Minutes above it |
@@ -967,12 +975,12 @@ limit. This section works out what those results could show once it does.
 
 A filter adds up what passes through it. What it holds is the lead in the air, summed over
 the time the cloud takes to pass, times the pump's flow. How long the filter ran doesn't
-matter, as long as it was running while the cloud passed. Table 8 gives that sum (the
+matter, as long as it was running while the cloud passed. Table 15 gives that sum (the
 "dose": the mean lead in air times the hours, µg·h/m³) for the 7% case at each EPA site in
 the analyzed-weather path, from both reruns with the published cloud top, and what it puts
 on a filter.
 
-*Table 8. EPA sites in the analyzed-weather path (those of Table B), 7% case, published
+*Table 15. EPA sites in the analyzed-weather path (those of Table B), 7% case, published
 cloud top: the modeled dose of lead in air at the ground over the eight hours, µg·h/m³,
 from the tracker on analyzed weather (fine cells) and HYSPLIT on archived weather; the
 lead that dose puts on a filter for each liter a minute of pump flow, and at flows of 2
@@ -1002,9 +1010,13 @@ estimates, not measurements; the last column is EPA's, as posted.*
   AS06 or AS12 counts against the 7% case on this path only if the lab's reporting limit
   for a filter was below those amounts. One outside statement puts cassette limits at
   "generally 1 ug per filter" (Smith, Kroutil and Thomas 2026); this brief has not
-  confirmed a figure for EPA's lab. On that figure the 7% case is at about the limit at
-  2 liters a minute and several times above it at 10.
-- **What a non-detect there would mean, if the limit and flow are ordinary:** less lead in
+  confirmed a figure for EPA's lab. On that figure the 7% case is at or below the limit at
+  2 liters a minute, so a non-detect would fit it, and several times above the limit at
+  10, so a non-detect would count against it. The flows of 2 and 10 liters a minute are
+  this brief's assumption, taken to span small and larger sampling pumps; EPA's is not
+  known.
+- **What a non-detect there would mean, if the limit was below what the filter would have
+  held** (below about 0.5 µg a filter, or about 2.4 µg at 10 liters a minute): less lead in
   the air than the 7% case, or a cloud that was not where either model puts it, higher
   up or on another path. It would not show that no lead got out. If the filter was not
   running between about 9:15 and 10 a.m., it shows nothing about the cloud.
@@ -1025,7 +1037,7 @@ python3 scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.p
 ```
 
 That redraws `monitor_placement_map.png` (and the smaller `.jpg` the site's page shows),
-rewrites `numbers.json`, and rewrites the six tables above from the files in
+rewrites `numbers.json`, and rewrites the seventeen tables above from the files in
 [`data/`](data/README.md). It needs the network only for the aerial imagery; `--no-map`
 skips the map. The run takes under a minute.
 
@@ -1045,9 +1057,10 @@ is NOAA's and is not included (last two rows below).
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 | The 115 m fields, and HYSPLIT's on the forecast weather | the same `reproduce.sh`, with `TOP115_FIELDS` and `HYSPLIT_FORECAST_FIELDS` set to file names | the same, and NOAA's raw HRRR forecast files for the 12Z and 13Z cycles |
 
-The code is five short files: `brief.py` (the numbers and tables), `brief_map.py` (the
-map), `brief_lib.py` (the source, distances, and the Army's map), `place_army_map.py`, and
-`ground_fields.py` (the lead on the ground).
+The code is six short files: `brief.py` (the numbers and tables), `brief_map.py` (the
+map), `brief_lib.py` (the source, distances, and the Army's map), `place_army_map.py`,
+`ground_fields.py` (the lead on the ground), and `brief_runs.py` (the twelve pictures for
+the page's side-by-side viewer; run it after the fields change, and set its drawn date).
 The inputs are described in [`data/README.md`](data/README.md).
 
 ## Questions and answers
@@ -1212,7 +1225,8 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   regarding Army's controlled detonation in Iowa. News release, Nov. 29, 2026,
   https://www.epa.gov/newsreleases/new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys
   (retrieved Nov. 30, 2026). Source of the air cassette results: "61 lab results from all
-  air cassettes which were placed at 39 locations," all "non-detect for lead"; and of the
+  air cassettes which were placed at 39 locations," taken "prior to, during and up to eight
+  hours after the controlled detonation," all "non-detect for lead"; and of the
   counts of 1,632 samples before the detonation and 1,697 after, as of 5:45 p.m. CT
   Nov. 29. It gives no sampling method or detection limit.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
@@ -1259,10 +1273,23 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 Newest first. Times are Central.
 
+*Corrected Nov. 30, 2026, 3:06 p.m. CST: after a review. The summary and the filter section said
+that with an "ordinary" detection limit and flow, non-detects at AS06 and AS12 would point
+to less lead than the 7% case. The one limit cited, about 1 µg a filter, is at or above
+what those filters would have held at a flow of 2 liters a minute, so at that flow a
+non-detect fits the 7% case. The text now gives the condition: a limit below about 0.5 µg,
+or a flow of 10 liters a minute or more. The filter table is Table 15, not a second
+Table 8. Tables 2, 4 and B now print whatever EPA posted for a filter, not only
+"non-detect." EPA's data for the last column of Table 4 and for the filters are a dated
+copy in this brief's `data` folder, no longer the site's changing file. Table 5's caption
+says why its hourly means can differ from Table 4's in the last figure. Smaller fixes: the
+first line's dates, the count of tables and files, where HYSPLIT's 5-minute values are, a
+limit on the video heights, and "read" for modeled values. No table value changed.*
+
 *Updated Nov. 30, 2026, 2:33 p.m. CST: EPA's air filter (cassette) results, posted Nov. 29, are
 in: non-detect at all 39 sites it posted, with no sampling times, flows, method or
 detection limit. A new section, "What EPA's filter results can and can't show," with
-Table 8, works out what the filters in the analyzed-weather path would have held for the
+Table 8 (now Table 15), works out what the filters in the analyzed-weather path would have held for the
 7% case. The summary, "What is needed now," the tables and three answers no longer say the
 filter results are not public; they say what is needed to read them. "What is needed now"
 also says that independent air, soil and surface testing with published methods is needed.

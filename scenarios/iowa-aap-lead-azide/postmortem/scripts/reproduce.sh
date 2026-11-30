@@ -204,6 +204,9 @@ done
 (cd "$P/scripts" && python3 short_peaks.py "$FINE" ../data/epa) > "$P/data/short_peaks.json"
 (cd "$P/scripts" && python3 start_width.py "$FINE" ../data/epa) > "$P/data/start_width.json"
 (cd "$P/scripts" && python3 fine_fields.py "$FINE" ../monitor-placement-brief/data)
+# ... and, once brief.py has run on those fields, the twelve pictures for its page's viewer
+# (set DRAWN in brief_runs.py first if the fields changed):
+#   python3 "$P/monitor-placement-brief/brief_runs.py"
 # ... and those ten runs' fields in a small form, for drawing other maps (data/fields)
 (cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
 # The tracker's sensitivity fields, saved for the brief when set

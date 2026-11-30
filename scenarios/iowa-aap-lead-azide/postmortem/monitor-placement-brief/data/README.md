@@ -71,6 +71,12 @@
   not published under a license that allows copying it.
 - `source.json`: where the release is modeled from: the two magazines, as latitude and
   longitude and as offsets from the point the site used for the whole plant.
+- `epa/epa_sites_2026-11-30.json`: EPA's sites and posted results as the site's map had
+  them saved at 6:49 a.m. CST on Nov. 30, 2026 (`tools/refresh_epa.py` in the repository
+  root wrote it): the continuous monitors' readings through Nov. 27 and the air cassette
+  results EPA posted Nov. 29. A dated copy, so the brief's tables don't change when the
+  site's file is pulled again. Used for the last column of Table 4 and the cassette
+  results.
 - `epa/epa_air_stations.csv`, `epa/epa_xact_public_viewer.csv`: EPA's public site list and
   real-time readings, downloaded Nov. 26, 2026, 12:37 UTC (6:37 a.m. CST) with
   `../epa_fetch.py`. These are EPA's preliminary values as posted. The `miles_from_plant`
@@ -107,8 +113,11 @@ quotes from them (`numbers.json`, under `wider`):
 
 ## Fields for other maps
 
-`../../data/fields` holds the fields of the ten tracker runs behind Tables 4 to 6, one
-small file per run, with hourly and 10-minute frames for side-by-side maps and animation
+`../../data/fields` holds fields of ten tracker runs like those behind Tables 4 to 6, one
+small file per run, on the tracker's own map cells of about 0.66 km, which cover the
+whole cloud. The brief's tables use cells of 0.17 km near the plant, so values close to
+the source and at a cloud's edge differ: AS01 on analyzed weather is 1.3 µg/m³ in these
+files and 0.064 in the tables. They come with hourly and 10-minute frames for side-by-side maps and animation
 (`../../scripts/save_fields.py`; its `README.md` lists the files and arrays). The brief
 doesn't read them.
 

@@ -116,7 +116,8 @@ $base_css
   .runs fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .runs legend { font-weight: 600; font-size: 13.5px; padding: 0 0 4px; }
   .runs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .runs label { display: inline-block; margin: 0 3px 4px 0; padding: 2px 6px; font-size: 11.5px;
+  .runs label { display: inline-block; margin: 0 4px 6px 0; padding: 5px 8px; font-size: 12.5px;
+                min-height: 24px; box-sizing: border-box;
                 border: 1px solid var(--silver); border-radius: 12px; cursor: pointer; }
   .runs input:checked + label { background: var(--blue); border-color: var(--blue); color: #fff; }
   .runs input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -302,7 +303,10 @@ def _viewer() -> str:
         raise ValueError(msg)
     width, height = RUN_SIZE
     sides = []
-    for side, label, start in (("a", "Left", RUN_START[0]), ("b", "Right", RUN_START[1])):
+    for side, label, start in (
+        ("a", "Map on the left", RUN_START[0]),
+        ("b", "Map on the right", RUN_START[1]),
+    ):
         buttons, figures = [], []
         for run in runs:
             ident = f"run-{side}-{run['key']}"

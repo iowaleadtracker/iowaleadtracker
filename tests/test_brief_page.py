@@ -507,7 +507,8 @@ def test_brief_takes_up_epas_filter_results() -> None:
     assert posted["sites"] == posted["posted"] == posted["nondetect"] == 39
     assert posted["timed"] == 0  # "each labeled 'during event' with no time"
     assert "## What EPA's filter results can and can't show" in text
-    assert "Table 8." in readme
+    assert "Table 15. EPA sites in the analyzed-weather path" in readme
+    assert readme.count("*Table 8.") == 1  # the HYSPLIT table keeps that number
     in_path = [name for name in filters if name != "AS01"]
     assert len(in_path) == 8
     with_result = [name for name, s in filters.items() if s["epa"]]
@@ -519,8 +520,24 @@ def test_brief_takes_up_epas_filter_results() -> None:
     assert f"and {low * 10:.1f} to {high * 10:.1f} µg at 10" in readme
     assert 0.45 <= low * 2 < high * 2 <= 1.0  # "about 0.5 to 1 µg at 2 liters a minute"
     rest = [s["ug_per_lpm"][1] for name, s in filters.items() if name not in ("AS06", "AS12")]
-    assert max(rest) <= 0.105  # "0.1 µg or less for each liter a minute"
-    assert round(0.26 / 0.07, 1) == 3.7
+    assert max(rest) < 0.105  # "0.1 µg or less for each liter a minute", to one figure
+    assert f"{max(rest):.1f}" == "0.1"
+    # the condition under which a non-detect counts against the 7% case, from these amounts
+    assert 0.45 <= low * 2 <= 0.5  # "a limit below about half a microgram a filter"
+    assert "below about half a microgram a filter" in readme
+    assert high * 2 <= 1.0  # at 2 L/min the filters hold no more than the one limit cited
+    assert "so a non-detect would fit it" in readme
+    assert f"or about {low * 10:.1f} µg at 10 liters a minute" in readme
+    assert "limit and flow are ordinary" not in readme.split("## Revision history")[0]
+    # EPA's data for this are a dated copy in the brief's folder, not the site's changing file
+    pinned = json.loads(
+        (folder / "data" / "epa" / "epa_sites_2026-11-30.json").read_text(encoding="utf-8")
+    )
+    assert pinned["retrieved"] == "2026-11-30T12:49Z"
+    assert posted["saved"] == "Nov. 30, 6:49 a.m. CST"
+    assert 'HERE / "data" / "epa" / "epa_sites_2026-11-30.json"' in (folder / "brief.py").read_text(
+        encoding="utf-8"
+    )
     for name, s in filters.items():  # the dose is at least the highest hourly mean
         path = numbers["in_rerun_path"][name]["air_ugm3"]
         assert s["dose_ugm3_h"]["hysplit"] >= path["hysplit"] * 0.999, name
@@ -839,11 +856,24 @@ def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
         import brief  # noqa: PLC0415
         import brief_lib  # noqa: PLC0415
 
-        fresh = brief.numbers(brief_lib.load_fields())["low_top"]
+        fresh = json.loads(json.dumps(brief.numbers(brief_lib.load_fields())))
+        # a detection must never read as nothing posted, in any table
+        detect = {"AS06": {"posted": 1, "nondetect": 0, "results": ["0.4 ug/m3"]}}
+        assert brief.cassette_text("AS06", detect, "none posted") == "cassette: 0.4 ug/m3"
+        assert brief.results_public("AS06", detect) == "air cassette: 0.4 ug/m3"
+        assert brief.cassette_text("AS12", detect, "none posted") == "none posted"
+        nondetect = {"AS06": {"posted": 1, "nondetect": 1, "results": ["NON DETECT"]}}
+        assert brief.cassette_text("AS06", nondetect, "none") == "cassette: non-detect"
+        assert brief.central("2026-11-30T12:49Z") == "Nov. 30, 6:49 a.m. CST"
+        assert brief.central("2026-11-26T06:05Z") == "Nov. 26, 12:05 a.m. CST"
+        assert brief.central("2026-11-25T18:00Z") == "Nov. 25, 12:00 p.m. CST"
     finally:
         sys.path.remove(str(folder))
-    saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
-    assert json.loads(json.dumps(fresh)) == saved
+    saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    for key in ("low_top", "filters", "cassettes", "readings_latest", "short_peaks"):
+        assert fresh[key] == saved[key], key
+    for key in ("start_width", "fine_grid", "video"):
+        assert fresh[key] == saved[key], key
 
 
 def test_the_brief_stands_on_files_in_this_repository() -> None:
@@ -899,7 +929,8 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     """The date in the first line is EPA's readings'; later EPA counts are cited as EPA's."""
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     top = readme.split("## Abstract")[0]
-    assert "EPA's readings are as of Nov. 26, 2026, 6:40 a.m. CST" in top
+    assert "EPA's continuous-monitor readings are as of Nov. 26, 2026, 6:40 a.m. CST" in top
+    assert "as EPA had posted them by Nov. 30, 6:49 a.m. CST" in top
     assert "later gave the count as 1,632 (EPA 2026d)" in readme
     assert "results for 64 water samples taken after the detonation" in readme
     assert "no detections of lead associated with the detonation (EPA 2026e)" in readme

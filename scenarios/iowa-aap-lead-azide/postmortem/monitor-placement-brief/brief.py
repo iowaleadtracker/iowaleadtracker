@@ -4,7 +4,8 @@ Usage (from anywhere; needs the network for the aerial imagery only)::
 
     python scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.py
 
-Reads, all from ``data/`` (see ``data/README.md``): the three modeled fields the map is
+Reads, from ``data/`` (see ``data/README.md``) and from the wider analysis's saved results
+in ``../data``: the three modeled fields the map is
 drawn from, the same fields with a lower cloud top, the modeled lead on the ground, EPA's
 public site list and real-time readings, where the release is modeled from, and the Army's
 final ground map with where it sits on the ground.
@@ -164,8 +165,10 @@ def readings() -> dict[str, dict[str, Any]]:
     return out
 
 
-#: EPA's data as saved for the site's map (tools/refresh_epa.py), newer than data/epa
-MAP_EPA = HERE.parents[1] / "epa_sites.json"
+#: EPA's data as saved for the site's map (tools/refresh_epa.py) on Nov. 30, 2026: a dated
+#: copy, newer than the rest of data/epa. The site's own file is pulled again every few
+#: hours; this one changes only when someone copies a newer one here and updates the text.
+MAP_EPA = HERE / "data" / "epa" / "epa_sites_2026-11-30.json"
 
 
 def central(utc: str) -> str:
@@ -809,7 +812,7 @@ def num(x: float) -> str:
 MEASURED = "Measured: EPA's highest posted reading after the blast, as of {}"
 
 
-def low_top_table(low: dict[str, Any], latest: dict[str, Any], filtered: set[str]) -> str:
+def low_top_table(low: dict[str, Any], latest: dict[str, Any], filtered: dict[str, Any]) -> str:
     """Build Table 4: each run by cloud top, and EPA's highest posted reading at each site."""
     runs = [by_top[top] for by_top in low["runs"].values() for top in by_top]
     head = " | ".join(
@@ -822,7 +825,7 @@ def low_top_table(low: dict[str, Any], latest: dict[str, Any], filtered: set[str
         rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " | |")
     for name in LOW_TOP_SITES:
         cells = [num(r["air_ugm3"][name]) for r in runs]
-        got = "cassette: non-detect" if name in filtered else "none posted"
+        got = cassette_text(name, filtered, "none posted")
         if name in measured:
             got = np.format_float_positional(
                 measured[name]["highest"], precision=2, fractional=False, min_digits=2
@@ -1016,23 +1019,37 @@ def filters_table(got: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
-def results_public(name: str, nondetect: set[str]) -> str:
+def cassette_text(name: str, by_site: dict[str, Any], missing: str) -> str:
+    """Return a site's posted air cassette result as words, whatever EPA posted.
+
+    "cassette: non-detect" for a non-detect, the result itself for anything else (a
+    detection must never read as nothing posted), and ``missing`` where none is posted.
+    """
+    got = by_site.get(name)
+    if not got or not got["posted"]:
+        return missing
+    results = ", ".join(r.lower().replace("non detect", "non-detect") for r in got["results"])
+    return f"cassette: {results}"
+
+
+def results_public(name: str, by_site: dict[str, Any]) -> str:
     """Return what EPA has posted for a site: its cassette result, and continuous lead."""
-    public = "air cassette: non-detect" if name in nondetect else "none"
+    public = cassette_text(name, by_site, "none").replace("cassette:", "air cassette:")
     return f"continuous lead; {public}" if name in XACT else public
 
 
 def tables(n: dict[str, Any]) -> dict[str, str]:
     """Build the README's tables."""
     by_site = n["cassettes"]["by_site"]
-    nondetect = {k for k, v in by_site.items() if v["posted"] == v["nondetect"]}
     head = "| Site | Kind | From the modeled source | " + " | ".join(RUNS.values())
     rows = [head + " | On the Army's ground map |", "|---" * (len(RUNS) + 4) + "|"]
     for name, s in n["sites"].items():
         kind = (
             "continuous lead monitor (Xact)"
             if name in XACT
-            else ("filter sampler, non-detect" if name in nondetect else "filter sampler")
+            else cassette_text(name, by_site, "no result posted").replace(
+                "cassette:", "filter sampler,"
+            )
         )
         gap = s["army_map"]["miles_to_zone"]
         zone = "in the zone" if gap <= PIXEL_MI / 2 else f"{gap:.1f} mi outside the zone"
@@ -1074,7 +1091,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         kit = s["instruments"].replace("Dust Trak", "DustTrak").replace("Cannister", "canister")
         if name in XACT:
             kit = "Xact continuous lead monitor, " + kit
-        public = results_public(name, nondetect)
+        public = results_public(name, by_site)
         need.append(
             f"| {name} | {s['miles']:.1f} mi at {s['bearing']:.0f}° | {air} | {kit} | {public} |"
         )
@@ -1103,7 +1120,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     return {
         **more,
         "ground": "\n".join(grd),
-        "low_top": low_top_table(n["low_top"], n["readings_latest"], nondetect),
+        "low_top": low_top_table(n["low_top"], n["readings_latest"], by_site),
         "short_peaks": short_peaks_table(n["short_peaks"]),
         "start_width": start_width_table(n["start_width"]),
         "fine_grid": fine_grid_table(n["fine_grid"]),

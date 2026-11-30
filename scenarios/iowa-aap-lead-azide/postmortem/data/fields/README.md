@@ -1,6 +1,12 @@
 # Fields of the tracker's sensitivity runs, for drawing maps
 
 One file per run, written by `../../scripts/save_fields.py` from runs `step_run.py` made.
+**These tracker files are on the tracker's own map cells, about 0.66 km, which cover the
+whole cloud.** The brief's tables use cells of 0.17 km near the plant, so values close to
+the source and at a cloud's edge differ from them: AS01 on analyzed weather is 1.3 µg/m³
+here and 0.064 in the brief. Use these for the shape and reach of the cloud, not for a
+value at one site.
+
 All are the tracker's lowest case (7% of the lead airborne as fine dust), blast at 9 a.m.
 CST Nov. 25, 2026, released from the two magazines. Model estimates, not measurements.
 

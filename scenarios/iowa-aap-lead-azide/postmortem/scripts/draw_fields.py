@@ -21,6 +21,7 @@ measurements": keep that line on anything made from these files.
 from __future__ import annotations
 
 import csv
+import io
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -44,7 +45,7 @@ SOURCE = (40.8096, -91.2692)  # midway between the two magazines (data/source.js
 UG = 1e9  # µg per kg
 UG_FT2 = 1.0763910416709723e-08  # kg/m² per µg/ft²
 FRAME_MIN = 10
-NOTE = "Model estimates, not measurements. Tracker, 7% of the lead airborne. Unofficial."
+NOTE = "Model estimates, not measurements. 7% of the lead airborne. Unofficial."
 #: What each field is, its unit, and the lowest value drawn. 0.0064 µg/m³ is the maker's
 #: 5-minute limit for EPA's continuous monitors; 0.1 µg/ft² is the brief's ground floor.
 KINDS = {
@@ -57,7 +58,17 @@ KINDS = {
 
 def load(run: str) -> NpzFile:
     """Open one run's file."""
-    return cast("NpzFile", np.load(FIELDS / f"{run}.npz"))
+    path = FIELDS / f"{run}.npz"
+    if path.exists():
+        return cast("NpzFile", np.load(path))
+    # some HYSPLIT files are stored in parts (the folder's README.md)
+    parts = sorted(FIELDS.glob(f"{run}.npz.part*"), key=lambda p: int(p.suffix[5:]))
+    return cast("NpzFile", np.load(io.BytesIO(b"".join(p.read_bytes() for p in parts))))
+
+
+def label(run: str) -> str:
+    """Return a panel's title: the model, then the file's name."""
+    return f"{'HYSPLIT' if run.startswith('hy_') else 'Tracker'}: {run}"
 
 
 def field(z: NpzFile, name: str) -> np.ndarray:
@@ -103,7 +114,7 @@ def side(out: str, names: list[str], kind: str, miles: float | None) -> None:
     fig, axes = plt.subplots(1, len(runs), figsize=(4.2 * len(runs), 5), squeeze=False)
     for ax, name, z, a in zip(axes[0], names, runs, got, strict=True):
         img = panel(ax, z, a, norm, box)
-        ax.set_title(name)
+        ax.set_title(label(name))
     fig.colorbar(img, ax=axes[0].tolist(), label=f"{title}, {unit}", shrink=0.8)
     fig.suptitle(NOTE, fontsize=9)
     fig.savefig(out, dpi=150)
@@ -118,7 +129,7 @@ def animate(out: str, names: list[str], miles: float | None) -> None:
     fig, axes = plt.subplots(1, len(runs), figsize=(4.2 * len(runs), 5), squeeze=False)
     imgs = [panel(ax, z, f[0], norm, box) for ax, z, f in zip(axes[0], runs, frames, strict=True)]
     for ax, name in zip(axes[0], names, strict=True):
-        ax.set_title(name)
+        ax.set_title(label(name))
     fig.colorbar(imgs[0], ax=axes[0].tolist(), label="Lead in air, 10-minute mean, µg/m³")
 
     def step(i: int) -> list[Any]:
@@ -142,7 +153,7 @@ def series(out: str, site: str, names: list[str]) -> None:
         z = load(name)
         j, i = np.abs(z["lat"] - lat).argmin(), np.abs(z["lon"] - lon).argmin()
         values = z["air_10min_ugm3"][:, j, i].astype(float)
-        ax.step(np.arange(len(values)) * FRAME_MIN, values, where="post", label=name)
+        ax.step(np.arange(len(values)) * FRAME_MIN, values, where="post", label=label(name))
     ax.axhline(0.0064, color="gray", linestyle=":", label="monitor's 5-minute limit")
     ax.set_yscale("symlog", linthresh=0.001)
     ax.set_xlabel("Minutes after the blast")
