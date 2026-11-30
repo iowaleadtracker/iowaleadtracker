@@ -349,20 +349,13 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
     assert f"*Last updated {newest.group(0)[len('*Updated ') : -2]}." in top
 
 
-def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
-    """One height, one run each: the text says so, and Table 4 lists every lead monitor."""
+def test_hysplit_at_115_m_is_in_table_4_and_the_text() -> None:
+    """HYSPLIT's run with the top at 115 m: the column, and what the text says of it."""
     folder = brief_page.README.parent
     text = brief_page.README.read_text(encoding="utf-8")
     readme = " ".join(text.split())
     low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
     table = text[text.index("<!-- table:low_top -->") : text.index("<!-- /table:low_top -->")]
-    for name in ("AS01", "AS02", "AS03", "AS04", "AS06", "AS12", "AS13"):
-        assert f"| {name}, µg/m³ |" in table
-    # not "a lower cloud" in general: one height was run
-    assert "If the cloud rose less high than the models assume" not in readme
-    assert "once each in both models" in readme
-    # both models were also run at 115 m; the last column is EPA's, and says so
-    mid, lowest = (low["runs"]["analysis"][top] for top in ("115", "61"))
     hy_mid, hy_low = (low["runs"]["hysplit"][top] for top in ("115", "61"))
     assert "HYSPLIT, archived weather, top 115 m" in table
     assert "(HYSPLIT has no run at 115 m)" not in readme  # the caption once said so
@@ -386,6 +379,22 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
     said += " on ({:.0f}% above 150 m)"
     shares = by_height["5"]["share_below_100m"] * 100, by_height["15"]["share_above_150m"] * 100
     assert said.format(*shares) in readme
+
+
+def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
+    """One height, one run each: the text says so, and Table 4 lists every lead monitor."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    table = text[text.index("<!-- table:low_top -->") : text.index("<!-- /table:low_top -->")]
+    for name in ("AS01", "AS02", "AS03", "AS04", "AS06", "AS12", "AS13"):
+        assert f"| {name}, µg/m³ |" in table
+    # not "a lower cloud" in general: one height was run
+    assert "If the cloud rose less high than the models assume" not in readme
+    assert "once each in both models" in readme
+    # both models were also run at 115 m; the last column is EPA's, and says so
+    mid, lowest = (low["runs"]["analysis"][top] for top in ("115", "61"))
     assert mid["air_ugm3"]["AS01"] < 0.001  # "under 0.001 µg/m³ at AS01"
     assert f"north edge at {mid['north_edge_at_as01']:.0f}° at AS01's distance" in readme
     assert max(abs(mid["path"][m] - lowest["path"][m]) for m in mid["path"]) <= 0.3
