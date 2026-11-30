@@ -19,8 +19,8 @@ one file per run:
 - ``ground``: lead on the ground eight hours after the blast, kg/m².
 
 Multiply the other air fields by 1e9 for µg/m³, and divide ground by ``lib.UG_FT2`` for
-µg/ft². The model is linear in the share airborne: multiply by 0.26 / 0.07 for the Army's 26% case. Model
-estimates, not measurements.
+µg/ft². The model is linear in the share airborne: multiply by 0.26 / 0.07 for the
+Army's 26% case. Model estimates, not measurements.
 """
 
 from __future__ import annotations
