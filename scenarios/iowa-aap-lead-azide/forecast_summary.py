@@ -1222,9 +1222,7 @@ ABOUT_WHEN = (
     "That evening, Middletown\u2019s city clerk said the Army, CDC, EPA and FEMA had confirmed "
     f"normal activities could resume ({CBS2_RESUME_CITE}). On Nov. 28, EPA said it found no "
     f"lead in 38 water samples from public water supplies taken after the blast "
-    f"({EPA_WATER_CITE}). On Nov. 29, it said all 61 of its air cassette samples were "
-    "non-detect for lead, without publishing their detection limit "
-    f"({EPA_CASSETTE_CITE}). Follow official instructions."
+    f"({EPA_WATER_CITE}). Follow official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
 ANALYSIS_SHORT = (

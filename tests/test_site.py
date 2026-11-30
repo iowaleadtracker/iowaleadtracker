@@ -1178,11 +1178,10 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert "surface wipes along that path are still pending" in fs.EARLY_AIR_HTML
     # EPA's Nov. 29 air cassette results: what it said, and that it gave no detection limit
     assert "air-sample cassettes" not in fs.STILL_PENDING  # no longer pending
-    for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT, fs.ABOUT_WHEN):
+    for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
         assert "non-detect for lead" in text
         assert "detection limit" in text
     assert fs.EPA_CASSETTE_URL in fs.BLAST_STATUS_HTML
-    assert fs.EPA_CASSETTE_URL in fs.about_time_html("X")
     assert ("Nov. 29", fs.EPA_CASSETTE_FOUND) in fs.AFTER_BLAST_ITEMS
     assert any(
         r.startswith("EPA Press Office, 2026c:") and fs.EPA_CASSETTE_URL in r

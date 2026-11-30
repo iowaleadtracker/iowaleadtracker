@@ -193,9 +193,17 @@ def test_the_saved_epa_sites_load() -> None:
         url = s["readings"]["xact"]["url"]
         assert url.startswith("https://experience.arcgis.com/experience/00329268")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
-    for s in out["sites"]:  # every instrument has an entry; results only from Xact and water
+    for s in out["sites"]:  # every instrument has an entry; results from Xact, water, cassettes
         assert set(s["readings"]) == set(s["instruments"])
-        assert all((r is not None) == (i in {"xact", "water"}) for i, r in s["readings"].items())
+        assert all(
+            r is None for i, r in s["readings"].items() if i not in {"xact", "water", "cassette"}
+        )
+        assert all(s["readings"][i] is not None for i in {"xact", "water"} & set(s["readings"]))
+    # EPA's air cassette results (Nov. 29): one per location, each a non-detect with no time
+    cassettes = [s["readings"]["cassette"] for s in out["sites"] if s["readings"].get("cassette")]
+    samples = [x for r in cassettes for x in r["samples"]]
+    assert len(samples) == 39
+    assert all(x["status"] == "nd" and x["t"] is None and x["when"] for x in samples)
     # EPA's water results, one per sample, each listed with its result as posted
     water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
     assert water
