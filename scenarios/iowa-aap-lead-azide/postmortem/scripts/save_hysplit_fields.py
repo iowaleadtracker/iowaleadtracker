@@ -23,6 +23,9 @@ dust, on HYSPLIT's own 0.003-degree cells, cut to where the run puts anything:
   5-minute fields), in µg/m³, values under 0.0001 set to zero;
 - ``ground``: lead on the ground at the end of the run, kg/m².
 
+The float32 fields are rounded to about three figures (1 part in 2,000) so that each file
+stays under about 5 MB; the check below is made before the rounding.
+
 Where HOURLY_RUN is given (the same case run with hourly output), each hour's mean of
 twelve is checked against that run's hourly field, and the largest difference is printed
 as JSON, as a share of the hourly field's highest value in that hour.
@@ -42,6 +45,7 @@ import save_fields
 LOW_CASE = 0.07  # share of the lead airborne in the case saved
 AIR, GROUND = 10, 0  # the levels of the output grid: the 0-10 m layer, and deposition
 PER_HOUR, PER_FRAME, PER_15 = 12, 2, 3  # 5-minute fields in an hour, a frame, 15 minutes
+KEEP_BITS = 10  # of a float32's 23 fraction bits: values are kept to 1 part in 2,000
 
 
 def periods(run: Path) -> tuple[cdump.Header, list[dict[int, np.ndarray]]]:
@@ -52,6 +56,14 @@ def periods(run: Path) -> tuple[cdump.Header, list[dict[int, np.ndarray]]]:
         {z: a * scale for z, a in fields.items() if z in (AIR, GROUND)}
         for _, fields in reader.periods()
     ]
+
+
+def trim(a: np.ndarray) -> np.ndarray:
+    """Return ``a`` as float32 rounded to ``KEEP_BITS`` fraction bits, so that it packs smaller."""
+    drop = 23 - KEEP_BITS
+    bits = np.ascontiguousarray(a, dtype=np.float32).view(np.uint32)
+    rounded = (bits + np.uint32(1 << (drop - 1))) & ~np.uint32((1 << drop) - 1)
+    return np.asarray(rounded.view(np.float32))
 
 
 def box(keep: np.ndarray) -> tuple[slice, slice]:
@@ -78,11 +90,11 @@ def save(out: Path, name: str, runs: list[Path], hourly_run: Path | None) -> dic
         out / f"{name}.npz",
         lat=header.lat[r],
         lon=header.lon[c],
-        air_hourly=hourly.astype(np.float32),
-        air_5min_max=five[r, c].astype(np.float32),
-        air_15min_max=save_fields.running_max(steps, PER_15).astype(np.float32),
+        air_hourly=trim(hourly),
+        air_5min_max=trim(five[r, c]),
+        air_15min_max=trim(save_fields.running_max(steps, PER_15)),
         air_10min_ugm3=(frames * 1e9).astype(np.float16),
-        ground=ground[r, c].astype(np.float32),
+        ground=trim(ground[r, c]),
     )
     report: dict[str, Any] = {
         "cells": list(hourly.shape[1:]),

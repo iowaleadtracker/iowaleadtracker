@@ -7,7 +7,7 @@
   "hours": 8,
   "highest_hourly_ugm3": 160.05778036287666,
   "highest_5min_ugm3": 1416.430109202338,
-  "megabytes": 3.792722,
+  "megabytes": 2.987877,
   "hourly_check": {
    "largest_share_of_hours_peak": 6.658977767005032e-06,
    "by_hour": [
@@ -30,7 +30,7 @@
   "hours": 8,
   "highest_hourly_ugm3": 357.41750063304306,
   "highest_5min_ugm3": 3215.636070308392,
-  "megabytes": 3.795721,
+  "megabytes": 2.986746,
   "hourly_check": {
    "largest_share_of_hours_peak": 1.982728893928756e-05,
    "by_hour": [
@@ -53,7 +53,7 @@
   "hours": 8,
   "highest_hourly_ugm3": 623.6234639800387,
   "highest_5min_ugm3": 5679.044988937676,
-  "megabytes": 3.795663,
+  "megabytes": 2.987285,
   "hourly_check": {
    "largest_share_of_hours_peak": 4.220077304889101e-05,
    "by_hour": [
@@ -67,5 +67,38 @@
     1.1827406078517954e-07
    ]
   }
+ },
+ "hy_fc_251": {
+  "cells": [
+   780,
+   898
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 136.27604289467854,
+  "highest_5min_ugm3": 1285.6891089541023,
+  "megabytes": 4.889316,
+  "hourly_check": {
+   "largest_share_of_hours_peak": 1.946555849274542e-06,
+   "by_hour": [
+    1.946555849274542e-06,
+    2.0784094822978896e-07,
+    1.641897497476897e-07,
+    1.0760035343939238e-07,
+    1.402956690215125e-07,
+    1.7452546911815762e-07,
+    1.4246276011228907e-07,
+    1.5255207219693317e-07
+   ]
+  }
+ },
+ "hy_an_top_heavy": {
+  "cells": [
+   695,
+   717
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 60.925553787190736,
+  "highest_5min_ugm3": 571.8799229725846,
+  "megabytes": 2.989834
  }
 }
