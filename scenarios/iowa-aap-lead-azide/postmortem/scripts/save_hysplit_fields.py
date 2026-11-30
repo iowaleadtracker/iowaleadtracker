@@ -23,8 +23,9 @@ dust, on HYSPLIT's own 0.003-degree cells, cut to where the run puts anything:
   5-minute fields), in µg/m³, values under 0.0001 set to zero;
 - ``ground``: lead on the ground at the end of the run, kg/m².
 
-The float32 fields are rounded to about three figures (1 part in 2,000) so that each file
-stays under about 5 MB; the check below is made before the rounding.
+So that each file fits the repository's 4,000 KB limit, the values are rounded: the
+float32 fields to 7 fraction bits (within 0.4%) and the frames to 6 (within 0.8%), or a
+bit coarser if a file is still too large. The check below is made before the rounding.
 
 Where HOURLY_RUN is given (the same case run with hourly output), each hour's mean of
 twelve is checked against that run's hourly field, and the largest difference is printed
@@ -45,7 +46,10 @@ import save_fields
 LOW_CASE = 0.07  # share of the lead airborne in the case saved
 AIR, GROUND = 10, 0  # the levels of the output grid: the 0-10 m layer, and deposition
 PER_HOUR, PER_FRAME, PER_15 = 12, 2, 3  # 5-minute fields in an hour, a frame, 15 minutes
-KEEP_BITS = 10  # of a float32's 23 fraction bits: values are kept to 1 part in 2,000
+MAX_BYTES = 3_900_000  # the repository takes files up to 4,000 KB
+#: Fraction bits kept, tried in turn until the file fits: of the float32 fields' 23 and of
+#: the float16 frames' 10. Seven bits keep a value to 1 part in 256 (within 0.4%).
+KEEP_BITS = ((7, 6), (6, 6), (6, 5))
 
 
 def periods(run: Path) -> tuple[cdump.Header, list[dict[int, np.ndarray]]]:
@@ -58,12 +62,13 @@ def periods(run: Path) -> tuple[cdump.Header, list[dict[int, np.ndarray]]]:
     ]
 
 
-def trim(a: np.ndarray) -> np.ndarray:
-    """Return ``a`` as float32 rounded to ``KEEP_BITS`` fraction bits, so that it packs smaller."""
-    drop = 23 - KEEP_BITS
-    bits = np.ascontiguousarray(a, dtype=np.float32).view(np.uint32)
-    rounded = (bits + np.uint32(1 << (drop - 1))) & ~np.uint32((1 << drop) - 1)
-    return np.asarray(rounded.view(np.float32))
+def trim(a: np.ndarray, keep: int) -> np.ndarray:
+    """Return a float32 or float16 array rounded to ``keep`` fraction bits, to pack smaller."""
+    kind, fraction = (np.uint32, 23) if a.dtype == np.float32 else (np.uint16, 10)
+    drop = fraction - keep
+    bits = np.ascontiguousarray(a).view(kind).astype(np.uint64)
+    rounded = (bits + (1 << (drop - 1))) & ~np.uint64((1 << drop) - 1)
+    return np.asarray(rounded.astype(kind).view(a.dtype))
 
 
 def box(keep: np.ndarray) -> tuple[slice, slice]:
@@ -86,22 +91,30 @@ def save(out: Path, name: str, runs: list[Path], hourly_run: Path | None) -> dic
     hourly = steps[: hours * PER_HOUR].reshape(hours, PER_HOUR, *steps.shape[1:]).mean(axis=1)
     frames = steps.reshape(-1, PER_FRAME, *steps.shape[1:]).mean(axis=1)
     frames[frames < save_fields.KEEP_FRAME] = 0
-    np.savez_compressed(
-        out / f"{name}.npz",
-        lat=header.lat[r],
-        lon=header.lon[c],
-        air_hourly=trim(hourly),
-        air_5min_max=trim(five[r, c]),
-        air_15min_max=trim(save_fields.running_max(steps, PER_15)),
-        air_10min_ugm3=(frames * 1e9).astype(np.float16),
-        ground=trim(ground[r, c]),
-    )
+    fields = {
+        "air_hourly": hourly.astype(np.float32),
+        "air_5min_max": five[r, c].astype(np.float32),
+        "air_15min_max": save_fields.running_max(steps, PER_15).astype(np.float32),
+        "ground": ground[r, c].astype(np.float32),
+    }
+    frames16 = (frames * 1e9).astype(np.float16)
+    for bits32, bits16 in KEEP_BITS:
+        np.savez_compressed(
+            out / f"{name}.npz",
+            lat=header.lat[r],
+            lon=header.lon[c],
+            air_10min_ugm3=trim(frames16, bits16),
+            **{k: trim(a, bits32) for k, a in fields.items()},
+        )
+        if (out / f"{name}.npz").stat().st_size <= MAX_BYTES:
+            break
     report: dict[str, Any] = {
         "cells": list(hourly.shape[1:]),
         "hours": hours,
         "highest_hourly_ugm3": float(np.max(hourly)) * 1e9,
         "highest_5min_ugm3": float(np.max(five)) * 1e9,
         "megabytes": (out / f"{name}.npz").stat().st_size / 1e6,
+        "fraction_bits_kept": [bits32, bits16],
     }
     if hourly_run:
         _, ref = periods(hourly_run)

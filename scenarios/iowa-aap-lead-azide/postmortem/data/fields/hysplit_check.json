@@ -7,7 +7,11 @@
   "hours": 8,
   "highest_hourly_ugm3": 160.05778036287666,
   "highest_5min_ugm3": 1416.430109202338,
-  "megabytes": 2.987877,
+  "megabytes": 2.391492,
+  "fraction_bits_kept": [
+   7,
+   6
+  ],
   "hourly_check": {
    "largest_share_of_hours_peak": 6.658977767005032e-06,
    "by_hour": [
@@ -30,7 +34,11 @@
   "hours": 8,
   "highest_hourly_ugm3": 357.41750063304306,
   "highest_5min_ugm3": 3215.636070308392,
-  "megabytes": 2.986746,
+  "megabytes": 2.389337,
+  "fraction_bits_kept": [
+   7,
+   6
+  ],
   "hourly_check": {
    "largest_share_of_hours_peak": 1.982728893928756e-05,
    "by_hour": [
@@ -53,7 +61,11 @@
   "hours": 8,
   "highest_hourly_ugm3": 623.6234639800387,
   "highest_5min_ugm3": 5679.044988937676,
-  "megabytes": 2.987285,
+  "megabytes": 2.391145,
+  "fraction_bits_kept": [
+   7,
+   6
+  ],
   "hourly_check": {
    "largest_share_of_hours_peak": 4.220077304889101e-05,
    "by_hour": [
@@ -76,7 +88,11 @@
   "hours": 8,
   "highest_hourly_ugm3": 136.27604289467854,
   "highest_5min_ugm3": 1285.6891089541023,
-  "megabytes": 4.889316,
+  "megabytes": 3.743699,
+  "fraction_bits_kept": [
+   6,
+   6
+  ],
   "hourly_check": {
    "largest_share_of_hours_peak": 1.946555849274542e-06,
    "by_hour": [
@@ -99,6 +115,78 @@
   "hours": 8,
   "highest_hourly_ugm3": 60.925553787190736,
   "highest_5min_ugm3": 571.8799229725846,
-  "megabytes": 2.989834
+  "megabytes": 2.394765,
+  "fraction_bits_kept": [
+   7,
+   6
+  ]
+ },
+ "hy_fc_115": {
+  "cells": [
+   759,
+   940
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 294.95636511001067,
+  "highest_5min_ugm3": 2786.3698051078245,
+  "megabytes": 3.75,
+  "fraction_bits_kept": [
+   6,
+   6
+  ],
+  "hourly_check": {
+   "largest_share_of_hours_peak": 1.854945747895817e-05,
+   "by_hour": [
+    1.854945747895817e-05,
+    1.7405334971575316e-07,
+    1.605821479082707e-07,
+    1.3562619601013194e-07,
+    1.2596376227454142e-07,
+    1.1996421284056286e-07,
+    1.1790952303012056e-07,
+    1.262670830751229e-07
+   ]
+  }
+ },
+ "hy_fc_61": {
+  "cells": [
+   771,
+   899
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 340.96170035506174,
+  "highest_5min_ugm3": 3279.6847335703205,
+  "megabytes": 3.738988,
+  "fraction_bits_kept": [
+   6,
+   6
+  ],
+  "hourly_check": {
+   "largest_share_of_hours_peak": 3.5288126021250913e-06,
+   "by_hour": [
+    3.5288126021250913e-06,
+    1.6386102201517186e-07,
+    1.2472124471142346e-07,
+    1.4019907848547703e-07,
+    1.508685444413995e-07,
+    1.4211002319703238e-07,
+    1.409027651854888e-07,
+    1.264924353340987e-07
+   ]
+  }
+ },
+ "hy_an_bottom_heavy": {
+  "cells": [
+   662,
+   704
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 330.4149345240148,
+  "highest_5min_ugm3": 2964.990244436194,
+  "megabytes": 2.387544,
+  "fraction_bits_kept": [
+   7,
+   6
+  ]
  }
 }
