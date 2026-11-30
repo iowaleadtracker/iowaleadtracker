@@ -27,6 +27,7 @@ from works_cited import (
     CONTACT_TEXT,
     INSTAGRAM_HANDLE,
     INSTAGRAM_URL,
+    LICENSE_TEXT,
     SOURCE_URL,
 )
 
@@ -2105,6 +2106,8 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
             ABOUT_WHO,
             "",
             CONTACT_TEXT,
+            "",
+            LICENSE_TEXT,
             "",
             "## Key facts",
             "",

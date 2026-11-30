@@ -943,6 +943,7 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
         "description": description,
         "inLanguage": "en-US",
         "isAccessibleForFree": True,
+        "license": works_cited.CONTENT_LICENSE_URL,
         "dateModified": now.isoformat(timespec="minutes"),
         "about": {
             "@type": "Place",
@@ -973,7 +974,7 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
             "@type": "SoftwareSourceCode",
             "codeRepository": works_cited.SOURCE_URL,
             "programmingLanguage": "Python",
-            "license": "https://opensource.org/licenses/MIT",
+            "license": works_cited.CODE_LICENSE_URL,
         },
     }
     faq_page = {
@@ -1284,6 +1285,7 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
         "about_who": forecast_summary.ABOUT_WHO,
         "source_url": works_cited.SOURCE_URL,
         "contact_html": works_cited.CONTACT_HTML,
+        "license_html": works_cited.LICENSE_HTML,
         "mentions_head": works_cited.MENTIONS_HEAD,
         "mentions_html": works_cited.MENTIONS_HTML,
         "misting": forecast_summary.MISTING,
