@@ -652,10 +652,12 @@ def test_court_pause_note_in_about_dialog() -> None:
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     about, cite = dialog(page, "note"), dialog(page, "cite")
     assert "Court case." not in about
-    assert "the court case and the timeline are under Methodology" in " ".join(about.split())
+    assert "how the date was set, court case included, are under Methodology" in " ".join(
+        about.split()
+    )
     assert f'href="{fs.RULING_URL}"' in fs.COURT_SHORT_HTML
     assert "$date_timeline" not in about
-    assert "court case included).$days_modeled</p>\n  $date_timeline" in cite
+    assert "court case included</b> (newest first).$days_modeled</p>\n  $date_timeline" in cite
     timeline = fs.date_timeline_html()
     assert f'href="{fs.COURT_URL}"' in timeline
     assert f'href="{fs.RULING_URL}"' in timeline

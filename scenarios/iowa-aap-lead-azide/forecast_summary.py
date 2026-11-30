@@ -216,8 +216,8 @@ RULING_URL = (
     "federal-appeals-court-clears-way-us-army-detonate-degraded-bomb-making-material-iowa/"
 )
 RULING_CITE = "Associated Press on KCRG, Nov. 23, 2026"
-#: The court case in one sentence, for the About box (the full timeline, COURT_HOLD, is in
-#: the Methodology and References dialog). From the AP report above.
+#: The court case in one sentence (the full timeline, DATE_TIMELINE, is in the Methodology
+#: and References dialog). From the AP report above.
 COURT_SHORT_HTML = (
     "On Monday, Nov. 23, the 8th U.S. Circuit Court of Appeals cleared the way for the Army "
     f'to detonate the lead azide (<a href="{RULING_URL}" rel="noopener">{RULING_CITE}</a>). '
