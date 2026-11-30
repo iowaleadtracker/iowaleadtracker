@@ -105,8 +105,13 @@ def draw(key: str, grid: lib.Grid) -> str:
     norm = LogNorm(vmin=FLOOR, vmax=CEILING)
     img = ax.pcolormesh(east, north, shown, norm=norm, cmap="magma_r", shading="nearest")
     ax.contour(
-        east, north, air * brief.UG, levels=[lib.ARMY_AIR * brief.UG], colors="#0b3d91",
-        linewidths=1.6, linestyles="dashed",
+        east,
+        north,
+        air * brief.UG,
+        levels=[lib.ARMY_AIR * brief.UG],
+        colors="#0b3d91",
+        linewidths=1.6,
+        linestyles="dashed",
     )
     mark_sites(ax)
     ax.set_xlim(-WEST_MI, EAST_MI)
