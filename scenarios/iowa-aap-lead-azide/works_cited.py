@@ -57,6 +57,23 @@ CONTACT_TEXT = (
     f"Questions or corrections: {CONTACT_EMAIL}. Updates: Instagram @{INSTAGRAM_HANDLE}, "
     f"{INSTAGRAM_URL}. {CONTACT_LIMIT}"
 )
+#: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, the
+#: code is MIT. The weather data (Open-Meteo) and basemap tiles (Esri) keep their own terms.
+CONTENT_LICENSE = "CC BY 4.0"
+CONTENT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+CODE_LICENSE = "MIT"
+CODE_LICENSE_URL = "https://opensource.org/licenses/MIT"
+LICENSE_OTHERS = (
+    "Weather data: Open-Meteo, CC BY 4.0. Basemap tiles: Esri, under Esri\u2019s terms."
+)
+LICENSE_HTML = (
+    f"Maps, text and images: {_a(CONTENT_LICENSE_URL, CONTENT_LICENSE)}. "
+    f"Code: {_a(CODE_LICENSE_URL, CODE_LICENSE)}. {LICENSE_OTHERS}"
+)
+LICENSE_TEXT = (
+    f"License: maps, text and images {CONTENT_LICENSE} ({CONTENT_LICENSE_URL}); code "
+    f"{CODE_LICENSE} ({CODE_LICENSE_URL}). {LICENSE_OTHERS}"
+)
 #: News stories that mention the Iowa Lead Tracker, newest first: (outlet, date, URL).
 #: Link the original publisher, not a syndicated copy (the Free Press story also ran on
 #: Yahoo News). Add one only after reading what it says about the map.
@@ -1241,6 +1258,7 @@ def render(ctx: dict[str, Any], site_url: str, built_txt: str) -> str:
     2026 detonation at the Iowa Army Ammunition Plant. Interactive map, accessed
     {today.day} {today.strftime("%B %Y")}, {_a(site_url)}.</p>
   <p class="meta">{CONTACT_HTML}</p>
+  <p class="meta">{LICENSE_HTML}</p>
   <p class="meta">Model code: puff_dispersal.py ({_a(SOURCE_URL)}), a Gaussian puff
     screening model. It is not a regulatory or emergency-response model.
     Last updated {html.escape(built_txt)}.</p>"""
