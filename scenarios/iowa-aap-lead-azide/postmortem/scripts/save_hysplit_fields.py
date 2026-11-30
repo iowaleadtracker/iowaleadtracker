@@ -87,8 +87,8 @@ def save(out: Path, name: str, runs: list[Path], hourly_run: Path | None) -> dic
     report: dict[str, Any] = {
         "cells": list(hourly.shape[1:]),
         "hours": hours,
-        "highest_hourly_ugm3": float(hourly.max()) * 1e9,
-        "highest_5min_ugm3": float(five.max()) * 1e9,
+        "highest_hourly_ugm3": float(np.max(hourly)) * 1e9,
+        "highest_5min_ugm3": float(np.max(five)) * 1e9,
         "megabytes": (out / f"{name}.npz").stat().st_size / 1e6,
     }
     if hourly_run:
