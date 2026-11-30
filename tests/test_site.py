@@ -255,10 +255,14 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entries: EPA's air cassette results, the cloud-height test, the water times
-    assert [when for when, _ in works_cited.CHANGES[:3]] == ["Nov. 30", "Nov. 29", "Nov. 29"]
-    assert "air cassette" in works_cited.CHANGES[0][1]
-    assert "EPA Press Office 2026c" in works_cited.CHANGES[0][1]
+    # the newest entries are of Nov. 30, among them EPA's air cassette results
+    assert works_cited.CHANGES[0][0] == "Nov. 30"
+    (cassettes,) = [
+        w
+        for d, w in works_cited.CHANGES
+        if d == "Nov. 30" and "air cassette" in w and "EPA sampling sites" in w
+    ]
+    assert "EPA Press Office 2026c" in cassettes
     assert any("opens on a 9 a.m. blast, the low case, and archived weather" in w for w in nov26)
     assert any(
         "Opening on the low case is not a finding that little lead got out." in w for w in nov26

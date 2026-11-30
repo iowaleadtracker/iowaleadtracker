@@ -7,9 +7,11 @@ picture sits on the ground.
 
 from __future__ import annotations
 
+import io
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from matplotlib.colors import rgb_to_hsv
@@ -75,6 +77,63 @@ def load_low_top() -> dict[str, Grid]:
         z["hysplit_dep_lat"],
         z["hysplit_dep"].astype(float),
     )
+    return out
+
+
+def load_top115() -> dict[str, Grid]:
+    """Read the three fields with the cloud top at 115 m."""
+    z = np.load(DATA / "top115_fields.npz")
+    runs = [k for k in RUNS if f"{k}_air" in z]
+    return {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in runs}
+
+
+def load_hysplit_forecast() -> dict[str, Grid]:
+    """Read HYSPLIT's fields on the forecast weather, by cloud top ("251", "115", "61")."""
+    path = DATA / "hysplit_forecast_fields.npz"
+    if not path.exists():
+        return {}
+    z = np.load(path)
+    tops = [k[3:-4] for k in z.files if k.endswith("_air")]
+    return {t: (z[f"top{t}_lon"], z[f"top{t}_lat"], z[f"top{t}_air"].astype(float)) for t in tops}
+
+
+FIELDS = DATA.parent.parent / "data" / "fields"  # the runs saved for maps (its README.md)
+
+
+def open_fields(stem: str) -> dict[str, np.ndarray]:
+    """Open one of the field files saved for maps, whole or in parts (its README.md)."""
+    path = FIELDS / f"{stem}.npz"
+    if path.exists():
+        return dict(np.load(path))
+    parts = sorted(FIELDS.glob(f"{stem}.npz.part*"), key=lambda p: int(p.suffix[5:]))
+    return dict(np.load(io.BytesIO(b"".join(p.read_bytes() for p in parts))))
+
+
+def load_sensitivity() -> dict[str, Any]:
+    """Read the sensitivity runs' fields: highest hourly mean air at the ground, by run.
+
+    Returns ``{model: {run: Grid}}``. HYSPLIT's are the files ``hy_an_NAME.npz`` saved for
+    maps, each on its own cut of HYSPLIT's cells; the tracker's two models' are in
+    ``sensitivity_fields.npz`` (data/README.md). Under ``five``: for the published top and
+    the 61 m one, HYSPLIT's saved file itself, for its short means.
+    """
+    out: dict[str, Any] = {"hysplit": {}}
+    short: dict[str, Grid] = {}
+    stems = {p.name.split(".npz")[0] for p in FIELDS.glob("hy_an_*.npz*")}
+    for stem in sorted(s for s in stems if not s.endswith("_5min")):  # not the frame files
+        z = open_fields(stem)
+        air = z["air_hourly"].astype(float).max(axis=0)
+        out["hysplit"][stem[len("hy_an_") :]] = (z["lon"], z["lat"], air)
+        short[stem[len("hy_an_") :]] = (z["lon"], z["lat"], z["air_5min_max"].astype(float))
+    z = np.load(DATA / "sensitivity_fields.npz")
+    for model in ("forecast", "analysis"):
+        lon, lat = z[f"{model}_lon"], z[f"{model}_lat"]
+        names = [k[len(model) + 1 :] for k in z.files if k.startswith(f"{model}_")]
+        out[model] = {
+            n: (lon, lat, z[f"{model}_{n}"].astype(float)) for n in names if n not in ("lon", "lat")
+        }
+    out["five"] = {top: open_fields(f"hy_an_{top}") for top in ("251", "61")}
+    out["short"] = short  # each HYSPLIT run's highest 5-minute mean
     return out
 
 

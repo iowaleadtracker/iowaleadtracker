@@ -36,6 +36,16 @@ path on these analyses was 7° west of its path on ARL's archive, and its near-f
 about half the size. `api2arl_v4` needs ecCodes (`apt-get install libeccodes0`). The results are in the
 [first comparison](../../../scenarios/iowa-aap-lead-azide/postmortem/README.md).
 
+## HRRR forecast
+
+`forecast_hrrr.sh CYCLE` builds the same kind of file from one cycle of NOAA's raw HRRR
+forecast (`hrrr.tCCz.wrfprsfFF.grib2`, forecast hours valid 15 to 23 UTC), for running
+HYSPLIT on the weather that was forecast before the blast. The site's 9 a.m. forecast came
+through Open-Meteo, which doesn't name the cycle; the first comparison's
+`scripts/forecast_cycle.py` compares the 12Z and 13Z cycles with the site's saved forecast
+at the plant, and the 13Z cycle is the closer (`data/forecast_cycle.json`). Like the
+analyses above, these files are on pressure levels every 25 hPa, not HRRR's native levels.
+
 ## Runs
 
 | CONTROL | Hours | Deposition speeds |
@@ -44,6 +54,9 @@ about half the size. `api2arl_v4` needs ecCodes (`apt-get install libeccodes0`).
 | `2026-11-25-9am-coarse-early2h` | 2 | 10, 30 and 100 µm at soil density (2.65 g/cm³), each carrying all of the lead, with the tracker's Zhang speeds for those sizes; on the first archive file |
 | `2026-11-25-9am-zhang-lofted` | 4 | Zhang; on both archive files, with the cloud released from 250.9 to 501.8 m instead of 10 to 250.9 m (a test of a cloud that rose above the modeled top) |
 | `2026-11-25-9am-zhang-top61` | 8 | Zhang; on both archive files, with the cloud released from 10 to 61.0 m (200 ft) instead of 10 to 250.9 m (a test of a cloud lower than the modeled one; only the top start height differs from `2026-11-25-9am-zhang`) |
+| `2026-11-25-9am-zhang-top115` | 8 | Zhang; as `-top61`, with the top of the release at 115.0 m, near what news video shows half a minute after the blast |
+| `2026-11-25-9am-zhang-forecast`, `-forecast-top115`, `-forecast-top61` | 8 | Zhang; the reference run and the two lower tops on the weather that was forecast: the 13Z HRRR cycle on pressure levels (`forecast_hrrr.sh 13`). Only the weather file differs from the archived-weather inputs |
+| `2026-11-25-9am-zhang-5min`, `-top115-5min`, `-top61-5min`, `-forecast-5min`, `-forecast-top115-5min`, `-forecast-top61-5min` | 8 | Zhang; the six inputs above with the main grid's averaging time set to 5 minutes in place of an hour, and nothing else changed, for the map and animation fields (`scripts/save_hysplit_fields.py`) |
 | `2026-11-25-9am-zhang-analyses` | 8 | Zhang; on the hourly pressure-level analyses, 0.005° grid shifted southwest |
 | `2026-11-25-9am-zhang` | 8 | Zhang; on both archive files (the comparison's reference run) |
 | `2026-11-25-9am-emerson` | 8 | Emerson; on both archive files |
