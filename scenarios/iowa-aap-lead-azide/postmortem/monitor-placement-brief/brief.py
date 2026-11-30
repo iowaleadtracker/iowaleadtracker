@@ -167,7 +167,7 @@ MAP_EPA = HERE.parents[1] / "epa_sites.json"
 def central(utc: str) -> str:
     """Return a time like 2026-11-29T20:58Z as "Nov. 29, 2:58 p.m. CST"."""
     cst = dt.timezone(dt.timedelta(hours=-6))
-    t = dt.datetime.strptime(utc, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.UTC).astimezone(cst)
+    t = dt.datetime.strptime(utc, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc).astimezone(cst)
     half = "a.m." if t.hour < 12 else "p.m."
     return f"{t:%b}. {t.day}, {(t.hour - 1) % 12 + 1}:{t:%M} {half} CST"
 
