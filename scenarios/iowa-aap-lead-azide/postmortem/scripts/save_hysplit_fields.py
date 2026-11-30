@@ -104,7 +104,7 @@ def save(out: Path, name: str, runs: list[Path], hourly_run: Path | None) -> dic
             lat=header.lat[r],
             lon=header.lon[c],
             air_10min_ugm3=trim(frames16, bits16),
-            **{k: trim(a, bits32) for k, a in fields.items()},
+            **{k: trim(a, bits32) for k, a in fields.items()},  # type: ignore[arg-type]
         )
         if (out / f"{name}.npz").stat().st_size <= MAX_BYTES:
             break
