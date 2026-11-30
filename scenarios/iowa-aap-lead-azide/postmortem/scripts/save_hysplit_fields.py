@@ -23,9 +23,9 @@ dust, on HYSPLIT's own 0.003-degree cells, cut to where the run puts anything:
   5-minute fields), in µg/m³, values under 0.0001 set to zero;
 - ``ground``: lead on the ground at the end of the run, kg/m².
 
-So that each file fits the repository's 4,000 KB limit, the values are rounded: the
-float32 fields to 7 fraction bits (within 0.4%) and the frames to 6 (within 0.8%), or a
-bit coarser if a file is still too large. The check below is made before the rounding.
+Nothing is rounded beyond the arrays' own types. The repository takes files up to 4,000 KB,
+so a larger file is written in parts, ``NAME.npz.part1``, ``.part2`` and so on:
+``cat NAME.npz.part* > NAME.npz`` joins them, and ``load`` in this module reads either.
 
 Where HOURLY_RUN is given (the same case run with hourly output), each hour's mean of
 twelve is checked against that run's hourly field, and the largest difference is printed
@@ -34,6 +34,7 @@ as JSON, as a share of the hourly field's highest value in that hour.
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 from pathlib import Path
@@ -46,10 +47,36 @@ import save_fields
 LOW_CASE = 0.07  # share of the lead airborne in the case saved
 AIR, GROUND = 10, 0  # the levels of the output grid: the 0-10 m layer, and deposition
 PER_HOUR, PER_FRAME, PER_15 = 12, 2, 3  # 5-minute fields in an hour, a frame, 15 minutes
-MAX_BYTES = 3_900_000  # the repository takes files up to 4,000 KB
-#: Fraction bits kept, tried in turn until the file fits: of the float32 fields' 23 and of
-#: the float16 frames' 10. Seven bits keep a value to 1 part in 256 (within 0.4%).
-KEEP_BITS = ((7, 6), (6, 6), (6, 5))
+MAX_BYTES = 3_900_000  # the repository takes files up to 4,000 KB; larger ones are split
+
+
+def write(path: Path, **arrays: np.ndarray) -> list[str]:
+    """Write a compressed file, in parts if it is over ``MAX_BYTES``; return the names.
+
+    The parts are the file's bytes cut in order (``NAME.npz.part1``, ``.part2``, ...):
+    ``cat NAME.npz.part* > NAME.npz`` puts it back, and ``load`` reads either form.
+    """
+    for old in path.parent.glob(path.name + ".part*"):
+        old.unlink()
+    np.savez_compressed(path, **arrays)  # type: ignore[arg-type]
+    data = path.read_bytes()
+    if len(data) <= MAX_BYTES:
+        return [path.name]
+    path.unlink()
+    names = []
+    for k in range(0, len(data), MAX_BYTES):
+        part = path.with_name(f"{path.name}.part{k // MAX_BYTES + 1}")
+        part.write_bytes(data[k : k + MAX_BYTES])
+        names.append(part.name)
+    return names
+
+
+def load(path: Path) -> dict[str, np.ndarray]:
+    """Open a field file written by ``write``, whole or in parts."""
+    if path.exists():
+        return dict(np.load(path))
+    parts = sorted(path.parent.glob(path.name + ".part*"), key=lambda p: int(p.suffix[5:]))
+    return dict(np.load(io.BytesIO(b"".join(p.read_bytes() for p in parts))))
 
 
 def periods(run: Path) -> tuple[cdump.Header, list[dict[int, np.ndarray]]]:
@@ -91,30 +118,23 @@ def save(out: Path, name: str, runs: list[Path], hourly_run: Path | None) -> dic
     hourly = steps[: hours * PER_HOUR].reshape(hours, PER_HOUR, *steps.shape[1:]).mean(axis=1)
     frames = steps.reshape(-1, PER_FRAME, *steps.shape[1:]).mean(axis=1)
     frames[frames < save_fields.KEEP_FRAME] = 0
-    fields = {
-        "air_hourly": hourly.astype(np.float32),
-        "air_5min_max": five[r, c].astype(np.float32),
-        "air_15min_max": save_fields.running_max(steps, PER_15).astype(np.float32),
-        "ground": ground[r, c].astype(np.float32),
-    }
-    frames16 = (frames * 1e9).astype(np.float16)
-    for bits32, bits16 in KEEP_BITS:
-        np.savez_compressed(
-            out / f"{name}.npz",
-            lat=header.lat[r],
-            lon=header.lon[c],
-            air_10min_ugm3=trim(frames16, bits16),
-            **{k: trim(a, bits32) for k, a in fields.items()},  # type: ignore[arg-type]
-        )
-        if (out / f"{name}.npz").stat().st_size <= MAX_BYTES:
-            break
+    names = write(
+        out / f"{name}.npz",
+        lat=header.lat[r],
+        lon=header.lon[c],
+        air_hourly=hourly.astype(np.float32),
+        air_5min_max=five[r, c].astype(np.float32),
+        air_15min_max=save_fields.running_max(steps, PER_15).astype(np.float32),
+        air_10min_ugm3=(frames * 1e9).astype(np.float16),
+        ground=ground[r, c].astype(np.float32),
+    )
     report: dict[str, Any] = {
         "cells": list(hourly.shape[1:]),
         "hours": hours,
         "highest_hourly_ugm3": float(np.max(hourly)) * 1e9,
         "highest_5min_ugm3": float(np.max(five)) * 1e9,
-        "megabytes": (out / f"{name}.npz").stat().st_size / 1e6,
-        "fraction_bits_kept": [bits32, bits16],
+        "megabytes": sum((out / n).stat().st_size for n in names) / 1e6,
+        "files": names,
     }
     if hourly_run:
         _, ref = periods(hourly_run)

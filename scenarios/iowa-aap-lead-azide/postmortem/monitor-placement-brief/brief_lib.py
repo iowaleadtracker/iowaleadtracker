@@ -7,6 +7,7 @@ picture sits on the ground.
 
 from __future__ import annotations
 
+import io
 import json
 import math
 from pathlib import Path
@@ -99,6 +100,15 @@ def load_hysplit_forecast() -> dict[str, Grid]:
 FIELDS = DATA.parent.parent / "data" / "fields"  # the runs saved for maps (its README.md)
 
 
+def open_fields(stem: str) -> dict[str, np.ndarray]:
+    """Open one of the field files saved for maps, whole or in parts (its README.md)."""
+    path = FIELDS / f"{stem}.npz"
+    if path.exists():
+        return dict(np.load(path))
+    parts = sorted(FIELDS.glob(f"{stem}.npz.part*"), key=lambda p: int(p.suffix[5:]))
+    return dict(np.load(io.BytesIO(b"".join(p.read_bytes() for p in parts))))
+
+
 def load_sensitivity() -> dict[str, Any]:
     """Read the sensitivity runs' fields: highest hourly mean air at the ground, by run.
 
@@ -108,10 +118,10 @@ def load_sensitivity() -> dict[str, Any]:
     the 61 m one, HYSPLIT's saved file itself, for its short means.
     """
     out: dict[str, Any] = {"hysplit": {}}
-    for path in sorted(FIELDS.glob("hy_an_*.npz")):
-        z = np.load(path)
+    for stem in sorted({p.name.split(".npz")[0] for p in FIELDS.glob("hy_an_*.npz*")}):
+        z = open_fields(stem)
         air = z["air_hourly"].astype(float).max(axis=0)
-        out["hysplit"][path.stem[len("hy_an_") :]] = (z["lon"], z["lat"], air)
+        out["hysplit"][stem[len("hy_an_") :]] = (z["lon"], z["lat"], air)
     z = np.load(DATA / "sensitivity_fields.npz")
     for model in ("forecast", "analysis"):
         lon, lat = z[f"{model}_lon"], z[f"{model}_lat"]
@@ -119,7 +129,7 @@ def load_sensitivity() -> dict[str, Any]:
         out[model] = {
             n: (lon, lat, z[f"{model}_{n}"].astype(float)) for n in names if n not in ("lon", "lat")
         }
-    out["five"] = {top: np.load(FIELDS / f"hy_an_{top}.npz") for top in ("251", "61")}
+    out["five"] = {top: open_fields(f"hy_an_{top}") for top in ("251", "61")}
     return out
 
 
