@@ -44,12 +44,12 @@ for f in "${ARCHIVE[@]}"; do
 done
 [[ -f $WORK/$ARL ]] || WORK=$WORK "$BD/nowcast_hrrr.sh" 15 23
 hysplit() {  # hysplit RUN_NAME CONTROL_NAME WEATHER_FILE...
-  # Runs named src_* release from the modeled sources; the others from the nominal point.
+  # Runs named src* release from the modeled sources; the others from the nominal point.
   local r=$WORK/$1
   [[ -s $r/cdump ]] && return
   mkdir -p "$r"
   cp "$BD/$2.CONTROL" "$r/CONTROL"
-  if [[ $1 == src_* ]]; then (cd "$P/scripts" && python3 place_sources.py "$r/CONTROL"); fi
+  if [[ $1 == src* ]]; then (cd "$P/scripts" && python3 place_sources.py "$r/CONTROL"); fi
   cp "$BD/SETUP.CFG" "$r/"
   for f in ASCDATA.CFG LANDUSE.ASC ROUGLEN.ASC; do ln -sf "$HYSPLIT_DIR/bdyfiles/$f" "$r/$f"; done
   for f in "${@:3}"; do ln -sf "$WORK/$f" "$r/$f"; done
@@ -68,7 +68,21 @@ hysplit src_arl_lofted 2026-11-25-9am-zhang-lofted "${ARCHIVE[@]}" &  # released
 hysplit src_arl_top61 2026-11-25-9am-zhang-top61 "${ARCHIVE[@]}" &  # cloud top at 61 m, not 251 m
 wait
 hysplit src_arl_top115 2026-11-25-9am-zhang-top115 "${ARCHIVE[@]}"  # ... and at 115 m
-# Sensitivity runs of the published case, four hours each (sens_control.py lists them)
+# The six cases again with 5-minute means on the main grid, for maps and animation
+five() {  # five RUN_NAME CONTROL_NAME: as hysplit(), with both kinds of weather file linked
+  hysplit "$1" "$2" "${ARCHIVE[@]}" "$FCST"
+}
+FCST=hrrr_forecast_20261125_t13z.arl
+[[ -f $WORK/$FCST ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 13
+five src5_an_251 2026-11-25-9am-zhang-5min &
+five src5_fc_251 2026-11-25-9am-zhang-forecast-5min &
+wait
+for top in 115 61; do
+  five "src5_an_$top" "2026-11-25-9am-zhang-top$top-5min" &
+  five "src5_fc_$top" "2026-11-25-9am-zhang-forecast-top$top-5min" &
+  wait
+done
+# Sensitivity runs of the published case, also with 5-minute means (sens_control.py lists them)
 sens() {  # sens NAME
   local r=$WORK/sens_$1
   [[ -s $r/cdump ]] && return
@@ -158,10 +172,28 @@ done
 (cd "$P/scripts" && python3 start_width.py "$STEPS" ../data/epa) > "$P/data/start_width.json"
 # ... and those ten runs' fields in a small form, for drawing other maps (data/fields)
 (cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
-# The sensitivity runs' fields, saved for the brief when set
+# The tracker's sensitivity fields, saved for the brief when set
 if [[ -n ${SENSITIVITY_FIELDS:-} ]]; then
-  (cd "$P/scripts" && python3 sensitivity.py "$WORK" "$FC" "$WORK/maps" ../data/epa "$SENSITIVITY_FIELDS")
+  (cd "$P/scripts" && python3 sensitivity.py "$FC" "$WORK/maps" "$SENSITIVITY_FIELDS")
 fi
+# HYSPLIT's runs as fields for maps and animation (data/fields/README.md), each checked
+# against its hourly run where there is one
+hy=()
+for wx in an fc; do
+  for top in 251 115 61; do
+    case $wx-$top in
+      an-251) ref=src_arl_zhang ;; an-*) ref=src_arl_top$top ;;
+      fc-251) ref=src_fcst_zhang ;; *) ref=src_fcst_top$top ;;
+    esac
+    hy+=("hy_${wx}_$top=$WORK/src5_${wx}_$top,$WORK/$ref")
+  done
+done
+for name in $(python3 -c "import sys; sys.path.insert(0, '$P/scripts'); import sens_control
+print(' '.join(sens_control.VARIANTS))"); do
+  hy+=("hy_an_$name=$WORK/sens_$name")
+done
+hy+=("hy_an_split=$WORK/src5_an_251+$WORK/sens_slow61")
+(cd "$P/scripts" && python3 save_hysplit_fields.py ../data/fields "${hy[@]}") > "$P/data/fields/hysplit_check.json"
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"
