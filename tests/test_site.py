@@ -706,6 +706,42 @@ def test_contact_in_about_citation_and_llms(rendered: tuple[str, list, str]) -> 
     assert publisher["sameAs"] == [insta]
 
 
+@pytest.mark.slow
+def test_license_in_about_citation_llms_and_json_ld(rendered: tuple[str, list, str]) -> None:
+    """The licenses (CC BY 4.0 content, MIT code) match the README and show on the site.
+
+    They are in the About box, the citation, llms.txt and the structured data, so anyone
+    reusing a map can see what they may do with it.
+    """
+    cc, mit = works_cited.CONTENT_LICENSE_URL, works_cited.CODE_LICENSE_URL
+    assert cc == "https://creativecommons.org/licenses/by/4.0/"
+    assert mit == "https://opensource.org/licenses/MIT"
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    licenses = readme[readme.index("## License") :]
+    assert f"Maps, text, and images: CC BY 4.0 ({cc})" in licenses
+    assert "Code: MIT" in licenses
+    for text in (works_cited.LICENSE_HTML, works_cited.LICENSE_TEXT):
+        assert cc in text
+        assert mit in text
+    about = dialog(site.PAGE_TEMPLATE.read_text(encoding="utf-8"), "note")
+    assert "<b>License.</b> $license_html" in about
+    ctx = {
+        "pct": {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"},
+        "n_models": "seven",
+        "got_txt": "November 21, 2026, at 5:54 p.m. CST",
+        "shown_model": "RRFS",
+        "models": [],
+    }
+    cite = works_cited.render(ctx, works_cited.SOURCE_URL, "now")
+    assert works_cited.LICENSE_HTML in cite[cite.index("Citing this map") :]
+    llms = rendered[2]
+    assert works_cited.LICENSE_TEXT in llms[llms.index("## About") : llms.index("## Key facts")]
+    ld = json.loads(site.json_ld([], dt.datetime(2026, 11, 21, 18, 0, tzinfo=site.TZ)))
+    page = ld["@graph"][0]
+    assert page["license"] == cc
+    assert page["isBasedOn"]["license"] == mit
+
+
 def test_faq_links_are_live() -> None:
     """Web addresses in FAQ answers become links; punctuation stays outside."""
     out = site.faq_html(
