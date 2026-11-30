@@ -818,8 +818,10 @@ CHANGES = [
             "coordinates: two (AS-5 and AS-8) are 0.4 and 0.7 mile from their stations, and "
             "the details say that too. The box&rsquo;s note adds EPA&rsquo;s sample totals and "
             "the results it hasn&rsquo;t released yet (tap water, soil, dust and other air "
-            "samples), and the header, summary and questions no longer call the air cassette "
-            "results pending. The maps&rsquo; numbers did not change."
+            "samples), and now opens from a line under the key and each site&rsquo;s details, "
+            "&ldquo;About EPA&rsquo;s data: preliminary, as posted.&rdquo; The header, summary "
+            "and questions no longer call the air cassette results pending. The maps&rsquo; "
+            "numbers did not change."
         ),
     ),
     (

@@ -171,6 +171,15 @@ test("EPA's sites are on from the start, with a key, turn off, and open in the l
   await expect(detail).toContainText("Also here, no results posted: DustTrak, AreaRAE, Air cassette, Summa canister.");   // the rest (null), named
   await expect(detail).not.toContainText(sites.instruments.dusttrak.text);
   await expect(detail).toContainText("Measurements, not model estimates.");
+  // EPA's note sits closed under a line that says what it is; a click opens it
+  const note = detail.locator("details.sitenote");
+  expect(await note.evaluate((d) => d.open)).toBe(false);
+  await expect(note.locator("summary")).toHaveText("About EPA’s data: preliminary, as posted");
+  const closedH = (await note.boundingBox()).height;
+  await note.locator("summary").click();
+  expect(await note.evaluate((d) => d.open)).toBe(true);
+  expect((await note.boundingBox()).height).toBeGreaterThan(closedH * 3);   // the note shows
+  await expect(page.locator("#legsites details.sitenote")).toHaveCount(1);   // the key's copy too
   await page.locator("#siteclose").click();
   await expect(detail).toBeHidden();
   // a click or tap on the site (now at the map's center) opens it again; a drag doesn't
