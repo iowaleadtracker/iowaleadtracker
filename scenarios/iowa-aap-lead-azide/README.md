@@ -51,7 +51,7 @@ python3 puff_dispersal.py --lat 40.825518 --lon -91.266502 \
     --time 2026-11-23T12:00-06:00 \
     --material lead-azide --explosive-mass 9700lb --specific-energy 1.64 \
     --shots 2 --confinement earth-covered --release-case army-26 \
-    --hours 8 --dt 60 --grid 720 --scale-min 0.15ug --decades 4 \
+    --hours 8 --dt 60 --grid 360 --scale-min 0.15ug --decades 4 \
     --met-cache scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json \
     -o scenarios/iowa-aap-lead-azide/outputs/map_noon.html
 ```

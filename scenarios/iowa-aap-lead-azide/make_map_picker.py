@@ -130,6 +130,11 @@ ARCHIVED_LABEL = "archived NOAA HRRR (ncep_hrrr_conus, served Nov. 25, 6:51 p.m.
 # site used before the blast, about 1.1 miles north, so they stay as they were shown. The
 # archived weather was saved for a grid centered on LAT, LON; --weather-at reuses it.
 ARCHIVED_LAT, ARCHIVED_LON = 40.8096, -91.2692
+# The archived-weather maps (the ones the site opens on) are drawn on cells half as wide
+# as the forecast maps: about 0.33 km. Each cell holds the average over its area, so the
+# forecast maps' 0.67 km cells draw the cloud about a cell too wide and flatten the highest
+# values beside the plant. The forecast maps stay as they were shown before the blast.
+ARCHIVED_GRID = "720"
 # The zones on the Army's final maps for the 9 a.m. blast, traced and placed on the ground
 # (army-final-maps/README.md). A box under the maps for that blast draws them.
 ARMY_OUTLINES = HERE / "army-final-maps" / "outlines.json"
@@ -174,7 +179,7 @@ MODEL_ARGS = [
     *("--spread", "turbulence"),
     *("--hours", "8"),
     *("--dt", "60"),
-    *("--grid", "720"),
+    *("--grid", "360"),
     *("--scale-min", "0.15ug"),
     # Deposition below EPA's lowest dust-lead action level (5 ug/ft2, floors) is hidden until
     # the reader unticks the box. Without a minimum the view ran four powers of ten below its
@@ -676,10 +681,12 @@ def archived_runs(py: str) -> list[Run]:
     """Return the runs for the archived-weather maps: every case and time on DATE.
 
     Same settings as the forecast maps, with one weather source (ARCHIVED_MODEL as saved in
-    ARCHIVED_CACHE) instead of four forecasts, and without the forecast's sky grid.
+    ARCHIVED_CACHE) instead of four forecasts, without the forecast's sky grid, and on
+    cells half as wide (ARCHIVED_GRID).
     """
     args = list(MODEL_ARGS) + temperature_args(ARCHIVED_CACHE)
     args[args.index("--weather-model") + 1] = ARCHIVED_MODEL
+    args[args.index("--grid") + 1] = ARCHIVED_GRID
     args[args.index("--met-cache") + 1] = str(ARCHIVED_CACHE)
     if HYSPLIT_OVERLAY.exists():
         args += ["--hysplit-overlay", str(HYSPLIT_OVERLAY), "--hysplit-overlay-note", HYSPLIT_NOTE]
