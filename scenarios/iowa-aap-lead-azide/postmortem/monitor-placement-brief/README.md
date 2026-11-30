@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 11:47 a.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 11:52 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -344,6 +344,14 @@ brief's code recomputes it (`numbers.json`, under `wider`).
   0.17 km, and on the 0.66 km cells of the site's maps AS01's value on analyzed
   weather is 1.3 µg/m³, not 0.064 (Table 7).
 - **No peer review.** The only reviews so far were by AI referees.
+- **Cited, not yet checked.** A statement of Nov. 28, 2026 by Scott Smith and Drs. Robert
+  Kroutil and Mark Thomas of Spectral Systems Integration calls this "what appears to be
+  the most accurate preliminary analysis of the actual plume," quotes its summary and
+  reproduces the site's HYSPLIT map (Smith, Kroutil and Thomas 2026). That is a citation
+  by named specialists, not an independent check: the statement reruns no model and
+  reports no measurements. Its authors say they are sampling after the detonation, with
+  background samples already at laboratories. Those results would be an independent
+  check, and could agree or disagree with the maps.
 
 ## What a lower cloud would change
 
@@ -386,6 +394,16 @@ posted no results for the filter samplers.*
 | AS13, µg/m³ | 0.83 | 1.5 | 1.5 | 0.4 | 0.0039 | 0.0055 | 1.0 | 0.69 | 0.89 | 0.49 | 0.44 | 0.49 | none posted |
 | Highest anywhere, µg/m³ | 163 | 414 | 739 | 163 | 472 | 927 | 160 | 357 | 624 | 136 | 295 | 341 | |
 <!-- /table:low_top -->
+
+**The twelve runs side by side.** Each run of Table 4 is also drawn as a small map of the
+same 24-mile square around the plant, on one color scale, with EPA's sites marked. On the
+brief's page (https://iowaleadtracker.com/monitor-placement/) two rows of buttons put any
+two of them next to each other. The pictures are in the `runs` folder beside this file
+(`brief_runs.py` draws them). Cells below the maker's 5-minute limit for the continuous
+monitors (0.0064 µg/m³) are blank, and the dashed line is 0.18 µg/m³, the line on the map
+above. Blank does not mean no lead. Model estimates, not measurements.
+
+<!-- viewer:runs -->
 
 - **On analyzed weather, both models leave less at AS01, by very different amounts.**
   The tracker puts under 0.001 µg/m³ there, against 0.064. HYSPLIT puts
@@ -1117,6 +1135,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   Nov. 28, 2026). Minimum detection limits for lead: 6.4, 1.0, 0.36, and 0.13 ng/m³ for
   5-, 15-, 30-, and 60-minute samples, "interference free one sigma." Inlet options:
   PM10, PM2.5, PM1, and low-volume TSP.
+- Smith, Kroutil and Thomas, 2026: 11-28-26 Update: Post Army Detonation of Lead Azide in
+  Middletown, Iowa. Statement by Scott Smith, Dr. Robert Kroutil and Dr. Mark Thomas
+  (Spectral Systems Integration), four pages, Nov. 28, 2026; read as a PDF sent to this
+  site. Cites this analysis and reproduces the site's HYSPLIT map.
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077,
   doi:10.1175/BAMS-D-14-00110.1.
@@ -1135,6 +1157,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 11:52 a.m. CST: the twelve runs of Table 4 are drawn as small maps that
+the brief's page shows two at a time, side by side. The limits and the sources now cite a
+statement of Nov. 28 by Scott Smith and Drs. Robert Kroutil and Mark Thomas that quotes
+this analysis; it is a citation, not an independent check. No number in this brief
+changed.*
 
 *Corrected Nov. 30, 2026, 11:47 a.m. CST: the note below said the site's archived-weather maps
 were redrawn on Nov. 30 on cells of 0.33 km. That change was prepared and not made. The

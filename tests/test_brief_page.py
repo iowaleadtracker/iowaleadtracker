@@ -12,7 +12,7 @@ import datetime as dt
 import json
 import re
 import struct
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import brief_page
 import forecast_summary as fs
@@ -21,9 +21,6 @@ import mirror
 import pytest
 import staged
 import works_cited
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 BUILT = "November 26, 2026, at 7:00 a.m. CST"
 SOF_MARKERS = {0xC0, 0xC1, 0xC2}
@@ -70,7 +67,9 @@ def test_page_loads_nothing_from_another_site(page: str) -> None:
     assert '<link rel="stylesheet"' not in page
     assert "@import" not in page
     assert "url(" not in page
-    assert re.findall(r'<img[^>]* src="([^"]+)"', page) == [brief_page.MAP_FILE]
+    pictures = re.findall(r'<img[^>]* src="([^"]+)"', page)
+    assert pictures[0] == brief_page.MAP_FILE
+    assert all(re.fullmatch(r"runs/[a-z0-9-]+\.jpg", src) for src in pictures[1:])  # the viewer
     assert "default-src 'none'" in site.CSP  # the policy this page has to live under
     assert "img-src 'self'" in site.CSP
 
@@ -434,6 +433,54 @@ def test_brief_reports_the_finer_map_cells() -> None:
     (entry,) = [what for _, what in works_cited.CHANGES if "map cells" in what]
     assert "0.064 &micro;g/m&sup3;, not the 1.3" in entry
     assert "model estimates, not measurements" in entry
+
+
+def test_page_shows_the_runs_side_by_side(page: str, tmp_path: Path) -> None:
+    """The viewer: two rows of buttons over twelve drawn maps, with no script on the page."""
+    folder = brief_page.README.parent
+    readme = brief_page.README.read_text(encoding="utf-8")
+    assert readme.count(brief_page.VIEWER_MARK) == 1
+    runs = json.loads((folder / brief_page.RUNS_LIST).read_text(encoding="utf-8"))
+    keys = [r["key"] for r in runs]
+    assert len(keys) == len(set(keys)) == brief_page.RUN_COUNT
+    assert {k.split("-")[0] for k in keys} == {"tracker", "hysplit"}
+    assert {k.split("-")[1] for k in keys} == {"forecast", "analyzed"}
+    assert {k.split("-")[2] for k in keys} == {"251", "115", "61"}
+    assert set(brief_page.RUN_START) <= set(keys)
+    viewer = page.split('<div class="runs" id="compare-runs">')[1].split("</div>", maxsplit=1)[0]
+    assert "<script" not in page
+    for side, start in zip("ab", brief_page.RUN_START, strict=True):
+        assert viewer.count(f'name="run-{side}"') == len(runs)
+        assert viewer.count(f'name="run-{side}" id="run-{side}-{start}" checked') == 1
+    assert viewer.count(" checked") == 2
+    assert viewer.count('<figure class="run">') == 2 * len(runs)
+    assert viewer.count('loading="lazy"') == 2 * len(runs)  # fetched only when shown
+    # one style rule per place: the nth button shows the nth picture
+    for n in range(1, len(runs) + 1):
+        assert f"input:nth-of-type({n}):checked ~ figure:nth-of-type({n})" in page
+    for run in runs:
+        assert jpeg_size(folder / run["file"]) == brief_page.RUN_SIZE, run["file"]
+        assert viewer.count(f'src="{run["file"]}"') == 2
+    # the words beside it: what blank means, and that these are estimates
+    words = readme.split("**The twelve runs side by side.**")[1].split("<!--")[0]
+    section = " ".join(words.split())
+    assert "Blank does not mean no lead." in section
+    assert "Model estimates, not measurements." in section
+    # the built site gets the pictures
+    built = brief_page.write(tmp_path, "Site", "https://example.test/", "now")
+    assert sorted(p.name for p in (built.parent / "runs").iterdir()) == sorted(
+        Path(r["file"]).name for r in runs
+    )
+
+
+def test_brief_cites_the_statement_as_a_citation_not_a_check() -> None:
+    """The Nov. 28 statement is in the sources and the limits, and not called verification."""
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    assert "- Smith, Kroutil and Thomas, 2026:" in brief_page.README.read_text(encoding="utf-8")
+    assert "(Smith, Kroutil and Thomas 2026)" in readme
+    assert "That is a citation by named specialists, not an independent check" in readme
+    assert "independent verification" not in readme
+    assert "independently verified" not in readme
 
 
 def test_revision_notes_are_timestamped_newest_first() -> None:

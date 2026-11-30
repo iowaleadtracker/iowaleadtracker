@@ -14,6 +14,7 @@ another site (the content security policy allows none), and links to the map.
 from __future__ import annotations
 
 import html
+import json
 import re
 import shutil
 from pathlib import Path
@@ -37,6 +38,21 @@ SLUG = ANALYSIS_PATH.strip("/")
 #: The map as the page shows it (a smaller copy of the README's PNG; brief.py writes both).
 MAP_FILE = "monitor_placement_map.jpg"
 MAP_SIZE = (1760, 1376)  # pixels, for the page to reserve the space
+#: The side-by-side viewer: where it goes in the README, its pictures (brief_runs.py draws
+#: them and lists them in RUNS_LIST), their size in pixels, and the two shown at first.
+VIEWER_MARK = "<!-- viewer:runs -->"
+RUNS_LIST = "runs.json"
+RUN_SIZE = (900, 1065)
+RUN_START = ("tracker-forecast-251", "tracker-analyzed-251")
+RUN_COUNT = 12
+#: Show the picture whose place among the pictures matches the chosen button's among the buttons.
+RUNS_CSS = (
+    ",\n".join(
+        f"  .runs input:nth-of-type({n}):checked ~ figure:nth-of-type({n})"
+        for n in range(1, RUN_COUNT + 1)
+    )
+    + " { display: block; }"
+)
 REPO_FOLDER = ANALYSIS_FOLDER
 SOURCE_FOLDER_URL = ANALYSIS_FOLDER_URL
 DESCRIPTION = (
@@ -96,6 +112,17 @@ $base_css
   .doc code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
               background: var(--mist); padding: 1px 4px; border-radius: 3px;
               overflow-wrap: anywhere; }
+  .runs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+  .runs fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .runs legend { font-weight: 600; font-size: 13.5px; padding: 0 0 4px; }
+  .runs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .runs label { display: inline-block; margin: 0 3px 4px 0; padding: 2px 6px; font-size: 11.5px;
+                border: 1px solid var(--silver); border-radius: 12px; cursor: pointer; }
+  .runs input:checked + label { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .runs input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .doc .runs figure.run { display: none; margin: 4px 0 0; }
+$runs_css
+  @media (max-width: 600px) { .runs { grid-template-columns: 1fr; } }
   .doc pre { background: var(--mist); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
   .doc pre code { background: none; padding: 0; overflow-wrap: normal; }
   .doc figure { margin: 6px 0 14px; }
@@ -228,6 +255,8 @@ def _blocks(text: str) -> list[list[str]]:
             continue
         if fenced:
             blocks[-1].append(raw)
+        elif line == VIEWER_MARK:
+            blocks += [[line], []]
         elif not line or line.startswith("<!--"):
             blocks.append([])
         elif blocks and blocks[-1]:
@@ -260,6 +289,39 @@ def _figure(image: re.Match[str], caption: list[str] | None) -> str:
     )
 
 
+def _viewer() -> str:
+    """Return the side-by-side viewer of the model runs: two sets of buttons, two pictures.
+
+    The page carries no scripts, so each side is a group of radio buttons and the style
+    sheet shows the picture that goes with the one chosen (RUNS_CSS). The pictures are
+    drawn ahead of time (``brief_runs.py``) and a browser fetches one only when it is shown.
+    """
+    runs = json.loads((BRIEF / RUNS_LIST).read_text(encoding="utf-8"))
+    if len(runs) != RUN_COUNT:
+        msg = f"brief page: the viewer's styles are written for {RUN_COUNT} runs, not {len(runs)}"
+        raise ValueError(msg)
+    width, height = RUN_SIZE
+    sides = []
+    for side, label, start in (("a", "Left", RUN_START[0]), ("b", "Right", RUN_START[1])):
+        buttons, figures = [], []
+        for run in runs:
+            ident = f"run-{side}-{run['key']}"
+            title = html.escape(run["title"])
+            short = html.escape(run["short"])
+            checked = " checked" if run["key"] == start else ""
+            buttons.append(
+                f'<input type="radio" name="run-{side}" id="{ident}"{checked}>'
+                f'<label for="{ident}">{short}</label>'
+            )
+            figures.append(
+                f'<figure class="run"><img src="{run["file"]}" alt="Map: {title}" '
+                f'width="{width}" height="{height}" decoding="async" loading="lazy">'
+                f"<figcaption>{title}</figcaption></figure>"
+            )
+        sides.append(f"<fieldset><legend>{label}</legend>{''.join(buttons + figures)}</fieldset>")
+    return f'<div class="runs" id="compare-runs">{"".join(sides)}</div>'
+
+
 def _heading(line: str) -> tuple[int, str]:
     """Return a heading's level (1 or 2) and its words."""
     marks, _, words = line.partition(" ")
@@ -288,7 +350,9 @@ def to_html(text: str) -> tuple[str, str]:
             continue
         first = lines[0]
         image = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", " ".join(lines))
-        if first.startswith(_FENCE):
+        if first == VIEWER_MARK:
+            out.append(_viewer())
+        elif first.startswith(_FENCE):
             out.append(
                 '<pre tabindex="0"><code>' + html.escape("\n".join(lines[1:])) + "</code></pre>"
             )
@@ -324,6 +388,7 @@ def render(site_name: str, site_url: str, built_txt: str) -> str:
     title, body = to_html(README.read_text(encoding="utf-8"))
     return PAGE.substitute(
         base_css=site_style.BASE_CSS,
+        runs_css=RUNS_CSS.replace(".runs input", ".doc .runs input"),
         title=html.escape(title),
         site_name=site_name,
         description=html.escape(DESCRIPTION),
@@ -343,6 +408,9 @@ def write(site: Path, site_name: str, site_url: str, built_txt: str) -> Path:
     folder = site / SLUG
     folder.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(BRIEF / MAP_FILE, folder / MAP_FILE)
+    (folder / "runs").mkdir(exist_ok=True)
+    for run in json.loads((BRIEF / RUNS_LIST).read_text(encoding="utf-8")):
+        shutil.copyfile(BRIEF / run["file"], folder / run["file"])
     dest = folder / "index.html"
     dest.write_text(render(site_name, site_url, built_txt), encoding="utf-8")
     return dest

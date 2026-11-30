@@ -111,3 +111,9 @@ quotes from them (`numbers.json`, under `wider`):
 small file per run, with hourly and 10-minute frames for side-by-side maps and animation
 (`../../scripts/save_fields.py`; its `README.md` lists the files and arrays). The brief
 doesn't read them.
+
+## Pictures of the runs
+
+`../runs` holds one small map for each of the twelve runs of Table 4, and `../runs.json`
+lists them. `../brief_runs.py` draws them from the fields in this folder; the brief's page
+shows two at a time, side by side.
