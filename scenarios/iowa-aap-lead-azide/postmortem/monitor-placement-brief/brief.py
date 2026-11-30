@@ -530,7 +530,22 @@ SENS_TABLES: dict[str, list[tuple[str, str, str]]] = {
         ("hysplit", "kmix0_250", "KMIX0 250: least mixing depth 250 m"),
     ],
 }
-FIVE_MIN = 5  # minutes in each of HYSPLIT's short means
+FRAME_MIN = 10  # minutes in each frame of the fields saved for maps
+
+
+def around(grid: lib.Grid, lat: float, lon: float) -> list[float]:
+    """Return the lowest and highest of the 3 x 3 cells around a point, µg/m³.
+
+    Cells outside the saved field count as 0: the fields are cut to where a run puts lead.
+    """
+    glon, glat, air = grid
+    j = round((lat - glat[0]) / (glat[1] - glat[0]))
+    i = round((lon - glon[0]) / (glon[1] - glon[0]))
+    padded = np.pad(air, 2)
+    if not (-1 <= j <= air.shape[0] and -1 <= i <= air.shape[1]):
+        return [0.0, 0.0]
+    near = padded[j + 1 : j + 4, i + 1 : i + 4] * UG
+    return [float(np.min(near)), float(np.max(near))]
 
 
 def measure(grid: lib.Grid, site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -544,35 +559,37 @@ def measure(grid: lib.Grid, site_list: dict[str, dict[str, Any]]) -> dict[str, A
         "path": {str(m): ring_peak(grid, m) for m in RINGS_MI},
         "north_edge_at_as01": north_edge(grid, as01["miles"], lib.ARMY_AIR),
         "air_ugm3": {k: nearest(grid, s["lat"], s["lon"]) * UG for k, s in site_list.items()},
-        "around_ugm3": {k: cells_around(grid, s["lat"], s["lon"]) for k, s in site_list.items()},
+        "around_ugm3": {k: around(grid, s["lat"], s["lon"]) for k, s in site_list.items()},
     }
 
 
-def five_minute(five: dict[str, Any]) -> dict[str, Any]:
-    """Return HYSPLIT's highest 5- and 15-minute means at the monitors, and its arrival.
+def five_minute(five: dict[str, Any], site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Return HYSPLIT's short means at the continuous monitors, and when its cloud arrives.
 
-    The means are over fixed 5-minute spans from the blast. ``first_over_min`` is when the
-    first span above the maker's 5-minute limit starts, in minutes after the blast. The
-    ranges are over the 3 x 3 cells around the monitor.
+    From the files saved for maps: the highest hourly, 15-minute and 5-minute means in the
+    cell nearest each monitor, the range of the 5-minute one over the 3 x 3 cells around
+    it, and from the 10-minute frames when the air is first above the maker's 5-minute
+    limit (the start of that frame, minutes after the blast) and for how long. HYSPLIT's
+    spans are fixed ones counted from the blast.
     """
-    ends = [int(m) for m in five["end_min"]]
     limit = XACT_LIMIT[5]
     out: dict[str, Any] = {}
-    for top, stack in five["tops"].items():
+    for top, z in five.items():
+        lon, lat = z["lon"], z["lat"]
         out[top] = {}
-        for k, name in enumerate(XACT):
-            cells = stack[:, k].astype(float) * UG  # step, row, column
-            fifteen = (cells[:-2] + cells[1:-1] + cells[2:]) / 3
-            hour = cells[: 60 // FIVE_MIN].mean(axis=0)  # the first clock hour
-            at = cells[:, 1, 1]
-            over = [e - FIVE_MIN for e, v in zip(ends, at, strict=True) if v >= limit]
+        for name in XACT:
+            s = site_list[name]
+            j = round((s["lat"] - lat[0]) / (lat[1] - lat[0]))
+            i = round((s["lon"] - lon[0]) / (lon[1] - lon[0]))
+            frames = z["air_10min_ugm3"][:, j, i].astype(float)
+            over = [FRAME_MIN * k for k, v in enumerate(frames) if v >= limit]
             out[top][name] = {
-                "min5": float(at.max()),
-                "min5_around": [float(cells.max(axis=0).min()), float(cells.max())],
-                "min15": float(fifteen[:, 1, 1].max()),
-                "first_hour": float(hour[1, 1]),
+                "hourly": float(z["air_hourly"][:, j, i].max()) * UG,
+                "min15": float(z["air_15min_max"][j, i]) * UG,
+                "min5": float(z["air_5min_max"][j, i]) * UG,
+                "min5_around": around((lon, lat, z["air_5min_max"]), s["lat"], s["lon"]),
                 "first_over_min": over[0] if over else None,
-                "minutes_over": FIVE_MIN * len(over),
+                "minutes_over": FRAME_MIN * len(over),
             }
     return out
 
@@ -584,7 +601,7 @@ def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]
     for model in RUNS:
         out[model] = {"published": measure(grids[model], site_list)}
         out[model] |= {run: measure(g, site_list) for run, g in saved[model].items()}
-    out["five_minute"] = five_minute(saved["five"])
+    out["five_minute"] = five_minute(saved["five"], site_list)
     return out
 
 
@@ -725,7 +742,7 @@ def sens_table(sens: dict[str, Any], rows: list[tuple[str, str, str]]) -> str:
 
 def five_minute_table(five: dict[str, Any]) -> str:
     """Build the table of HYSPLIT's short means at the continuous monitors."""
-    head = "| HYSPLIT run | Monitor | First-hour mean | Highest 15-minute mean | "
+    head = "| HYSPLIT run | Monitor | Highest hourly mean | Highest 15-minute mean | "
     head += (
         "Highest 5-minute mean (3 x 3 cells) | First above the 5-minute limit | Minutes above it |"
     )
@@ -734,9 +751,11 @@ def five_minute_table(five: dict[str, Any]) -> str:
         for name, v in by_site.items():
             low, high = v["min5_around"]
             first = v["first_over_min"]
-            when = "never" if first is None else f"{first} min after the blast"
+            when = "never"
+            if first is not None:
+                when = f"{first} to {first + FRAME_MIN} min after the blast"
             out.append(
-                f"| Top {top} m | {name} | {num(v['first_hour'])} | {num(v['min15'])} | "
+                f"| Top {top} m | {name} | {num(v['hourly'])} | {num(v['min15'])} | "
                 f"{num(v['min5'])} ({num(low)} to {num(high)}) | {when} | {v['minutes_over']} |"
             )
     return "\n".join(out)

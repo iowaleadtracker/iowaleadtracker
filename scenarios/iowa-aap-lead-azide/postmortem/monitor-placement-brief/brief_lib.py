@@ -96,22 +96,30 @@ def load_hysplit_forecast() -> dict[str, Grid]:
     return {t: (z[f"top{t}_lon"], z[f"top{t}_lat"], z[f"top{t}_air"].astype(float)) for t in tops}
 
 
-def load_sensitivity() -> dict[str, Any]:
-    """Read the sensitivity runs' fields (data/README.md, ``sensitivity_fields.npz``).
+FIELDS = DATA.parent.parent / "data" / "fields"  # the runs saved for maps (its README.md)
 
-    Returns ``{model: {run: Grid}}`` for ``hysplit``, ``forecast`` and ``analysis`` (the
-    tracker's two), and under ``five`` HYSPLIT's 5-minute means around the monitors.
+
+def load_sensitivity() -> dict[str, Any]:
+    """Read the sensitivity runs' fields: highest hourly mean air at the ground, by run.
+
+    Returns ``{model: {run: Grid}}``. HYSPLIT's are the files ``hy_an_NAME.npz`` saved for
+    maps, each on its own cut of HYSPLIT's cells; the tracker's two models' are in
+    ``sensitivity_fields.npz`` (data/README.md). Under ``five``: for the published top and
+    the 61 m one, HYSPLIT's saved file itself, for its short means.
     """
+    out: dict[str, Any] = {"hysplit": {}}
+    for path in sorted(FIELDS.glob("hy_an_*.npz")):
+        z = np.load(path)
+        air = z["air_hourly"].astype(float).max(axis=0)
+        out["hysplit"][path.stem[len("hy_an_") :]] = (z["lon"], z["lat"], air)
     z = np.load(DATA / "sensitivity_fields.npz")
-    out: dict[str, Any] = {}
-    for model in RUNS:
+    for model in ("forecast", "analysis"):
         lon, lat = z[f"{model}_lon"], z[f"{model}_lat"]
         names = [k[len(model) + 1 :] for k in z.files if k.startswith(f"{model}_")]
         out[model] = {
             n: (lon, lat, z[f"{model}_{n}"].astype(float)) for n in names if n not in ("lon", "lat")
         }
-    tops = [k[5:] for k in z.files if k.startswith("five_") and k != "five_end_min"]
-    out["five"] = {"end_min": z["five_end_min"], "tops": {t: z[f"five_{t}"] for t in tops}}
+    out["five"] = {top: np.load(FIELDS / f"hy_an_{top}.npz") for top in ("251", "61")}
     return out
 
 
