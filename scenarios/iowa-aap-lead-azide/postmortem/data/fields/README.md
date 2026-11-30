@@ -65,6 +65,7 @@ airborne, two magazines, 9 a.m. CST. Model estimates, not measurements.
 | `hy_an_kmix0_250.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: KMIX0=250, least mixing depth 250 m | the same |
 | `hy_an_split.npz` (in two parts) | NOAA ARL's archived HRRR | a sensitivity run of the published case: half of the lead as published, half from 10 to 61 m spread over 30 minutes from 9:00 (the mean of `hy_an_251` and `hy_an_slow61`) | the same |
 | `hy_an_kblt1_top115.npz` | NOAA ARL's archived HRRR | a run with two changes to the published case: KBLT=1 together with the cloud top at 115 m | the same |
+| `hy_an_kblt3_top115.npz` (in two parts) | NOAA ARL's archived HRRR | a run with two changes to the published case: KBLT=3 together with the cloud top at 115 m | the same |
 
 Every run listed in `sens_control.py` is saved.
 

@@ -406,5 +406,19 @@
   "files": [
    "hy_an_kblt1_top115.npz"
   ]
+ },
+ "hy_an_kblt3_top115": {
+  "cells": [
+   705,
+   751
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 323.2324085426323,
+  "highest_5min_ugm3": 2813.479568430921,
+  "megabytes": 4.922573,
+  "files": [
+   "hy_an_kblt3_top115.npz.part1",
+   "hy_an_kblt3_top115.npz.part2"
+  ]
  }
 }

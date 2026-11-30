@@ -575,7 +575,7 @@ def test_tested_combination_note_gives_the_changes_the_mechanism_and_the_evidenc
     assert "| Top of the release line | 250.9 m | 115.0 m |" in text
     start, end = "<!-- table:combo_height -->", "<!-- /table:combo_height -->"
     table = text[text.index(start) : text.index(end)]
-    assert len(table.splitlines()) == 7  # marker, head, rule and four runs
+    assert len(table.splitlines()) == 9  # marker, head, rule and six runs
     slow, fast = (d["30"]["share_below_100m"] * 100 for d in (combo, default))
     assert slow > fast + 10  # KBLT 1 keeps more of the lead low
     said = f"still has {slow:.0f}% of its lead below 100 m, where the default has {fast:.0f}%"
@@ -584,6 +584,12 @@ def test_tested_combination_note_gives_the_changes_the_mechanism_and_the_evidenc
     assert "half of its lead is below {:.0f} m, against {:.0f} m".format(*heights) in readme
     assert "**Evidence for KBLT 1.** None that is independent." in readme
     assert "It is a test, not a finding about the blast." in readme
+    # the better-founded setting with the same top keeps AS01 in the cloud, and the note says so
+    sens = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["sensitivity"]
+    other = sens["hysplit"]["kblt3_top115"]
+    assert other["air_ugm3"]["AS01"] > 0.18
+    assert f"It keeps AS01 inside the cloud: {other['air_ugm3']['AS01']:.2g} µg/m³" in readme
+    assert "only together with KBLT 1's slow mixing" in readme
     assert "KBLT 3, which uses the turbulence in the weather file itself, keeps AS01" in readme
 
 

@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 6:51 a.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 7:19 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -825,6 +825,7 @@ measurements, except the last row, which is what EPA's monitors posted.*
 | Published (top 251 m) | 3.5 | 0.19 | 0 | 0 | 15 |
 | KMIX0 250 | 3.5 | 0.19 | 0 | 0 | 15 |
 | KMIX0 50 | 3.5 | 0.19 | 0 | 0 | 15 |
+| KBLT 3 with the top at 115 m | 4.2 | 0.2 | 0 | 0.4 | 9.9 |
 | Lead in the upper half, 125 to 251 m | 5.6 | 0.66 | 0 | 0 | 26 |
 | Sources 300 m west | 6.6 | 0.22 | 0 | 0 | 32 |
 | Blast at 8:50 | 8.4 | 0.67 | 0 | 0 | 29 |
@@ -832,7 +833,7 @@ measurements, except the last row, which is what EPA's monitors posted.*
 | Measured: EPA's highest posted reading | 0.0021 | 0.0043 | 0.0043 | 0.010 | |
 <!-- /table:sens_rank -->
 
-Of the 22 runs, 2 put nothing at any monitor in any 5 minutes, nor in any cell around
+Of the 23 runs, 2 put nothing at any monitor in any 5 minutes, nor in any cell around
 one: KBLT 1, and KBLT 1 with the top at 115 m. A third, with all of the lead released low
 over 30 minutes, puts nothing in the monitors' own cells but 1.9 µg/m³ a cell away. Every
 other run puts a 5-minute mean of at least 0.14 µg/m³ at AS01 or AS02, 22 or more times the
@@ -861,7 +862,7 @@ What differs from the published HYSPLIT run:
 | Particles, sizes, deposition | 200,000; four sizes; Zhang | the same |
 | Weather | NOAA ARL's archived HRRR | the same |
 
-*Table 14. How HYSPLIT spreads four releases by height over the first two hours: the share
+*Table 14. How HYSPLIT spreads six releases by height over the first two hours: the share
 of the lead below 100 m and the height half of it is below, from two-hour runs that
 record the lead in 25 m layers every five minutes. Model estimates, not measurements.*
 
@@ -872,6 +873,8 @@ record the lead in 25 m layers every five minutes. Model estimates, not measurem
 | KBLT 2, top 115 m | 75% below 100 m, half below 66 m | 40% below 100 m, half below 128 m | 24% below 100 m, half below 211 m | 20% below 100 m, half below 246 m | 12% below 100 m, half below 416 m |
 | KBLT 1, top 251 m | 39% below 100 m, half below 127 m | 42% below 100 m, half below 118 m | 39% below 100 m, half below 127 m | 33% below 100 m, half below 152 m | 20% below 100 m, half below 249 m |
 | KBLT 1, top 115 m | 85% below 100 m, half below 62 m | 65% below 100 m, half below 75 m | 46% below 100 m, half below 110 m | 33% below 100 m, half below 152 m | 20% below 100 m, half below 252 m |
+| KBLT 3, top 251 m | 39% below 100 m, half below 128 m | 38% below 100 m, half below 133 m | 27% below 100 m, half below 188 m | 20% below 100 m, half below 262 m | 12% below 100 m, half below 411 m |
+| KBLT 3, top 115 m | 80% below 100 m, half below 62 m | 49% below 100 m, half below 103 m | 29% below 100 m, half below 178 m | 20% below 100 m, half below 261 m | 12% below 100 m, half below 411 m |
 <!-- /table:combo_height -->
 
 - **Why its cloud goes further south.** KBLT 1 mixes the lead upward more slowly. Thirty
@@ -893,6 +896,13 @@ record the lead in 25 m layers every five minutes. Model estimates, not measurem
   file itself, keeps AS01 inside the cloud, and KBLT 5 puts it just outside (Table 11). A
   smaller release with the default settings fits the readings as well. And the tracker,
   which has no such setting, already puts AS01 outside the cloud on analyzed weather.
+- **The same top with KBLT 3 does not reproduce the readings.** KBLT 3 takes its turbulence
+  from the weather file, which gives it a basis KBLT 1 lacks, so it was run with the
+  115 m top as well. It keeps AS01 inside the cloud: 0.66 µg/m³ as an hourly mean (cells
+  around it 0.13 to 1.5) and 4.2 over 5 minutes, with the north edge at 235° and the path
+  at 208°, 210°, and 212°. It mixes the lead up about as fast as the default does (29% below
+  100 m at 30 minutes). So the lower top reproduces the readings only together with
+  KBLT 1's slow mixing.
 - **What would test it.** This run and the default disagree most at AS06: 0.16 µg/m³ here
   against several in every other run. The lab result from AS06's filter sample would
   separate them. A measured wind and temperature profile near the plant for that morning
@@ -1128,6 +1138,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 7:19 a.m. CST: one more combination was run, KBLT 3 with the cloud top at 115 m. It
+does not reproduce the readings: AS01 stays inside the cloud at 0.66 µg/m³. It is added to
+Tables 13 and 14 and to the note on the tested combination. No earlier figure changed. The
+published maps did not change.*
 
 *Updated Nov. 30, 2026, 6:51 a.m. CST: a detailed note on the tested combination (KBLT 1 with the top at
 115 m) under Table 13: what it changes from the published HYSPLIT run, a new Table 14 on

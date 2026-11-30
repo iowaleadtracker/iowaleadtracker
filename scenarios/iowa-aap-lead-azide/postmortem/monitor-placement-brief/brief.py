@@ -277,7 +277,7 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     saved = json.loads((HERE / "data" / "low_top.json").read_text())
     saved115 = json.loads((HERE / "data" / "top115.json").read_text())
     by_height = saved["hysplit_by_height"] | saved115["hysplit_by_height"]
-    kblt1 = json.loads((HERE / "data" / "kblt1_by_height.json").read_text())
+    kblt1 = json.loads((HERE / "data" / "turbulence_by_height.json").read_text())
     as01 = site_list[XACT[0]]
     runs: dict[str, Any] = {}
     forecast = lib.load_hysplit_forecast()
@@ -557,6 +557,7 @@ RANK_LABELS = {
     "kmix0_50": "KMIX0 50",
     "kmix0_250": "KMIX0 250",
     "kblt1_top115": "KBLT 1 with the top at 115 m",
+    "kblt3_top115": "KBLT 3 with the top at 115 m",
 }
 
 
@@ -853,6 +854,8 @@ COMBO_RUNS = {
     "115": "KBLT 2, top 115 m",
     "kblt1": "KBLT 1, top 251 m",
     "kblt1_top115": "KBLT 1, top 115 m",
+    "kblt3": "KBLT 3, top 251 m",
+    "kblt3_top115": "KBLT 3, top 115 m",
 }
 
 
