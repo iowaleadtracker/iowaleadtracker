@@ -23,7 +23,7 @@ from __future__ import annotations
 import csv
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 import matplotlib as mpl
 
@@ -32,6 +32,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import animation
 from matplotlib.colors import LogNorm
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.collections import QuadMesh
+    from numpy.lib.npyio import NpzFile
 
 HERE = Path(__file__).resolve().parent
 FIELDS = HERE.parent / "data" / "fields"
@@ -50,12 +55,12 @@ KINDS = {
 }
 
 
-def load(run: str) -> Any:
+def load(run: str) -> NpzFile:
     """Open one run's file."""
-    return np.load(FIELDS / f"{run}.npz")
+    return cast("NpzFile", np.load(FIELDS / f"{run}.npz"))
 
 
-def field(z: Any, name: str) -> np.ndarray:
+def field(z: NpzFile, name: str) -> np.ndarray:
     """Return a field in its display unit; ``air_hourly`` becomes the highest of the hours."""
     if name == "ground":
         return np.asarray(z[name] / UG_FT2)
@@ -63,7 +68,7 @@ def field(z: Any, name: str) -> np.ndarray:
     return np.asarray(a * UG)
 
 
-def extent(runs: list[Any], miles: float | None) -> tuple[float, float, float, float]:
+def extent(runs: list[NpzFile], miles: float | None) -> tuple[float, float, float, float]:
     """Return west, east, south, north: every run (their grids differ), or a square."""
     if miles:
         north = miles * 1.609344 / 111.195
@@ -77,7 +82,7 @@ def extent(runs: list[Any], miles: float | None) -> tuple[float, float, float, f
     )
 
 
-def panel(ax: Any, z: Any, a: np.ndarray, norm: LogNorm, box: tuple[float, ...]) -> Any:
+def panel(ax: Axes, z: NpzFile, a: np.ndarray, norm: LogNorm, box: tuple[float, ...]) -> QuadMesh:
     """Draw one field on one axis, with the source marked; return the image."""
     shown = np.ma.masked_less(a, norm.vmin)  # below the floor is left blank, not colored
     img = ax.pcolormesh(z["lon"], z["lat"], shown, norm=norm, cmap="magma_r", shading="nearest")
