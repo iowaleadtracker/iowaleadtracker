@@ -97,11 +97,6 @@ print(' '.join(sens_control.VARIANTS))"); do
   (( $(jobs -r | wc -l) < 4 )) || wait -n
 done
 wait
-# ... and the tracker's forecast map with the blast ten minutes early and late
-for t in 0850 0910; do
-  [[ -f $WORK/maps/fc_low_t$t.html ]] || python3 "$P/scripts/run_forecast_case.py" \
-    "$WORK/forecast" low "$WORK/maps/fc_low_t$t.html" --time "2026-11-25T${t:0:2}:${t:2:2}-06:00"
-done
 # HYSPLIT on the weather that was FORECAST: the 13Z HRRR cycle, the one the site's 9 a.m.
 # forecast matches (forecast_cycle.py), on pressure levels, converted like the analyses.
 FCST=hrrr_forecast_20261125_t13z.arl
@@ -180,6 +175,15 @@ for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155" \
   [[ -f $FINE/fc_$n.npz ]] || python3 "$P/scripts/step_run.py" forecast "$FINE/fc_$n.html" \
     "$FINE/fc_$n.npz" "$WORK/forecast" --grid 600 --extent-km 50 "${extra[@]}"
 done
+# ... and the published top with the blast ten minutes late and (on the forecast) early.
+# The saved analyzed weather can't serve an 8:50 start (sensitivity.py).
+[[ -f $FINE/an_t0910.npz ]] || python3 "$P/scripts/step_run.py" analysis "$FINE/an_t0910.html" \
+  "$FINE/an_t0910.npz" --grid 600 --extent-km 50 --time 2026-11-25T09:10-06:00
+for t in 0850 0910; do
+  [[ -f $FINE/fc_t$t.npz ]] || python3 "$P/scripts/step_run.py" forecast "$FINE/fc_t$t.html" \
+    "$FINE/fc_t$t.npz" "$WORK/forecast" --grid 600 --extent-km 50 \
+    --time "2026-11-25T${t:0:2}:${t:2:2}-06:00"
+done
 (cd "$P/scripts" && python3 fine_grid.py "$STEPS" "$FINE" ../data/epa) > "$P/data/fine_grid.json"
 # The brief reads the tracker on the fine cells: its short averages, the width runs, and
 # the fields in its data folder (after low_top.py and top115.py wrote the coarse ones)
@@ -190,7 +194,7 @@ done
 (cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
 # The tracker's sensitivity fields, saved for the brief when set
 if [[ -n ${SENSITIVITY_FIELDS:-} ]]; then
-  (cd "$P/scripts" && python3 sensitivity.py "$FC" "$WORK/maps" "$SENSITIVITY_FIELDS")
+  (cd "$P/scripts" && python3 sensitivity.py "$FINE" "$SENSITIVITY_FIELDS")
 fi
 # HYSPLIT's runs as fields for maps and animation (data/fields/README.md), each checked
 # against its hourly run where there is one

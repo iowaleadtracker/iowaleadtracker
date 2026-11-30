@@ -2,22 +2,25 @@
 
 Usage (from this folder)::
 
-    python sensitivity.py FORECAST_MAPS ANALYSIS_MAPS FIELDS.npz
+    python sensitivity.py FINE_DIR FIELDS.npz
 
 HYSPLIT's sensitivity runs (``sens_control.py``) are saved whole by
 ``save_hysplit_fields.py`` (``../data/fields/hy_an_*.npz``). The tracker has only two of
 those tests:
 
-- the blast at another time: ``fc_low_t0850.html`` and ``fc_low_t0910.html`` on the 9 a.m.
-  forecast (``run_forecast_case.py``) and ``an_low_t0910.html`` on analyzed weather
-  (``run_tracker.sh``; its saved analyzed weather can't serve an 8:50 start);
+- the blast at another time: ``fc_t0850.html`` and ``fc_t0910.html`` on the 9 a.m.
+  forecast and ``an_t0910.html`` on analyzed weather (the saved analyzed weather can't
+  serve an 8:50 start: that run ends before midnight UTC and asks for one day of weather,
+  and the file holds only the two-day request the 9:00 run made);
 - the sources moved 300 m: the tracker's saved weather is for the plant's point, so its
   source can't be moved by rerunning it. The published field is shifted 300 m each way,
   as ``lib.tracker`` moves it to the magazines.
 
 It has no option for where the lead sits in the cloud's height, for a release spread over
 time, or for HYSPLIT's turbulence settings. All are the lowest published case, 7% of the
-lead airborne.
+lead airborne, on the fine cells the brief reads the tracker on (``fine_grid.py``):
+FINE_DIR holds the published runs ``fc_251.html`` and ``an_251.html`` and the three above,
+all made with ``--grid 600 --extent-km 50`` (``reproduce.sh``).
 
 FIELDS.npz (``sensitivity_fields.npz`` in the brief's ``data`` folder) gets each run's
 highest hourly mean air at the ground, cut to the brief's map as ``low_top.py`` cuts its
@@ -38,7 +41,7 @@ import sens_control
 from scipy import ndimage
 
 TRACKER_TIMES = {"forecast": ("t0850", "t0910"), "analysis": ("t0910",)}
-TRACKER_FILE = {"forecast": "fc_low_{}.html", "analysis": "an_low_{}.html"}
+TRACKER_FILE = {"forecast": "fc_{}.html", "analysis": "an_{}.html"}
 
 
 def window(f: lib.Fields, field: np.ndarray) -> low_top.Cut:
@@ -59,18 +62,17 @@ def moved(f: lib.Fields, field: np.ndarray, north: int, east: int) -> np.ndarray
 
 def main(args: list[str]) -> None:
     """Write every field to the file named last."""
-    fc, an, path = (Path(a) for a in args)
+    fine, path = (Path(a) for a in args)
     out: dict[str, np.ndarray] = {}
-    published = {"forecast": fc / "low-0900.html", "analysis": an / "an_low.html"}
-    for wx, page in published.items():
-        f = lib.tracker(page)
+    for wx in TRACKER_TIMES:
+        f = lib.tracker(fine / TRACKER_FILE[wx].format("251"))
         air = low_top.worst_hour(f)
         c = window(f, air)
         out |= {f"{wx}_lat": c["lat"], f"{wx}_lon": c["lon"], f"{wx}_base": c["field"]}
         for name, (north, east) in sens_control.MOVES.items():
             out[f"{wx}_{name}"] = window(f, moved(f, air, north, east))["field"]
         for name in TRACKER_TIMES[wx]:
-            g = lib.tracker(an / TRACKER_FILE[wx].format(name))
+            g = lib.tracker(fine / TRACKER_FILE[wx].format(name))
             out[f"{wx}_{name}"] = window(g, low_top.worst_hour(g))["field"]
     np.savez_compressed(path, **out)  # type: ignore[arg-type]
 

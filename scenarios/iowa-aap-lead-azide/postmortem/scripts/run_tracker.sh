@@ -37,7 +37,3 @@ run an_low_top61 --release-case ap42-floor --church-factor 0.12155
 # ... and at 115.0 m, near what news video shows half a minute after the blast:
 # 0.5 x 115.0 / 250.9 = 0.22917 (top115.py)
 run an_low_top115 --release-case ap42-floor --church-factor 0.22917
-# The blast ten minutes later than 9:00 (sensitivity.py); a later --time wins. Ten minutes
-# earlier can't be run here: it ends before midnight UTC, so the tracker asks for one day of
-# weather, and this file holds only the two-day request the 9:00 run made.
-run an_low_t0910 --release-case ap42-floor --time 2026-11-25T09:10-06:00
