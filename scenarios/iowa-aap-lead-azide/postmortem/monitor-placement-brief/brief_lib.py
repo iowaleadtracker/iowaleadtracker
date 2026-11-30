@@ -119,7 +119,8 @@ def load_sensitivity() -> dict[str, Any]:
     """
     out: dict[str, Any] = {"hysplit": {}}
     short: dict[str, Grid] = {}
-    for stem in sorted({p.name.split(".npz")[0] for p in FIELDS.glob("hy_an_*.npz*")}):
+    stems = {p.name.split(".npz")[0] for p in FIELDS.glob("hy_an_*.npz*")}
+    for stem in sorted(s for s in stems if not s.endswith("_5min")):  # not the frame files
         z = open_fields(stem)
         air = z["air_hourly"].astype(float).max(axis=0)
         out["hysplit"][stem[len("hy_an_") :]] = (z["lon"], z["lat"], air)
