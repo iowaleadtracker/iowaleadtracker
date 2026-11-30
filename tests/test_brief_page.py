@@ -483,6 +483,17 @@ def test_brief_cites_the_statement_as_a_citation_not_a_check() -> None:
     assert "independently verified" not in readme
 
 
+def test_republishing_answer_gives_the_sites_licenses() -> None:
+    """The brief's answer on reuse names the same licenses the site shows."""
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    answer = readme.split("**Can the map be republished?**")[1].split("**Who made this?**")[0]
+    assert f"under {works_cited.CONTENT_LICENSE} ({works_cited.CONTENT_LICENSE_URL})" in answer
+    assert f"The code is under the {works_cited.CODE_LICENSE} license." in answer
+    assert "Esri's terms" in answer
+    assert "Open-Meteo, CC BY 4.0" in answer
+    assert "text are under the repository's MIT license" not in readme.split("## Revision")[0]
+
+
 def test_revision_notes_are_timestamped_newest_first() -> None:
     """Each revision note gives its date and time, newest first, in a section at the end.
 

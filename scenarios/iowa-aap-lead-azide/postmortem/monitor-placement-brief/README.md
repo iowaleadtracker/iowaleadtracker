@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 1:11 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 2:12 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -1064,10 +1064,13 @@ No one outside the project. It has had AI referee reviews, which found and led t
 corrections of several errors. The code and data are public so that others can check it.
 
 **Can the map be republished?**
-The code and text are under the repository's MIT license. The background is Esri World
-Imagery and needs its credit line (Esri, Maxar, Earthstar Geographics); check Esri's
-terms for your use. Please keep the "model estimates, not measurements" line and the
-unofficial notice with the map.
+Yes. The map, the text and the other pictures in this brief are under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), as on the rest of the site: use them with
+credit to Iowa Lead Tracker (iowaleadtracker.com). The code is under the MIT license. The
+map's background is Esri World Imagery, which keeps Esri's terms and needs its credit line
+(Esri, Maxar, Earthstar Geographics). The weather data are from Open-Meteo, CC BY 4.0.
+Please keep the "model estimates, not measurements" line and the unofficial notice with
+the map.
 
 **Who made this?**
 Iowa Lead Tracker, an unofficial public project by a private citizen
@@ -1161,6 +1164,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Corrected Nov. 30, 2026, 2:12 p.m. CST: "Can the map be republished?" said the text was under the
+MIT license. The site's license for maps, text and images is CC BY 4.0, and the answer now
+says so; the code is MIT, as before.*
 
 *Updated Nov. 30, 2026, 1:11 p.m. CST: the source entry for the Nov. 28 statement says the post is
 public and which of the site's maps it links. No number in this brief changed.*
