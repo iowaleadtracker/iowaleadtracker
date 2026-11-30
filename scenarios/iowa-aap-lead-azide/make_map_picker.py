@@ -1123,7 +1123,10 @@ def faq_answer_html(answer: str) -> str:
 
 
 def faq_plain(answer: str) -> str:
-    """Return an answer as plain text for the structured data: a table row per line."""
+    """Return an answer as plain text for the structured data: a table row per line.
+
+    A source the page links by its name, as "(Iowa HHS fact sheet)", gets its address.
+    """
     parts = []
     for kind, lines in _faq_blocks(answer):
         if kind == "table":
@@ -1136,6 +1139,8 @@ def faq_plain(answer: str) -> str:
         else:
             items = lines
         text = lines[0] if kind == "p" else "\n".join(f"- {x}" for x in items)
+        for name, url in forecast_summary.NAMED_SOURCES:  # the page links these by name
+            text = text.replace(f"({name})", f"({name}, {url})")
         parts.append(_BOLD.sub(r"\1", text))
     return "\n\n".join(parts)
 

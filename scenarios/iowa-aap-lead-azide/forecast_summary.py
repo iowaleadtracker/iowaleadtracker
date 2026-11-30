@@ -292,11 +292,19 @@ def window_note(day: str) -> str:
 SAME_WINDOW = window_note("Thursday, Nov. 26")
 
 
+def _modeled_days(more_days: list[str], first: str) -> list[str]:
+    """Return ``first`` and ``more_days``, without repeats, in date order."""
+    return sorted({first, *more_days}, key=day_num)
+
+
+def _name_days(days: list[str]) -> str:
+    """Name days in a sentence: "Wednesday, Nov. 25, and Thursday, Nov. 26"."""
+    return days[0] if len(days) == 1 else ", ".join(days[:-1]) + ", and " + days[-1]
+
+
 def court_pause(more_days: list[str] | None = None, first: str = PLANNED_DAY) -> str:
     """Return the court-hold paragraph, ending with the days the maps model, in date order."""
-    days = sorted({first, *(more_days or [])}, key=day_num)
-    named = days[0] if len(days) == 1 else ", ".join(days[:-1]) + ", and " + days[-1]
-    return f"{COURT_HOLD} These maps model {named}."
+    return f"{COURT_HOLD} These maps model {_name_days(_modeled_days(more_days or [], first))}."
 
 
 COURT_PAUSE = court_pause()
@@ -316,7 +324,6 @@ RESPONSE_URL = (
 RESPONSE_CITE = "Government response, 8th Cir. No. 26-3374, Nov. 22, 2026"
 KCCI_URL = "https://www.kcci.com/article/lead-azide-bomb-detonation-iowa-tuesday/74499570"
 KCCI_CITE = "KCCI, Nov. 22, 2026"
-# The president's post (KCRG) and Sand's reply (Iowa Public Radio).
 # The president's post (KCRG), the ruling and the Army's silence (AP), Sand's reply (IPR).
 TRUMP_SOURCE_TEXT = (
     f"{TRUMP_CITE}, {TRUMP_URL}; {RULING_CITE}, {RULING_URL}; {SAND_CITE}, {SAND_URL}; "
@@ -369,9 +376,7 @@ DATE_TIMELINE = (
             "the lead azide, the Associated Press reported. It lifted its hold on the "
             "EPA\u2019s emergency permit, finding that the Iowa Environmental Council and the "
             "Sierra Club\u2019s Iowa chapter hadn\u2019t proven that the EPA and the Army had "
-            "not adequately considered other options, Iowa Public Radio reported. The Army "
-            "had no immediate comment on the ruling or the president\u2019s post, the "
-            "Associated Press reported."
+            "not adequately considered other options, Iowa Public Radio reported."
         ),
         (
             (RULING_CITE, RULING_URL),
@@ -388,11 +393,13 @@ DATE_TIMELINE = (
             "didn\u2019t directly say whether he approved, Iowa Public Radio reported; he "
             "said \u201cthe Administration should make this decision based on the information "
             "they have from the people they brought in to do the job months ago and have been "
-            "on the ground in Middletown for weeks.\u201d"
+            "on the ground in Middletown for weeks.\u201d The Army had no immediate comment "
+            "on the ruling or the president\u2019s post, the Associated Press reported."
         ),
         (
             (TRUMP_CITE, TRUMP_URL),
             (SAND_CITE, SAND_URL),
+            (RULING_CITE, RULING_URL),
         ),
     ),
     (
@@ -414,6 +421,7 @@ DATE_TIMELINE = (
         ),
         (
             (RESPONSE_CITE, RESPONSE_URL),
+            (FILING_CITE, FILING_URL),
             (KCCI_CITE, KCCI_URL),
         ),
     ),
@@ -465,10 +473,10 @@ def date_timeline_html() -> str:
 
 def days_modeled(days: list[str], first: str = PLANNED_DAY) -> str:
     """Name the days the maps model, in date order: "These maps model ...", or "" for one."""
-    days = sorted({first, *days}, key=day_num)
+    days = _modeled_days(days, first)
     if len(days) == 1:
         return ""
-    return f"These maps model {', '.join(days[:-1])}, and {days[-1]}."
+    return f"These maps model {_name_days(days)}."
 
 
 # Army mitigation, from the Nov. 24, 2026 public safety advisory (ADVISORY_NOV24_URL): "physical
@@ -1103,7 +1111,6 @@ def facts(
 
 
 TIME_HEAD = "When."
-# Subheading for the dates the Army planned before the current one, newest first.
 
 
 def _time_parts(built_txt: str) -> dict[str, str]:
@@ -1145,8 +1152,8 @@ TIME_PARAGRAPHS = (("when", "evacuation"), ("after",), ("maps", "help", "window"
 def time_note(built_txt: str) -> str:
     """Give the key facts first: the blast, the official advice and reports, the Army's maps.
 
-    The timeline that led here (court case, presidential hold, earlier dates) comes after it
-    on the page, under its own headings.
+    How the date was set (DATE_TIMELINE: court case, presidential hold, earlier dates) comes
+    after it on the page, as one dated list.
     """
     p = _time_parts(built_txt)
     return " ".join(p[k] for para in TIME_PARAGRAPHS for k in para)

@@ -785,6 +785,7 @@ def test_key_facts_lead_the_summary_and_faq(rendered: tuple[str, list, str]) -> 
     assert when.index(fs.BLAST_TIME_SENTENCE) < when.index("How the date was set")
     assert "had planned it for about 9 a.m." not in when  # said once, in the first sentence
     assert f"({fs.ADVISORY_NOV24_CITE})" in when  # linked on the page by its name
+    assert f"({fs.ADVISORY_NOV24_CITE}, {fs.ADVISORY_NOV24_URL})" in site.faq_plain(when)
     # the reports since the blast, then what is still pending, each once
     for _, text in fs.AFTER_BLAST_ITEMS:
         assert when.count(text) == 1, text
@@ -1356,6 +1357,9 @@ def test_wednesday_leads(rendered_wednesday_lead: tuple[str, list, str]) -> None
     ]
     assert order == sorted(order)
     assert timeline.count("cleared the way") == 1
+    # the Army's silence on "the president's post" comes with the post, not before it
+    post = timeline.index("President Trump said")
+    assert post < timeline.index("no immediate comment on the ruling or the president")
     assert "Sand" not in fs.COURT_HOLD
     assert "cleared the way for the detonation (see Court case)" in fs.TRUMP_HOLD
     assert f'href="{fs.SAND_URL}"' in timeline
