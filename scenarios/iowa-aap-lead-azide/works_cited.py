@@ -782,9 +782,10 @@ CHANGES = [
             "are about 0.4 mile across and draw its cloud about a cell too wide. On cells four "
             "times finer, the tracker&rsquo;s value at the nearest continuous lead monitor "
             "(AS01), on the weather analyzed afterward, is 0.064 &micro;g/m&sup3;, not the 1.3 "
-            "its tables give: that monitor is just outside the modeled cloud&rsquo;s edge, "
+            "its tables gave: that monitor is just outside the modeled cloud&rsquo;s edge, "
             "not inside it, as NOAA&rsquo;s HYSPLIT already suggested. On the forecast the "
-            "monitor stays inside the cloud. These are model estimates, not measurements. "
+            "monitor stays inside the cloud. The analysis&rsquo;s tables and map now use the "
+            "finer cells. These are model estimates, not measurements. "
             "The maps on this site are drawn on the larger cells and did not change."
         ),
     ),

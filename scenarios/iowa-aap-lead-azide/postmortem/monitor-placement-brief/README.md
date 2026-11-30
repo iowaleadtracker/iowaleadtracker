@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 11:18 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 11:46 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -47,10 +47,10 @@ How high the cloud rose matters at that edge. Both models assume it topped out a
 820 feet. The one check against the blast, a reading from a news video, has the cloud
 that could be seen no higher than about half that 26 seconds afterward, and still rising.
 Rerun once each with the top at 377 feet, near what the video shows, and at 200 feet,
-both models put the cloud's edge south of the nearest monitor as
-well, and the path 1° to 4° farther south. For the 7% case the tracker then leaves
-essentially nothing at that monitor and HYSPLIT about 0.05 and 0.01 µg/m³, where they gave
-1.3 and 0.44. HYSPLIT's edge is then within about one model cell of the monitor, and its value
+both models put the cloud's edge farther south, HYSPLIT's from just north of the
+nearest monitor to just south of it, and the path up to 4° farther south. For the 7% case
+the tracker then leaves essentially nothing at that monitor and HYSPLIT about 0.05 and
+0.01 µg/m³, where they gave 0.064 and 0.44. HYSPLIT's edge is then within about one model cell of the monitor, and its value
 there is still above the maker's limit for the instrument. The two models differ in how
 they carry a low cloud, the tracker's cloud also starts narrower when its top is lower,
 and neither run says how high the cloud was.
@@ -138,13 +138,13 @@ values (µg/m³) and the instruments EPA lists. Model estimates, not measurement
 <!-- table:needed -->
 | Site | From the modeled source | Tracker, analyzed weather | HYSPLIT, archived weather | Instruments EPA lists there | Results public |
 |---|---|---|---|---|---|
-| AS01 | 3.6 mi at 232° | 1.3 | 0.44 | Xact continuous lead monitor, DustTrak, AreaRAE, Air Cassette, Summa canister | continuous lead only |
-| AS06 | 5.8 mi at 216° | 5.9 | 6.4 | DustTrak, AreaRAE, Air Cassette, Summa canister | none |
-| AS12 | 8.8 mi at 214° | 6.8 | 4.0 | Air Cassette, Summa canister | none |
-| AS13 | 12.8 mi at 224° | 0.58 | 1.0 | Air Cassette, Summa canister | none |
-| AS35 | 13.3 mi at 203° | 0.011 | 0.68 | DustTrak, AreaRAE, Air Cassette, Summa canister | none |
-| AS14 | 20.5 mi at 222° | 0.72 | 0.81 | Air Cassette, Summa canister | none |
-| AS18 | 24.7 mi at 219° | 1.9 | 1.0 | Air Cassette, Summa canister | none |
+| AS01 | 3.6 mi at 232° | 0.064 | 0.44 | Xact continuous lead monitor, DustTrak, AreaRAE, Air Cassette, Summa canister | continuous lead only |
+| AS06 | 5.8 mi at 216° | 4.9 | 6.4 | DustTrak, AreaRAE, Air Cassette, Summa canister | none |
+| AS12 | 8.8 mi at 214° | 8.0 | 4.0 | Air Cassette, Summa canister | none |
+| AS13 | 12.8 mi at 224° | 0.4 | 1.0 | Air Cassette, Summa canister | none |
+| AS35 | 13.3 mi at 203° | 0.014 | 0.68 | DustTrak, AreaRAE, Air Cassette, Summa canister | none |
+| AS14 | 20.5 mi at 222° | 0.69 | 0.81 | Air Cassette, Summa canister | none |
+| AS18 | 24.7 mi at 219° | 1.7 | 1.0 | Air Cassette, Summa canister | none |
 | AS36 | 28.8 mi at 213° | 0.52 | 0.16 | Air Cassette, Summa canister | none |
 | AS37 | 30.5 mi at 225° | 0.17 | 0.29 | Air Cassette, Summa canister | none |
 <!-- /table:needed -->
@@ -190,8 +190,8 @@ fourth monitor, AS04, is 27 miles out at 235°.*
 <!-- table:paths -->
 | Run | 5 miles out | 10 miles out | 20 miles out |
 |---|---|---|---|
-| Tracker, forecast | 227° | 229° | 231° |
-| Tracker, analyzed weather | 212° | 214° | 216° |
+| Tracker, forecast | 225° | 228° | 231° |
+| Tracker, analyzed weather | 210° | 213° | 216° |
 | HYSPLIT, archived weather | 210° | 216° | 217° |
 | EPA's continuous lead monitor nearest that distance | 232° (AS01, 3.6 mi) | 233° (AS02, 11.8 mi) | 234° (AS03, 19.1 mi) |
 <!-- /table:paths -->
@@ -206,23 +206,26 @@ measurements. The last column says where the site falls on the Army's final grou
 <!-- table:sites -->
 | Site | Kind | From the modeled source | Tracker, forecast | Tracker, analyzed weather | HYSPLIT, archived weather | On the Army's ground map |
 |---|---|---|---|---|---|---|
-| AS01 | continuous lead monitor (Xact) | 3.6 mi at 232° | 15 | 1.3 | 0.44 | under the plant marker |
-| AS02 | continuous lead monitor (Xact) | 11.8 mi at 233° | 2.5 | 0 | 0.015 | in the zone |
-| AS03 | continuous lead monitor (Xact) | 19.1 mi at 234° | 1.5 | 0 | 0 | in the zone |
-| AS04 | continuous lead monitor (Xact) | 27.3 mi at 235° | 0.76 | 0 | 0 | in the zone |
-| AS06 | filter sampler, no results posted | 5.8 mi at 216° | 0.011 | 5.9 | 6.4 | under the plant marker |
-| AS12 | filter sampler, no results posted | 8.8 mi at 214° | 0 | 6.8 | 4.0 | 2.5 mi outside the zone |
-| AS13 | filter sampler, no results posted | 12.8 mi at 224° | 1.1 | 0.58 | 1.0 | 1.5 mi outside the zone |
+| AS01 | continuous lead monitor (Xact) | 3.6 mi at 232° | 13 | 0.064 | 0.44 | under the plant marker |
+| AS02 | continuous lead monitor (Xact) | 11.8 mi at 233° | 3.5 | 0 | 0.015 | in the zone |
+| AS03 | continuous lead monitor (Xact) | 19.1 mi at 234° | 1.7 | 0 | 0 | in the zone |
+| AS04 | continuous lead monitor (Xact) | 27.3 mi at 235° | 0.81 | 0 | 0 | in the zone |
+| AS06 | filter sampler, no results posted | 5.8 mi at 216° | 0.0045 | 4.9 | 6.4 | under the plant marker |
+| AS12 | filter sampler, no results posted | 8.8 mi at 214° | 0 | 8.0 | 4.0 | 2.5 mi outside the zone |
+| AS13 | filter sampler, no results posted | 12.8 mi at 224° | 0.83 | 0.4 | 1.0 | 1.5 mi outside the zone |
 <!-- /table:sites -->
 
-- On the forecast all four monitors are inside the modeled cloud, with 15 µg/m³ at AS01.
-- On analyzed weather AS01 is on the cloud's edge, with about a tenth to a thirtieth of
-  that, and the other three read essentially nothing.
+- On the forecast all four monitors are inside the modeled cloud, with 13 µg/m³ at AS01.
+- On analyzed weather AS01 is on the cloud's edge: the tracker puts 0.064 µg/m³ there and
+  HYSPLIT 0.44, one on each side of the map's 0.18 line. The other three read essentially
+  nothing.
 - Filter sites AS06 and AS12 are in the body of the analyzed-weather cloud. They read 4 to
-  7 µg/m³ in the reruns and almost nothing on the forecast.
+  8 µg/m³ in the reruns and almost nothing on the forecast.
 - The edge at AS01 is sharp. With the source moved half a kilometer in each of 24
   directions, the monitors still catch the 7% case in all 24 on the forecast, but in only
-  15 on analyzed weather, in either model (`../data/monitor_coverage.json`).
+  15 on analyzed weather, in either model (`../data/monitor_coverage.json`; this test
+  and the turning test in point 3 used the tracker on its larger map cells, see "Two more
+  checks").
 
 **3. The monitors posted almost nothing.**
 
@@ -265,13 +268,13 @@ and over 26° to 27° for a release of 1% (from 218°–219° to 245°). The ana
 the southern edge of the first range and outside the second
 (`../data/monitor_coverage.json`).
 
-What the readings do say is narrower. At AS01 the two reruns give 1.3 and 0.44 µg/m³ for
-the 7% case (Table 2), about 200 and 70 times the maker's 5-minute limit, and AS01's
+What the readings do say is narrower. At AS01 the two reruns give 0.064 and 0.44 µg/m³ for
+the 7% case (Table 2), about 10 and 70 times the maker's 5-minute limit, and AS01's
 highest posted reading was 0.002 µg/m³. If the monitor performed as its datasheet says,
 lead in those amounts did not pass AS01. Either the cloud's edge was south of where the
 reruns put it, by the small margin point 2 describes, or much less lead was in the air
 than the 7% case assumes. The readings can't tell these two apart. In tests with the
-cloud top at 377 and at 200 feet, both models also put the edge south of AS01, HYSPLIT by
+cloud top at 377 and at 200 feet, both models put the edge south of AS01, HYSPLIT by
 about one model cell (see "What a lower cloud would change").
 
 ## How it was made
@@ -286,7 +289,9 @@ about one model cell (see "What a lower cloud would change").
 3. **Reruns.** The tracker rerun on NOAA's hourly HRRR analyses, and NOAA's HYSPLIT model
    (Stein et al. 2015) run on NOAA ARL's archive of HRRR. HYSPLIT is run from the two
    magazines. The tracker's fields are moved to them, because its saved weather can't be
-   pulled again for a new point.
+   pulled again for a new point. The tracker's fields here are on map cells of about
+   0.17 km in a square reaching 50 km from the plant, finer than the 0.66 km cells of
+   the site's maps (`../scripts/fine_fields.py`; "Two more checks" says why).
 4. **Army map.** The Army's final "Mitigated 0.26" ground map (U.S. Army 2026a) is a small
    picture, 0.6 mile per pixel. It is placed by fitting public county boundaries to the
    county lines printed on it (`place_army_map.py`). About two thirds of the boundary points land within a
@@ -333,11 +338,10 @@ brief's code recomputes it (`numbers.json`, under `wider`).
   one.
 - **Hourly means, and single cells.** The tables give hourly means in the cell nearest
   each site. A monitor that reports every five minutes sees several times more as the
-  cloud passes, and a nearest-cell value near a cloud's edge can change up to about
-  threefold when the model's grid moves by part of a cell ("Two more checks"). The
-  tracker's cells, about 0.66 km, also draw its cloud about a cell too wide: on cells four
-  times finer, AS01's value on analyzed weather with the published top is 0.064 µg/m³,
-  not 1.3 (Table 7).
+  cloud passes. At a cloud's edge the value changes many times over within a kilometer,
+  so one cell there is a rough figure: the tables' tracker values are on cells of about
+  0.17 km, and on the 0.66 km cells of the site's maps AS01's value on analyzed weather
+  was 1.3 µg/m³, not 0.064 (Table 7).
 - **No peer review.** The only reviews so far were by AI referees.
 
 ## What a lower cloud would change
@@ -369,29 +373,30 @@ posted no results for the filter samplers.*
 <!-- table:low_top -->
 | | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 115 m | HYSPLIT, archived weather, top 61 m | HYSPLIT, forecast weather, top 251 m | HYSPLIT, forecast weather, top 115 m | HYSPLIT, forecast weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 29, 2:58 p.m. CST |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Path at 5 miles | 227° | 224° | 223° | 212° | 208° | 208° | 210° | 209° | 209° | 232° | 231° | 231° | |
-| Path at 10 miles | 229° | 227° | 226° | 214° | 212° | 212° | 216° | 212° | 213° | 234° | 234° | 232° | |
+| Path at 5 miles | 225° | 224° | 224° | 210° | 209° | 209° | 210° | 209° | 209° | 232° | 231° | 231° | |
+| Path at 10 miles | 228° | 227° | 227° | 213° | 212° | 212° | 216° | 212° | 213° | 234° | 234° | 232° | |
 | Path at 20 miles | 231° | 229° | 229° | 216° | 214° | 214° | 217° | 215° | 215° | 233° | 233° | 233° | |
-| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 | 0.0021 |
-| AS02, µg/m³ | 2.5 | 0.94 | 1.0 | 0 | 0 | 0 | 0.015 | 0 | 0.034 | 1.8 | 1.9 | 2.1 | 0.0043 |
-| AS03, µg/m³ | 1.5 | 1.2 | 1.2 | 0 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0.92 | 0.98 | 0.0043 |
-| AS04, µg/m³ | 0.76 | 0.51 | 0.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0.58 | 0.5 | 0.34 | 0.010 |
-| AS06, µg/m³ | 0.011 | 0.027 | 0.79 | 5.9 | 1.7 | 1.9 | 6.4 | 5.1 | 5.7 | 0.38 | 0.51 | 0.3 | none posted |
-| AS12, µg/m³ | 0 | 0 | 0 | 6.8 | 9.7 | 9.3 | 4.0 | 3.9 | 3.9 | 0.03 | 0.039 | 0.059 | none posted |
-| AS13, µg/m³ | 1.1 | 1.9 | 1.8 | 0.58 | 0.0048 | 0.0071 | 1.0 | 0.69 | 0.89 | 0.49 | 0.44 | 0.49 | none posted |
-| Highest anywhere, µg/m³ | 39 | 87 | 138 | 45 | 99 | 145 | 160 | 357 | 624 | 136 | 295 | 341 | |
+| AS01, µg/m³ | 13 | 2.0 | 2.1 | 0.064 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 | 0.0021 |
+| AS02, µg/m³ | 3.5 | 0.39 | 0.45 | 0 | 0 | 0 | 0.015 | 0 | 0.034 | 1.8 | 1.9 | 2.1 | 0.0043 |
+| AS03, µg/m³ | 1.7 | 0.92 | 0.94 | 0 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0.92 | 0.98 | 0.0043 |
+| AS04, µg/m³ | 0.81 | 0.56 | 0.52 | 0 | 0 | 0 | 0 | 0 | 0 | 0.58 | 0.5 | 0.34 | 0.010 |
+| AS06, µg/m³ | 0.0045 | 0.011 | 0.019 | 4.9 | 2.1 | 2.2 | 6.4 | 5.1 | 5.7 | 0.38 | 0.51 | 0.3 | none posted |
+| AS12, µg/m³ | 0 | 0 | 0 | 8.0 | 10.0 | 9.7 | 4.0 | 3.9 | 3.9 | 0.03 | 0.039 | 0.059 | none posted |
+| AS13, µg/m³ | 0.83 | 1.5 | 1.5 | 0.4 | 0.0039 | 0.0055 | 1.0 | 0.69 | 0.89 | 0.49 | 0.44 | 0.49 | none posted |
+| Highest anywhere, µg/m³ | 163 | 414 | 739 | 163 | 472 | 927 | 160 | 357 | 624 | 136 | 295 | 341 | |
 <!-- /table:low_top -->
 
-- **On analyzed weather, AS01 drops out of the cloud in both models, by very different
-  amounts.** The tracker puts under 0.001 µg/m³ there, against 1.3. HYSPLIT puts
+- **On analyzed weather, both models leave less at AS01, by very different amounts.**
+  The tracker puts under 0.001 µg/m³ there, against 0.064. HYSPLIT puts
   0.011, against 0.44. That is below the 0.18 line on the map and still above the
   maker's 5-minute limit for the monitor (point 3). It is one model cell at the cloud's
   edge, and the cells around it range from 0 to 0.34, so the figure is small and
   uncertain, not exact.
-- **The cloud's north edge moves south past AS01.** AS01 is at 232° from the source. At
-  its distance, the edge of the 0.18 line moves from 234° to 229° in HYSPLIT and
-  from 236° to 225° in the tracker.
-- **On the forecast, AS01 stays inside the cloud,** at 12 µg/m³ against 15.
+- **The cloud's north edge moves south.** AS01 is at 232° from the source. At its
+  distance, the edge of the 0.18 line moves from 234° to 229° in HYSPLIT, past AS01, and
+  from 230° to 218° in the tracker, which has it south of AS01 already.
+- **On the forecast, AS01 stays inside the tracker's cloud, by less:** 2.1 µg/m³ against
+  13, with the cloud's north edge at 234°.
 - **HYSPLIT on the forecast weather agrees with the tracker's forecast.** Its path is
   231° to 234° at every top, along the line of monitors. It puts 8.3, 6.7, and 6.9 µg/m³
   at AS01 for the three tops, and 0.34 µg/m³ or more at each of the four monitors in
@@ -407,32 +412,33 @@ posted no results for the filter samplers.*
   0.034 µg/m³: it rises, where AS01's falls. Values this small in HYSPLIT come from a
   few of its particles and vary from cell to cell, as AS01's 0.011 does, so neither
   should be read as exact. On the forecast, the tracker's values at the three fall by a
-  fifth to three fifths.
-- **The paths move 1° to 4° south** in all three runs.
+  third to nine tenths.
+- **The paths move up to 4° south** in all three runs.
 - **A top at 115 m gives nearly what 61 m does, in both models.** On analyzed weather the
-  tracker puts under 0.001 µg/m³ at AS01, the cloud's north edge at 225° at AS01's distance,
+  tracker puts under 0.001 µg/m³ at AS01, the cloud's north edge at 218° at AS01's distance,
   and the path within 0.3° of the 61 m run's. HYSPLIT puts 0.05 µg/m³ at AS01, in
   cells that range from 0 to 0.41, its north edge at 229° as at 61 m, and its path
   within 0.5° of the 61 m run's. At AS02 it puts 0 where its 61 m run has 0.034: values
   this small come from a few particles. On the forecast AS01 stays inside the tracker's
-  cloud, at 11 µg/m³. Nearly all of each model's shift comes between 251 m and 115 m. Only
+  cloud, at 2.0 µg/m³. Nearly all of each model's shift comes between 251 m and 115 m. Only
   the values near the source keep rising as the top falls: the highest anywhere on analyzed
-  weather is 45, 99, and 145 µg/m³ for the three tops in the tracker, and 160, 357, and
+  weather is 163, 472, and 927 µg/m³ for the three tops in the tracker, and 160, 357, and
   624 in HYSPLIT.
 - **Beside the readings.** The table's last column is what EPA's monitors posted. On
   analyzed weather with the top at 115 m or 61 m, the tracker leaves essentially nothing
   at all four monitors, as the readings do. HYSPLIT leaves 0.05 µg/m³ at AS01 with
   the top at 115 m, about 24 times the highest AS01 posted, and 0.011 and 0.034 at AS01
-  and AS02 with it at 61 m, about five and eight times the highest they posted. Every other
-  run puts at least 0.44 µg/m³ at AS01, where the highest posted was 0.002. Agreement
+  and AS02 with it at 61 m, about five and eight times the highest they posted. The tracker
+  on analyzed weather with the published top leaves 0.064 µg/m³ at AS01, about 30 times
+  the highest it posted. Every other run puts at least 0.44 µg/m³ there. Agreement
   with the readings would not show the cloud was low: a smaller release, or a small shift
   of the path, gives the same (point 3).
 - **Farther out, HYSPLIT hardly changes and the tracker changes a lot.** HYSPLIT's values
   at AS06, AS12, and AS13 fall by 2% to 15%. The tracker's, on analyzed weather, fall
-  threefold at AS06 and about eightyfold at AS13, and rise by a third at AS12: its cloud
-  is narrower.
-- **Near the source the values are higher.** The highest air value anywhere rises three-
-  to fourfold in each run. HYSPLIT's highest lead on the ground rises from 163 to
+  by more than half at AS06 and about seventyfold at AS13, and rise by a fifth at AS12: its
+  cloud is narrower.
+- **Near the source the values are higher.** The highest air value anywhere rises between
+  two and a half and nearly six times, depending on the run. HYSPLIT's highest lead on the ground rises from 163 to
   340 µg/ft². How far out it puts 5 µg/ft² or more stays about the same, 10 miles
   against 11.
 
@@ -486,7 +492,8 @@ the positions read, which `brief.py` turns into these heights.
 
 Two of the models' assumptions were tested in the tracker alone. Neither changes which runs
 have the nearest monitor in the cloud. A third check, of the size of the tracker's map
-cells, does: it is at the end of this section.
+cells, did change a value this brief leans on. It is at the end of this section, and the
+tracker's values in every table of this brief are now on the finer cells it tested.
 
 **Averaging time.** The tables above give each run's highest hourly mean. EPA's continuous
 monitors posted a reading about every five minutes, and the modeled cloud passes a monitor
@@ -503,32 +510,32 @@ in air at the ground, as in Table 4, and the highest means over any 15 and any 5
 <!-- table:short_peaks -->
 | Tracker run | AS01, highest hourly mean | Highest 15-minute mean | Highest 5-minute mean | First above the 5-minute limit | Minutes above it |
 |---|---|---|---|---|---|
-| Forecast, top 251 m | 15 | 59 | 109 | 11 min after the blast | 15 |
-| Forecast, top 115 m | 12 | 46 | 122 | 14 min after the blast | 13 |
-| Forecast, top 61 m | 12 | 48 | 128 | 15 min after the blast | 12 |
-| Analyzed weather, top 251 m | 1.3 | 5.1 | 15 | 11 min after the blast | 8 |
+| Forecast, top 251 m | 13 | 50 | 125 | 11 min after the blast | 13 |
+| Forecast, top 115 m | 2.0 | 8.0 | 23 | 16 min after the blast | 9 |
+| Forecast, top 61 m | 2.2 | 8.6 | 26 | 16 min after the blast | 9 |
+| Analyzed weather, top 251 m | 0.063 | 0.25 | 0.75 | 13 min after the blast | 4 |
 | Analyzed weather, top 115 m | 0 | 0 | 0 | never | 0 |
 | Analyzed weather, top 61 m | 0 | 0 | 0 | never | 0 |
 <!-- /table:short_peaks -->
 
 - **The 5-minute values are several times the hourly ones.** Wherever the hourly map has
   a continuous monitor in the cloud, its highest 5-minute mean is 3.5 to 12 times its
-  highest hourly mean. In the published run on the forecast, AS01's is 109 µg/m³
-  against 15. On analyzed weather with the published top it is 15 µg/m³ against 1.3.
+  highest hourly mean. In the published run on the forecast, AS01's is 125 µg/m³
+  against 13. On analyzed weather with the published top it is 0.75 µg/m³ against 0.063.
 - **The modeled cloud passes AS01 in the first half hour.** In those two runs the air at
-  AS01 first passes the 5-minute limit 11 minutes after the blast and stays above it for
-  15 and 8 minutes.
+  AS01 first passes the 5-minute limit 11 and 13 minutes after the blast and stays above
+  it for 13 and 4 minutes.
 - **AS01 was reporting then.** EPA's posted readings for AS01 are about five minutes apart
   through that hour, and every one stamped from 9:15 to 10:00 a.m. is zero. Its highest,
   0.002 µg/m³, is stamped 9:10 and 9:11 a.m., about when the modeled cloud would arrive.
   EPA's data don't say whether a stamp marks the start or the end of a sample, and two of
   the other monitors posted readings that size before the blast (Table 3).
-- **What this changes.** Compared like for like, every run that has AS01 in the cloud is
-  further from what AS01 posted than Table 4 shows, by a factor of 7 to 12. It does not
-  change which runs have AS01 in the cloud: with the top at 115 m or 61 m on analyzed
-  weather, the 5-minute values there stay under 0.001 µg/m³. The analyzed-weather row
-  for the published top is on the tracker's own map cells; on finer cells AS01's value in
-  that run is about twenty times lower ("Map cell size," below).
+- **What this changes.** Compared like for like, every run that has AS01 in or at the edge
+  of the cloud is further from what AS01 posted than Table 4 shows, by a factor of 10 to
+  12. Even the tracker's edge value on analyzed weather, 0.75 µg/m³ over five minutes, is
+  more than a hundred times the monitor's limit. It does not change which runs have AS01
+  in the cloud: with the top at 115 m or 61 m on analyzed weather, the 5-minute values
+  there stay under 0.001 µg/m³.
 
 **Starting width.** The tracker starts each blast's cloud with a horizontal spread (one
 standard deviation) of a quarter of its top: 63 m for the published top and 29 m for
@@ -547,33 +554,30 @@ monitor, µg/m³. Values below 0.001 are shown as 0. Model estimates, not measur
 | | Forecast, top 251 m | Forecast, top 251 m, video width | Forecast, top 115 m | Forecast, top 115 m, video width | Analyzed weather, top 251 m | Analyzed weather, top 251 m, video width | Analyzed weather, top 115 m | Analyzed weather, top 115 m, video width |
 |---|---|---|---|---|---|---|---|---|
 | Starting spread, m | 63 | 35 | 29 | 35 | 63 | 35 | 29 | 35 |
-| Path at 5 miles | 227° | 228° | 224° | 224° | 212° | 212° | 208° | 208° |
-| AS01, µg/m³ | 15 | 15 | 11 | 11 | 1.3 | 1.3 | 0 | 0 |
-| AS02, µg/m³ | 2.5 | 3.6 | 0.94 | 0.96 | 0 | 0 | 0 | 0 |
-| AS03, µg/m³ | 1.5 | 2.0 | 1.2 | 1.2 | 0 | 0 | 0 | 0 |
-| AS04, µg/m³ | 0.76 | 0.75 | 0.51 | 0.51 | 0 | 0 | 0 | 0 |
-| Highest anywhere, µg/m³ | 39 | 40 | 87 | 88 | 45 | 45 | 99 | 98 |
+| Path at 5 miles | 225° | 225° | 224° | 224° | 210° | 210° | 209° | 209° |
+| AS01, µg/m³ | 13 | 13 | 2.0 | 2.1 | 0.064 | 0.031 | 0 | 0 |
+| AS02, µg/m³ | 3.5 | 3.4 | 0.39 | 0.41 | 0 | 0 | 0 | 0 |
+| AS03, µg/m³ | 1.7 | 1.7 | 0.92 | 0.95 | 0 | 0 | 0 | 0 |
+| AS04, µg/m³ | 0.81 | 0.8 | 0.56 | 0.54 | 0 | 0 | 0 | 0 |
+| Highest anywhere, µg/m³ | 163 | 183 | 414 | 413 | 163 | 198 | 472 | 451 |
 <!-- /table:start_width -->
 
-- **The starting width makes no difference at the monitors.** The path is within 1° and
-  AS01's value is the same to two figures in every pair. Read between the centers of the four nearest
-  cells, the values at sites inside a cloud change by between -15% and +3%. A few miles out the cloud is many times wider than it started.
-- **It did show how much one cell matters.** The tracker fits its grid to the cloud, so a
-  different width moved the grid by part of a cell (cells are about 0.66 km). That alone
-  changed the nearest-cell value at AS02 on the forecast from 2.5 to 3.6 µg/m³,
-  and at the filter sampler AS12, on analyzed weather with the 115 m top, from 9.7 to
-  3.5, while the values read between cell centers there hardly moved (3.0 and
-  2.9; 8.4 and 8.3). So a nearest-cell value in Tables 1, 2 and 4, at a site
-  near a cloud's edge or where the cloud is a few cells wide, is uncertain by a factor
-  of up to about three from the grid alone. AS01's values are not affected: 15 and 15,
-  1.3 and 1.3, and essentially nothing in both 115 m runs on analyzed weather.
+- **The starting width makes little difference at the monitors.** The path is the same to
+  the degree in every pair. Read between the centers of the four nearest cells, the values
+  at sites inside a cloud change by between -6% and +6%. A few miles out the
+  cloud is many times wider than it started.
+- **It matters only at the cloud's very edge.** On analyzed weather with the published
+  top, where AS01 is just outside the 0.18 line, a cloud that starts narrower leaves
+  0.031 µg/m³ there against 0.064. Both are below the line and above the monitor's
+  5-minute limit.
 
-**Map cell size.** This check does change one value the brief leans on. The tracker fits
-its map to the whole cloud, in cells about 0.66 to 0.69 km across for these runs, and each
-cell holds the average over its area. That draws the cloud about a cell wider than the
-model's puffs make it. Table 7 repeats the six tracker runs of Table 4 on cells of
-0.17 km, in a fixed square reaching 50 km (31 miles) from the plant. The model's puffs are
-the same; only the cells they are summed into are smaller.
+**Map cell size.** The tracker fits its map to the whole cloud, in cells about 0.66 to
+0.69 km across for these runs, and each cell holds the average over its area. That draws
+the cloud about a cell wider than the model's puffs make it. The grid also moves by part
+of a cell from one run to the next, which by itself changed some values severalfold in an
+earlier version of Table 6. Table 7 compares the six tracker runs of Table 4 on those
+cells and on cells of 0.17 km, in a fixed square reaching 50 km (31 miles) from the plant.
+The model's puffs are the same; only the cells they are summed into are smaller.
 
 *Table 7. AS01 in the six tracker runs of Table 4, 7% case, on the tracker's own map cells
 and on cells four times finer: the highest hourly mean lead in air at the ground in the
@@ -597,11 +601,13 @@ measurements.*
   outside it.** Its value falls from 1.3 to 0.064 µg/m³, below the 0.18 line on the
   map, and the cloud's north edge at its distance moves from 236° to 230°, where AS01 is
   at 232°. The nine fine cells around it range from 0.0012 to 0.99, so it is at the edge,
-  as HYSPLIT has it (0.44, Table 2). The tracker's 1.3 for this run in Tables 1, 2, 4
-  and 5, and the 15 µg/m³ over five minutes in Table 5, overstate what its cloud puts at
-  AS01. Its value there is still about ten times the maker's 5-minute limit for the
-  monitor.
-- **So lowering the cloud top changes less than Table 4 shows.** On fine cells the tracker
+  as HYSPLIT has it (0.44, Table 2). Its value there is still about ten times the maker's
+  5-minute limit for the monitor.
+- **This is why the tables were restated.** Until the revision of Nov. 29, 2026, 11:46 p.m.
+  CST, Tables 1, 2, 4, 5 and 6 and the map gave the tracker on its own cells, with 1.3 µg/m³
+  at AS01 for this run. They now use the fine cells. The site's maps are still drawn
+  on the larger cells.
+- **Lowering the cloud top changes less than it first seemed.** On fine cells the tracker
   has AS01 outside the 0.18 line on analyzed weather at all three tops: 0.064 µg/m³ at
   251 m and essentially nothing at 115 m and 61 m.
 - **On the forecast, AS01 stays inside the cloud,** by less at the lower tops. With the
@@ -613,8 +619,10 @@ measurements.*
   published top the highest anywhere is 163 µg/m³ on both weathers, where HYSPLIT has
   160 on archived weather.
 - **What this does not change.** The forecast put the cloud over AS01 and the analyzed
-  weather put AS01 at or beyond its edge, in both models. The site's maps and Tables 1 to
-  6 are drawn on the tracker's own cells and were not redrawn.
+  weather put AS01 at or beyond its edge, in both models.
+- **What was not redone.** The tests that turn and shift the cloud (point 3 of "What it
+  shows," from `../data/monitor_coverage.json`) and the tracker's lead on the ground
+  (Table A) still use the larger cells.
 
 ## Reproduce it
 
@@ -728,7 +736,7 @@ particles too coarse to pass the monitors' inlet. EPA has since said the inlets 
 particles of all sizes (EPA 2026d), so that one no longer stands.
 
 **What if the cloud was lower than the models assume?**
-Two lower heights were tested, 377 and 200 feet. With either the cloud's edge passes south
+Two lower heights were tested, 377 and 200 feet. With either the cloud's edge is south
 of AS01 in both models on the analyzed weather, in HYSPLIT by about one model cell. The
 tracker then puts essentially nothing at AS01 for the 7% case. HYSPLIT puts about 0.05 and
 0.01 µg/m³, about 24 and five times AS01's highest posted reading. HYSPLIT changes little beyond the first few
@@ -835,6 +843,17 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 11:46 p.m. CST: the tracker's values in Tables 1, 2, 4, 5 and 6, the paths,
+and the map are restated on map cells of about 0.17 km, in place of the 0.66 km cells of
+the site's maps, which draw the cloud about a cell too wide (Table 7). The main change:
+on analyzed weather with the published cloud top, the tracker now puts 0.064 µg/m³ at
+AS01, not 1.3, just outside the 0.18 line where HYSPLIT has it just inside. On the forecast
+AS01 stays inside the cloud, at 13 µg/m³ (was 15) with the published top and about 2 (was
+11 to 12) with the lower tops. The tracker's 5-minute values, the starting-width runs and
+the text built on these numbers were redone to match. The tests that turn and shift the
+cloud, and the tracker's lead on the ground, were not redone. HYSPLIT's values did not
+change. The site's maps did not change.*
 
 *Updated Nov. 29, 2026, 11:18 p.m. CST: a check of the tracker's map cell size, with Table 7.
 On cells four times finer (0.17 km), the tracker's value at AS01 on analyzed weather with
