@@ -5,9 +5,9 @@ Usage (from anywhere; needs the network for the aerial imagery only)::
     python scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.py
 
 Reads, all from ``data/`` (see ``data/README.md``): the three modeled fields the map is
-drawn from, the modeled lead on the ground, EPA's public site list and real-time readings,
-where the release is modeled from, and the Army's final ground map with where it sits on
-the ground.
+drawn from, the same fields with a lower cloud top, the modeled lead on the ground, EPA's
+public site list and real-time readings, where the release is modeled from, and the Army's
+final ground map with where it sits on the ground.
 
 Writes ``monitor_placement_map.png`` (and a smaller ``.jpg`` copy for the site's page) and
 ``numbers.json``, and rewrites the tables between
@@ -59,6 +59,10 @@ LOW_CASE = 0.07  # share of the lead airborne in the case the fields are for
 # one standard deviation, free of interference (SCI 2024). EPA ran 5-minute samples from
 # 7 a.m. to 2 p.m. on the day of the detonation and hourly ones otherwise (EPA 2026d).
 XACT_LIMIT = {5: 6.4e-3, 15: 1.0e-3, 30: 0.36e-3, 60: 0.13e-3}
+# The cloud-top test: the published runs' top and the lower one, m above the ground.
+TOPS_M = {"251": 250.9, "61": 61.0}
+# The sites Table 4 lists: the four continuous lead monitors, then the filter sites of Table 2.
+LOW_TOP_SITES = (*XACT, *FILTER)
 
 
 def nearest(grid: lib.Grid, lat: float, lon: float) -> float:
@@ -165,30 +169,165 @@ def ground() -> dict[str, Any]:
     }
     for run in GROUND_RUNS:
         lat, lon, dep = z[f"{run}_lat"], z[f"{run}_lon"], z[f"{run}_dep"].astype(float)
-        # each cell's area in square miles, and its distance from the modeled source
-        km2 = (
-            abs(lat[1] - lat[0])
-            * abs(lon[1] - lon[0])
-            * lib.KM_PER_DEG**2
-            * np.cos(np.radians(lat))[:, None]
-        )
-        miles = np.array([[lib.dist_brg(la, lo)[0] for lo in lon] for la in lat])
         peak = float(np.max(dep))
         soil = peak / (SOIL_DEPTH_M * SOIL_KG_M3) * 1e6  # mg of lead per kg of soil
-        levels = {}
-        for level in GROUND_LEVELS:
-            at = dep * UG_FT2 >= level
-            levels[f"{level:g}"] = {
-                "square_miles": float(np.sum(np.where(at, km2, 0.0))) / lib.KM_PER_MI**2,
-                "miles_out": float(np.max(miles[at])) if at.any() else 0.0,
-            }
         out["runs"][run] = {
             "highest_ugft2": peak * UG_FT2,
-            "levels": levels,
+            "levels": ground_levels(lat, lon, dep),
             "soil_added_mgkg": soil,
             "soil_added_mgkg_all_airborne": soil / LOW_CASE,
         }
     return out
+
+
+def ground_levels(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str, Any]:
+    """Return the area and the reach of each ground level in a field of lead on the ground."""
+    # each cell's area in square kilometers, and its distance from the modeled source
+    km2 = (
+        abs(lat[1] - lat[0])
+        * abs(lon[1] - lon[0])
+        * lib.KM_PER_DEG**2
+        * np.cos(np.radians(lat))[:, None]
+    )
+    miles = np.array([[lib.dist_brg(la, lo)[0] for lo in lon] for la in lat])
+    levels = {}
+    for level in GROUND_LEVELS:
+        at = dep * UG_FT2 >= level
+        levels[f"{level:g}"] = {
+            "square_miles": float(np.sum(np.where(at, km2, 0.0))) / lib.KM_PER_MI**2,
+            "miles_out": float(np.max(miles[at])) if at.any() else 0.0,
+        }
+    return levels
+
+
+def north_edge(grid: lib.Grid, miles: float, level: float) -> float | None:
+    """Return the highest bearing from the source at which a field reaches a level."""
+    glon, glat, air = grid
+    brg = np.arange(150.0, 300.0, 0.25)
+    d = miles * lib.KM_PER_MI
+    lat = lib.LAT0 + d * np.cos(np.radians(brg)) / lib.KM_PER_DEG
+    lon = lib.LON0 + d * np.sin(np.radians(brg)) / (
+        lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    )
+    rows = (lat - glat[0]) / (glat[1] - glat[0])
+    cols = (lon - glon[0]) / (glon[1] - glon[0])
+    at = brg[map_coordinates(air, [rows, cols], order=1, cval=0.0) >= level]
+    return float(at.max()) if len(at) else None
+
+
+def cells_around(grid: lib.Grid, lat: float, lon: float) -> list[float]:
+    """Return the lowest and highest value in the 3 x 3 cells around a point, µg/m³."""
+    glon, glat, air = grid
+    j = round((lat - glat[0]) / (glat[1] - glat[0]))
+    i = round((lon - glon[0]) / (glon[1] - glon[0]))
+    if not (1 <= j < air.shape[0] - 1 and 1 <= i < air.shape[1] - 1):
+        msg = "the point is at the edge of the saved field: no 3 x 3 cells around it"
+        raise ValueError(msg)
+    near = air[j - 1 : j + 2, i - 1 : i + 2] * UG
+    return [float(np.min(near)), float(np.max(near))]
+
+
+def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Return the brief's measures with the cloud top at 61 m, beside the published runs.
+
+    The 61 m fields are in ``data/low_top_fields.npz``. How HYSPLIT's two releases are
+    spread by height over time can't be worked out from fields at the ground; it is read
+    from ``data/low_top.json``, which the full analysis's ``low_top.py`` wrote.
+    """
+    low = lib.load_low_top()
+    saved = json.loads((HERE / "data" / "low_top.json").read_text())
+    as01 = site_list[XACT[0]]
+    runs: dict[str, Any] = {}
+    for run in RUNS:
+        runs[run] = {}
+        for top, g in (("251", grids[run]), ("61", low[run])):
+            runs[run][top] = {
+                "path": {str(m): ring_peak(g, m) for m in RINGS_MI},
+                "air_ugm3": {k: nearest(g, s["lat"], s["lon"]) * UG for k, s in site_list.items()},
+                "highest_air_ugm3": float(np.max(g[2])) * UG,
+                "as01_cells_around_ugm3": cells_around(g, as01["lat"], as01["lon"]),
+                "north_edge_at_as01": north_edge(g, as01["miles"], lib.ARMY_AIR),
+            }
+    # HYSPLIT's lead on the ground with the lower top, measured as in ground()
+    lon, lat, dep = low["hysplit_dep"]
+    return {
+        "tops_m": TOPS_M,
+        "runs": runs,
+        "hysplit_ground_61": {
+            "highest_ugft2": float(np.max(dep)) * UG_FT2,
+            "levels": ground_levels(lat, lon, dep),
+        },
+        "hysplit_by_height": saved["hysplit_by_height"],
+        "start": saved["start"],
+    }
+
+
+#: The wider analysis's saved results (the folder beside this one), made by its scripts.
+WIDER = HERE.parent / "data"
+SHARES = {"7%": LOW_CASE, "1%": 0.01}
+COVERAGE_RUNS = {
+    "forecast": "tracker forecast",
+    "analysis": "tracker analysis",
+    "hysplit": "hysplit analysis",
+}
+
+
+def spread_deg(directions: list[float]) -> float:
+    """Return the smallest arc, in degrees, that holds every direction."""
+    d = sorted(x % 360 for x in directions)
+    gaps = [b - a for a, b in zip(d, [*d[1:], d[0] + 360], strict=True)]
+    return 360 - max(gaps)
+
+
+def wider_checks() -> dict[str, Any]:
+    """Return the figures the brief quotes from the wider analysis, from its saved results.
+
+    ``../data/monitor_coverage.json`` (``../scripts/monitor_coverage.py``): each run's cloud
+    turned about the source in 1° steps and moved half a kilometer in 24 directions, and a
+    HYSPLIT run released above the modeled top. ``../data/station_vs_hrrr.json`` and
+    ``../data/forecast_vs_analysis.json``: surface winds at stations and at the plant.
+    """
+    cov = json.loads((WIDER / "monitor_coverage.json").read_text())["runs"]
+    line = lib.ARMY_AIR * UG
+    windows: dict[str, Any] = {}
+    shift: dict[str, Any] = {}
+    for run, key in COVERAGE_RUNS.items():
+        windows[run] = {}
+        for label, share in SHARES.items():
+            seen = [
+                x["cloud_bearing"]
+                for x in cov[key]["sweep"]
+                if x["air_100pct_ugm3"] * share >= line
+            ]
+            windows[run][label] = {"from": min(seen), "to": max(seen), "arc": max(seen) - min(seen)}
+        half_km = next(x for x in cov[key]["source_shift"] if x["shift_km"] == 0.5)
+        caught = half_km["directions_caught"]
+        shift[run] = {
+            "directions": half_km["directions"],
+            "caught": {"7%": caught[f"{LOW_CASE:g}"], "1%": caught["0.01"]},
+        }
+    stations = json.loads((WIDER / "station_vs_hrrr.json").read_text())
+    plant = json.loads((WIDER / "forecast_vs_analysis.json").read_text())
+    winds: dict[str, Any] = {}
+    for hour in ("15", "16"):
+        near = [x for x in stations["stations"] if x["miles"] <= 16 and str(x["hour_utc"]) == hour]
+        at_10m = next(x for x in plant[hour] if x["level"] == "10 m")
+        winds[hour] = {
+            "stations": {x["station"]: x["obs_dir"] for x in near},
+            "mean": stations["summary"][f"{hour} UTC, within 16 miles"]["observed_vector_mean_dir"],
+            "spread": spread_deg([x["obs_dir"] for x in near]),
+            "forecast": at_10m["forecast"]["from"],
+            "analysis": at_10m["analysis"]["from"],
+        }
+    return {
+        "windows": windows,
+        "source_shift_half_km": shift,
+        "first_hour_bearing": {
+            "hysplit": cov["hysplit analysis"]["cloud_bearing_hour1"],
+            "hysplit_lofted": cov["hysplit lofted"]["cloud_bearing_hour1"],
+        },
+        "winds_within_16_miles": winds,
+    }
 
 
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
@@ -215,6 +354,8 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["monitor"]["as01_over_5min_limit"] = {
         k: nearest_monitor[k] / limit for k in ("analysis", "hysplit")
     }
+    out["low_top"] = low_top(grids, out["sites"])
+    out["wider"] = wider_checks()
     return out
 
 
@@ -225,6 +366,22 @@ def num(x: float) -> str:
     if x >= 1:
         return f"{x:.1f}"
     return f"{x:.2g}" if x >= SMALL else "0"
+
+
+def low_top_table(low: dict[str, Any]) -> str:
+    """Build Table 4: each run with the cloud top as published and at 61 m."""
+    runs = [low["runs"][run][top] for run in RUNS for top in TOPS_M]
+    head = " | ".join(f"{RUNS[run]}, top {top} m" for run in RUNS for top in TOPS_M)
+    rows = [f"| | {head} |", "|---" * (len(runs) + 1) + "|"]
+    for m in RINGS_MI:
+        cells = [f"{r['path'][str(m)]:.0f}°" for r in runs]
+        rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " |")
+    for name in LOW_TOP_SITES:
+        cells = [num(r["air_ugm3"][name]) for r in runs]
+        rows.append(f"| {name}, µg/m³ | " + " | ".join(cells) + " |")
+    cells = [num(r["highest_air_ugm3"]) for r in runs]
+    rows.append("| Highest anywhere, µg/m³ | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
 
 
 def tables(n: dict[str, Any]) -> dict[str, str]:
@@ -299,6 +456,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     grd.append(f"| The same if all of the lead became airborne | {line} |")
     return {
         "ground": "\n".join(grd),
+        "low_top": low_top_table(n["low_top"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

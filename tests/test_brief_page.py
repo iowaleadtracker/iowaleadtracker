@@ -212,8 +212,71 @@ def test_brief_gives_the_monitors_published_detection_limit() -> None:
     assert "- SCI, 2024:" in readme
 
 
+def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
+    """Table 4 and its text: the same runs with the cloud top at 61 m, HYSPLIT included."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    saved = json.loads((folder / "data" / "low_top.json").read_text(encoding="utf-8"))
+    assert "HYSPLIT was not rerun" not in readme
+    assert "Table 4." in page
+    assert "## What a lower cloud would change" in brief_page.README.read_text(encoding="utf-8")
+    # the brief's code, from the saved fields, gets what the full analysis measured
+    for run, tops in low["runs"].items():
+        for top, mine in tops.items():
+            theirs = saved["runs"][run][top]
+            assert mine["path"] == theirs["path"], (run, top)
+            for name, value in theirs["air_ugm3"].items():
+                assert mine["air_ugm3"][name] == pytest.approx(value, rel=1e-5, abs=1e-12)
+            assert mine["highest_air_ugm3"] == pytest.approx(theirs["highest_air_ugm3"], rel=1e-5)
+    assert low["hysplit_ground_61"]["highest_ugft2"] == pytest.approx(
+        saved["runs"]["hysplit"]["61"]["ground"]["highest_ugft2"], rel=1e-5
+    )
+    # what the text says about AS01
+    hysplit, tracker = low["runs"]["hysplit"], low["runs"]["analysis"]
+    assert f"HYSPLIT puts {hysplit['61']['air_ugm3']['AS01']:.2g}, against 0.44" in readme
+    assert tracker["61"]["air_ugm3"]["AS01"] < 0.001  # "under 0.001 µg/m³ there, against 1.3"
+    assert "The tracker puts under 0.001 µg/m³ there, against 1.3" in readme
+    assert (
+        0.0064 < hysplit["61"]["air_ugm3"]["AS01"] < 0.18
+    )  # above the maker's limit, below the line
+    assert f"range from 0 to {hysplit['61']['as01_cells_around_ugm3'][1]:.2g}" in readme
+    edges = [r[t]["north_edge_at_as01"] for r in (hysplit, tracker) for t in ("251", "61")]
+    said = "moves from {:.0f}° to {:.0f}° in HYSPLIT and from {:.0f}° to {:.0f}° in the tracker"
+    assert said.format(*edges) in readme
+    assert edges[0] > 232 > edges[1]  # AS01 is at 232°: inside the line, then outside
+    assert edges[2] > 232 > edges[3]
+    # ... and about how HYSPLIT mixes the two releases
+    by_height = low["hysplit_by_height"]
+    share = {
+        (top, m, k): f"{by_height[top][str(m)][k] * 100:.0f}%"
+        for top in ("251", "61")
+        for m in (5, 15, 30)
+        for k in ("share_below_100m", "share_above_150m")
+    }
+    low5, high5 = share["61", 5, "share_below_100m"], share["251", 5, "share_below_100m"]
+    assert f"{low5} of its low release is still below 100 m, against {high5}" in readme
+    low15, high15 = share["61", 15, "share_above_150m"], share["251", 15, "share_above_150m"]
+    assert f"{low15} of the low release is above 150 m, against {high15}" in readme
+    both = f"({share['61', 30, 'share_above_150m']} and {share['251', 30, 'share_above_150m']})"
+    assert both in readme
+    assert "Neither run says how high the cloud was." in readme  # no verdict
+    # the Abstract, the Summary and the map page's change log say the same
+    summary = readme.split("## Summary")[1].split("## What is needed now")[0]
+    assert "Rerun once with the top at 200 feet, the one lower height tested" in summary
+    assert "about 0.01 µg/m³, where they gave 1.3 and 0.44" in summary
+    assert round(hysplit["61"]["air_ugm3"]["AS01"], 2) == 0.01
+    abstract = readme.split("## Summary")[0]
+    assert "In one test with the cloud top at 200 feet" in abstract
+    assert "both put its edge south of the nearest monitor too" in abstract
+    newest = works_cited.CHANGES[0][1]
+    assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in newest
+    assert "model estimates, not measurements" in newest
+    assert "safe" not in readme.split("## What a lower cloud would change")[1].split("## ")[0]
+
+
 def test_revision_notes_are_timestamped_newest_first() -> None:
-    """Each revision note at the top gives its date and time, newest first.
+    """Each revision note gives its date and time, newest first, in a section at the end.
 
     A date alone can't tell two revisions on the same day apart, so every note starts with
     "Corrected" or "Updated", then the month, day, year and the time in Central time, like
@@ -221,11 +284,16 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
     """
     readme = brief_page.README.read_text(encoding="utf-8")
     top = readme.split("\n## ")[0]
+    # the top carries one line with the latest time and a link down to the history
+    assert not re.search(r"^\*(Corrected|Updated|Revised)\b", top, flags=re.MULTILINE)
+    assert "[revision history](#revision-history)" in top
+    assert readme.rstrip().split("\n## ")[-1].startswith("Revision history\n")  # the last section
+    history = readme.split("\n## Revision history\n")[1]
     stamp = re.compile(
         r"\*(?:Corrected|Updated) (Nov|Dec)\. (\d{1,2}), (\d{4}), "
         r"(\d{1,2}):(\d\d) ([ap])\.m\. CST: "
     )
-    notes = [p for p in top.split("\n\n") if re.match(r"\*(Corrected|Updated|Revised)\b", p)]
+    notes = [p for p in history.split("\n\n") if re.match(r"\*(Corrected|Updated|Revised)\b", p)]
     assert len(notes) >= 4
     when = []
     for note in notes:
@@ -237,3 +305,127 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
         when.append(dt.datetime(int(year), month, int(day), hour24, int(minute), tzinfo=site.TZ))
     assert when == sorted(when, reverse=True)  # the latest revision is read first
     assert len(set(when)) == len(when)  # no two notes share a time
+    newest = stamp.match(notes[0])
+    assert newest  # the line at the top gives the newest note's time
+    assert f"*Last updated {newest.group(0)[len('*Updated ') : -2]}." in top
+
+
+def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
+    """One height, one run each: the text says so, and Table 4 lists every lead monitor."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    table = text[text.index("<!-- table:low_top -->") : text.index("<!-- /table:low_top -->")]
+    for name in ("AS01", "AS02", "AS03", "AS04", "AS06", "AS12", "AS13"):
+        assert f"| {name}, µg/m³ |" in table
+    # not "a lower cloud" in general: one height was run
+    assert "If the cloud rose less high than the models assume" not in readme
+    assert "the one lower height tested" in readme
+    assert "the only lower height tested" in readme
+    assert "by about a single model cell" in readme  # the Abstract, on HYSPLIT's margin
+    # the tracker's low cloud also starts narrower, and the text says by how much
+    assert "nothing else changed" not in readme.replace("In HYSPLIT nothing else changed", "")
+    start = low["start"]["tracker"]
+    widths = (start["251"]["sigma_y_m"], start["61"]["sigma_y_m"])
+    assert "from about {:.0f} m to {:.0f} m".format(*widths) in readme
+    # AS02 in HYSPLIT rises where AS01 falls, and the text gives both values
+    hysplit = low["runs"]["hysplit"]
+    as02 = [hysplit[top]["air_ugm3"]["AS02"] for top in ("251", "61")]
+    assert as02[1] > as02[0]
+    assert "HYSPLIT's value goes from {:.2g} to {:.2g} µg/m³".format(*as02) in readme
+    fall = [
+        1
+        - low["runs"]["forecast"]["61"]["air_ugm3"][k]
+        / low["runs"]["forecast"]["251"]["air_ugm3"][k]
+        for k in ("AS02", "AS03", "AS04")
+    ]
+    assert 0.2 <= min(fall) < max(fall) <= 0.6  # "fall by a fifth to three fifths"
+    assert "fall by a fifth to three fifths" in readme
+
+
+def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
+    """numbers.json is what brief.py gets from the saved fields (needs the brief's packages)."""
+    for package in ("scipy", "matplotlib", "PIL"):
+        pytest.importorskip(package)
+    import sys  # noqa: PLC0415 - only where those packages are installed
+
+    folder = brief_page.README.parent
+    sys.path.insert(0, str(folder))
+    try:
+        import brief  # noqa: PLC0415
+        import brief_lib  # noqa: PLC0415
+
+        fresh = brief.numbers(brief_lib.load_fields())["low_top"]
+    finally:
+        sys.path.remove(str(folder))
+    saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    assert json.loads(json.dumps(fresh)) == saved
+
+
+def test_the_brief_stands_on_files_in_this_repository() -> None:
+    """Figures once taken from an unpublished paper are recomputed from saved results here."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    wider = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["wider"]
+    # no claim rests on "the full analysis" any more, and the files it names are here
+    assert "the full analysis" not in readme.lower()
+    assert "fervent-turing" not in readme  # no pointer to a working branch
+    assert "working branch" not in readme
+    for name in ("monitor_coverage.json", "station_vs_hrrr.json", "forecast_vs_analysis.json"):
+        assert f"`../data/{name}`" in readme
+        assert (folder.parent / "data" / name).is_file()
+    assert (folder.parent / "scripts" / "reproduce.sh").is_file()
+    # the range of cloud directions the four monitors would catch
+    arcs7 = [round(w["7%"]["arc"]) for w in wider["windows"].values()]
+    arcs1 = [round(w["1%"]["arc"]) for w in wider["windows"].values()]
+    assert f"over {min(arcs7)}° to {max(arcs7)}° of arc" in readme
+    assert f"over {min(arcs1)}° to {max(arcs1)}° for a release of 1%" in readme
+    starts = [round(w["7%"]["from"]) for w in wider["windows"].values()]
+    ends = [round(w["7%"]["to"]) for w in wider["windows"].values()]
+    dash = "\u2013"
+    spans = f"from {min(starts)}°{dash}{max(starts)}° to {min(ends)}°{dash}{max(ends)}°"
+    assert spans in readme
+    # the source moved half a kilometer
+    shift = wider["source_shift_half_km"]
+    assert shift["forecast"]["caught"]["7%"] == shift["forecast"]["directions"] == 24
+    assert shift["analysis"]["caught"]["7%"] == shift["hysplit"]["caught"]["7%"] == 15
+    assert (
+        "in all 24 on the forecast, but in only 15 on analyzed weather, in either model" in readme
+    )
+    # a cloud released higher went less far south
+    first = wider["first_hour_bearing"]
+    said = (
+        f"toward {first['hysplit_lofted']:.0f}° in its first hour, against {first['hysplit']:.0f}°"
+    )
+    assert said in readme
+    # the stations: nearer the analysis on average, far apart, the nearest airport with the forecast
+    w15, w16 = wider["winds_within_16_miles"]["15"], wider["winds_within_16_miles"]["16"]
+    assert f"averaged {w15['mean']:.0f}° and {w16['mean']:.0f}° at 9 and 10 a.m." in readme
+    assert f"(24° and {w16['analysis']:.0f}°)" in readme
+    assert round(w15["analysis"]) == 24
+    assert f"forecast ({w15['forecast']}° and {w16['forecast']}°)" in readme
+    assert f"by {w15['spread']:.0f}° to {w16['spread']:.0f}°" in readme
+    for w in (w15, w16):
+        assert abs(w["mean"] - w["analysis"]) < abs(w["mean"] - w["forecast"])
+        assert round(w["stations"]["BRL"]) == 50
+    assert "Burlington, read 50° at both hours, nearer the forecast" in readme
+
+
+def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
+    """The date in the first line is EPA's readings'; later EPA counts are cited as EPA's."""
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    top = readme.split("## Abstract")[0]
+    assert "EPA's readings are as of Nov. 26, 2026, 6:40 a.m. CST" in top
+    assert "later gave the count as 1,632 (EPA 2026d)" in readme
+    assert "results for 64 water samples taken after the detonation" in readme
+    assert "no detections of lead associated with the detonation (EPA 2026e)" in readme
+    assert "- EPA, 2026e: New lab results:" in readme
+    assert works_cited_has("new-lab-results-epa-provides-public-update")
+    assert "HYSPLIT 5.4.2" in readme
+    assert "HYSPLIT 5.4," not in readme
+
+
+def works_cited_has(fragment: str) -> bool:
+    """Return whether the site's references list a source whose link holds ``fragment``."""
+    return any(isinstance(r, str) and fragment in r for r in works_cited.REFERENCES)
