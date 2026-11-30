@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 6:09 a.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 6:34 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -802,6 +802,7 @@ measurements, except the last row, which is what EPA's monitors posted.*
 | HYSPLIT run | AS01 | AS02 | AS03 | AS04 | Highest in the 9 cells around any monitor |
 |---|---|---|---|---|---|
 | KBLT 1 | 0 | 0 | 0 | 0 | 0 |
+| KBLT 1 with the top at 115 m | 0 | 0 | 0 | 0 | 0 |
 | All of the lead over 30 minutes from 10 to 61 m | 0 | 0 | 0 | 0 | 1.9 |
 | KMIXD 2 | 0.1 | 0.14 | 0 | 0 | 3.2 |
 | KBLT 5 | 0.39 | 0 | 0 | 0 | 5.1 |
@@ -824,6 +825,27 @@ measurements, except the last row, which is what EPA's monitors posted.*
 | Sources 300 m north | 9.4 | 0.42 | 0 | 0 | 24 |
 | Measured: EPA's highest posted reading | 0.0021 | 0.0043 | 0.0043 | 0.010 | |
 <!-- /table:sens_rank -->
+
+Of the 22 runs, 2 put nothing at any monitor in any 5 minutes, nor in any cell around
+one: KBLT 1, and KBLT 1 with the top at 115 m. A third, with all of the lead released low
+over 30 minutes, puts nothing in the monitors' own cells but 1.9 µg/m³ a cell away. Every
+other run puts a 5-minute mean of at least 0.14 µg/m³ at AS01 or AS02, 22 or more times the
+maker's 5-minute limit.
+
+**KBLT 1 with the top at 115 m** changes two things at once: the one turbulence setting
+that reproduced the readings, and the cloud top nearest what the video shows. Its path
+is 206°, 205°, and 209° at 5, 10, and 20 miles, and the north edge of its 0.18 line at AS01's
+distance is at 217°, 15° south of AS01 (KBLT 1 alone: 223°). It puts nothing at
+AS01 to AS04. Unlike every other run it also takes the cloud mostly south of the filter
+sites: its highest hourly mean is 0.16 µg/m³ at AS06 (cells around it 0.026 to 1.2), 1.1 at
+AS12, and nothing at AS13, where KBLT 1 alone has 4.5, 3.1, and 0.026.
+
+Matching the readings does not make a run right. KBLT 1 is not HYSPLIT's default, and
+nothing measured says it describes that morning better than the default does. A smaller
+release matches the readings too: the published run's 3.5 µg/m³ at AS01 would fall under
+the maker's limit with about 500 times less lead in the air than the 7% case assumes.
+The readings can't tell a cloud that missed from a small one. Lab results from the filter
+samples at AS06 and AS12 could: most runs put several µg/m³ there.
 
 ## Reproduce it
 
@@ -1048,6 +1070,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 6:34 a.m. CST: Table 13 puts HYSPLIT's 22 runs on archived weather in order of
+their highest 5-minute mean at the continuous monitors, beside what the monitors posted.
+One more run is added, with two changes at once: KBLT 1 with the cloud top at 115 m. Like
+KBLT 1 alone it puts nothing at the four monitors; it also takes the cloud mostly south of
+AS06. The text says why matching the readings does not make a run right. No earlier table
+changed. The published maps did not change.*
 
 *Updated Nov. 30, 2026, 6:09 a.m. CST: a seismic record of the blast is added under Table 10. The nearest
 station, 37 km away, has a sharp arrival at 9:00:34 a.m. CST, which puts the blast at

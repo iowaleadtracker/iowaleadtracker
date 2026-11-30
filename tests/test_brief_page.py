@@ -537,6 +537,33 @@ def test_hysplit_on_the_forecast_weather_is_in_table_4_and_called_a_reconstructi
     assert any(said in what for _, what in works_cited.CHANGES)
 
 
+def test_table_13_ranks_hysplit_runs_and_the_text_claims_no_more() -> None:
+    """Table 13 and the combined run: the text's figures, and that a match is not a verdict."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    sens = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["sensitivity"]
+    rank = sens["ranking"]
+    table = text[text.index("<!-- table:sens_rank -->") : text.index("<!-- /table:sens_rank -->")]
+    assert len(table.splitlines()) == len(rank) + 4  # marker, head, rule, runs, EPA's row
+    assert [r["worst"] for r in rank] == sorted(r["worst"] for r in rank)  # lowest first
+    clean = [r["run"] for r in rank if r["worst_around"] < 0.001]
+    assert clean == ["kblt1", "kblt1_top115"]
+    said = f"Of the {len(rank)} runs, {len(clean)} put nothing at any monitor in any 5 minutes"
+    assert said in readme
+    both = sens["hysplit"]["kblt1_top115"]
+    assert all(both["air_ugm3"][k] < 0.001 for k in ("AS01", "AS02", "AS03", "AS04"))
+    assert f"distance is at {both['north_edge_at_as01']:.0f}°" in readme
+    assert both["air_ugm3"]["AS06"] < 0.18 < sens["hysplit"]["kblt1"]["air_ugm3"]["AS06"]
+    assert f"highest hourly mean is {both['air_ugm3']['AS06']:.2g} µg/m³ at AS06" in readme
+    assert "Matching the readings does not make a run right." in readme
+    assert "KBLT 1 is not HYSPLIT's default" in readme
+    assert "The readings can't tell a cloud that missed from a small one." in readme
+    assert (
+        "| Measured: EPA's highest posted reading | 0.0021 | 0.0043 | 0.0043 | 0.010 | |" in table
+    )
+
+
 def test_seismic_blast_time_is_stated_with_its_limits() -> None:
     """The note under Table 10: the times come from blast_time.json, and it claims no more."""
     folder = brief_page.README.parent
