@@ -150,7 +150,6 @@ WHY_WEDNESDAY = (
     "Wednesday, November 25, 2026 to allow for optimal weather conditions and all mitigation "
     "measures to be emplaced.\u201d"
 )
-WEDNESDAY_SOURCE_HTML = f'<a href="{html.escape(ARMY_WED_URL)}" rel="noopener">{ARMY_WED_CITE}</a>'
 WEDNESDAY_SOURCE_TEXT = f"{ARMY_WED_CITE}, {ARMY_WED_URL}"
 # President Trump's Truth Social post of Monday, Nov. 23, 2026, as quoted by KCRG (published
 # 12:29 p.m. CST, updated 12:36 p.m.; read in full on the page Nov. 23, 2026). KCRG: "The Army
@@ -319,12 +318,6 @@ KCCI_URL = "https://www.kcci.com/article/lead-azide-bomb-detonation-iowa-tuesday
 KCCI_CITE = "KCCI, Nov. 22, 2026"
 # The president's post (KCRG) and Sand's reply (Iowa Public Radio).
 # The president's post (KCRG), the ruling and the Army's silence (AP), Sand's reply (IPR).
-TRUMP_SOURCE_HTML = (
-    f'<a href="{TRUMP_URL}" rel="noopener">{TRUMP_CITE}</a>; '
-    f'<a href="{RULING_URL}" rel="noopener">{RULING_CITE}</a>; '
-    f'<a href="{SAND_URL}" rel="noopener">{SAND_CITE}</a>; '
-    f'<a href="{SECARMY_URL}" rel="noopener">{SECARMY_CITE}</a>'
-)
 TRUMP_SOURCE_TEXT = (
     f"{TRUMP_CITE}, {TRUMP_URL}; {RULING_CITE}, {RULING_URL}; {SAND_CITE}, {SAND_URL}; "
     f"{SECARMY_CITE}, {SECARMY_URL}"
@@ -335,15 +328,6 @@ COURT_SOURCES_TEXT = (
     f"{WEDNESDAY_SOURCE_TEXT}; "
     f"{RESPONSE_CITE}, {RESPONSE_URL}; "
     f"{FILING_CITE}, {FILING_URL}; {COURT_CITE}, {COURT_URL}"
-)
-COURT_SOURCES_HTML = (
-    f'<a href="{SECARMY_URL}" rel="noopener">{SECARMY_CITE}</a>; '
-    f'<a href="{RULING_URL}" rel="noopener">{RULING_CITE}</a>; '
-    f'<a href="{SAND_URL}" rel="noopener">{SAND_CITE}</a>; '
-    f"{WEDNESDAY_SOURCE_HTML}; "
-    f'<a href="{RESPONSE_URL}" rel="noopener">{RESPONSE_CITE}</a>; '
-    f'<a href="{FILING_URL}" rel="noopener">{FILING_CITE}</a>; '
-    f'<a href="{COURT_URL}" rel="noopener">{COURT_CITE}</a>'
 )
 TUESDAY_SOURCES_TEXT = (
     f"{RESPONSE_CITE}, {RESPONSE_URL}; {FILING_CITE}, {FILING_URL}; {KCCI_CITE}, {KCCI_URL}"
@@ -362,15 +346,11 @@ CITED_SOURCES = (
     (KCCI_CITE, KCCI_URL),
     (ARMY_CITE, ARMY_URL),
 )
-TUESDAY_SOURCES_HTML = (
-    f'<a href="{RESPONSE_URL}" rel="noopener">{RESPONSE_CITE}</a>; '
-    f'<a href="{FILING_URL}" rel="noopener">{FILING_CITE}</a>; '
-    f'<a href="{KCCI_URL}" rel="noopener">{KCCI_CITE}</a>'
-)
-#: How the date was set, one dated line each, newest first, for the Questions
-#: (_when_answer). The same facts and sources as TRUMP_HOLD, COURT_HOLD, WHY_WEDNESDAY,
-#: WHY_TUESDAY and WHY_MONDAY, which the summary and llms.txt tell as paragraphs; these
-#: say each once. Keep the two in step.
+#: How the date was set, one dated line each, newest first, with its sources as (citation,
+#: address): the summary, the Methodology dialog and the Questions list it
+#: (date_timeline_html, _when_answer). The same facts and sources as TRUMP_HOLD,
+#: COURT_HOLD, WHY_WEDNESDAY, WHY_TUESDAY and WHY_MONDAY, which llms.txt tells as
+#: paragraphs; these say each once. Keep the two in step.
 DATE_TIMELINE = (
     (
         "Nov. 23, evening",
@@ -380,7 +360,7 @@ DATE_TIMELINE = (
             "Wednesday morning, as previously scheduled, based on forecast wind "
             "conditions.\u201d"
         ),
-        f"{SECARMY_CITE}, {SECARMY_URL}",
+        ((SECARMY_CITE, SECARMY_URL),),
     ),
     (
         "Nov. 23",
@@ -393,7 +373,10 @@ DATE_TIMELINE = (
             "had no immediate comment on the ruling or the president\u2019s post, the "
             "Associated Press reported."
         ),
-        f"{RULING_CITE}, {RULING_URL}; {SAND_CITE}, {SAND_URL}",
+        (
+            (RULING_CITE, RULING_URL),
+            (SAND_CITE, SAND_URL),
+        ),
     ),
     (
         "Nov. 23",
@@ -407,7 +390,10 @@ DATE_TIMELINE = (
             "they have from the people they brought in to do the job months ago and have been "
             "on the ground in Middletown for weeks.\u201d"
         ),
-        f"{TRUMP_CITE}, {TRUMP_URL}; {SAND_CITE}, {SAND_URL}",
+        (
+            (TRUMP_CITE, TRUMP_URL),
+            (SAND_CITE, SAND_URL),
+        ),
     ),
     (
         "Nov. 22, late",
@@ -416,7 +402,7 @@ DATE_TIMELINE = (
             "November 25, 2026 to allow for optimal weather conditions and all mitigation "
             "measures to be emplaced.\u201d"
         ),
-        WEDNESDAY_SOURCE_TEXT,
+        ((ARMY_WED_CITE, ARMY_WED_URL),),
     ),
     (
         "Nov. 22",
@@ -426,7 +412,10 @@ DATE_TIMELINE = (
             "the court to lift its hold on the permit. (Its Nov. 21 filing had said "
             "\u201cby\u201d Nov. 24.)"
         ),
-        f"{RESPONSE_CITE}, {RESPONSE_URL}; {KCCI_CITE}, {KCCI_URL}",
+        (
+            (RESPONSE_CITE, RESPONSE_URL),
+            (KCCI_CITE, KCCI_URL),
+        ),
     ),
     (
         "Nov. 21",
@@ -435,7 +424,7 @@ DATE_TIMELINE = (
             "exclusion in EPA\u2019s rules to detonate the lead azide without the permit, "
             "while following the permit\u2019s terms and its measures to limit lead dust."
         ),
-        f"{FILING_CITE}, {FILING_URL}",
+        ((FILING_CITE, FILING_URL),),
     ),
     (
         "Nov. 19, late",
@@ -444,7 +433,7 @@ DATE_TIMELINE = (
             "Environmental Council and the Sierra Club\u2019s Iowa chapter to block the "
             "blasts, Iowa Public Radio reported."
         ),
-        f"{COURT_CITE}, {COURT_URL}",
+        ((COURT_CITE, COURT_URL),),
     ),
     (
         "Nov. 19",
@@ -454,9 +443,34 @@ DATE_TIMELINE = (
             "possible moment prior to a forecasted temperature drop,\u201d which \u201cwould "
             "risk further destabilization of the material.\u201d"
         ),
-        f"{ARMY_CITE}, {ARMY_URL}",
+        ((ARMY_CITE, ARMY_URL),),
     ),
 )
+
+
+def _sources_word(sources: tuple[tuple[str, str], ...]) -> str:
+    return "Sources" if len(sources) > 1 else "Source"
+
+
+def date_timeline_html() -> str:
+    """Return DATE_TIMELINE as a list, each line with its sources linked on their names."""
+    items = "".join(
+        f"<li><b>{label}:</b> {_esc(text)} ({_sources_word(src)}: "
+        + "; ".join(f'<a href="{html.escape(u)}" rel="noopener">{_esc(c)}</a>' for c, u in src)
+        + ".)</li>"
+        for label, text, src in DATE_TIMELINE
+    )
+    return f'<ul class="timeline">{items}</ul>'
+
+
+def days_modeled(days: list[str], first: str = PLANNED_DAY) -> str:
+    """Name the days the maps model, in date order: "These maps model ...", or "" for one."""
+    days = sorted({first, *days}, key=day_num)
+    if len(days) == 1:
+        return ""
+    return f"These maps model {', '.join(days[:-1])}, and {days[-1]}."
+
+
 # Army mitigation, from the Nov. 24, 2026 public safety advisory (ADVISORY_NOV24_URL): "physical
 # barriers full of sand that are approximately two stories high, a 'water wall' and gel blocks
 # to contain particle dispersion, precise deployment of aqueous foam barriers ... Before and
@@ -1090,7 +1104,6 @@ def facts(
 
 TIME_HEAD = "When."
 # Subheading for the dates the Army planned before the current one, newest first.
-EARLIER_HEAD = "Earlier dates."
 
 
 def _time_parts(built_txt: str) -> dict[str, str]:
@@ -1806,12 +1819,8 @@ below it is
   <p>{_esc(PRECEDENT)} Sources: {BRIEFING_SOURCES_HTML}.</p>
   <p>{_esc(RELEASE_POINT)}</p>
   <h3>How the date was set</h3>
-  <p>{_esc(TRUMP_HOLD)} Sources: {TRUMP_SOURCE_HTML}.</p>
-  <p>{_esc(WHY_WEDNESDAY)} Source: {WEDNESDAY_SOURCE_HTML}.</p>
-  <p><b>Court case.</b> {court_pause([m["day"] for m in more], lead)} Sources: \
-{COURT_SOURCES_HTML}.</p>
-  <p><b>{EARLIER_HEAD}</b> {_esc(WHY_TUESDAY)} Sources: {TUESDAY_SOURCES_HTML}.
-    {_esc(WHY_MONDAY)} Source: <a href="{ARMY_URL}" rel="noopener">{_esc(ARMY_CITE)}</a>.</p>
+  <p>Newest first.{" " + days_modeled([m["day"] for m in more], lead) if more else ""}</p>
+  {date_timeline_html()}
 </section>"""
 
 
@@ -1908,7 +1917,7 @@ def _when_answer(built_txt: str, days: list[str], lead: str) -> str:
         f" They also model {join(others)}." if others else ""
     )
     dates = [
-        (label, f"{text} ({'Sources' if ';' in src else 'Source'}: {src}.)")
+        (label, f"{text} ({_sources_word(src)}: " + "; ".join(f"{c}, {u}" for c, u in src) + ".)")
         for label, text, src in DATE_TIMELINE
     ]
     return _blocks(

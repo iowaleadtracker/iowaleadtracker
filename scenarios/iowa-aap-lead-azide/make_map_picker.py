@@ -58,12 +58,8 @@ PLAIN_TEXT_KEYS = (
     "misting",
     "precedent",
     "release_point",
-    "why_monday",
-    "why_tuesday",
-    "why_wednesday",
-    "trump_hold",
+    "days_modeled",
     "not_checked",
-    "army_cite",
 )
 MET_CACHE = HERE / "met_cache" / "map_met_all.json"
 # The planned blast day (CST, UTC-6): the Army said on Nov. 22 that the blasts are now
@@ -1293,18 +1289,10 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
         "army_maps_pdf": forecast_summary.ARMY_MAPS_PDF,
         "blast_status": forecast_summary.BLAST_STATUS_HTML,
         "early_air": forecast_summary.EARLY_AIR_HTML,
-        "court_pause": forecast_summary.court_pause([day_label(d) for d in told]),
-        "court_sources": forecast_summary.COURT_SOURCES_HTML,
-        "earlier_head": forecast_summary.EARLIER_HEAD,
-        "why_monday": forecast_summary.WHY_MONDAY,
-        "why_tuesday": forecast_summary.WHY_TUESDAY,
-        "trump_hold": forecast_summary.TRUMP_HOLD,
-        "trump_source": forecast_summary.TRUMP_SOURCE_HTML,
-        "why_wednesday": forecast_summary.WHY_WEDNESDAY,
-        "wednesday_source": forecast_summary.WEDNESDAY_SOURCE_HTML,
-        "tuesday_sources": forecast_summary.TUESDAY_SOURCES_HTML,
-        "army_url": forecast_summary.ARMY_URL,
-        "army_cite": forecast_summary.ARMY_CITE,
+        "days_modeled": (
+            " " + forecast_summary.days_modeled([day_label(d) for d in told]) if told else ""
+        ),
+        "date_timeline": forecast_summary.date_timeline_html(),
         "about_time": forecast_summary.about_time_html(built_txt),
         "methodology_time": forecast_summary.methodology_time_html(built_txt),
         "analysis_short_head": forecast_summary.ANALYSIS_SHORT_HEAD,
