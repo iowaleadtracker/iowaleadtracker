@@ -468,7 +468,8 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
     assert len(set(when)) == len(when)  # no two notes share a time
     newest = stamp.match(notes[0])
     assert newest  # the line at the top gives the newest note's time
-    assert f"*Last updated {newest.group(0)[len('*Updated ') : -2]}." in top
+    said = re.sub(r"^\*(?:Corrected|Updated) ", "", newest.group(0))[:-2]
+    assert f"*Last updated {said}." in top
 
 
 def test_hysplit_at_115_m_is_in_table_4_and_the_text() -> None:

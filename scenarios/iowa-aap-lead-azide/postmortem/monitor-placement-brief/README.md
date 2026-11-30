@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 7:19 a.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 11:47 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -291,9 +291,8 @@ about one model cell (see "What a lower cloud would change").
    magazines. The tracker's fields are moved to them, because its saved weather can't be
    pulled again for a new point. The tracker's fields here are on map cells of about
    0.17 km in a square reaching 50 km from the plant (`../scripts/fine_fields.py`; "Two
-   more checks" says why). The site's maps cover the whole cloud on larger cells:
-   0.66 km on the forecast maps, and 0.33 km on the archived-weather maps since Nov. 30
-   (0.66 km before).
+   more checks" says why). The site's maps cover the whole cloud on larger cells, about
+   0.66 km, and were not redrawn.
 4. **Army map.** The Army's final "Mitigated 0.26" ground map (U.S. Army 2026a) is a small
    picture, 0.6 mile per pixel. It is placed by fitting public county boundaries to the
    county lines printed on it (`place_army_map.py`). About two thirds of the boundary points land within a
@@ -342,8 +341,8 @@ brief's code recomputes it (`numbers.json`, under `wider`).
   each site. A monitor that reports every five minutes sees several times more as the
   cloud passes. At a cloud's edge the value changes many times over within a kilometer,
   so one cell there is a rough figure: the tables' tracker values are on cells of about
-  0.17 km, and on the 0.66 km cells the site's maps then used AS01's value on analyzed
-  weather was 1.3 µg/m³, not 0.064 (Table 7).
+  0.17 km, and on the 0.66 km cells of the site's maps AS01's value on analyzed
+  weather is 1.3 µg/m³, not 0.064 (Table 7).
 - **No peer review.** The only reviews so far were by AI referees.
 
 ## What a lower cloud would change
@@ -607,12 +606,10 @@ measurements.*
   5-minute limit for the monitor.
 - **This is why the tables were restated.** Until the revision of Nov. 29, 2026, 11:46 p.m.
   CST, Tables 1, 2, 4, 5 and 6 and the map gave the tracker on its own cells, with 1.3 µg/m³
-  at AS01 for this run. They now use the fine cells. The site's archived-weather maps
-  were redrawn on Nov. 30 on cells of 0.33 km, half as wide as before. That is as fine
-  as maps of the whole cloud can be kept at a size a phone loads, and coarser than the
-  0.17 km used here, so a value at the cloud's edge can still differ between the two.
-  The site's forecast maps are left on 0.66 km cells, as they were shown before the
-  blast.
+  at AS01 for this run. They now use the fine cells. The site's maps are still drawn on the
+  larger cells: they cover the whole cloud, where the path and the reach hardly depend on
+  cell size, and they are the maps others have cited. Close to the plant, and at a cloud's
+  edge, the values in this brief's tables are the finer ones.
 - **Lowering the cloud top changes less than it first seemed.** On fine cells the tracker
   has AS01 outside the 0.18 line on analyzed weather at all three tops: 0.064 µg/m³ at
   251 m and essentially nothing at 115 m and 61 m.
@@ -1138,6 +1135,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Corrected Nov. 30, 2026, 11:47 a.m. CST: the note below said the site's archived-weather maps
+were redrawn on Nov. 30 on cells of 0.33 km. That change was prepared and not made. The
+site's maps are on cells of about 0.66 km, as before, and the brief says so again. No
+number in this brief changed.*
 
 *Updated Nov. 30, 2026, 7:19 a.m. CST: one more combination was run, KBLT 3 with the cloud top at 115 m. It
 does not reproduce the readings: AS01 stays inside the cloud at 0.66 µg/m³. It is added to
