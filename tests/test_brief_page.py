@@ -447,6 +447,9 @@ def test_page_shows_the_runs_side_by_side(page: str, tmp_path: Path) -> None:
     assert {k.split("-")[1] for k in keys} == {"forecast", "analyzed"}
     assert {k.split("-")[2] for k in keys} == {"251", "115", "61"}
     assert set(brief_page.RUN_START) <= set(keys)
+    drawn = {r["drawn"] for r in runs}  # one date on all twelve, set when the fields change
+    assert len(drawn) == 1
+    assert re.fullmatch(r"(Nov|Dec)\. \d{1,2}, 2026", drawn.pop())
     viewer = page.split('<div class="runs" id="compare-runs">')[1].split("</div>", maxsplit=1)[0]
     assert "<script" not in page
     for side, start in zip("ab", brief_page.RUN_START, strict=True):

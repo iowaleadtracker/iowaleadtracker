@@ -42,7 +42,13 @@ PIXELS = 900
 MODELS = {"tracker": "Tracker", "hysplit": "HYSPLIT"}
 WEATHER = {"forecast": "forecast weather", "analyzed": "weather analyzed afterward"}
 TOPS = {"251": "251 m (published)", "115": "115 m", "61": "61 m"}
-NOTE = "Model estimates, not measurements. 7% of the lead airborne. Unofficial."
+#: The day these pictures were last drawn from changed fields. Set by hand when the fields
+#: change, not from the clock, so drawing them again without a change leaves the files alike.
+DRAWN = "Nov. 30, 2026"
+NOTE = (
+    "Blast Nov. 25, 2026, 9 a.m. CST. Model estimates, not measurements. "
+    "7% of the lead airborne. Unofficial."
+)
 CREDIT = "Iowa Lead Tracker · iowaleadtracker.com"
 
 
@@ -126,8 +132,10 @@ def draw(key: str, grid: lib.Grid) -> str:
     bar = fig.colorbar(img, ax=ax, orientation="horizontal", pad=0.11, fraction=0.045)
     bar.set_label("Highest hourly mean lead in air, µg/m³ (dashed line: 0.18)", fontsize=9)
     fig.subplots_adjust(left=0.12, right=0.97, top=0.955, bottom=0.14)
-    fig.text(0.5, 0.036, NOTE, ha="center", fontsize=8.5)
-    fig.text(0.5, 0.01, CREDIT, ha="center", fontsize=8.5, fontweight="bold")
+    fig.text(0.5, 0.036, NOTE, ha="center", fontsize=7.6)
+    join = 0.61  # where the bold credit ends and the date begins, so the pair sits centered
+    fig.text(join, 0.01, CREDIT, ha="right", fontsize=8.5, fontweight="bold")
+    fig.text(join, 0.01, f" · drawn {DRAWN}", ha="left", fontsize=8.5)
     png = OUT / f"{key}.png"
     fig.savefig(png)
     plt.close(fig)
@@ -148,7 +156,8 @@ def main() -> None:
     listed = {key: draw(key, grid) for key, grid in grids().items()}
     order = [f"{m}-{w}-{t}" for m in MODELS for w in WEATHER for t in TOPS]
     runs = [
-        {"key": k, "title": listed[k], "short": short(k), "file": f"runs/{k}.jpg"} for k in order
+        {"key": k, "title": listed[k], "short": short(k), "file": f"runs/{k}.jpg", "drawn": DRAWN}
+        for k in order
     ]
     (HERE / "runs.json").write_text(json.dumps(runs, indent=1) + "\n")
 
