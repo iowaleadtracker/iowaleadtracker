@@ -224,6 +224,8 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     # the brief's code, from the saved fields, gets what the full analysis measured
     for run, tops in low["runs"].items():
         for top, mine in tops.items():
+            if top == "115":  # the tracker alone, measured by the brief's code only
+                continue
             theirs = saved["runs"][run][top]
             assert mine["path"] == theirs["path"], (run, top)
             for name, value in theirs["air_ugm3"].items():
@@ -358,7 +360,24 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
     # not "a lower cloud" in general: one height was run
     assert "If the cloud rose less high than the models assume" not in readme
     assert "the one lower height tested" in readme
-    assert "the only lower height tested" in readme
+    assert "the only lower height tested in both models" in readme
+    # the tracker alone was also run at 115 m; the last column is EPA's, and says so
+    mid, lowest = (low["runs"]["analysis"][top] for top in ("115", "61"))
+    assert "115" not in low["runs"]["hysplit"]
+    assert "HYSPLIT has no run at 115 m" in readme
+    assert mid["air_ugm3"]["AS01"] < 0.001  # "under 0.001 µg/m³ at AS01"
+    assert f"north edge at {mid['north_edge_at_as01']:.0f}° at AS01's distance" in readme
+    assert max(abs(mid["path"][m] - lowest["path"][m]) for m in mid["path"]) <= 0.3
+    assert f"at {low['runs']['forecast']['115']['air_ugm3']['AS01']:.0f} µg/m³. Nearly" in readme
+    said = "is 45, {:.0f}, and {:.0f} µg/m³ for the three tops"
+    assert said.format(mid["highest_air_ugm3"], lowest["highest_air_ugm3"]) in readme
+    head = table.splitlines()[1]
+    assert head.endswith("| Measured: EPA's highest posted reading after the blast |")
+    assert "| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.011 | 0.0021 |" in table
+    assert table.count("none posted") == 3  # the filter samplers
+    assert "The last column alone is measured" in readme
+    assert "do not by themselves show lead from the blast" in readme
+    assert "would not show the cloud was low" in readme
     assert "by about a single model cell" in readme  # the Abstract, on HYSPLIT's margin
     # the tracker's low cloud also starts narrower, and the text says by how much
     assert "nothing else changed" not in readme.replace("In HYSPLIT nothing else changed", "")

@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 8:40 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 9:40 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -47,7 +47,7 @@ How high the cloud rose matters at that edge. Both models assume it topped out a
 820 feet. The one check against the blast, a reading from a news video, has the cloud
 that could be seen no higher than about half that 26 seconds afterward, and still rising.
 Rerun once with the top at 200 feet,
-the one lower height tested, both put the cloud's edge south of the nearest monitor as
+the one lower height tested in both models, both put the cloud's edge south of the nearest monitor as
 well, and the path 1° to 4° farther south. For the 7% case the tracker then leaves
 essentially nothing at that monitor and HYSPLIT about 0.01 µg/m³, where they gave 1.3 and
 0.44. HYSPLIT's edge is then within about one model cell of the monitor, and its value
@@ -334,30 +334,37 @@ brief's code recomputes it (`numbers.json`, under `wider`).
 Both models spread the release up a vertical line to about 820 feet (251 m) above the
 ground. That top comes from a formula for blasts in the open air, halved as a rough
 allowance for a charge inside an earth-covered magazine. The only check against this blast is the reading from video at the end of this
-section. The runs here repeat the 7% case once, with the top at 200 feet (61 m), the
-only lower height tested. In HYSPLIT nothing else changed. In the tracker the cloud's
+section. The runs here repeat the 7% case with the top at 200 feet (61 m), the only lower
+height tested in both models, and in the tracker alone at 115 m (377 ft), near what that
+video shows half a minute after the blast. In HYSPLIT nothing else changed. In the tracker the cloud's
 starting width and the depth of its layers are set from the top, so they shrink with it:
-the starting width from about 63 m to 15 m.
+the starting width from about 63 m to 15 m with the top at 61 m, and to 29 m at 115 m.
 
 *Table 4. The three runs for the 7% case with the cloud top at 251 m, as in Tables 1 and
-2, and at 61 m: the direction from the modeled source at which the modeled air is highest,
-and the highest hourly mean lead in air at the ground, µg/m³. Values below 0.001 are shown
-as 0. Model estimates, not measurements.*
+2, at 61 m, and for the tracker at 115 m (HYSPLIT has no run at 115 m): the direction
+from the modeled source at which the modeled air is highest, and the highest hourly mean
+lead in air at the ground, µg/m³. Values below 0.001 are shown as 0. These columns are
+model estimates, not measurements. The last column alone is measured: the highest reading
+EPA had posted for each continuous monitor from the detonation through 6:36 a.m. CST
+Nov. 26, as in Table 3. Those are EPA's preliminary values. They are about the size of
+readings these instruments posted before the detonation, so they do not by themselves
+show lead from the blast. EPA had
+posted no results for the filter samplers.*
 
 <!-- table:low_top -->
-| | Tracker, forecast, top 251 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 61 m |
-|---|---|---|---|---|---|---|
-| Path at 5 miles | 227° | 223° | 212° | 208° | 210° | 209° |
-| Path at 10 miles | 229° | 226° | 214° | 212° | 216° | 213° |
-| Path at 20 miles | 231° | 229° | 216° | 214° | 217° | 215° |
-| AS01, µg/m³ | 15 | 12 | 1.3 | 0 | 0.44 | 0.011 |
-| AS02, µg/m³ | 2.5 | 1.0 | 0 | 0 | 0.015 | 0.034 |
-| AS03, µg/m³ | 1.5 | 1.2 | 0 | 0 | 0 | 0 |
-| AS04, µg/m³ | 0.76 | 0.5 | 0 | 0 | 0 | 0 |
-| AS06, µg/m³ | 0.011 | 0.79 | 5.9 | 1.9 | 6.4 | 5.7 |
-| AS12, µg/m³ | 0 | 0 | 6.8 | 9.3 | 4.0 | 3.9 |
-| AS13, µg/m³ | 1.1 | 1.8 | 0.58 | 0.0071 | 1.0 | 0.89 |
-| Highest anywhere, µg/m³ | 39 | 138 | 45 | 145 | 160 | 624 |
+| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 61 m | Measured: EPA's highest posted reading after the blast |
+|---|---|---|---|---|---|---|---|---|---|
+| Path at 5 miles | 227° | 224° | 223° | 212° | 208° | 208° | 210° | 209° | |
+| Path at 10 miles | 229° | 227° | 226° | 214° | 212° | 212° | 216° | 213° | |
+| Path at 20 miles | 231° | 229° | 229° | 216° | 214° | 214° | 217° | 215° | |
+| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.011 | 0.0021 |
+| AS02, µg/m³ | 2.5 | 0.94 | 1.0 | 0 | 0 | 0 | 0.015 | 0.034 | 0.0043 |
+| AS03, µg/m³ | 1.5 | 1.2 | 1.2 | 0 | 0 | 0 | 0 | 0 | 0.0043 |
+| AS04, µg/m³ | 0.76 | 0.51 | 0.5 | 0 | 0 | 0 | 0 | 0 | 0.010 |
+| AS06, µg/m³ | 0.011 | 0.027 | 0.79 | 5.9 | 1.7 | 1.9 | 6.4 | 5.7 | none posted |
+| AS12, µg/m³ | 0 | 0 | 0 | 6.8 | 9.7 | 9.3 | 4.0 | 3.9 | none posted |
+| AS13, µg/m³ | 1.1 | 1.9 | 1.8 | 0.58 | 0.0048 | 0.0071 | 1.0 | 0.89 | none posted |
+| Highest anywhere, µg/m³ | 39 | 87 | 138 | 45 | 99 | 145 | 160 | 624 | |
 <!-- /table:low_top -->
 
 - **On analyzed weather, AS01 drops out of the cloud in both models, by very different
@@ -377,6 +384,19 @@ as 0. Model estimates, not measurements.*
   should be read as exact. On the forecast, the tracker's values at the three fall by a
   fifth to three fifths.
 - **The paths move 1° to 4° south** in all three runs.
+- **A top at 115 m gives nearly what 61 m does in the tracker.** On analyzed weather it
+  puts under 0.001 µg/m³ at AS01, the cloud's north edge at 225° at AS01's distance,
+  and the path within 0.3° of the 61 m run's. On the forecast AS01 stays inside the cloud,
+  at 11 µg/m³. Nearly all of the tracker's shift comes between 251 m and 115 m. Only its
+  values near the source keep rising as the top falls: the highest anywhere on analyzed
+  weather is 45, 99, and 145 µg/m³ for the three tops.
+- **Beside the readings.** The table's last column is what EPA's monitors posted. On
+  analyzed weather with the top at 115 m or 61 m, the tracker leaves essentially nothing
+  at all four monitors, as the readings do. HYSPLIT at 61 m leaves 0.011 and 0.034 µg/m³
+  at AS01 and AS02, about five and eight times the highest they posted. Every other run
+  puts at least 0.44 µg/m³ at AS01, where the highest posted was 0.002. Agreement
+  with the readings would not show the cloud was low: a smaller release, or a small shift
+  of the path, gives the same (point 3).
 - **Farther out, HYSPLIT hardly changes and the tracker changes a lot.** HYSPLIT's values
   at AS06, AS12, and AS13 fall by 2% to 15%. The tracker's, on analyzed weather, fall
   threefold at AS06 and about eightyfold at AS13, and rise by a third at AS12: its cloud
@@ -648,6 +668,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 9:40 p.m. CST: Table 4 gains the tracker rerun with the cloud top at
+115 m, near what the video shows, and a last column with EPA's highest posted reading at
+each continuous monitor, the only measured values in the table. At 115 m the tracker gives
+nearly what it gives at 61 m. HYSPLIT has no run at 115 m. The published maps did not
+change.*
 
 *Updated Nov. 29, 2026, 8:40 p.m. CST: a height for the visible cloud, read from news video,
 added to "What a lower cloud would change": at most about 100 to 130 m (330 to 430 ft) 26

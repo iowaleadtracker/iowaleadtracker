@@ -60,7 +60,7 @@ LOW_CASE = 0.07  # share of the lead airborne in the case the fields are for
 # 7 a.m. to 2 p.m. on the day of the detonation and hourly ones otherwise (EPA 2026d).
 XACT_LIMIT = {5: 6.4e-3, 15: 1.0e-3, 30: 0.36e-3, 60: 0.13e-3}
 # The cloud-top test: the published runs' top and the lower one, m above the ground.
-TOPS_M = {"251": 250.9, "61": 61.0}
+TOPS_M = {"251": 250.9, "115": 115.0, "61": 61.0}  # 115: the tracker only
 # The sites Table 4 lists: the four continuous lead monitors, then the filter sites of Table 2.
 LOW_TOP_SITES = (*XACT, *FILTER)
 
@@ -235,12 +235,16 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     from ``data/low_top.json``, which the full analysis's ``low_top.py`` wrote.
     """
     low = lib.load_low_top()
+    mid = lib.load_top115()
     saved = json.loads((HERE / "data" / "low_top.json").read_text())
     as01 = site_list[XACT[0]]
     runs: dict[str, Any] = {}
     for run in RUNS:
         runs[run] = {}
-        for top, g in (("251", grids[run]), ("61", low[run])):
+        by_top = {"251": grids[run], "115": mid.get(run), "61": low[run]}
+        for top, g in by_top.items():
+            if g is None:
+                continue
             runs[run][top] = {
                 "path": {str(m): ring_peak(g, m) for m in RINGS_MI},
                 "air_ugm3": {k: nearest(g, s["lat"], s["lon"]) * UG for k, s in site_list.items()},
@@ -411,19 +415,30 @@ def num(x: float) -> str:
     return f"{x:.2g}" if x >= SMALL else "0"
 
 
-def low_top_table(low: dict[str, Any]) -> str:
-    """Build Table 4: each run with the cloud top as published and at 61 m."""
-    runs = [low["runs"][run][top] for run in RUNS for top in TOPS_M]
-    head = " | ".join(f"{RUNS[run]}, top {top} m" for run in RUNS for top in TOPS_M)
-    rows = [f"| | {head} |", "|---" * (len(runs) + 1) + "|"]
+#: Heading of Table 4's last column, the only one that is not a model's
+MEASURED = "Measured: EPA's highest posted reading after the blast"
+
+
+def low_top_table(low: dict[str, Any], measured: dict[str, dict[str, Any]]) -> str:
+    """Build Table 4: each run by cloud top, and EPA's highest posted reading at each site."""
+    runs = [by_top[top] for by_top in low["runs"].values() for top in by_top]
+    head = " | ".join(
+        f"{RUNS[run]}, top {top} m" for run, by_top in low["runs"].items() for top in by_top
+    )
+    rows = [f"| | {head} | {MEASURED} |", "|---" * (len(runs) + 2) + "|"]
     for m in RINGS_MI:
         cells = [f"{r['path'][str(m)]:.0f}°" for r in runs]
-        rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " |")
+        rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " | |")
     for name in LOW_TOP_SITES:
         cells = [num(r["air_ugm3"][name]) for r in runs]
-        rows.append(f"| {name}, µg/m³ | " + " | ".join(cells) + " |")
+        got = "none posted"
+        if name in measured:
+            got = np.format_float_positional(
+                measured[name]["highest"], precision=2, fractional=False, min_digits=2
+            )
+        rows.append(f"| {name}, µg/m³ | " + " | ".join(cells) + f" | {got} |")
     cells = [num(r["highest_air_ugm3"]) for r in runs]
-    rows.append("| Highest anywhere, µg/m³ | " + " | ".join(cells) + " |")
+    rows.append("| Highest anywhere, µg/m³ | " + " | ".join(cells) + " | |")
     return "\n".join(rows)
 
 
@@ -499,7 +514,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     grd.append(f"| The same if all of the lead became airborne | {line} |")
     return {
         "ground": "\n".join(grd),
-        "low_top": low_top_table(n["low_top"]),
+        "low_top": low_top_table(n["low_top"], n["readings"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

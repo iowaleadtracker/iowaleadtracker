@@ -7,7 +7,8 @@
 # there are skipped. Needs HYSPLIT 5.4.2 with ecCodes (for the weather conversion), and
 # the packages in requirements.txt plus matplotlib, scipy and Pillow. FETCH_EPA=1 downloads
 # EPA's layers again instead of using the copy in data/epa. LOW_TOP_FIELDS=/path/file.npz
-# also saves the lower-cloud fields for the monitor-placement brief (see low_top.py).
+# also saves the lower-cloud fields for the monitor-placement brief (see low_top.py), and
+# TOP115_FIELDS=/path/file.npz the tracker's fields with the top at 115 m (top115.py).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -24,10 +25,12 @@ fi
 FC=$WORK/forecast/scenarios/iowa-aap-lead-azide/outputs/site/maps
 
 # 2. The tracker on analyzed weather, and the sensitivity runs (no network)
-[[ -f $WORK/maps/an_low_top61.html ]] || "$P/scripts/run_tracker.sh" "$WORK/maps"
+[[ -f $WORK/maps/an_low_top115.html ]] || "$P/scripts/run_tracker.sh" "$WORK/maps"
 # ... and the 9 a.m. forecast map for the lowest case with the cloud top at 61 m
 [[ -f $WORK/maps/fc_low_top61.html ]] || python3 "$P/scripts/run_forecast_case.py" \
   "$WORK/forecast" low "$WORK/maps/fc_low_top61.html" --church-factor 0.12155
+[[ -f $WORK/maps/fc_low_top115.html ]] || python3 "$P/scripts/run_forecast_case.py" \
+  "$WORK/forecast" low "$WORK/maps/fc_low_top115.html" --church-factor 0.22917
 
 # 3. HYSPLIT, 9 a.m. to 5 p.m. Reference runs: NOAA ARL's archived HRRR on native levels.
 #    Sensitivity run: the raw hourly analyses on pressure levels.
@@ -91,6 +94,10 @@ python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/
 # fields the monitor-placement brief reads (its data/low_top_fields.npz).
 (cd "$P/scripts" && python3 low_top.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" "$WORK/src_arl_top61" \
   ../data/epa "$WORK/vert_arl_zhang" "$WORK/vert_arl_top61" ${LOW_TOP_FIELDS:+"$LOW_TOP_FIELDS"}) > "$P/data/low_top.json"
+# The tracker's two runs with the top at 115 m, saved for the brief when TOP115_FIELDS is set
+if [[ -n ${TOP115_FIELDS:-} ]]; then
+  (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$TOP115_FIELDS")
+fi
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"

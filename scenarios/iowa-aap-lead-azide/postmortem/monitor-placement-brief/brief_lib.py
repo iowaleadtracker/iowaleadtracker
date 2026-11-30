@@ -78,6 +78,13 @@ def load_low_top() -> dict[str, Grid]:
     return out
 
 
+def load_top115() -> dict[str, Grid]:
+    """Read the tracker's two fields with the cloud top at 115 m (HYSPLIT wasn't rerun)."""
+    z = np.load(DATA / "top115_fields.npz")
+    runs = [k for k in RUNS if f"{k}_air" in z]
+    return {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in runs}
+
+
 def _nearest_piece(mask: np.ndarray) -> np.ndarray:
     """Return the connected piece of a mask that starts nearest the plume tip.
 
