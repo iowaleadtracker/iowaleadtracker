@@ -97,6 +97,19 @@ print(' '.join(sens_control.VARIANTS))"); do
   (( $(jobs -r | wc -l) < 4 )) || wait -n
 done
 wait
+# The by-height runs for KBLT 1 need its SETUP.CFG, so they are set up and then run here
+for n in kblt1 kblt1_top115; do
+  r=$WORK/vert_$n
+  [[ -s $r/cvert ]] && continue
+  mkdir -p "$r"
+  python3 "$P/scripts/vertical_control.py" "$WORK/sens_$n/CONTROL" "$r/CONTROL"
+  cp "$WORK/sens_$n/SETUP.CFG" "$r/"
+  for f in ASCDATA.CFG LANDUSE.ASC ROUGLEN.ASC; do ln -sf "$HYSPLIT_DIR/bdyfiles/$f" "$r/$f"; done
+  for f in "${ARCHIVE[@]}"; do ln -sf "$WORK/$f" "$r/$f"; done
+  (cd "$r" && "$HYSPLIT_DIR/exec/hycs_std" > hycs_std.log 2>&1)
+done
+(cd "$P/scripts" && python3 by_height.py "kblt1=$WORK/vert_kblt1" "kblt1_top115=$WORK/vert_kblt1_top115") \
+  > "$P/monitor-placement-brief/data/kblt1_by_height.json"
 # HYSPLIT on the weather that was FORECAST: the 13Z HRRR cycle, the one the site's 9 a.m.
 # forecast matches (forecast_cycle.py), on pressure levels, converted like the analyses.
 FCST=hrrr_forecast_20261125_t13z.arl

@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 6:34 a.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 6:51 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -846,6 +846,58 @@ AS01 to AS04. Unlike every other run it also takes the cloud mostly south of the
 sites: its highest hourly mean is 0.16 µg/m³ at AS06 (cells around it 0.026 to 1.2), 1.1 at
 AS12, and nothing at AS13, where KBLT 1 alone has 4.5, 3.1, and 0.026.
 
+**The tested combination in detail.** This records what the run changed, why it behaves
+as it does, and what supports each choice. It is a test, not a finding about the blast.
+
+What differs from the published HYSPLIT run:
+
+| Setting | Published run | Tested combination |
+|---|---|---|
+| Vertical turbulence (`KBLT` in `SETUP.CFG`) | 2, Kantha-Clayson, HYSPLIT's default | 1, Beljaars-Holtslag |
+| Top of the release line | 250.9 m | 115.0 m |
+| Bottom of the release line | 10 m | 10 m |
+| Sources, amount, and time | two magazines, half of the lead each, 9:00 a.m., over 6 minutes | the same |
+| Mixing depth (`KMIXD`, `KMIX0`) | 0 (from the weather file), 150 m | the same |
+| Particles, sizes, deposition | 200,000; four sizes; Zhang | the same |
+| Weather | NOAA ARL's archived HRRR | the same |
+
+*Table 14. How HYSPLIT spreads four releases by height over the first two hours: the share
+of the lead below 100 m and the height half of it is below, from two-hour runs that
+record the lead in 25 m layers every five minutes. Model estimates, not measurements.*
+
+<!-- table:combo_height -->
+| HYSPLIT run | 5 min | 15 min | 30 min | 60 min | 120 min |
+|---|---|---|---|---|---|
+| Published: KBLT 2, top 251 m | 39% below 100 m, half below 128 m | 34% below 100 m, half below 151 m | 24% below 100 m, half below 213 m | 21% below 100 m, half below 243 m | 12% below 100 m, half below 416 m |
+| KBLT 2, top 115 m | 75% below 100 m, half below 66 m | 40% below 100 m, half below 128 m | 24% below 100 m, half below 211 m | 20% below 100 m, half below 246 m | 12% below 100 m, half below 416 m |
+| KBLT 1, top 251 m | 39% below 100 m, half below 127 m | 42% below 100 m, half below 118 m | 39% below 100 m, half below 127 m | 33% below 100 m, half below 152 m | 20% below 100 m, half below 249 m |
+| KBLT 1, top 115 m | 85% below 100 m, half below 62 m | 65% below 100 m, half below 75 m | 46% below 100 m, half below 110 m | 33% below 100 m, half below 152 m | 20% below 100 m, half below 252 m |
+<!-- /table:combo_height -->
+
+- **Why its cloud goes further south.** KBLT 1 mixes the lead upward more slowly. Thirty
+  minutes after the blast the combination still has 46% of its lead below 100 m, where the
+  default has 24% with the same top. At an hour half of its lead is below 152 m, against
+  246 m. That morning's wind turned with height, so lead that stays low is carried
+  further south than lead that mixes up, and the cloud stays narrower.
+- **Evidence for the 115 m top.** One reading from news video: the cloud that could be seen
+  was at most about 100 to 130 m high 26 seconds after the blast, about half the published
+  top, and still rising when the clip ends (the end of "What a lower cloud would change").
+  It is a rough reading by eye of the visible cloud, not of the lead, and it does not say
+  how high the cloud finally rose.
+- **Evidence for KBLT 1.** None that is independent. The only thing in its favor is that it
+  reproduces the monitors' readings, which is what it was picked for. No measurement of
+  that morning's turbulence was compared with either setting, and HYSPLIT's own guide
+  names Kantha-Clayson as the default without saying when Beljaars-Holtslag is better.
+- **What counts against reading it as what happened.** The other two turbulence settings
+  that were tried do not agree with it: KBLT 3, which uses the turbulence in the weather
+  file itself, keeps AS01 inside the cloud, and KBLT 5 puts it just outside (Table 11). A
+  smaller release with the default settings fits the readings as well. And the tracker,
+  which has no such setting, already puts AS01 outside the cloud on analyzed weather.
+- **What would test it.** This run and the default disagree most at AS06: 0.16 µg/m³ here
+  against several in every other run. The lab result from AS06's filter sample would
+  separate them. A measured wind and temperature profile near the plant for that morning
+  would test the mixing directly.
+
 Matching the readings does not make a run right. KBLT 1 is not HYSPLIT's default, and
 nothing measured says it describes that morning better than the default does. A smaller
 release matches the readings too: the published run's 3.5 µg/m³ at AS01 would fall under
@@ -1076,6 +1128,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 6:51 a.m. CST: a detailed note on the tested combination (KBLT 1 with the top at
+115 m) under Table 13: what it changes from the published HYSPLIT run, a new Table 14 on
+how each setting spreads the lead by height, and the evidence for and against. The video
+supports a top near 115 m half a minute after the blast; nothing independent supports
+KBLT 1, which was picked because it fits the readings. No earlier table changed. The
+published maps did not change.*
 
 *Updated Nov. 30, 2026, 6:34 a.m. CST: Table 13 puts HYSPLIT's 22 runs on archived weather in order of
 their highest 5-minute mean at the continuous monitors, beside what the monitors posted.

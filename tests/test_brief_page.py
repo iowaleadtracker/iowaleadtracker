@@ -564,6 +564,29 @@ def test_table_13_ranks_hysplit_runs_and_the_text_claims_no_more() -> None:
     )
 
 
+def test_tested_combination_note_gives_the_changes_the_mechanism_and_the_evidence() -> None:
+    """The note on KBLT 1 with the top at 115 m: what changed, Table 14, and no overclaim."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    combo, default = low["kblt1_by_height"]["kblt1_top115"], low["hysplit_by_height"]["115"]
+    assert "| 2, Kantha-Clayson, HYSPLIT's default | 1, Beljaars-Holtslag |" in text
+    assert "| Top of the release line | 250.9 m | 115.0 m |" in text
+    start, end = "<!-- table:combo_height -->", "<!-- /table:combo_height -->"
+    table = text[text.index(start) : text.index(end)]
+    assert len(table.splitlines()) == 7  # marker, head, rule and four runs
+    slow, fast = (d["30"]["share_below_100m"] * 100 for d in (combo, default))
+    assert slow > fast + 10  # KBLT 1 keeps more of the lead low
+    said = f"still has {slow:.0f}% of its lead below 100 m, where the default has {fast:.0f}%"
+    assert said in readme
+    heights = combo["60"]["median_m"], default["60"]["median_m"]
+    assert "half of its lead is below {:.0f} m, against {:.0f} m".format(*heights) in readme
+    assert "**Evidence for KBLT 1.** None that is independent." in readme
+    assert "It is a test, not a finding about the blast." in readme
+    assert "KBLT 3, which uses the turbulence in the weather file itself, keeps AS01" in readme
+
+
 def test_seismic_blast_time_is_stated_with_its_limits() -> None:
     """The note under Table 10: the times come from blast_time.json, and it claims no more."""
     folder = brief_page.README.parent

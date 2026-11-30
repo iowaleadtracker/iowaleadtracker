@@ -277,6 +277,7 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     saved = json.loads((HERE / "data" / "low_top.json").read_text())
     saved115 = json.loads((HERE / "data" / "top115.json").read_text())
     by_height = saved["hysplit_by_height"] | saved115["hysplit_by_height"]
+    kblt1 = json.loads((HERE / "data" / "kblt1_by_height.json").read_text())
     as01 = site_list[XACT[0]]
     runs: dict[str, Any] = {}
     forecast = lib.load_hysplit_forecast()
@@ -305,6 +306,7 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
             "levels": ground_levels(lat, lon, dep),
         },
         "hysplit_by_height": {top: by_height[top] for top in TOPS_M},
+        "kblt1_by_height": kblt1["hysplit_by_height"],
         "start": saved["start"],
     }
 
@@ -845,6 +847,30 @@ def ranking_table(rows: list[Any], latest: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+COMBO_TIMES = ("5", "15", "30", "60", "120")  # minutes after the blast
+COMBO_RUNS = {
+    "251": "Published: KBLT 2, top 251 m",
+    "115": "KBLT 2, top 115 m",
+    "kblt1": "KBLT 1, top 251 m",
+    "kblt1_top115": "KBLT 1, top 115 m",
+}
+
+
+def combo_table(low: dict[str, Any]) -> str:
+    """Build Table 14: how four HYSPLIT releases are spread by height over two hours."""
+    by_run = low["hysplit_by_height"] | low["kblt1_by_height"]
+    head = "| HYSPLIT run | " + " | ".join(f"{m} min" for m in COMBO_TIMES) + " |"
+    out = [head, "|---" * (len(COMBO_TIMES) + 1) + "|"]
+    for run, label in COMBO_RUNS.items():
+        cells = [
+            f"{by_run[run][m]['share_below_100m'] * 100:.0f}% below 100 m, "
+            f"half below {by_run[run][m]['median_m']:.0f} m"
+            for m in COMBO_TIMES
+        ]
+        out.append(f"| {label} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
 def five_minute_table(five: dict[str, Any]) -> str:
     """Build the table of HYSPLIT's short means at the continuous monitors."""
     head = "| HYSPLIT run | Monitor | Highest hourly mean | Highest 15-minute mean | "
@@ -968,6 +994,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         more = {k: sens_table(sens, listed) for k, listed in SENS_TABLES.items()}
         more["sens_five"] = five_minute_table(sens["five_minute"])
         more["sens_rank"] = ranking_table(sens["ranking"], n["readings_latest"])
+        more["combo_height"] = combo_table(n["low_top"])
     return {
         **more,
         "ground": "\n".join(grd),

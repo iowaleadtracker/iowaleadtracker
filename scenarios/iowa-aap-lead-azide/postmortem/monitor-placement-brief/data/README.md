@@ -50,6 +50,9 @@
   `analysis_lat`/`lon`. Written by `../../scripts/sensitivity.py`. HYSPLIT's runs for that
   section are not copied here: the brief reads them from `../../data/fields/hy_an_*.npz`
   (see that folder's README), which hold each run's hourly, 5-, 10- and 15-minute fields.
+- `kblt1_by_height.json`: the same shares by height for HYSPLIT with KBLT 1, with the
+  published top (`kblt1`) and with the top at 115 m (`kblt1_top115`), for Table 14. Written
+  by `../../scripts/by_height.py` from two more two-hour by-height runs.
 - `top115.json`: the share of HYSPLIT's lead below 100 m and above 150 m at times after
   the blast for the 115 m release, in the form of `hysplit_by_height` in `low_top.json`.
   Written by the same script, from a two-hour run that records the lead by height.
