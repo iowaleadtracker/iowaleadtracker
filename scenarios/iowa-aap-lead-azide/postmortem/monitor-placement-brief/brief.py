@@ -484,6 +484,110 @@ def start_width() -> dict[str, Any]:
     return {"runs": runs, "between_cells_change": [min(change), max(change)]}
 
 
+#: The sensitivity runs of the published case: table name, then (model, run, row label).
+#: "published" is the brief's own field for that model.
+SENS_TABLES: dict[str, list[tuple[str, str, str]]] = {
+    "sens_height": [
+        ("hysplit", "published", "HYSPLIT, published: even from 10 to 251 m"),
+        ("hysplit", "top_heavy", "HYSPLIT, upper half only: 125 to 251 m"),
+        ("hysplit", "bottom_heavy", "HYSPLIT, lower half only: 10 to 125 m"),
+    ],
+    "sens_source": [
+        (model, run, f"{label}, {where}")
+        for model, label in (
+            ("hysplit", "HYSPLIT"),
+            ("analysis", "Tracker, analyzed weather"),
+            ("forecast", "Tracker, forecast"),
+        )
+        for run, where in (
+            ("published", "published"),
+            ("north", "300 m north"),
+            ("south", "300 m south"),
+            ("east", "300 m east"),
+            ("west", "300 m west"),
+        )
+    ],
+    "sens_time": [
+        ("hysplit", "published", "HYSPLIT, published: 9:00, at once"),
+        ("hysplit", "t0850", "HYSPLIT, blast at 8:50"),
+        ("hysplit", "t0910", "HYSPLIT, blast at 9:10"),
+        ("hysplit", "split", "HYSPLIT, half at 9:00, half over 30 minutes from 10 to 61 m"),
+        ("analysis", "published", "Tracker, analyzed weather, published"),
+        ("analysis", "t0910", "Tracker, analyzed weather, blast at 9:10"),
+        ("forecast", "published", "Tracker, forecast, published"),
+        ("forecast", "t0850", "Tracker, forecast, blast at 8:50"),
+        ("forecast", "t0910", "Tracker, forecast, blast at 9:10"),
+    ],
+    "sens_mixing": [
+        ("hysplit", "published", "Published: KBLT 2 (Kantha-Clayson), KMIXD 0, KMIX0 150"),
+        ("hysplit", "kblt1", "KBLT 1: Beljaars-Holtslag turbulence"),
+        ("hysplit", "kblt3", "KBLT 3: turbulence from the weather file's TKE"),
+        ("hysplit", "kblt5", "KBLT 5: Hanna turbulence"),
+        ("hysplit", "kmixd1", "KMIXD 1: mixing depth from the temperature profile"),
+        ("hysplit", "kmixd2", "KMIXD 2: mixing depth from the TKE profile"),
+        ("hysplit", "kmixd3", "KMIXD 3: mixing depth from a modified Richardson number"),
+        ("hysplit", "kmix0_50", "KMIX0 50: least mixing depth 50 m"),
+        ("hysplit", "kmix0_250", "KMIX0 250: least mixing depth 250 m"),
+    ],
+}
+FIVE_MIN = 5  # minutes in each of HYSPLIT's short means
+
+
+def measure(grid: lib.Grid, site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Return one field's path, north edge at AS01's distance, and value at each site.
+
+    Each site has the value in its nearest cell and the lowest and highest of the 3 x 3
+    cells around it, µg/m³.
+    """
+    as01 = site_list[XACT[0]]
+    return {
+        "path": {str(m): ring_peak(grid, m) for m in RINGS_MI},
+        "north_edge_at_as01": north_edge(grid, as01["miles"], lib.ARMY_AIR),
+        "air_ugm3": {k: nearest(grid, s["lat"], s["lon"]) * UG for k, s in site_list.items()},
+        "around_ugm3": {k: cells_around(grid, s["lat"], s["lon"]) for k, s in site_list.items()},
+    }
+
+
+def five_minute(five: dict[str, Any]) -> dict[str, Any]:
+    """Return HYSPLIT's highest 5- and 15-minute means at the monitors, and its arrival.
+
+    The means are over fixed 5-minute spans from the blast. ``first_over_min`` is when the
+    first span above the maker's 5-minute limit starts, in minutes after the blast. The
+    ranges are over the 3 x 3 cells around the monitor.
+    """
+    ends = [int(m) for m in five["end_min"]]
+    limit = XACT_LIMIT[5]
+    out: dict[str, Any] = {}
+    for top, stack in five["tops"].items():
+        out[top] = {}
+        for k, name in enumerate(XACT):
+            cells = stack[:, k].astype(float) * UG  # step, row, column
+            fifteen = (cells[:-2] + cells[1:-1] + cells[2:]) / 3
+            hour = cells[: 60 // FIVE_MIN].mean(axis=0)  # the first clock hour
+            at = cells[:, 1, 1]
+            over = [e - FIVE_MIN for e, v in zip(ends, at, strict=True) if v >= limit]
+            out[top][name] = {
+                "min5": float(at.max()),
+                "min5_around": [float(cells.max(axis=0).min()), float(cells.max())],
+                "min15": float(fifteen[:, 1, 1].max()),
+                "first_hour": float(hour[1, 1]),
+                "first_over_min": over[0] if over else None,
+                "minutes_over": FIVE_MIN * len(over),
+            }
+    return out
+
+
+def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Return the brief's measures of every sensitivity run, beside the published runs."""
+    saved = lib.load_sensitivity()
+    out: dict[str, Any] = {}
+    for model in RUNS:
+        out[model] = {"published": measure(grids[model], site_list)}
+        out[model] |= {run: measure(g, site_list) for run, g in saved[model].items()}
+    out["five_minute"] = five_minute(saved["five"])
+    return out
+
+
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     """Compute everything the README quotes."""
     out: dict[str, Any] = {
@@ -514,6 +618,8 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["video"] = video_height()
     out["short_peaks"] = short_peaks()
     out["start_width"] = start_width()
+    if (lib.DATA / "sensitivity_fields.npz").exists():
+        out["sensitivity"] = sensitivity(grids, out["sites"])
     return out
 
 
@@ -600,6 +706,42 @@ def start_width_table(width: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def sens_table(sens: dict[str, Any], rows: list[tuple[str, str, str]]) -> str:
+    """Build one sensitivity table: a row per run, each site with its 3 x 3 range."""
+    head = ["Run", *(f"Path at {m} mi" for m in RINGS_MI), "North edge at AS01's distance"]
+    head += [f"{name}, µg/m³" for name in LOW_TOP_SITES]
+    out = ["| " + " | ".join(head) + " |", "|---" * len(head) + "|"]
+    for model, run, label in rows:
+        r = sens[model][run]
+        cells = [f"{b:.0f}°" if b is not None else "below 0.18" for b in r["path"].values()]
+        edge = r["north_edge_at_as01"]
+        cells.append(f"{edge:.0f}°" if edge is not None else "below 0.18")
+        for name in LOW_TOP_SITES:
+            low, high = r["around_ugm3"][name]
+            cells.append(f"{num(r['air_ugm3'][name])} ({num(low)} to {num(high)})")
+        out.append(f"| {label} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
+def five_minute_table(five: dict[str, Any]) -> str:
+    """Build the table of HYSPLIT's short means at the continuous monitors."""
+    head = "| HYSPLIT run | Monitor | First-hour mean | Highest 15-minute mean | "
+    head += (
+        "Highest 5-minute mean (3 x 3 cells) | First above the 5-minute limit | Minutes above it |"
+    )
+    out = [head, "|---|---|---|---|---|---|---|"]
+    for top, by_site in five.items():
+        for name, v in by_site.items():
+            low, high = v["min5_around"]
+            first = v["first_over_min"]
+            when = "never" if first is None else f"{first} min after the blast"
+            out.append(
+                f"| Top {top} m | {name} | {num(v['first_hour'])} | {num(v['min15'])} | "
+                f"{num(v['min5'])} ({num(low)} to {num(high)}) | {when} | {v['minutes_over']} |"
+            )
+    return "\n".join(out)
+
+
 def tables(n: dict[str, Any]) -> dict[str, str]:
     """Build the README's tables."""
     head = "| Site | Kind | From the modeled source | " + " | ".join(RUNS.values())
@@ -670,7 +812,12 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     grd.append(f"| Added to the top inch of soil at the highest point | {line} |")
     line = " | ".join(f"{r['soil_added_mgkg_all_airborne']:.1f} mg/kg" for r in runs)
     grd.append(f"| The same if all of the lead became airborne | {line} |")
+    more = {}
+    if sens := n.get("sensitivity"):
+        more = {k: sens_table(sens, listed) for k, listed in SENS_TABLES.items()}
+        more["sens_five"] = five_minute_table(sens["five_minute"])
     return {
+        **more,
         "ground": "\n".join(grd),
         "low_top": low_top_table(n["low_top"], n["readings_latest"]),
         "short_peaks": short_peaks_table(n["short_peaks"]),

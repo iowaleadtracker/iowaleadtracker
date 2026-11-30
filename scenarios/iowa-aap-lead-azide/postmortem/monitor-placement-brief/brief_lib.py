@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from matplotlib.colors import rgb_to_hsv
@@ -93,6 +94,25 @@ def load_hysplit_forecast() -> dict[str, Grid]:
     z = np.load(path)
     tops = [k[3:-4] for k in z.files if k.endswith("_air")]
     return {t: (z[f"top{t}_lon"], z[f"top{t}_lat"], z[f"top{t}_air"].astype(float)) for t in tops}
+
+
+def load_sensitivity() -> dict[str, Any]:
+    """Read the sensitivity runs' fields (data/README.md, ``sensitivity_fields.npz``).
+
+    Returns ``{model: {run: Grid}}`` for ``hysplit``, ``forecast`` and ``analysis`` (the
+    tracker's two), and under ``five`` HYSPLIT's 5-minute means around the monitors.
+    """
+    z = np.load(DATA / "sensitivity_fields.npz")
+    out: dict[str, Any] = {}
+    for model in RUNS:
+        lon, lat = z[f"{model}_lon"], z[f"{model}_lat"]
+        names = [k[len(model) + 1 :] for k in z.files if k.startswith(f"{model}_")]
+        out[model] = {
+            n: (lon, lat, z[f"{model}_{n}"].astype(float)) for n in names if n not in ("lon", "lat")
+        }
+    tops = [k[5:] for k in z.files if k.startswith("five_") and k != "five_end_min"]
+    out["five"] = {"end_min": z["five_end_min"], "tops": {t: z[f"five_{t}"] for t in tops}}
+    return out
 
 
 def _nearest_piece(mask: np.ndarray) -> np.ndarray:
