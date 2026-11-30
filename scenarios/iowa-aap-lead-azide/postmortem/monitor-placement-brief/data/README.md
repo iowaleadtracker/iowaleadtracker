@@ -4,7 +4,10 @@
   hourly mean lead in air at the ground (kg/m³) for the lowest published case (7% of the
   lead airborne as fine dust), cut to the map's area plus a margin. Arrays `forecast_*`,
   `analysis_*` and `hysplit_*`, each with `lon`, `lat` and `air` (rows are latitudes).
-  They were saved from the model runs of the full analysis (see the brief, "How it was
+  The tracker's two are on map cells of about 0.17 km, in a square reaching 50 km from
+  the plant (`../../scripts/fine_fields.py` puts them here, and in the two files below,
+  from runs `step_run.py` made with `--grid 600 --extent-km 50`); HYSPLIT's is on its own
+  grid. They were saved from the model runs of the full analysis (see the brief, "How it was
   made"); the code in this folder starts from them and does not rerun the models.
 - `ground_fields.npz`: modeled lead on the ground eight hours after the blast (kg/m²)
   for the same 7% case, from two models, cut to where either has 0.1 µg/ft² or more.

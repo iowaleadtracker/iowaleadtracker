@@ -168,20 +168,24 @@ for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155" \
   [[ -f $STEPS/fc_$n.npz ]] || python3 "$P/scripts/step_run.py" forecast "$STEPS/fc_$n.html" \
     "$STEPS/fc_$n.npz" "$WORK/forecast" "${extra[@]}"
 done
-(cd "$P/scripts" && python3 short_peaks.py "$STEPS" ../data/epa) > "$P/data/short_peaks.json"
-(cd "$P/scripts" && python3 start_width.py "$STEPS" ../data/epa) > "$P/data/start_width.json"
 # The six runs of Table 4 on map cells four times finer, in a fixed square around the plant
 FINE=$WORK/fine
 mkdir -p "$FINE"
-for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155"; do
+for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155" \
+    "251w35:--cloud-radius-frac 0.1395" "115w35:--church-factor 0.22917 --cloud-radius-frac 0.3043"; do
   n=${spec%%:*}
   read -r -a extra <<< "${spec#*:}"
-  [[ -f $FINE/an_$n.html ]] || python3 "$P/scripts/step_run.py" analysis "$FINE/an_$n.html" \
+  [[ -f $FINE/an_$n.npz ]] || python3 "$P/scripts/step_run.py" analysis "$FINE/an_$n.html" \
     "$FINE/an_$n.npz" --grid 600 --extent-km 50 "${extra[@]}"
-  [[ -f $FINE/fc_$n.html ]] || python3 "$P/scripts/run_forecast_case.py" "$WORK/forecast" low \
-    "$FINE/fc_$n.html" --grid 600 --extent-km 50 "${extra[@]}"
+  [[ -f $FINE/fc_$n.npz ]] || python3 "$P/scripts/step_run.py" forecast "$FINE/fc_$n.html" \
+    "$FINE/fc_$n.npz" "$WORK/forecast" --grid 600 --extent-km 50 "${extra[@]}"
 done
 (cd "$P/scripts" && python3 fine_grid.py "$STEPS" "$FINE" ../data/epa) > "$P/data/fine_grid.json"
+# The brief reads the tracker on the fine cells: its short averages, the width runs, and
+# the fields in its data folder (after low_top.py and top115.py wrote the coarse ones)
+(cd "$P/scripts" && python3 short_peaks.py "$FINE" ../data/epa) > "$P/data/short_peaks.json"
+(cd "$P/scripts" && python3 start_width.py "$FINE" ../data/epa) > "$P/data/start_width.json"
+(cd "$P/scripts" && python3 fine_fields.py "$FINE" ../monitor-placement-brief/data)
 # ... and those ten runs' fields in a small form, for drawing other maps (data/fields)
 (cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
 # The tracker's sensitivity fields, saved for the brief when set
