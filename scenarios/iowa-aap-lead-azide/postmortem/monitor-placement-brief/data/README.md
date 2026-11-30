@@ -84,3 +84,10 @@ quotes from them (`numbers.json`, under `wider`):
   steps, and when the modeled cloud arrives at each.
 - `start_width.json` (`start_width.py`): four tracker runs with the cloud started 35 m
   wide, as news video suggests, beside the same runs with the tracker's own width.
+
+## Fields for other maps
+
+`../../data/fields` holds the fields of the ten tracker runs behind Tables 4 to 6, one
+small file per run, with hourly and 10-minute frames for side-by-side maps and animation
+(`../../scripts/save_fields.py`; its `README.md` lists the files and arrays). The brief
+doesn't read them.

@@ -135,6 +135,8 @@ for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155" \
 done
 (cd "$P/scripts" && python3 short_peaks.py "$STEPS" ../data/epa) > "$P/data/short_peaks.json"
 (cd "$P/scripts" && python3 start_width.py "$STEPS" ../data/epa) > "$P/data/start_width.json"
+# ... and those ten runs' fields in a small form, for drawing other maps (data/fields)
+(cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"
