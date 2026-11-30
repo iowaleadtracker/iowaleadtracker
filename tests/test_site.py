@@ -255,8 +255,14 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entries: the height read from video, the cloud-height test, the water times
-    assert [when for when, _ in works_cited.CHANGES[:3]] == ["Nov. 29"] * 3
+    # the newest entries are of Nov. 30, among them EPA's air cassette results
+    assert works_cited.CHANGES[0][0] == "Nov. 30"
+    (cassettes,) = [
+        w
+        for d, w in works_cited.CHANGES
+        if d == "Nov. 30" and "air cassette" in w and "EPA sampling sites" in w
+    ]
+    assert "EPA Press Office 2026c" in cassettes
     assert any("opens on a 9 a.m. blast, the low case, and archived weather" in w for w in nov26)
     assert any(
         "Opening on the low case is not a finding that little lead got out." in w for w in nov26
@@ -1173,7 +1179,18 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
         for r in works_cited.REFERENCES
     )
-    assert "air-sample cassettes and surface wipes along that path" in fs.EARLY_AIR_HTML
+    assert "surface wipes along that path are still pending" in fs.EARLY_AIR_HTML
+    # EPA's Nov. 29 air cassette results: what it said, and that it gave no detection limit
+    assert "air-sample cassettes" not in fs.STILL_PENDING  # no longer pending
+    for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
+        assert "non-detect for lead" in text
+        assert "detection limit" in text
+    assert fs.EPA_CASSETTE_URL in fs.BLAST_STATUS_HTML
+    assert ("Nov. 29", fs.EPA_CASSETTE_FOUND) in fs.AFTER_BLAST_ITEMS
+    assert any(
+        r.startswith("EPA Press Office, 2026c:") and fs.EPA_CASSETTE_URL in r
+        for r in works_cited.REFERENCES
+    )
     assert fs.EARLY_AIR in fs.time_note("X")
     assert fs.EPA_VIEWER_URL in fs.time_note_html("X")
     assert any(r.startswith("EPA Region 7, 2026:") for r in works_cited.REFERENCES)

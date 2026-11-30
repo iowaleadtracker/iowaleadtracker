@@ -497,6 +497,50 @@ def test_republishing_answer_gives_the_sites_licenses() -> None:
     assert "text are under the repository's MIT license" not in readme.split("## Revision")[0]
 
 
+def test_brief_takes_up_epas_filter_results() -> None:
+    """Table 8 and its text quote numbers.json; nothing still says the results aren't public."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    posted, filters = numbers["cassettes"], numbers["filters"]["sites"]
+    assert posted["sites"] == posted["posted"] == posted["nondetect"] == 39
+    assert posted["timed"] == 0  # "each labeled 'during event' with no time"
+    assert "## What EPA's filter results can and can't show" in text
+    assert "Table 8." in readme
+    in_path = [name for name in filters if name != "AS01"]
+    assert len(in_path) == 8
+    with_result = [name for name, s in filters.items() if s["epa"]]
+    assert len(with_result) == 8  # "a result for eight of the nine"
+    assert filters["AS14"]["epa"] is None  # "AS14 has no posted result"
+    main = [filters[name]["ug_per_lpm"] for name in ("AS06", "AS12")]
+    low, high = min(p[0] for p in main), max(p[1] for p in main)
+    assert f"put {low:.2f} to {high:.2f} µg of lead on a filter" in readme
+    assert f"and {low * 10:.1f} to {high * 10:.1f} µg at 10" in readme
+    assert 0.45 <= low * 2 < high * 2 <= 1.0  # "about 0.5 to 1 µg at 2 liters a minute"
+    rest = [s["ug_per_lpm"][1] for name, s in filters.items() if name not in ("AS06", "AS12")]
+    assert max(rest) <= 0.105  # "0.1 µg or less for each liter a minute"
+    assert round(0.26 / 0.07, 1) == 3.7
+    for name, s in filters.items():  # the dose is at least the highest hourly mean
+        path = numbers["in_rerun_path"][name]["air_ugm3"]
+        assert s["dose_ugm3_h"]["hysplit"] >= path["hysplit"] * 0.999, name
+        assert s["dose_ugm3_h"]["tracker"] >= path["analysis"] * 0.97, name
+    # nothing before the revision history still says the filter results aren't public
+    body = readme.split("## Revision history")[0]
+    for stale in ("no results posted", "not yet public", "neither is public yet"):
+        assert stale not in body, stale
+    assert "EPA had posted no results for the filter samplers" not in body
+    # what is asked for, and of whom
+    assert "**Independent testing.** Air, soil and surface testing by parties independent" in body
+    assert "It would not show that no lead got out." in body
+    assert "this brief has not confirmed a figure for EPA's lab" in body
+    assert "- EPA, 2026f:" in text
+    section = body.split("## What EPA's filter results can and can't show")[1].split("## ")[0]
+    assert "safe" not in section
+    (entry,) = [w for d, w in works_cited.CHANGES if "air filter results, posted Nov. 29" in w]
+    assert "model estimates, not measurements" in entry
+
+
 def test_revision_notes_are_timestamped_newest_first() -> None:
     """Each revision note gives its date and time, newest first, in a section at the end.
 
@@ -748,8 +792,8 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
     latest, first = numbers["readings_latest"], numbers["readings"]
     said = f"| Measured: EPA's highest posted reading after the blast, as of {latest['saved']} |"
     assert head.endswith(said)
-    assert latest["saved"] == "Nov. 29, 2:58 p.m. CST"  # the caption and revision note say so
-    assert "saved for the site's map at 2:58 p.m. CST Nov. 29" in readme
+    assert latest["saved"] == "Nov. 30, 6:49 a.m. CST"  # the caption says so
+    assert "saved for the site's map at 6:49 a.m. CST Nov. 30" in readme
     assert f"posted {latest['posted']} readings since the detonation" in readme
     assert f"{latest['zero']} of them zero" in readme
     for name, monitor in latest["monitors"].items():  # "unchanged from Table 3"
@@ -758,7 +802,7 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
     assert {m["last"][:7] for m in latest["monitors"].values()} == {"Nov. 26", "Nov. 27"}
     row = "| AS01, µg/m³ | 13 | 2.0 | 2.1 | 0.064 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 |"
     assert row + " 0.0021 |" in table
-    assert table.count("none posted") == 3  # the filter samplers
+    assert table.count("cassette: non-detect") == 3  # the filter samplers, as EPA posted them
     assert "The last column alone is measured" in readme
     assert "do not by themselves show lead from the blast" in readme
     assert "would not show the cloud was low" in readme

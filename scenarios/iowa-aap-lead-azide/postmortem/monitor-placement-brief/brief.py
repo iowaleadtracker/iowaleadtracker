@@ -134,6 +134,8 @@ def in_rerun_path(grids: dict[str, lib.Grid]) -> dict[str, dict[str, Any]]:
             if max(air.values()) >= lib.ARMY_AIR * UG:
                 d, b = lib.dist_brg(la, lo)
                 site = {
+                    "lat": la,
+                    "lon": lo,
                     "miles": float(d),
                     "bearing": float(b),
                     "air_ugm3": air,
@@ -194,6 +196,67 @@ def latest_readings() -> dict[str, Any]:
         "zero": sum(m["zero"] for m in monitors.values()),
         "monitors": {k: monitors[k] for k in XACT},
     }
+
+
+#: Pump flows the filter table is worked for, liters a minute. EPA hasn't published its own.
+FLOWS_LPM = (2.0, 10.0)
+M3_PER_HOUR_PER_LPM = 0.06
+
+
+def cassettes() -> dict[str, Any]:
+    """Return EPA's posted air cassette (filter) results in the map's saved copy, by site."""
+    saved = json.loads(MAP_EPA.read_text(encoding="utf-8"))
+    by_site: dict[str, Any] = {}
+    for site in saved["sites"]:
+        got = (site.get("readings") or {}).get("cassette")
+        if site.get("id") and got and got["posted"]:
+            by_site[site["id"]] = {
+                "posted": got["posted"],
+                "nondetect": got["nondetect"],
+                "results": sorted({x["result"] for x in got["samples"]}),
+                "timed": sum(x["t"] is not None for x in got["samples"]),
+            }
+    return {
+        "saved": central(saved["retrieved"]),
+        "sites": len(by_site),
+        "posted": sum(v["posted"] for v in by_site.values()),
+        "nondetect": sum(v["nondetect"] for v in by_site.values()),
+        "timed": sum(v["timed"] for v in by_site.values()),
+        "by_site": by_site,
+    }
+
+
+def filters(path: dict[str, dict[str, Any]], posted: dict[str, Any]) -> dict[str, Any]:
+    """Return what a filter at each site in the analyzed path would collect, 7% case.
+
+    A filter adds up what passes, so what it holds is the air's dose (the mean times the
+    hours, µg·h/m³) times the pump's flow, whatever the sampling period, if it ran while
+    the cloud passed. The tracker's dose is in ``../data/short_peaks.json`` (fine cells);
+    HYSPLIT's is the sum of its hourly fields saved for maps (``hy_an_251``), in the cell
+    nearest each site. Per liter a minute of flow, a filter holds the dose times 0.06 m³.
+    """
+    tracker = json.loads((WIDER / "short_peaks.json").read_text())["runs"]["analysis"]["251"]
+    z = lib.open_fields("hy_an_251")
+    lat, lon, hourly = z["lat"], z["lon"], z["air_hourly"].astype(float)
+    out: dict[str, Any] = {}
+    for name, s in path.items():
+        j = round((s["lat"] - lat[0]) / (lat[1] - lat[0]))
+        i = round((s["lon"] - lon[0]) / (lon[1] - lon[0]))
+        inside = 0 <= j < len(lat) and 0 <= i < len(lon)
+        dose = {
+            "tracker": tracker[name]["dose_ugm3_h"],
+            "hysplit": float(hourly[:, j, i].sum()) * UG if inside else 0.0,
+        }
+        per_lpm = sorted(v * M3_PER_HOUR_PER_LPM for v in dose.values())
+        out[name] = {
+            "miles": s["miles"],
+            "bearing": s["bearing"],
+            "dose_ugm3_h": dose,
+            "ug_per_lpm": per_lpm,
+            "ug_at_flow": {f"{f:g}": [v * f for v in per_lpm] for f in FLOWS_LPM},
+            "epa": posted["by_site"].get(name),
+        }
+    return {"flows_lpm": FLOWS_LPM, "sites": out}
 
 
 def ground() -> dict[str, Any]:
@@ -703,6 +766,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
         "in_rerun_path": in_rerun_path(grids),
         "readings": readings(),
         "readings_latest": latest_readings(),
+        "cassettes": cassettes(),
         "army_map": lib.army_placement(),
         "ground": ground(),
     }
@@ -724,6 +788,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["video"] = video_height()
     out["short_peaks"] = short_peaks()
     out["start_width"] = start_width()
+    out["filters"] = filters(out["in_rerun_path"], out["cassettes"])
     out["fine_grid"] = fine_grid()
     out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
     if (lib.DATA / "sensitivity_fields.npz").exists():
@@ -744,7 +809,7 @@ def num(x: float) -> str:
 MEASURED = "Measured: EPA's highest posted reading after the blast, as of {}"
 
 
-def low_top_table(low: dict[str, Any], latest: dict[str, Any]) -> str:
+def low_top_table(low: dict[str, Any], latest: dict[str, Any], filtered: set[str]) -> str:
     """Build Table 4: each run by cloud top, and EPA's highest posted reading at each site."""
     runs = [by_top[top] for by_top in low["runs"].values() for top in by_top]
     head = " | ".join(
@@ -757,7 +822,7 @@ def low_top_table(low: dict[str, Any], latest: dict[str, Any]) -> str:
         rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " | |")
     for name in LOW_TOP_SITES:
         cells = [num(r["air_ugm3"][name]) for r in runs]
-        got = "none posted"
+        got = "cassette: non-detect" if name in filtered else "none posted"
         if name in measured:
             got = np.format_float_positional(
                 measured[name]["highest"], precision=2, fractional=False, min_digits=2
@@ -922,15 +987,52 @@ def fine_grid_table(fine: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def filters_table(got: dict[str, Any]) -> str:
+    """Build Table 8: what a filter in the analyzed path would collect, beside EPA's result."""
+    low, high = (f"{f:g}" for f in got["flows_lpm"])
+    head = (
+        "| Site | From the modeled source | Tracker, dose | HYSPLIT, dose | "
+        f"On the filter per L/min of flow | At {low} L/min | At {high} L/min | "
+        "EPA's posted result |"
+    )
+    rows = [head, "|---" * 8 + "|"]
+
+    def span(pair: list[float]) -> str:
+        a, b = (num(v) for v in pair)
+        return a if a == b else f"{a} to {b}"
+
+    for name, s in got["sites"].items():
+        epa = "none posted"
+        if s["epa"]:
+            epa = ", ".join(
+                r.lower().replace("non detect", "non-detect") for r in s["epa"]["results"]
+            )
+        rows.append(
+            f"| {name} | {s['miles']:.1f} mi at {s['bearing']:.0f}° | "
+            f"{num(s['dose_ugm3_h']['tracker'])} | {num(s['dose_ugm3_h']['hysplit'])} | "
+            f"{span(s['ug_per_lpm'])} µg | {span(s['ug_at_flow'][low])} µg | "
+            f"{span(s['ug_at_flow'][high])} µg | {epa} |"
+        )
+    return "\n".join(rows)
+
+
+def results_public(name: str, nondetect: set[str]) -> str:
+    """Return what EPA has posted for a site: its cassette result, and continuous lead."""
+    public = "air cassette: non-detect" if name in nondetect else "none"
+    return f"continuous lead; {public}" if name in XACT else public
+
+
 def tables(n: dict[str, Any]) -> dict[str, str]:
     """Build the README's tables."""
+    by_site = n["cassettes"]["by_site"]
+    nondetect = {k for k, v in by_site.items() if v["posted"] == v["nondetect"]}
     head = "| Site | Kind | From the modeled source | " + " | ".join(RUNS.values())
     rows = [head + " | On the Army's ground map |", "|---" * (len(RUNS) + 4) + "|"]
     for name, s in n["sites"].items():
         kind = (
             "continuous lead monitor (Xact)"
             if name in XACT
-            else "filter sampler, no results posted"
+            else ("filter sampler, non-detect" if name in nondetect else "filter sampler")
         )
         gap = s["army_map"]["miles_to_zone"]
         zone = "in the zone" if gap <= PIXEL_MI / 2 else f"{gap:.1f} mi outside the zone"
@@ -972,7 +1074,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         kit = s["instruments"].replace("Dust Trak", "DustTrak").replace("Cannister", "canister")
         if name in XACT:
             kit = "Xact continuous lead monitor, " + kit
-        public = "continuous lead only" if name in XACT else "none"
+        public = results_public(name, nondetect)
         need.append(
             f"| {name} | {s['miles']:.1f} mi at {s['bearing']:.0f}° | {air} | {kit} | {public} |"
         )
@@ -1001,10 +1103,11 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     return {
         **more,
         "ground": "\n".join(grd),
-        "low_top": low_top_table(n["low_top"], n["readings_latest"]),
+        "low_top": low_top_table(n["low_top"], n["readings_latest"], nondetect),
         "short_peaks": short_peaks_table(n["short_peaks"]),
         "start_width": start_width_table(n["start_width"]),
         "fine_grid": fine_grid_table(n["fine_grid"]),
+        "filters": filters_table(n["filters"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

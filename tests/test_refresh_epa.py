@@ -302,3 +302,107 @@ def test_the_water_description_and_note_follow_the_data() -> None:
     assert epa.posted_text([], []) == "None of the sites on EPA's map have posted results."
     note = epa.summarize(SITES, [], [], NOW)["note"]
     assert "None of the sites on EPA's map have posted results." in note
+
+
+def _cassette(name: str, lat: float, lon: float, result: str = "NON DETECT") -> dict:
+    """Return a record of EPA's air cassette layer (Air_Cassette_Sample_Results)."""
+    return {
+        "attributes": {
+            "Sample_Location": name,
+            "During_Event_Sample_Result": result,
+            "Lat": lat,
+            "Long": lon,
+        },
+        "geometry": {"x": lon, "y": lat},
+    }
+
+
+# AS-1 at its station (AS-01, the lead monitor); AS-2 about 0.4 mi north of AS-02, as EPA
+# put AS-5 and AS-8 on Nov. 29
+CASSETTES = [_cassette("AS-1", 40.70001, -91.3), _cassette("AS-2", 40.606, -91.3)]
+
+
+def test_air_cassette_results_go_to_the_nearest_air_site_one_per_location() -> None:
+    """EPA's air cassette results are shown at their air sites, matched by coordinates."""
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, CASSETTES)
+    by_id = {s["id"]: s for s in out["sites"] if s["kind"] in {"lead", "filter"}}
+    assert sum(s["kind"] in {"lead", "filter", "realtime"} for s in out["sites"]) == 2  # none added
+    r = by_id["AS02"]["readings"]["cassette"]
+    assert (r["posted"], r["during"], r["before"], r["nondetect"], r["pending"]) == (1, 1, 0, 1, 0)
+    assert r["max"] is None  # "NON DETECT" is not a number, and not 0
+    assert r["zero"] == 0
+    [x] = r["samples"]
+    assert (x["id"], x["t"], x["result"], x["status"]) == ("AS-2", None, "NON DETECT", "nd")
+    assert x["when"] == epa.CASSETTE_WHEN  # EPA gives no time; its field says "during event"
+    assert x["note"] == "EPA\u2019s map puts this result 0.4 mi from the site"
+    # at the lead monitor, beside its Xact results; within a few meters, no note
+    [x] = by_id["AS01"]["readings"]["cassette"]["samples"]
+    assert x["id"] == "AS-1"
+    assert "note" not in x
+    assert by_id["AS01"]["readings"]["xact"]["posted"] == 4
+    assert by_id["AS01"]["readings"]["summa"] is None
+    # the note counts the air sites with results; the details say what EPA has and hasn't said
+    assert (
+        "only the one continuous lead monitor, the air cassettes at 2 air sites and 2 water "
+        "sampling spots have posted results" in out["note"]
+    )
+    text = out["instruments"]["cassette"]["text"]
+    assert "61 air cassette samples from 39 locations" in text
+    assert "before, during and up to eight hours after the detonation" in text
+    assert "hasn't published the sampling method, filter type, air flow rate" in text
+    assert "detection limit" in text
+    assert "(EPA, Nov. 29)" in text
+
+
+def test_air_cassette_results_are_matched_by_place_not_name(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A result named for one station but at another goes where it is, and is reported."""
+    out = epa.summarize(SITES, READINGS, [], NOW, None, [_cassette("AS-7", 40.6, -91.3)])
+    as02 = next(s for s in out["sites"] if s.get("id") == "AS02")
+    assert as02["readings"]["cassette"]["samples"][0]["id"] == "AS-7"
+    assert "air cassette result AS-7 is nearest air site AS02 (0 m)" in capsys.readouterr().err
+    epa.summarize(SITES, READINGS, [], NOW, None, [_cassette("AS-02", 40.6, -91.3)])
+    assert "air cassette" not in capsys.readouterr().err  # AS-02, AS02 and AS-2 are one
+
+
+def test_air_cassette_results_the_map_cant_place_or_show_stop_the_refresh() -> None:
+    with pytest.raises(ValueError, match="m from the nearest air site"):
+        epa.summarize(SITES, READINGS, [], NOW, None, [_cassette("AS-50", 40.9, -91.3)])
+    with pytest.raises(ValueError, match="unknown air cassette result"):
+        epa.summarize(SITES, READINGS, [], NOW, None, [_cassette("AS-1", 40.7, -91.3, "0.02")])
+    with pytest.raises(ValueError, match="doesn't list a cassette"):
+        epa.summarize([_site("AS-01", "Dust Trak")], [], [], NOW, None, CASSETTES[:1])
+
+
+def test_the_note_gives_epas_totals_and_what_is_still_to_come() -> None:
+    """EPA's own totals (its Nov. 29 release) and the results it hasn't released yet."""
+    note = epa.summarize(SITES, READINGS, [], NOW)["note"]
+    assert "over 3,300 samples" in note
+    assert "1,632 before the detonation and 1,697 after it, as of 5:45 p.m. Nov. 29" in note
+    for still in ("tap water", "soil from structures", "dust inside and outside", "other air"):
+        assert still in note
+    assert note.endswith("Measurements, not model estimates.")
+
+
+def test_the_saved_file_passes_the_maps_checks_with_air_cassette_results(
+    tmp_path: Path,
+) -> None:
+    """The page's own checks accept results without a time only with what stands for one."""
+    data = epa.summarize(SITES, READINGS, SOIL, NOW, WATER, CASSETTES)
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    ns = argparse.Namespace(reference_sites=str(path))
+    assert puff._reference_sites(ns) is not None
+    s = next(x for x in data["sites"] if x.get("id") == "AS02")
+    del s["readings"]["cassette"]["samples"][0]["when"]  # a result with no time and no label
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    with pytest.raises(SystemExit, match="results summary"):
+        puff._reference_sites(ns)
+
+
+def test_the_air_cassette_layer_is_read() -> None:
+    assert "Air_Cassette_Sample_Results" in epa.READ
+    epa.require_records({"air cassette results": CASSETTES})
+    with pytest.raises(SystemExit, match="air cassette results layer came back empty"):
+        epa.require_records({"air cassette results": []})

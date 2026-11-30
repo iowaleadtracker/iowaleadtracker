@@ -1222,7 +1222,11 @@ SAMPLE_STATUS = ("nd", "pending", "value")
 
 
 def _sample_ok(x: object) -> bool:
-    """Return whether one lab sample is EPA's number, a time (or none yet) and a result."""
+    """Return whether one lab sample is EPA's number, a time (or none yet) and a result.
+
+    A result posted without a time (EPA's air cassettes) says what stands for one in
+    ``when``; a sample may add a ``note``. Both are text.
+    """
     return (
         isinstance(x, dict)
         and isinstance(x.get("id"), str)
@@ -1230,7 +1234,8 @@ def _sample_ok(x: object) -> bool:
         and x.get("status") in SAMPLE_STATUS
         and (x.get("t") is None or bool(ISO_MINUTE.match(str(x["t"]))))
         and ("v" not in x or _is_number(x["v"]))
-        and (x["status"] == "pending" or x.get("t") is not None)
+        and all(k not in x or isinstance(x[k], str) for k in ("when", "note"))
+        and (x["status"] == "pending" or x.get("t") is not None or "when" in x)
     )
 
 
@@ -1258,8 +1263,9 @@ def _site_result(r: Json) -> Json:
         # lab results, one per sample (EPA's water layer): optional counts and a list
         and all(
             k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
-            for k in ("before", "nondetect", "pending")
+            for k in ("before", "nondetect", "pending", "during")
         )
+        and r.get("during", 0) <= r["posted"]
         and (
             "samples" not in r
             or (isinstance(r["samples"], list) and all(_sample_ok(x) for x in r["samples"]))

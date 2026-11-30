@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 2:12 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 2:33 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -62,15 +62,21 @@ has detected zero lead." Because the monitors were lined up along the forecast p
 not spread across it, those readings fit more than one account, and the public data
 can't tell them apart: little fine lead got out, or a cloud passed south of the monitors.
 
-The measurements that can tell them apart are the ones not yet public: lab results from
-the other instruments EPA set out along the analyzed-weather path, and from wipes of
-surfaces along it. EPA lists filter samplers at eight sites in that path within
-about 30 miles, among them AS06 and AS12, about 6 and 9 miles from the magazines and in the body
-of the rerun cloud. No results from them, or from surface sampling, had been
-posted when this was written. Until they are, the continuous monitors' readings can't settle what
-reached the ground or the air south of the monitors. Bulk soil samples probably can't
-settle it either: the lead the models put on the ground is far less than soil already
-holds.
+One of the measurements that could tell them apart is now partly public. On Nov. 29 EPA
+posted lab results for the air filters (cassettes) at 39 of its air sites, every one
+"non-detect" for lead (EPA 2026f). Two of those sites, AS06 and AS12, are about 6 and 9
+miles from the magazines, in the body of the rerun cloud. But EPA has not published the
+filters' sampling times, the air flow through them, the lab method or its detection limit,
+so a non-detect can't yet be turned into "less than this much lead." For the 7% case the
+reruns would have put roughly half a microgram to five micrograms of lead on those two
+filters, depending on the flow, if they ran while the cloud passed. Whether a lab would
+have reported that depends on the limit EPA has not given. If its limit and flow are
+ordinary ones, non-detects at AS06 and AS12 would point to less lead in the air than the
+7% case, or to a cloud that was not where either model puts it. Until EPA publishes them,
+the filter results can't settle it, and neither can the continuous monitors' readings.
+Wipes of surfaces along the path are still needed, with their methods. Bulk soil samples
+probably can't settle it: the lead the models put on the ground is far less than soil
+already holds.
 
 These are model estimates, not measurements. Nothing here shows that lead reached any
 place, or how much. Where the magazines are comes from a reader's tip checked against
@@ -80,8 +86,17 @@ public.
 
 ## What is needed now
 
-**The four continuous lead monitors can't answer this. Two other kinds of measurement can, and
-neither is public yet.**
+**The four continuous lead monitors can't answer this. Two other kinds of measurement
+can. One, EPA's air filters, is now public without the details needed to read it; the
+other, surface sampling, is not public. Whoever does the testing, it needs its methods
+published.**
+
+**Independent testing.** Air, soil and surface testing by parties independent of the
+Army and EPA is needed, if it is not already under way, and it is only as useful as its
+published methods: where and when each sample was taken, how, by what lab method, and
+with what detection limit. The same holds for EPA's own results. A "non-detect" without a
+limit, or a count of samples without their places and times, can't be checked against
+any estimate of where a cloud went.
 
 **1. Lab results from surfaces on the ground.** A sample of what came down doesn't depend
 on an instrument having been in the right place at the right minute, and it catches lead
@@ -138,20 +153,26 @@ values (µg/m³) and the instruments EPA lists. Model estimates, not measurement
 <!-- table:needed -->
 | Site | From the modeled source | Tracker, analyzed weather | HYSPLIT, archived weather | Instruments EPA lists there | Results public |
 |---|---|---|---|---|---|
-| AS01 | 3.6 mi at 232° | 0.064 | 0.44 | Xact continuous lead monitor, DustTrak, AreaRAE, Air Cassette, Summa canister | continuous lead only |
-| AS06 | 5.8 mi at 216° | 4.9 | 6.4 | DustTrak, AreaRAE, Air Cassette, Summa canister | none |
-| AS12 | 8.8 mi at 214° | 8.0 | 4.0 | Air Cassette, Summa canister | none |
-| AS13 | 12.8 mi at 224° | 0.4 | 1.0 | Air Cassette, Summa canister | none |
-| AS35 | 13.3 mi at 203° | 0.014 | 0.68 | DustTrak, AreaRAE, Air Cassette, Summa canister | none |
+| AS01 | 3.6 mi at 232° | 0.064 | 0.44 | Xact continuous lead monitor, DustTrak, AreaRAE, Air Cassette, Summa canister | continuous lead; air cassette: non-detect |
+| AS06 | 5.8 mi at 216° | 4.9 | 6.4 | DustTrak, AreaRAE, Air Cassette, Summa canister | air cassette: non-detect |
+| AS12 | 8.8 mi at 214° | 8.0 | 4.0 | Air Cassette, Summa canister | air cassette: non-detect |
+| AS13 | 12.8 mi at 224° | 0.4 | 1.0 | Air Cassette, Summa canister | air cassette: non-detect |
+| AS35 | 13.3 mi at 203° | 0.014 | 0.68 | DustTrak, AreaRAE, Air Cassette, Summa canister | air cassette: non-detect |
 | AS14 | 20.5 mi at 222° | 0.69 | 0.81 | Air Cassette, Summa canister | none |
-| AS18 | 24.7 mi at 219° | 1.7 | 1.0 | Air Cassette, Summa canister | none |
-| AS36 | 28.8 mi at 213° | 0.52 | 0.16 | Air Cassette, Summa canister | none |
-| AS37 | 30.5 mi at 225° | 0.17 | 0.29 | Air Cassette, Summa canister | none |
+| AS18 | 24.7 mi at 219° | 1.7 | 1.0 | Air Cassette, Summa canister | air cassette: non-detect |
+| AS36 | 28.8 mi at 213° | 0.52 | 0.16 | Air Cassette, Summa canister | air cassette: non-detect |
+| AS37 | 30.5 mi at 225° | 0.17 | 0.29 | Air Cassette, Summa canister | air cassette: non-detect |
 <!-- /table:needed -->
 
 - **Filter cassettes** are at every one of these sites. A lab measures the lead on the
-  filter. AS06 and AS12 matter most: they are in the body of the rerun cloud and read
-  almost nothing on the forecast path, so a result there separates the two paths.
+  filter. EPA has posted a result for eight of the nine, each "non-detect" (EPA 2026f).
+  AS06 and AS12 matter most: they are in the body of the rerun cloud and read almost
+  nothing on the forecast path, so a result there separates the two paths. What is needed
+  now is what makes those results readable: for each filter, when it started and stopped,
+  the air flow, the filter type, the lab method and its reporting limit, and the amount
+  found if any. EPA says it has 61 filter results from 39 locations; its map shows one
+  per location, 39 in all. "What EPA's filter results can and can't show" works out what
+  the filters would have held.
 - **DustTrak particle monitors** are at AS06 and AS35. They give real-time readings of
   the mass of particles in the air, by light scattering (TSI 2026). A record from AS06
   for 9 to 11 a.m. on Nov. 25 would show
@@ -210,9 +231,9 @@ measurements. The last column says where the site falls on the Army's final grou
 | AS02 | continuous lead monitor (Xact) | 11.8 mi at 233° | 3.5 | 0 | 0.015 | in the zone |
 | AS03 | continuous lead monitor (Xact) | 19.1 mi at 234° | 1.7 | 0 | 0 | in the zone |
 | AS04 | continuous lead monitor (Xact) | 27.3 mi at 235° | 0.81 | 0 | 0 | in the zone |
-| AS06 | filter sampler, no results posted | 5.8 mi at 216° | 0.0045 | 4.9 | 6.4 | under the plant marker |
-| AS12 | filter sampler, no results posted | 8.8 mi at 214° | 0 | 8.0 | 4.0 | 2.5 mi outside the zone |
-| AS13 | filter sampler, no results posted | 12.8 mi at 224° | 0.83 | 0.4 | 1.0 | 1.5 mi outside the zone |
+| AS06 | filter sampler, non-detect | 5.8 mi at 216° | 0.0045 | 4.9 | 6.4 | under the plant marker |
+| AS12 | filter sampler, non-detect | 8.8 mi at 214° | 0 | 8.0 | 4.0 | 2.5 mi outside the zone |
+| AS13 | filter sampler, non-detect | 12.8 mi at 224° | 0.83 | 0.4 | 1.0 | 1.5 mi outside the zone |
 <!-- /table:sites -->
 
 - On the forecast all four monitors are inside the modeled cloud, with 13 µg/m³ at AS01.
@@ -343,6 +364,9 @@ brief's code recomputes it (`numbers.json`, under `wider`).
   so one cell there is a rough figure: the tables' tracker values are on cells of about
   0.17 km, and on the 0.66 km cells of the site's maps AS01's value on analyzed
   weather is 1.3 µg/m³, not 0.064 (Table 7).
+- **The filter amounts rest on three unknowns.** That a filter was running while the
+  cloud passed, roughly 9:15 to 10 a.m. at AS06 and AS12; that the result EPA labels
+  "during event" is that filter's; and the pump's flow. EPA has published none of them.
 - **No peer review.** The only reviews so far were by AI referees.
 - **Cited, not yet checked.** A statement of Nov. 28, 2026 by Scott Smith and Drs. Robert
   Kroutil and Mark Thomas of Spectral Systems Integration calls this "what appears to be
@@ -371,16 +395,16 @@ from the modeled source at which the modeled air is highest, and the highest hou
 lead in air at the ground, µg/m³. Values below 0.001 are shown as 0. These columns are
 model estimates, not measurements. The last column alone is measured: the highest reading
 EPA had posted for each continuous monitor since the detonation, in the copy of EPA's
-data saved for the site's map at 2:58 p.m. CST Nov. 29. That is a later pull than the rest
+data saved for the site's map at 6:49 a.m. CST Nov. 30. That is a later pull than the rest
 of this brief uses; by then the four had posted 333 readings since the detonation, the
 latest on Nov. 26 and 27, 312 of them zero, and each monitor's highest was unchanged from
 Table 3. Those are EPA's preliminary values. They are about the size of
 readings these instruments posted before the detonation, so they do not by themselves
-show lead from the blast. EPA had
-posted no results for the filter samplers.*
+show lead from the blast. For the filter samplers the column gives EPA's posted result:
+"non-detect," with no detection limit given (Table 8).*
 
 <!-- table:low_top -->
-| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 115 m | HYSPLIT, archived weather, top 61 m | HYSPLIT, forecast weather, top 251 m | HYSPLIT, forecast weather, top 115 m | HYSPLIT, forecast weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 29, 2:58 p.m. CST |
+| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 115 m | HYSPLIT, archived weather, top 61 m | HYSPLIT, forecast weather, top 251 m | HYSPLIT, forecast weather, top 115 m | HYSPLIT, forecast weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 30, 6:49 a.m. CST |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Path at 5 miles | 225° | 224° | 224° | 210° | 209° | 209° | 210° | 209° | 209° | 232° | 231° | 231° | |
 | Path at 10 miles | 228° | 227° | 227° | 213° | 212° | 212° | 216° | 212° | 213° | 234° | 234° | 232° | |
@@ -389,9 +413,9 @@ posted no results for the filter samplers.*
 | AS02, µg/m³ | 3.5 | 0.39 | 0.45 | 0 | 0 | 0 | 0.015 | 0 | 0.034 | 1.8 | 1.9 | 2.1 | 0.0043 |
 | AS03, µg/m³ | 1.7 | 0.92 | 0.94 | 0 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0.92 | 0.98 | 0.0043 |
 | AS04, µg/m³ | 0.81 | 0.56 | 0.52 | 0 | 0 | 0 | 0 | 0 | 0 | 0.58 | 0.5 | 0.34 | 0.010 |
-| AS06, µg/m³ | 0.0045 | 0.011 | 0.019 | 4.9 | 2.1 | 2.2 | 6.4 | 5.1 | 5.7 | 0.38 | 0.51 | 0.3 | none posted |
-| AS12, µg/m³ | 0 | 0 | 0 | 8.0 | 10.0 | 9.7 | 4.0 | 3.9 | 3.9 | 0.03 | 0.039 | 0.059 | none posted |
-| AS13, µg/m³ | 0.83 | 1.5 | 1.5 | 0.4 | 0.0039 | 0.0055 | 1.0 | 0.69 | 0.89 | 0.49 | 0.44 | 0.49 | none posted |
+| AS06, µg/m³ | 0.0045 | 0.011 | 0.019 | 4.9 | 2.1 | 2.2 | 6.4 | 5.1 | 5.7 | 0.38 | 0.51 | 0.3 | cassette: non-detect |
+| AS12, µg/m³ | 0 | 0 | 0 | 8.0 | 10.0 | 9.7 | 4.0 | 3.9 | 3.9 | 0.03 | 0.039 | 0.059 | cassette: non-detect |
+| AS13, µg/m³ | 0.83 | 1.5 | 1.5 | 0.4 | 0.0039 | 0.0055 | 1.0 | 0.69 | 0.89 | 0.49 | 0.44 | 0.49 | cassette: non-detect |
 | Highest anywhere, µg/m³ | 163 | 414 | 739 | 163 | 472 | 927 | 160 | 357 | 624 | 136 | 295 | 341 | |
 <!-- /table:low_top -->
 
@@ -927,8 +951,69 @@ Matching the readings does not make a run right. KBLT 1 is not HYSPLIT's default
 nothing measured says it describes that morning better than the default does. A smaller
 release matches the readings too: the published run's 3.5 µg/m³ at AS01 would fall under
 the maker's limit with about 500 times less lead in the air than the 7% case assumes.
-The readings can't tell a cloud that missed from a small one. Lab results from the filter
-samples at AS06 and AS12 could: most runs put several µg/m³ there.
+The readings can't tell a cloud that missed from a small one. The filter samples at AS06
+and AS12 could: most runs put several µg/m³ there. EPA has since posted them as
+non-detect, without a detection limit (the next section).
+
+## What EPA's filter results can and can't show
+
+EPA's air filters (cassettes) are the instruments this brief said could tell a small
+release from a cloud that passed south of the monitors. On Nov. 29 EPA posted a result for
+39 of its air sites, each "non-detect" and each labeled "during event" with no time. It
+says it has 61 results from 39 locations, taken before, during and up to eight hours
+after the detonation, all non-detect for lead (EPA 2026f). It has not published the
+sampling method, the filter type, the air flow, the sampling periods or the detection
+limit. This section works out what those results could show once it does.
+
+A filter adds up what passes through it. What it holds is the lead in the air, summed over
+the time the cloud takes to pass, times the pump's flow. How long the filter ran doesn't
+matter, as long as it was running while the cloud passed. Table 8 gives that sum (the
+"dose": the mean lead in air times the hours, µg·h/m³) for the 7% case at each EPA site in
+the analyzed-weather path, from both reruns with the published cloud top, and what it puts
+on a filter.
+
+*Table 8. EPA sites in the analyzed-weather path (those of Table B), 7% case, published
+cloud top: the modeled dose of lead in air at the ground over the eight hours, µg·h/m³,
+from the tracker on analyzed weather (fine cells) and HYSPLIT on archived weather; the
+lead that dose puts on a filter for each liter a minute of pump flow, and at flows of 2
+and 10 liters a minute, as the range of the two models; and the air cassette result EPA
+has posted for the site. Values below 0.001 are shown as 0. The filter amounts are model
+estimates, not measurements; the last column is EPA's, as posted.*
+
+<!-- table:filters -->
+| Site | From the modeled source | Tracker, dose | HYSPLIT, dose | On the filter per L/min of flow | At 2 L/min | At 10 L/min | EPA's posted result |
+|---|---|---|---|---|---|---|---|
+| AS01 | 3.6 mi at 232° | 0.063 | 0.44 | 0.0038 to 0.026 µg | 0.0075 to 0.053 µg | 0.038 to 0.26 µg | non-detect |
+| AS06 | 5.8 mi at 216° | 4.9 | 6.4 | 0.3 to 0.38 µg | 0.59 to 0.77 µg | 3.0 to 3.8 µg | non-detect |
+| AS12 | 8.8 mi at 214° | 8.1 | 4.0 | 0.24 to 0.49 µg | 0.48 to 0.97 µg | 2.4 to 4.9 µg | non-detect |
+| AS13 | 12.8 mi at 224° | 0.41 | 1.2 | 0.024 to 0.071 µg | 0.049 to 0.14 µg | 0.24 to 0.71 µg | non-detect |
+| AS35 | 13.3 mi at 203° | 0.017 | 0.69 | 0.001 to 0.041 µg | 0.0021 to 0.083 µg | 0.01 to 0.41 µg | non-detect |
+| AS14 | 20.5 mi at 222° | 0.69 | 0.81 | 0.041 to 0.048 µg | 0.083 to 0.097 µg | 0.41 to 0.48 µg | none posted |
+| AS18 | 24.7 mi at 219° | 1.7 | 1.2 | 0.071 to 0.1 µg | 0.14 to 0.21 µg | 0.71 to 1.0 µg | non-detect |
+| AS36 | 28.8 mi at 213° | 0.81 | 0.26 | 0.016 to 0.049 µg | 0.031 to 0.097 µg | 0.16 to 0.49 µg | non-detect |
+| AS37 | 30.5 mi at 225° | 0.25 | 0.43 | 0.015 to 0.026 µg | 0.03 to 0.051 µg | 0.15 to 0.26 µg | non-detect |
+<!-- /table:filters -->
+
+- **At AS06 and AS12 the reruns put 0.24 to 0.49 µg of lead on a filter for each liter a
+  minute of flow.** That is about 0.5 to 1 µg at 2 liters a minute and 2.4 to 4.9 µg at
+  10. The amounts scale with the share of lead airborne: the Army's 26% case gives 3.7
+  times as much.
+- **Whether a lab would report that depends on a limit EPA hasn't given.** A non-detect at
+  AS06 or AS12 counts against the 7% case on this path only if the lab's reporting limit
+  for a filter was below those amounts. One outside statement puts cassette limits at
+  "generally 1 ug per filter" (Smith, Kroutil and Thomas 2026); this brief has not
+  confirmed a figure for EPA's lab. On that figure the 7% case is at about the limit at
+  2 liters a minute and several times above it at 10.
+- **What a non-detect there would mean, if the limit and flow are ordinary:** less lead in
+  the air than the 7% case, or a cloud that was not where either model puts it, higher
+  up or on another path. It would not show that no lead got out. If the filter was not
+  running between about 9:15 and 10 a.m., it shows nothing about the cloud.
+- **The other sites can't separate the cases.** Every other filter in the path would hold
+  0.1 µg or less for each liter a minute, so a non-detect there fits the 7% case as well
+  as a smaller one. AS14 has no posted result.
+- **What EPA would need to publish:** for each filter, its start and stop times, its flow,
+  the filter type, the lab method, the reporting limit, and the amount found if any; and
+  the results that are not on its map (it says 61, the map shows 39).
 
 ## Reproduce it
 
@@ -980,8 +1065,9 @@ cloud isn't known from public data.
 They are where the forecasts available before the detonation pointed, including the
 Army's. The question this raises is about coverage: four monitors on one line see a
 narrow range of directions. EPA also lists 39 other sampling sites with filter samplers
-and other instruments, several of them in the reruns' path. Their results are what would
-answer the question.
+and other instruments, several of them in the reruns' path. EPA has posted the filters'
+results as "non-detect"; with their sampling times, flows and detection limits, those
+would answer the question.
 
 **The Army and EPA said no lead was detected. Does this contradict that?**
 No. The posted readings are near zero, as they said. This brief is about what near-zero
@@ -1052,7 +1138,8 @@ lower cloud would change."
 
 **What would settle it?**
 Lab results from the ground and from the instruments in the analyzed-weather path; see
-"What is needed now." Above all, EPA's filter samples at AS06 and AS12, its DustTrak
+"What is needed now." Above all, the sampling times, flows and detection limits behind
+EPA's non-detect filter results at AS06 and AS12, its DustTrak
 record at AS06 for the morning of Nov. 25, and wipes of surfaces between about
 205° and 245° from the magazines out to 15 miles. Bulk soil samples probably can't: the
 modeled lead on the ground is far less than soil already holds. Also an official
@@ -1121,6 +1208,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   regarding Army's controlled detonation in Iowa. News release, Nov. 28, 2026,
   https://www.epa.gov/newsreleases/new-lab-results-epa-provides-public-update-latest-sample-results-regarding-armys.
   Source of the 64 post-detonation water results.
+- EPA, 2026f: New lab results: EPA provides update on latest sample results received
+  regarding Army's controlled detonation in Iowa. News release, Nov. 29, 2026,
+  https://www.epa.gov/newsreleases/new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys
+  (retrieved Nov. 30, 2026). Source of the air cassette results: "61 lab results from all
+  air cassettes which were placed at 39 locations," all "non-detect for lead"; and of the
+  counts of 1,632 samples before the detonation and 1,697 after, as of 5:45 p.m. CT
+  Nov. 29. It gives no sampling method or detection limit.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
@@ -1164,6 +1258,15 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 2:33 p.m. CST: EPA's air filter (cassette) results, posted Nov. 29, are
+in: non-detect at all 39 sites it posted, with no sampling times, flows, method or
+detection limit. A new section, "What EPA's filter results can and can't show," with
+Table 8, works out what the filters in the analyzed-weather path would have held for the
+7% case. The summary, "What is needed now," the tables and three answers no longer say the
+filter results are not public; they say what is needed to read them. "What is needed now"
+also says that independent air, soil and surface testing with published methods is needed.
+The abstract did not change. Table 4's measured column uses EPA's data as saved Nov. 30.*
 
 *Corrected Nov. 30, 2026, 2:12 p.m. CST: "Can the map be republished?" said the text was under the
 MIT license. The site's license for maps, text and images is CC BY 4.0, and the answer now

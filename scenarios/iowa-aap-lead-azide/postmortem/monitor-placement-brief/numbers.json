@@ -139,6 +139,8 @@
  },
  "in_rerun_path": {
   "AS01": {
+   "lat": 40.77722,
+   "lon": -91.32383,
    "miles": 3.6252950221138494,
    "bearing": 231.9561999167017,
    "air_ugm3": {
@@ -148,6 +150,8 @@
    "instruments": "Dust Trak, AreaRAE, Air Cassette, Summa Cannister"
   },
   "AS06": {
+   "lat": 40.74142,
+   "lon": -91.33352,
    "miles": 5.784809935262096,
    "bearing": 215.53108481885542,
    "air_ugm3": {
@@ -157,6 +161,8 @@
    "instruments": "Dust Trak, AreaRAE, Air Cassette, Summa Cannister"
   },
   "AS12": {
+   "lat": 40.70358,
+   "lon": -91.36345,
    "miles": 8.825519428447476,
    "bearing": 213.9362537706147,
    "air_ugm3": {
@@ -166,6 +172,8 @@
    "instruments": "Air Cassette, Summa Cannister"
   },
   "AS13": {
+   "lat": 40.67543,
+   "lon": -91.43935,
    "miles": 12.846160314321656,
    "bearing": 223.83025119408123,
    "air_ugm3": {
@@ -175,6 +183,8 @@
    "instruments": "Air Cassette, Summa Cannister"
   },
   "AS35": {
+   "lat": 40.63334,
+   "lon": -91.36952,
    "miles": 13.256775209094975,
    "bearing": 203.30377465124883,
    "air_ugm3": {
@@ -184,6 +194,8 @@
    "instruments": "Dust Trak, AreaRAE, Air Cassette, Summa Cannister"
   },
   "AS14": {
+   "lat": 40.5898,
+   "lon": -91.53175,
    "miles": 20.469769015600935,
    "bearing": 222.11860480943062,
    "air_ugm3": {
@@ -193,6 +205,8 @@
    "instruments": "Air Cassette, Summa Cannister"
   },
   "AS18": {
+   "lat": 40.53197,
+   "lon": -91.56631,
    "miles": 24.682071115844195,
    "bearing": 219.00842879136727,
    "air_ugm3": {
@@ -202,6 +216,8 @@
    "instruments": "Air Cassette, Summa Cannister"
   },
   "AS36": {
+   "lat": 40.45946,
+   "lon": -91.56749,
    "miles": 28.781946844831744,
    "bearing": 212.81431595185813,
    "air_ugm3": {
@@ -211,6 +227,8 @@
    "instruments": "Air Cassette, Summa Cannister"
   },
   "AS37": {
+   "lat": 40.49539,
+   "lon": -91.678,
    "miles": 30.46545350910636,
    "bearing": 224.56108028502595,
    "air_ugm3": {
@@ -258,7 +276,7 @@
   }
  },
  "readings_latest": {
-  "saved": "Nov. 29, 2:58 p.m. CST",
+  "saved": "Nov. 30, 6:49 a.m. CST",
   "posted": 333,
   "zero": 312,
   "monitors": {
@@ -289,6 +307,327 @@
     "highest": 0.010228,
     "highest_at": "Nov. 25, 10:00 a.m. CST",
     "last": "Nov. 26, 3:21 p.m. CST"
+   }
+  }
+ },
+ "cassettes": {
+  "saved": "Nov. 30, 6:49 a.m. CST",
+  "sites": 39,
+  "posted": 39,
+  "nondetect": 39,
+  "timed": 0,
+  "by_site": {
+   "AS01": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS02": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS03": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS05": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS06": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS07": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS08": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS09": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS10": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS11": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS12": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS13": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS15": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS16": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS17": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS18": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS19": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS20": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS21": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS22": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS23": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS24": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS25": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS26": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS27": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS28": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS29": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS31": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS32": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS33": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS34": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS35": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS36": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS37": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS38": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS39": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS40": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS41": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
+   },
+   "AS42": {
+    "posted": 1,
+    "nondetect": 1,
+    "results": [
+     "NON DETECT"
+    ],
+    "timed": 0
    }
   }
  },
@@ -1538,6 +1877,277 @@
    -0.06460009134370592,
    0.05690003375273189
   ]
+ },
+ "filters": {
+  "flows_lpm": [
+   2.0,
+   10.0
+  ],
+  "sites": {
+   "AS01": {
+    "miles": 3.6252950221138494,
+    "bearing": 231.9561999167017,
+    "dose_ugm3_h": {
+     "tracker": 0.06284115051843772,
+     "hysplit": 0.4406421616476308
+    },
+    "ug_per_lpm": [
+     0.003770469031106263,
+     0.02643852969885785
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.007540938062212526,
+      0.0528770593977157
+     ],
+     "10": [
+      0.03770469031106263,
+      0.2643852969885785
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS06": {
+    "miles": 5.784809935262096,
+    "bearing": 215.53108481885542,
+    "dose_ugm3_h": {
+     "tracker": 4.923621470189136,
+     "hysplit": 6.406718711104986
+    },
+    "ug_per_lpm": [
+     0.29541728821134816,
+     0.38440312266629917
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.5908345764226963,
+      0.7688062453325983
+     ],
+     "10": [
+      2.9541728821134816,
+      3.8440312266629917
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS12": {
+    "miles": 8.825519428447476,
+    "bearing": 213.9362537706147,
+    "dose_ugm3_h": {
+     "tracker": 8.120069733400443,
+     "hysplit": 3.980528795466398
+    },
+    "ug_per_lpm": [
+     0.2388317277279839,
+     0.4872041840040266
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.4776634554559678,
+      0.9744083680080532
+     ],
+     "10": [
+      2.388317277279839,
+      4.872041840040266
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS13": {
+    "miles": 12.846160314321656,
+    "bearing": 223.83025119408123,
+    "dose_ugm3_h": {
+     "tracker": 0.4057036502546943,
+     "hysplit": 1.1914345621200084
+    },
+    "ug_per_lpm": [
+     0.024342219015281656,
+     0.0714860737272005
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.04868443803056331,
+      0.142972147454401
+     ],
+     "10": [
+      0.24342219015281658,
+      0.714860737272005
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS35": {
+    "miles": 13.256775209094975,
+    "bearing": 203.30377465124883,
+    "dose_ugm3_h": {
+     "tracker": 0.017084584703048175,
+     "hysplit": 0.6900323272843178
+    },
+    "ug_per_lpm": [
+     0.0010250750821828906,
+     0.04140193963705907
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.002050150164365781,
+      0.08280387927411814
+     ],
+     "10": [
+      0.010250750821828906,
+      0.4140193963705907
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS14": {
+    "miles": 20.469769015600935,
+    "bearing": 222.11860480943062,
+    "dose_ugm3_h": {
+     "tracker": 0.6906745446086562,
+     "hysplit": 0.8066967094322308
+    },
+    "ug_per_lpm": [
+     0.04144047267651937,
+     0.04840180256593385
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.08288094535303873,
+      0.0968036051318677
+     ],
+     "10": [
+      0.4144047267651937,
+      0.4840180256593385
+     ]
+    },
+    "epa": null
+   },
+   "AS18": {
+    "miles": 24.682071115844195,
+    "bearing": 219.00842879136727,
+    "dose_ugm3_h": {
+     "tracker": 1.7284193387213707,
+     "hysplit": 1.1818607620339705
+    },
+    "ug_per_lpm": [
+     0.07091164572203823,
+     0.10370516032328224
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.14182329144407646,
+      0.20741032064656448
+     ],
+     "10": [
+      0.7091164572203823,
+      1.0370516032328223
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS36": {
+    "miles": 28.781946844831744,
+    "bearing": 212.81431595185813,
+    "dose_ugm3_h": {
+     "tracker": 0.8093336957300722,
+     "hysplit": 0.25915553730770924
+    },
+    "ug_per_lpm": [
+     0.015549332238462554,
+     0.04856002174380433
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.03109866447692511,
+      0.09712004348760866
+     ],
+     "10": [
+      0.15549332238462554,
+      0.4856002174380433
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   },
+   "AS37": {
+    "miles": 30.46545350910636,
+    "bearing": 224.56108028502595,
+    "dose_ugm3_h": {
+     "tracker": 0.2468713859772615,
+     "hysplit": 0.4287690757998064
+    },
+    "ug_per_lpm": [
+     0.014812283158635689,
+     0.025726144547988383
+    ],
+    "ug_at_flow": {
+     "2": [
+      0.029624566317271377,
+      0.051452289095976766
+     ],
+     "10": [
+      0.1481228315863569,
+      0.25726144547988383
+     ]
+    },
+    "epa": {
+     "posted": 1,
+     "nondetect": 1,
+     "results": [
+      "NON DETECT"
+     ],
+     "timed": 0
+    }
+   }
+  }
  },
  "fine_grid": {
   "runs": {

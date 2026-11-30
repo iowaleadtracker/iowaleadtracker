@@ -199,6 +199,17 @@ REFERENCES = [
         "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-public-update-latest-sample-results-regarding-armys"
     )
     + ".",
+    # read in full Nov. 30: "61 lab results from all air cassettes which were placed at 39
+    # locations", "All air cassette samples came back as non-detect for lead", "over 3,300
+    # samples", "1,632 samples were collected pre-detonation. 1,697 post-detonation samples
+    # have been collected as of today at 5:45 pm CT"; no method or detection limit given
+    "EPA Press Office, 2026c: New lab results: EPA provides update on latest sample results "
+    "received regarding Army&rsquo;s controlled detonation in Iowa. News release, U.S. "
+    "Environmental Protection Agency, 29 November 2026, accessed 30 November 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys"
+    )
+    + ".",
     "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
     "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
     "Agency, accessed 25 November 2026, "
@@ -792,6 +803,42 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Nov. 30",
+        (
+            "The preliminary analysis takes up EPA&rsquo;s air filter results, posted Nov. 29: "
+            "non-detect at all 39 sites, with no sampling times, air flows, lab method or "
+            "detection limit. Two of those filters, at AS06 and AS12, are where both models "
+            "put the cloud on the weather analyzed afterward. For the 7% case the models "
+            "would have put about half a microgram to five micrograms of lead on each, "
+            "depending on the pump&rsquo;s flow, if it ran while the cloud passed. Whether a "
+            "lab would report that depends on the limit EPA has not given, so the results "
+            "can&rsquo;t yet be weighed; the analysis says what EPA would need to publish, "
+            "and that independent air, soil and surface testing with published methods is "
+            "needed. These are model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 30",
+        (
+            "On the maps, the &ldquo;EPA sampling sites&rdquo; box adds EPA&rsquo;s air "
+            "cassette (filter) results, posted Nov. 29: one result for each of 39 air sites, "
+            "each &ldquo;NON DETECT,&rdquo; shown in the site&rsquo;s details the way water "
+            "results are, and those sites are now filled. EPA says it has 61 air cassette "
+            "results from 39 locations, taken before, during and up to eight hours after the "
+            "detonation, all non-detect for lead (EPA Press Office 2026c). Its map gives one "
+            "result per location, labeled &ldquo;during event,&rdquo; without a time. EPA "
+            "hasn&rsquo;t published the sampling method, filter type, air flow rate, sampling "
+            "periods or detection limit, and the details say so. Results are placed by their "
+            "coordinates: two (AS-5 and AS-8) are 0.4 and 0.7 mile from their stations, and "
+            "the details say that too. The box&rsquo;s note adds EPA&rsquo;s sample totals and "
+            "the results it hasn&rsquo;t released yet (tap water, soil, dust and other air "
+            "samples), and now opens from a line under the key and each site&rsquo;s details, "
+            "&ldquo;About EPA&rsquo;s data: preliminary, as posted.&rdquo; The header, summary "
+            "and questions no longer call the air cassette results pending. The maps&rsquo; "
+            "numbers did not change."
+        ),
+    ),
     (
         "Nov. 29",
         (

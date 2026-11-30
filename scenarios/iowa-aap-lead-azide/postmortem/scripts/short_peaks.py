@@ -11,7 +11,8 @@ named in ``RUNS``, the page and the field at every one-minute model step that
 ``step_run.py`` saved (``an_251.html`` and ``an_251.npz``, and so on). Each field is moved
 to the two magazines as ``lib.tracker`` moves the hourly ones, and the series in the cell
 nearest each site gives the highest running mean over 1, 5, 15 and 60 minutes, the highest
-clock-hour mean (the tables' measure), when the cloud first arrives and how long it stays.
+clock-hour mean (the tables' measure), when the cloud first arrives and how long it stays,
+and the whole run's dose (the mean times the hours), which is what a filter sampler adds up.
 """
 
 from __future__ import annotations
@@ -32,7 +33,20 @@ RUNS = {
     "forecast": {"251": "fc_251", "115": "fc_115", "61": "fc_61"},
     "analysis": {"251": "an_251", "115": "an_115", "61": "an_61"},
 }
-SITES = ("AS01", "AS02", "AS03", "AS04", "AS06", "AS12", "AS13")
+SITES = (
+    "AS01",
+    "AS02",
+    "AS03",
+    "AS04",
+    "AS06",
+    "AS12",
+    "AS13",
+    "AS14",
+    "AS18",
+    "AS35",
+    "AS36",
+    "AS37",
+)
 WINDOWS_MIN = (1, 5, 15, 60)
 XACT_5MIN = 0.0064e-9  # kg/m³: the maker's 5-minute detection limit for lead (SCI 2024)
 UG = 1e9
@@ -78,6 +92,8 @@ def at_site(f: lib.Fields, steps: np.ndarray, dt: float, lat: float, lon: float)
         "from_hourly_page_ugm3": float(max(f.air[h][j, i] for h in f.air)) * UG,
     }
     over = np.nonzero(series >= XACT_5MIN)[0]
+    # what a filter sampler adds up over the whole run: the mean times the hours, µg·h/m³
+    out["dose_ugm3_h"] = float(series.sum() * dt / 3600) * UG
     out["minutes_over_5min_limit"] = float(len(over) / per_min)
     out["first_over_min_after_blast"] = float(over[0] / per_min) if len(over) else None
     out["peak_min_after_blast"] = (
