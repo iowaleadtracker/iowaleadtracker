@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 1:07 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 1:11 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -1139,8 +1139,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   Middletown, Iowa. Statement by Scott Smith, Dr. Robert Kroutil and Dr. Mark Thomas
   (Spectral Systems Integration), four pages, Nov. 28, 2026. Shared in the Blue Shirt
   Justice League group on Facebook,
-  https://www.facebook.com/groups/541396761947002/posts/1157678810318791/; read as a PDF
-  sent to this site. Cites this analysis and reproduces the site's HYSPLIT map.
+  https://www.facebook.com/groups/541396761947002/posts/1157678810318791/, a post that
+  can be read without logging in; read here as a PDF sent to this site. Cites this
+  analysis, links the site's map for a 9 a.m. blast and the Army's 26% case, and
+  reproduces the site's HYSPLIT map.
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077,
   doi:10.1175/BAMS-D-14-00110.1.
@@ -1159,6 +1161,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 1:11 p.m. CST: the source entry for the Nov. 28 statement says the post is
+public and which of the site's maps it links. No number in this brief changed.*
 
 *Updated Nov. 30, 2026, 1:07 p.m. CST: the source entry for the Nov. 28 statement now gives where it
 was shared. No number in this brief changed.*
