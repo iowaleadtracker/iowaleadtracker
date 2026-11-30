@@ -68,7 +68,7 @@
 
 ## Results read from the wider analysis
 
-`brief.py` also reads three files from the folder beside the brief's, `../../data`, which
+`brief.py` also reads five files from the folder beside the brief's, `../../data`, which
 the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures the brief
 quotes from them (`numbers.json`, under `wider`):
 
@@ -79,3 +79,8 @@ quotes from them (`numbers.json`, under `wider`):
   10 a.m. beside NOAA's analysis at the same places.
 - `forecast_vs_analysis.json` (`forecast_vs_analysis.py`): the forecast and analyzed wind
   at the plant, by height.
+- `short_peaks.json` (`short_peaks.py`, from runs `step_run.py` made): the tracker's
+  highest 1-, 5-, 15- and 60-minute means at EPA's sites in six runs, from its one-minute
+  steps, and when the modeled cloud arrives at each.
+- `start_width.json` (`start_width.py`): four tracker runs with the cloud started 35 m
+  wide, as news video suggests, beside the same runs with the tracker's own width.

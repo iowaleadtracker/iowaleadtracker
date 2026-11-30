@@ -8,16 +8,16 @@
   {
    "clip_s": 15,
    "clouds": [
-    {"name": "left", "foot_x": 545, "foot_y": 578, "top_y": 497},
-    {"name": "right", "foot_x": 790, "foot_y": 590, "top_y": 480}
+    {"name": "left", "foot_x": 545, "foot_y": 578, "top_y": 497, "left_x": 498, "right_x": 608},
+    {"name": "right", "foot_x": 790, "foot_y": 590, "top_y": 480, "left_x": 740, "right_x": 867}
    ],
    "debris_streak": {"foot_y": 590, "top_y": 425}
   },
   {
    "clip_s": 30,
    "clouds": [
-    {"name": "left", "foot_y": 575, "top_y": 478},
-    {"name": "right", "foot_y": 590, "top_y": 463}
+    {"name": "left", "foot_y": 575, "top_y": 478, "left_x": 515, "right_x": 625},
+    {"name": "right", "foot_y": 590, "top_y": 463, "left_x": 742, "right_x": 935}
    ]
   }
  ]
