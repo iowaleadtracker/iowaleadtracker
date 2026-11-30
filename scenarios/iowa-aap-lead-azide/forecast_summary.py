@@ -614,9 +614,27 @@ EPA_WATER_FOUND = (
     "blast at public water supplies, both treated drinking water and untreated water at the "
     f"intakes ({EPA_WATER_CITE})."
 )
+# EPA's news release of Nov. 29, 2026, "NEW LAB RESULTS: EPA Provides Update on Latest Sample
+# Results Received Regarding Army's Controlled Detonation in Iowa", read in full Nov. 30 (EPA
+# Press Office 2026c in works_cited.py): "61 lab results from all air cassettes which were
+# placed at 39 locations", taken "prior to, during and up to eight hours after the
+# controlled detonation"; "All air cassette samples came back as non-detect for lead". It
+# gives no method or detection limit, and is still to release post-detonation data on tap
+# water, soil, dust "and other air samples".
+EPA_CASSETTE_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys"
+)
+EPA_CASSETTE_CITE = "EPA, Nov. 29"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_CASSETTE_FOUND = (
+    "EPA said all 61 of its air cassette (filter) samples, from 39 locations, taken before, "
+    "during and up to eight hours after the blast, were non-detect for lead; it hasn't "
+    f"published their detection limit ({EPA_CASSETTE_CITE})."
+)
 EPA_WATER = (
-    f"On Nov. 28, {EPA_WATER_FOUND} Results for tap water, soil, dust and air samples are "
-    "still to come."
+    f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} Results for tap water, "
+    "soil, dust and other air samples are still to come."
 )
 # Airport observations at blast time (OBSERVED_WX).
 IEM_URL = "https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS"
@@ -671,9 +689,8 @@ EARLY_AIR_READINGS = (
     f"Army cites ({EPA_VIEWER_CITE}). These are early readings only."
 )
 STILL_PENDING = (
-    "Lab results from the air-sample cassettes at EPA\u2019s other stations, and from soil, "
-    "dust and tap-water sampling, are still pending and are needed before anyone knows where "
-    "lead settled."
+    "Lab results from soil, dust and tap-water sampling are still pending and are needed "
+    "before anyone knows where lead settled."
 )
 EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
 # When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the
@@ -705,6 +722,7 @@ AFTER_BLAST_ITEMS = (
     ("Nov. 25", EARLY_AIR_READINGS),
     ("Nov. 25, evening", CLERK_SAID),
     ("Nov. 28", EPA_WATER_FOUND),
+    ("Nov. 29", EPA_CASSETTE_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 BLAST_STATUS_HTML = (
@@ -713,7 +731,10 @@ BLAST_STATUS_HTML = (
     "sampling is underway, with results to be published when available "
     f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). On Nov. 28, EPA said its '
     "first lab results found no lead in the 38 water samples it took after the blast at public "
-    f'water supplies (<a href="{EPA_WATER_URL}" rel="noopener">{EPA_WATER_CITE}</a>). Updates: '
+    f'water supplies (<a href="{EPA_WATER_URL}" rel="noopener">{EPA_WATER_CITE}</a>). On '
+    "Nov. 29, it said all 61 of its air cassette samples were non-detect for lead, without "
+    "publishing their detection limit "
+    f'(<a href="{EPA_CASSETTE_URL}" rel="noopener">{EPA_CASSETTE_CITE}</a>). Updates: '
     f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
     f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
     "<b>Follow official instructions.</b>"
@@ -723,9 +744,10 @@ EARLY_AIR_HTML = (
     "(Xact, stations AS01&ndash;AS04; not the lab-analyzed samplers such as AS-06 and AS-12) read "
     "below detection, but models rerun on NOAA&rsquo;s weather analysis put the cloud south of "
     f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). The readings are early '
-    "readings only, and the paths are unofficial model estimates, not measurements: "
-    "<b>lab results from EPA&rsquo;s air-sample cassettes and surface wipes along that path are "
-    "still pending and are needed</b> before anyone knows where lead settled."
+    "readings only, and the paths are unofficial model estimates, not measurements. EPA says "
+    "its air-sample cassettes were all non-detect for lead but hasn&rsquo;t published their "
+    "detection limit, and <b>lab results from surface wipes along that path are still pending "
+    "and are needed</b> before anyone knows where lead settled."
 )
 # FEMA and the Army's advice, for the page header (Army public safety advisory, Nov. 24).
 FEMA_HEADER_HTML = (
@@ -750,6 +772,7 @@ NAMED_SOURCES = (
     (ARMY_3PM_CITE, ARMY_3PM_URL),
     (CBS2_RESUME_CITE, CBS2_RESUME_URL),
     (EPA_WATER_CITE, EPA_WATER_URL),
+    (EPA_CASSETTE_CITE, EPA_CASSETTE_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
     ("Acting Secretary of the Army on X", SECARMY_URL),
@@ -1210,7 +1233,8 @@ ANALYSIS_SHORT = (
     "NOAA\u2019s analysis of that morning\u2019s "
     "weather put it farther south, where three of the monitors were outside the modeled cloud. "
     "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
-    "Lab results from EPA\u2019s air-sample cassettes and surface wipes on that path are still "
+    "EPA says its air-sample cassettes were all non-detect for lead, but it hasn\u2019t "
+    "published their detection limit; lab results from surface wipes on that path are still "
     "needed. This is a preliminary, unofficial analysis of model estimates, not measurements, "
     "and no one outside the project has reviewed it."
 )
