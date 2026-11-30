@@ -174,7 +174,7 @@ MODEL_ARGS = [
     *("--spread", "turbulence"),
     *("--hours", "8"),
     *("--dt", "60"),
-    *("--grid", "360"),
+    *("--grid", "720"),
     *("--scale-min", "0.15ug"),
     # Deposition below EPA's lowest dust-lead action level (5 ug/ft2, floors) is hidden until
     # the reader unticks the box. Without a minimum the view ran four powers of ten below its

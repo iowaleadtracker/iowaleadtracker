@@ -256,7 +256,7 @@ def test_header_and_about_box_name_the_weather() -> None:
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
     # the newest entries: the cloud-height test, then the water sample times
-    assert [when for when, _ in works_cited.CHANGES[:2]] == ["Nov. 29", "Nov. 29"]
+    assert [when for when, _ in works_cited.CHANGES[:3]] == ["Nov. 30", "Nov. 29", "Nov. 29"]
     assert any("opens on a 9 a.m. blast, the low case, and archived weather" in w for w in nov26)
     assert any(
         "Opening on the low case is not a finding that little lead got out." in w for w in nov26

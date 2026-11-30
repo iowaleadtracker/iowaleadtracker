@@ -670,7 +670,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         ),
         (
             "Run",
-            "8 hours after the blast, 60-second steps, grid cells about 0.4 mi (0.67 km)",
+            "8 hours after the blast, 60-second steps, grid cells about 0.2 mi (0.33 km)",
             "Model settings",
         ),
         (
@@ -792,6 +792,20 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Nov. 30",
+        (
+            "Every map is redrawn on cells half as wide, about 0.2 mile (0.33 km) in place "
+            "of 0.4 mile. Each cell holds the average over its area, so the larger cells "
+            "drew the cloud about a cell too wide and flattened the highest values beside "
+            "the plant. The cloud&rsquo;s path and how far it reaches hardly change. Close "
+            "to the plant the modeled values are higher: for the low case on the forecast "
+            "from before the blast, the highest one-hour average of lead in the air is "
+            "about 123 &micro;g/m&sup3;, where it was 74, and the red zone reaches 1.3 "
+            "miles, where it was 0.6. The model itself did not change. These are model "
+            "estimates, not measurements."
+        ),
+    ),
     (
         "Nov. 29",
         (
