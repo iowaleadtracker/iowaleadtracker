@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 11:46 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 12:47 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -624,6 +624,155 @@ measurements.*
   shows," from `../data/monitor_coverage.json`) and the tracker's lead on the ground
   (Table A) still use the larger cells.
 
+## More tests of the published run
+
+Five more of the published run's assumptions were changed one at a time, in HYSPLIT on the
+archived weather and in the tracker where it has the option. All are the 7% case. Each
+HYSPLIT run is the published one with one thing changed and the same 200,000 particles.
+The tables give each site's nearest cell and, in parentheses, the range of the nine cells
+around it, because a single cell at a cloud's edge can change severalfold for reasons that
+have nothing to do with the test (see "Two more checks").
+
+Taken together: in the 17 HYSPLIT runs AS01's value runs from 0 to 1.1 µg/m³ and
+the north edge of the 0.18 line at its distance from 223° to 236°, where AS01 is at
+232°. AS01 is inside the line in 11 of them and outside it in 6. So whether the nearest
+monitor is in or out of the modeled cloud on analyzed weather turns on details no one has
+measured. What doesn't change: the filter sites AS06 and AS12 are in the cloud in every
+HYSPLIT run, with at least 4.5 and 3.1 µg/m³; AS03 and AS04 get at most 0.023; and on the
+forecast the tracker keeps AS01 inside the cloud in every run, at 10 to 16 µg/m³.
+
+**Where the lead sits in the cloud's height.** The published runs spread it evenly from
+10 m to the top. The tracker has no other option.
+
+*Table 8. HYSPLIT with all of the lead in the upper or the lower half of the cloud's
+height: the direction from the modeled source at which the modeled air is highest, the north edge of the 0.18 µg/m³ line at AS01's distance (AS01 is at 232°), and at each site the highest hourly mean lead in air at the ground, µg/m³, in its nearest cell, with the lowest and highest of the nine cells around it in parentheses. Values below 0.001 are shown as 0. Model estimates, not measurements.*
+
+<!-- table:sens_height -->
+| Run | Path at 5 mi | Path at 10 mi | Path at 20 mi | North edge at AS01's distance | AS01, µg/m³ | AS02, µg/m³ | AS03, µg/m³ | AS04, µg/m³ | AS06, µg/m³ | AS12, µg/m³ | AS13, µg/m³ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HYSPLIT, published: even from 10 to 251 m | 210° | 216° | 217° | 234° | 0.44 (0.055 to 1.9) | 0.015 (0 to 0.05) | 0 (0 to 0.017) | 0 (0 to 0) | 6.4 (4.9 to 6.4) | 4.0 (3.6 to 4.4) | 1.0 (1.0 to 1.4) |
+| HYSPLIT, upper half only: 125 to 251 m | 213° | 217° | 216° | 234° | 0.7 (0.033 to 2.9) | 0.071 (0 to 0.12) | 0 (0 to 0) | 0 (0 to 0) | 6.4 (5.8 to 6.7) | 3.1 (3.1 to 4.4) | 1.6 (1.3 to 2.0) |
+| HYSPLIT, lower half only: 10 to 125 m | 209° | 214° | 216° | 229° | 0.043 (0 to 0.32) | 0.034 (0 to 0.04) | 0 (0 to 0.0086) | 0 (0 to 0) | 4.9 (3.7 to 6.7) | 3.9 (3.4 to 4.7) | 0.79 (0.67 to 1.2) |
+<!-- /table:sens_height -->
+
+With the lead in the upper half AS01 gets 0.7 µg/m³ and the edge stays at 234°. With it in
+the lower half AS01 gets 0.043 and the edge is at 229°, as with the lower cloud tops of Table 4.
+
+**Where the source is.** The two magazines come from a reader's tip checked against
+imagery; no official source confirms them. Both were moved 300 m each way. HYSPLIT was
+rerun. The tracker's saved weather is for the plant's point, so its field was shifted
+without rerunning it.
+
+*Table 9. Both sources moved 300 m: the direction from the modeled source at which the modeled air is highest, the north edge of the 0.18 µg/m³ line at AS01's distance (AS01 is at 232°), and at each site the highest hourly mean lead in air at the ground, µg/m³, in its nearest cell, with the lowest and highest of the nine cells around it in parentheses. Values below 0.001 are shown as 0. Model estimates, not measurements.*
+
+<!-- table:sens_source -->
+| Run | Path at 5 mi | Path at 10 mi | Path at 20 mi | North edge at AS01's distance | AS01, µg/m³ | AS02, µg/m³ | AS03, µg/m³ | AS04, µg/m³ | AS06, µg/m³ | AS12, µg/m³ | AS13, µg/m³ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HYSPLIT, published | 210° | 216° | 217° | 234° | 0.44 (0.055 to 1.9) | 0.015 (0 to 0.05) | 0 (0 to 0.017) | 0 (0 to 0) | 6.4 (4.9 to 6.4) | 4.0 (3.6 to 4.4) | 1.0 (1.0 to 1.4) |
+| HYSPLIT, 300 m north | 212° | 217° | 218° | 235° | 1.1 (0.17 to 3.2) | 0.058 (0.0086 to 0.058) | 0 (0 to 0) | 0 (0 to 0) | 6.3 (5.0 to 6.6) | 3.9 (3.6 to 4.4) | 1.3 (0.9 to 1.6) |
+| HYSPLIT, 300 m south | 210° | 215° | 216° | 231° | 0.086 (0 to 0.81) | 0.021 (0 to 0.052) | 0 (0 to 0) | 0 (0 to 0) | 5.9 (4.1 to 6.8) | 3.5 (3.5 to 4.7) | 1.2 (0.86 to 1.4) |
+| HYSPLIT, 300 m east | 208° | 215° | 214° | 231° | 0.13 (0 to 1.2) | 0.023 (0 to 0.046) | 0 (0 to 0) | 0 (0 to 0) | 4.9 (4.4 to 6.4) | 3.8 (3.5 to 4.3) | 0.89 (0.66 to 1.1) |
+| HYSPLIT, 300 m west | 212° | 216° | 216° | 235° | 0.81 (0.048 to 3.5) | 0.033 (0.0026 to 0.13) | 0 (0 to 0) | 0 (0 to 0) | 5.9 (5.6 to 7.2) | 3.7 (3.2 to 4.4) | 1.5 (1.2 to 2.0) |
+| Tracker, analyzed weather, published | 210° | 213° | 216° | 230° | 0.064 (0.0012 to 0.99) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 4.9 (4.9 to 7.4) | 8.0 (6.3 to 9.5) | 0.4 (0.15 to 0.91) |
+| Tracker, analyzed weather, 300 m north | 211° | 214° | 216° | 233° | 0.89 (0.057 to 4.2) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 6.4 (4.9 to 11) | 9.1 (7.6 to 9.6) | 0.76 (0.33 to 1.4) |
+| Tracker, analyzed weather, 300 m south | 209° | 212° | 216° | 228° | 0.0026 (0 to 0.1) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 5.3 (4.9 to 6.6) | 6.7 (5.4 to 8.5) | 0.19 (0.057 to 0.49) |
+| Tracker, analyzed weather, 300 m east | 208° | 212° | 216° | 228° | 0.0033 (0 to 0.12) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 5.4 (5.0 to 6.2) | 6.3 (5.3 to 7.9) | 0.15 (0.046 to 0.4) |
+| Tracker, analyzed weather, 300 m west | 212° | 214° | 217° | 233° | 0.85 (0.048 to 4.5) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 7.9 (5.0 to 12) | 9.8 (8.2 to 10) | 0.92 (0.41 to 1.7) |
+| Tracker, forecast, published | 225° | 228° | 231° | 241° | 13 (10 to 17) | 3.5 (2.7 to 3.8) | 1.7 (1.4 to 2.0) | 0.81 (0.7 to 0.89) | 0.0045 (0 to 0.035) | 0 (0 to 0) | 0.83 (0.53 to 1.2) |
+| Tracker, forecast, 300 m north | 227° | 229° | 231° | 244° | 15 (12 to 23) | 3.9 (3.4 to 4.2) | 2.0 (1.7 to 2.3) | 0.89 (0.8 to 0.98) | 0 (0 to 0.0065) | 0 (0 to 0) | 0.52 (0.33 to 0.82) |
+| Tracker, forecast, 300 m south | 224° | 227° | 230° | 239° | 11 (7.2 to 13) | 2.7 (1.7 to 3.4) | 1.4 (1.1 to 1.7) | 0.71 (0.64 to 0.82) | 0.029 (0.0035 to 0.18) | 0 (0 to 0) | 1.2 (0.82 to 1.8) |
+| Tracker, forecast, 300 m east | 224° | 227° | 230° | 239° | 10 (8.2 to 12) | 2.8 (1.9 to 3.6) | 1.5 (1.2 to 1.7) | 0.74 (0.65 to 0.83) | 0.031 (0.0042 to 0.18) | 0 (0 to 0) | 1.1 (0.75 to 1.6) |
+| Tracker, forecast, 300 m west | 227° | 228° | 231° | 242° | 16 (13 to 24) | 3.8 (3.3 to 4.1) | 1.9 (1.6 to 2.3) | 0.88 (0.8 to 0.98) | 0 (0 to 0.0057) | 0 (0 to 0) | 0.59 (0.36 to 0.9) |
+<!-- /table:sens_source -->
+
+Moving the sources north or west puts AS01 further inside HYSPLIT's cloud (1.1 and 0.81 µg/m³);
+south or east puts it outside (0.086 and 0.13). The tracker on analyzed weather does the same:
+0.89 and 0.85 to the north and west, under 0.01 to the south and east. Three hundred meters
+is about one HYSPLIT cell.
+
+**When the blast was, and how long the release lasted.** The published runs release all
+of the lead at 9:00 a.m. The tracker's saved analyzed weather can't serve an 8:50 start,
+and the tracker has no release spread over time.
+
+*Table 10. The blast ten minutes earlier and later, and half of the lead released at 9:00
+as published with the other half spread evenly over the next 30 minutes from 10 to 61 m:
+the direction from the modeled source at which the modeled air is highest, the north edge of the 0.18 µg/m³ line at AS01's distance (AS01 is at 232°), and at each site the highest hourly mean lead in air at the ground, µg/m³, in its nearest cell, with the lowest and highest of the nine cells around it in parentheses. Values below 0.001 are shown as 0. Model estimates, not measurements. Each run's hours are counted from its own blast.*
+
+<!-- table:sens_time -->
+| Run | Path at 5 mi | Path at 10 mi | Path at 20 mi | North edge at AS01's distance | AS01, µg/m³ | AS02, µg/m³ | AS03, µg/m³ | AS04, µg/m³ | AS06, µg/m³ | AS12, µg/m³ | AS13, µg/m³ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HYSPLIT, published: 9:00, at once | 210° | 216° | 217° | 234° | 0.44 (0.055 to 1.9) | 0.015 (0 to 0.05) | 0 (0 to 0.017) | 0 (0 to 0) | 6.4 (4.9 to 6.4) | 4.0 (3.6 to 4.4) | 1.0 (1.0 to 1.4) |
+| HYSPLIT, blast at 8:50 | 212° | 216° | 216° | 236° | 0.96 (0.18 to 3.2) | 0.17 (0.024 to 0.22) | 0 (0 to 0) | 0 (0 to 0) | 6.5 (6.2 to 7.5) | 3.7 (3.0 to 4.1) | 1.9 (1.6 to 2.1) |
+| HYSPLIT, blast at 9:10 | 210° | 214° | 216° | 232° | 0.25 (0.012 to 1.1) | 0.013 (0 to 0.024) | 0 (0 to 0) | 0 (0 to 0) | 5.4 (4.2 to 5.9) | 3.8 (3.3 to 4.2) | 0.76 (0.5 to 1.0) |
+| HYSPLIT, half at 9:00, half over 30 minutes from 10 to 61 m | 210° | 216° | 217° | 232° | 0.22 (0.028 to 1.1) | 0.0077 (0 to 0.042) | 0 (0 to 0.0086) | 0 (0 to 0) | 5.5 (3.8 to 5.6) | 3.1 (2.9 to 3.4) | 0.68 (0.64 to 0.89) |
+| Tracker, analyzed weather, published | 210° | 213° | 216° | 230° | 0.064 (0.0012 to 0.99) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 4.9 (4.9 to 7.4) | 8.0 (6.3 to 9.5) | 0.4 (0.15 to 0.91) |
+| Tracker, analyzed weather, blast at 9:10 | 210° | 213° | 216° | 229° | 0.0071 (0 to 0.19) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 7.3 (6.7 to 9.3) | 8.5 (7.2 to 8.9) | 0.025 (0.0072 to 0.08) |
+| Tracker, forecast, published | 225° | 228° | 231° | 241° | 13 (10 to 17) | 3.5 (2.7 to 3.8) | 1.7 (1.4 to 2.0) | 0.81 (0.7 to 0.89) | 0.0045 (0 to 0.035) | 0 (0 to 0) | 0.83 (0.53 to 1.2) |
+| Tracker, forecast, blast at 8:50 | 225° | 227° | 231° | 242° | 12 (10 to 14) | 3.3 (3.0 to 3.6) | 1.8 (1.4 to 2.2) | 0.74 (0.65 to 0.83) | 0.0051 (0 to 0.043) | 0 (0 to 0) | 0.73 (0.42 to 1.2) |
+| Tracker, forecast, blast at 9:10 | 226° | 228° | 230° | 240° | 13 (10 to 18) | 2.6 (1.6 to 3.6) | 1.6 (1.3 to 1.8) | 0.81 (0.74 to 0.9) | 0.0055 (0 to 0.036) | 0 (0 to 0) | 0.97 (0.67 to 1.3) |
+<!-- /table:sens_time -->
+
+Ten minutes earlier, HYSPLIT puts 0.96 µg/m³ at AS01; ten minutes later, 0.25; with half of the
+release drawn out, 0.22. The edge is at 236°, 232°, and 232°. The tracker on analyzed weather
+puts 0.0071 at AS01 with the blast at 9:10.
+
+**How HYSPLIT mixes the air.** HYSPLIT has settings for how it works out turbulence (KBLT)
+and the depth of the mixed layer (KMIXD), and a least mixing depth (KMIX0). The published
+run uses its defaults: KBLT 2 (Kantha-Clayson), KMIXD 0 (the depth in the weather file),
+and KMIX0 150 m. Each other choice HYSPLIT offers was run, except KBLT 4, which needs
+measured turbulence the weather file doesn't have. The tracker has none of these settings.
+
+*Table 11. HYSPLIT with each other turbulence and mixing-depth setting: the direction from the modeled source at which the modeled air is highest, the north edge of the 0.18 µg/m³ line at AS01's distance (AS01 is at 232°), and at each site the highest hourly mean lead in air at the ground, µg/m³, in its nearest cell, with the lowest and highest of the nine cells around it in parentheses. Values below 0.001 are shown as 0. Model estimates, not measurements.*
+
+<!-- table:sens_mixing -->
+| Run | Path at 5 mi | Path at 10 mi | Path at 20 mi | North edge at AS01's distance | AS01, µg/m³ | AS02, µg/m³ | AS03, µg/m³ | AS04, µg/m³ | AS06, µg/m³ | AS12, µg/m³ | AS13, µg/m³ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Published: KBLT 2 (Kantha-Clayson), KMIXD 0, KMIX0 150 | 210° | 216° | 217° | 234° | 0.44 (0.055 to 1.9) | 0.015 (0 to 0.05) | 0 (0 to 0.017) | 0 (0 to 0) | 6.4 (4.9 to 6.4) | 4.0 (3.6 to 4.4) | 1.0 (1.0 to 1.4) |
+| KBLT 1: Beljaars-Holtslag turbulence | 208° | 206° | 209° | 223° | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 4.5 (2.6 to 7.4) | 3.1 (2.5 to 4.1) | 0.026 (0.026 to 0.13) |
+| KBLT 3: turbulence from the weather file's TKE | 211° | 212° | 214° | 234° | 0.66 (0.095 to 2.1) | 0.067 (0.0084 to 0.12) | 0.023 (0 to 0.034) | 0.0086 (0 to 0.0086) | 5.8 (5.0 to 7.2) | 3.6 (3.0 to 4.5) | 0.56 (0.52 to 0.76) |
+| KBLT 5: Hanna turbulence | 209° | 214° | 215° | 230° | 0.039 (0 to 0.55) | 0 (0 to 0.052) | 0 (0 to 0) | 0 (0 to 0) | 6.1 (4.6 to 7.2) | 4.5 (4.3 to 5.1) | 1.3 (0.86 to 1.6) |
+| KMIXD 1: mixing depth from the temperature profile | 211° | 215° | 215° | 232° | 0.3 (0.0056 to 1.6) | 0.0039 (0 to 0.0086) | 0 (0 to 0) | 0 (0 to 0) | 7.0 (5.8 to 7.8) | 4.9 (3.7 to 4.9) | 0.73 (0.39 to 0.96) |
+| KMIXD 2: mixing depth from the TKE profile | 210° | 211° | 216° | 228° | 0.0087 (0 to 0.44) | 0.012 (0 to 0.066) | 0 (0 to 0) | 0 (0 to 0) | 5.1 (3.3 to 7.4) | 3.1 (2.8 to 3.3) | 1.2 (0.86 to 1.6) |
+| KMIXD 3: mixing depth from a modified Richardson number | 210° | 212° | 216° | 232° | 0.23 (0.0041 to 1.3) | 0.017 (0 to 0.035) | 0 (0 to 0) | 0 (0 to 0) | 6.9 (5.1 to 8.2) | 4.3 (3.7 to 4.6) | 1.0 (0.7 to 1.3) |
+| KMIX0 50: least mixing depth 50 m | 210° | 216° | 217° | 234° | 0.44 (0.055 to 1.9) | 0.015 (0 to 0.05) | 0 (0 to 0.017) | 0 (0 to 0) | 6.4 (4.9 to 6.4) | 4.0 (3.6 to 4.4) | 1.0 (1.0 to 1.4) |
+| KMIX0 250: least mixing depth 250 m | 210° | 216° | 217° | 234° | 0.44 (0.055 to 1.9) | 0.015 (0 to 0.05) | 0 (0 to 0.017) | 0 (0 to 0) | 6.4 (4.9 to 6.4) | 4.0 (3.6 to 4.4) | 1.0 (1.0 to 1.4) |
+<!-- /table:sens_mixing -->
+
+This is the largest effect of the five. With KBLT 1 the path is 206° to 209°, the edge at
+223°, and AS01 gets nothing. KBLT 3 leaves AS01 inside the cloud at 0.66 µg/m³; KBLT 5 puts it
+outside at 0.039. The mixing-depth choices give 0.3, 0.0087, and 0.23. The least mixing depth changes
+nothing at all: the three runs' fields are identical, so the mixing depth HYSPLIT used
+never fell below 250 m where the cloud was.
+
+**Short averages in HYSPLIT.** Table 5 gives the tracker's highest 5- and 15-minute means.
+HYSPLIT was rerun with 5-minute output for the published top and the 61 m one. Its spans
+are fixed ones counted from the blast, so they can come out somewhat lower than the
+tracker's, which are any 5 or 15 minutes.
+
+*Table 12. HYSPLIT at the continuous monitors, 7% case: the highest hourly mean lead in
+air at the ground, the highest mean of three 5-minute means in a row, and the highest
+5-minute mean with the range of the nine cells around the monitor, µg/m³; the 10 minutes
+in which the modeled air is first above the maker's 5-minute limit for the monitor
+(0.0064 µg/m³), and for how many minutes it is above. Values below 0.001 are shown as 0.
+Model estimates, not measurements.*
+
+<!-- table:sens_five -->
+| HYSPLIT run | Monitor | Highest hourly mean | Highest 15-minute mean | Highest 5-minute mean (3 x 3 cells) | First above the 5-minute limit | Minutes above it |
+|---|---|---|---|---|---|---|
+| Top 251 m | AS01 | 0.44 | 1.8 | 3.5 (0.52 to 15) | 10 to 20 min after the blast | 20 |
+| Top 251 m | AS02 | 0.015 | 0.062 | 0.19 (0 to 0.46) | 40 to 50 min after the blast | 10 |
+| Top 251 m | AS03 | 0 | 0 | 0 (0 to 0.21) | never | 0 |
+| Top 251 m | AS04 | 0 | 0 | 0 (0 to 0) | never | 0 |
+| Top 61 m | AS01 | 0.011 | 0.045 | 0.13 (0 to 2.5) | 10 to 20 min after the blast | 10 |
+| Top 61 m | AS02 | 0.034 | 0.14 | 0.41 (0 to 0.41) | 40 to 50 min after the blast | 10 |
+| Top 61 m | AS03 | 0 | 0 | 0 (0 to 0) | never | 0 |
+| Top 61 m | AS04 | 0 | 0 | 0 (0 to 0) | never | 0 |
+<!-- /table:sens_five -->
+
+With the published top HYSPLIT's highest 5-minute mean at AS01 is 3.5 µg/m³, about
+8 times its hourly mean, in cells that range from 0.52 to 15. Its cloud reaches AS01 between
+10 and 20 minutes after the blast. AS01's highest posted reading was 0.002 µg/m³.
+
 ## Reproduce it
 
 From the repository root, with Python 3.10 or later:
@@ -843,6 +992,14 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 12:47 a.m. CST: a new section, "More tests of the published run," with Tables 8 to 12:
+HYSPLIT rerun with the lead in the upper or lower half of the cloud's height, the sources
+moved 300 m each way, the blast ten minutes early or late, half of the release spread over
+30 minutes, and each of HYSPLIT's other turbulence and mixing settings, with the tracker
+where it has the option; and HYSPLIT's 5-minute means at the monitors. Across the 17
+HYSPLIT runs AS01 gets from 0 to 1.1 µg/m³ and is inside the 0.18 line in 11 and outside it
+in 6. No earlier table or figure changed. The published maps did not change.*
 
 *Updated Nov. 29, 2026, 11:46 p.m. CST: the tracker's values in Tables 1, 2, 4, 5 and 6, the paths,
 and the map are restated on map cells of about 0.17 km, in place of the 0.66 km cells of

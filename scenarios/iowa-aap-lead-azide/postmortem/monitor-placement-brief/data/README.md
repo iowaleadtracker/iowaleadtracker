@@ -42,6 +42,14 @@
   `../../data/forecast_cycle.json` compares the 12Z and 13Z cycles with the site's saved
   forecast at the plant. Written by `../../scripts/hysplit_forecast.py` (`reproduce.sh`
   with `HYSPLIT_FORECAST_FIELDS` set).
+- `sensitivity_fields.npz`: the tracker's fields for the section "More tests of the
+  published run": the highest hourly mean air at the ground on its fine cells, cut to the
+  brief's map, for the published run (`base`), the same field shifted 300 m (`north`,
+  `south`, `east`, `west`), and the blast at 8:50 and 9:10 (`t0850`, forecast only, and
+  `t0910`). Arrays `forecast_NAME` and `analysis_NAME`, on `forecast_lat`/`lon` and
+  `analysis_lat`/`lon`. Written by `../../scripts/sensitivity.py`. HYSPLIT's runs for that
+  section are not copied here: the brief reads them from `../../data/fields/hy_an_*.npz`
+  (see that folder's README), which hold each run's hourly, 5-, 10- and 15-minute fields.
 - `top115.json`: the share of HYSPLIT's lead below 100 m and above 150 m at times after
   the blast for the 115 m release, in the form of `hysplit_by_height` in `low_top.json`.
   Written by the same script, from a two-hour run that records the lead by height.

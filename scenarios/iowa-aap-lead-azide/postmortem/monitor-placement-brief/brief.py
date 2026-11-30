@@ -602,6 +602,22 @@ def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]
         out[model] = {"published": measure(grids[model], site_list)}
         out[model] |= {run: measure(g, site_list) for run, g in saved[model].items()}
     out["five_minute"] = five_minute(saved["five"], site_list)
+    # what the HYSPLIT runs of the tables span, the published run left out
+    names = {run for rows in SENS_TABLES.values() for model, run, _ in rows if model == "hysplit"}
+    runs = {n: out["hysplit"][n] for n in sorted(names - {"published"})}
+    line = lib.ARMY_AIR * UG
+    out["hysplit_span"] = {
+        "runs": len(runs),
+        "as01_ugm3": [f(r["air_ugm3"]["AS01"] for r in runs.values()) for f in (min, max)],
+        "north_edge": [f(r["north_edge_at_as01"] for r in runs.values()) for f in (min, max)],
+        "as01_inside": sorted(n for n, r in runs.items() if r["air_ugm3"]["AS01"] >= line),
+        "as01_outside": sorted(n for n, r in runs.items() if r["air_ugm3"]["AS01"] < line),
+        "as06_least": min(r["air_ugm3"]["AS06"] for r in runs.values()),
+        "as12_least": min(r["air_ugm3"]["AS12"] for r in runs.values()),
+        "far_monitors_most": max(r["air_ugm3"][s] for r in runs.values() for s in XACT[2:]),
+    }
+    forecast = [r["air_ugm3"]["AS01"] for r in out["forecast"].values()]
+    out["tracker_forecast_as01"] = [min(forecast), max(forecast)]
     return out
 
 

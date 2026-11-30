@@ -378,7 +378,7 @@ def test_brief_reports_short_averages_and_the_starting_width() -> None:
     edge = [runs["analysis"][k]["air_ugm3"]["AS01"] for k in ("251, video width", "251")]
     assert "leaves {:.3f} µg/m³ there against {:.3f}".format(*edge) in readme
     assert 0.0064 < edge[0] < edge[1] < 0.18  # "below the line and above the monitor's limit"
-    section = readme.split("## Two more checks")[1].split("## Reproduce it")[0]
+    section = readme.split("## Two more checks")[1].split("## More tests of the")[0]
     assert section.count("Model estimates, not measurements.") == 3  # one per table
     assert "safe" not in section
 
@@ -535,6 +535,56 @@ def test_hysplit_on_the_forecast_weather_is_in_table_4_and_called_a_reconstructi
     assert f"and {least:.2g} µg/m³ or more at each of the four monitors" in readme
     said = "along the line of monitors at every height tried"
     assert any(said in what for _, what in works_cited.CHANGES)
+
+
+def test_more_tests_of_the_published_run_match_the_numbers() -> None:
+    """The sensitivity section: its tables are there and its text gives the computed figures."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    sens = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["sensitivity"]
+    section = readme.split("## More tests of the published run")[1].split("## Reproduce it")[0]
+    for name in ("sens_height", "sens_source", "sens_time", "sens_mixing", "sens_five"):
+        table = text[text.index(f"<!-- table:{name} -->") : text.index(f"<!-- /table:{name} -->")]
+        assert len(table.splitlines()) > 4, name
+    span, hysplit = sens["hysplit_span"], sens["hysplit"]
+    assert span["runs"] == len(span["as01_inside"]) + len(span["as01_outside"]) == 17
+    said = "inside the line in {} of them and outside it in {}"
+    assert said.format(len(span["as01_inside"]), len(span["as01_outside"])) in section
+    low, high = span["as01_ugm3"]
+    assert low < 0.001  # "from 0"
+    assert f"AS01's value runs from 0 to {high:.1f} µg/m³" in section
+    edges = "from {:.0f}° to {:.0f}°, where AS01 is at 232°".format(*span["north_edge"])
+    assert edges in section
+    assert span["north_edge"][0] < 232 < span["north_edge"][1]
+    assert f"at least {span['as06_least']:.1f} and {span['as12_least']:.1f} µg/m³" in section
+    assert span["as06_least"] > 0.18 < span["as12_least"]  # "in the cloud in every HYSPLIT run"
+    assert f"AS03 and AS04 get at most {span['far_monitors_most']:.2g}" in section
+    least, most = sens["tracker_forecast_as01"]
+    assert f"at {least:.0f} to {most:.0f} µg/m³" in section
+    assert least > 0.18  # "keeps AS01 inside the cloud in every run"
+    # each test's sentence
+    at = {run: r["air_ugm3"]["AS01"] for run, r in hysplit.items()}
+    assert f"upper half AS01 gets {at['top_heavy']:.2g} µg/m³" in section
+    assert f"({at['north']:.1f} and {at['west']:.2g} µg/m³)" in section
+    assert f"({at['south']:.2g} and {at['east']:.2g})" in section
+    assert f"puts {at['t0850']:.2g} µg/m³ at AS01; ten minutes later, {at['t0910']:.2g}" in section
+    assert at["kblt1"] < 0.001  # "AS01 gets nothing"
+    assert (
+        at["kmix0_50"]
+        == at["kmix0_250"]
+        == pytest.approx(hysplit["published"]["air_ugm3"]["AS01"], rel=1e-3)
+    )
+    assert (
+        "KBLT 2 (Kantha-Clayson), KMIXD 0 (the depth in the weather file), and KMIX0 150 m"
+        in section
+    )
+    five = sens["five_minute"]["251"]["AS01"]
+    assert f"highest 5-minute mean at AS01 is {five['min5']:.1f} µg/m³" in section
+    first = five["first_over_min"]
+    assert f"between {first} and {first + 10} minutes after the blast" in section
+    assert "safe" not in section.lower()
+    assert "Model estimates, not measurements." in section
 
 
 def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
