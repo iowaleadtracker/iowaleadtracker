@@ -8,7 +8,7 @@
 # the packages in requirements.txt plus matplotlib, scipy and Pillow. FETCH_EPA=1 downloads
 # EPA's layers again instead of using the copy in data/epa. LOW_TOP_FIELDS=/path/file.npz
 # also saves the lower-cloud fields for the monitor-placement brief (see low_top.py), and
-# TOP115_FIELDS=/path/file.npz the tracker's fields with the top at 115 m (top115.py).
+# TOP115_FIELDS=/path/file.npz the fields with the top at 115 m, and top115.json (top115.py).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -64,6 +64,7 @@ hysplit src_arl_coarse 2026-11-25-9am-coarse-early2h "${ARCHIVE[0]}" &  # coarse
 hysplit src_arl_lofted 2026-11-25-9am-zhang-lofted "${ARCHIVE[@]}" &  # released at 251-502 m, 4 hours
 hysplit src_arl_top61 2026-11-25-9am-zhang-top61 "${ARCHIVE[@]}" &  # cloud top at 61 m, not 251 m
 wait
+hysplit src_arl_top115 2026-11-25-9am-zhang-top115 "${ARCHIVE[@]}"  # ... and at 115 m
 vertical() {  # vertical RUN_NAME SOURCE_RUN: the same release for 2 hours, lead by height
   local r=$WORK/$1
   [[ -s $r/cvert ]] && return
@@ -76,6 +77,7 @@ vertical() {  # vertical RUN_NAME SOURCE_RUN: the same release for 2 hours, lead
 }
 vertical vert_arl_zhang src_arl_zhang &
 vertical vert_arl_top61 src_arl_top61 &
+vertical vert_arl_top115 src_arl_top115 &
 wait
 
 # 4. EPA's public layers
@@ -94,9 +96,11 @@ python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/
 # fields the monitor-placement brief reads (its data/low_top_fields.npz).
 (cd "$P/scripts" && python3 low_top.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" "$WORK/src_arl_top61" \
   ../data/epa "$WORK/vert_arl_zhang" "$WORK/vert_arl_top61" ${LOW_TOP_FIELDS:+"$LOW_TOP_FIELDS"}) > "$P/data/low_top.json"
-# The tracker's two runs with the top at 115 m, saved for the brief when TOP115_FIELDS is set
+# The runs with the top at 115 m (the tracker's two and HYSPLIT's), saved for the brief when
+# TOP115_FIELDS is set, with HYSPLIT's shares by height beside the fields (top115.json)
 if [[ -n ${TOP115_FIELDS:-} ]]; then
-  (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$TOP115_FIELDS")
+  (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$WORK/src_arl_top115" "$TOP115_FIELDS" \
+    "$WORK/vert_arl_top115") > "$(dirname "$TOP115_FIELDS")/top115.json"
 fi
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
