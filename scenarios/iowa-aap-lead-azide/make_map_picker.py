@@ -58,12 +58,8 @@ PLAIN_TEXT_KEYS = (
     "misting",
     "precedent",
     "release_point",
-    "why_monday",
-    "why_tuesday",
-    "why_wednesday",
-    "trump_hold",
+    "days_modeled",
     "not_checked",
-    "army_cite",
 )
 MET_CACHE = HERE / "met_cache" / "map_met_all.json"
 # The planned blast day (CST, UTC-6): the Army said on Nov. 22 that the blasts are now
@@ -985,7 +981,11 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
         "@type": "FAQPage",
         "url": SITE_URL + "#faq",
         "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {"@type": "Answer", "text": faq_plain(a)},
+            }
             for q, a in faq
         ],
     }
@@ -1070,9 +1070,85 @@ def linkify(text: str) -> str:
     return _URL.sub(link, html.escape(text))
 
 
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+
+
+def _faq_blocks(answer: str) -> list[tuple[str, list[str]]]:
+    """Split an answer into ("p" | "ul" | "table", lines) blocks (forecast_summary._blocks)."""
+    out = []
+    for block in answer.split("\n\n"):
+        lines = block.split("\n")
+        if all(x.startswith("- ") for x in lines):
+            out.append(("ul", [x[2:] for x in lines]))
+        elif all(x.startswith("| ") for x in lines):
+            out.append(("table", [x[2:] for x in lines]))
+        else:
+            out.append(("p", [" ".join(lines)]))
+    return out
+
+
+def _faq_inline(text: str) -> str:
+    return _BOLD.sub(r"<b>\1</b>", linkify(text))
+
+
+def _faq_cell(text: str) -> str:
+    """Put a table cell's second number ("16 miles, up to 22 miles") on a small line below."""
+    first, sep, rest = text.partition(", up to ")
+    return _faq_inline(first) + (f"<br><small>up to {_faq_inline(rest)}</small>" if sep else "")
+
+
+def faq_answer_html(answer: str) -> str:
+    """Return one answer's paragraphs, lists and tables, with live links."""
+    parts = []
+    for kind, lines in _faq_blocks(answer):
+        if kind == "p":
+            parts.append(f"<p>{_faq_inline(lines[0])}</p>")
+        elif kind == "ul":
+            parts.append("<ul>" + "".join(f"<li>{_faq_inline(x)}</li>" for x in lines) + "</ul>")
+        else:
+            head, *rows = (x.split(" | ") for x in lines)
+            parts.append(
+                '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>'
+                "<thead><tr>"
+                + "".join(f'<th scope="col">{_faq_inline(h)}</th>' for h in head)
+                + "</tr></thead><tbody>"
+                + "".join(
+                    f'<tr><th scope="row">{_faq_inline(r[0])}</th>'
+                    + "".join(f"<td>{_faq_cell(v)}</td>" for v in r[1:])
+                    + "</tr>"
+                    for r in rows
+                )
+                + "</tbody></table></div>"
+            )
+    return "".join(parts)
+
+
+def faq_plain(answer: str) -> str:
+    """Return an answer as plain text for the structured data: a table row per line.
+
+    A source the page links by its name, as "(Iowa HHS fact sheet)", gets its address.
+    """
+    parts = []
+    for kind, lines in _faq_blocks(answer):
+        if kind == "table":
+            head, *rows = (x.split(" | ") for x in lines)
+            items = [
+                f"{r[0]} \u2014 "
+                + "; ".join(f"{h}: {v}" for h, v in zip(head[1:], r[1:], strict=True))
+                for r in rows
+            ]
+        else:
+            items = lines
+        text = lines[0] if kind == "p" else "\n".join(f"- {x}" for x in items)
+        for name, url in forecast_summary.NAMED_SOURCES:  # the page links these by name
+            text = text.replace(f"({name})", f"({name}, {url})")
+        parts.append(_BOLD.sub(r"\1", text))
+    return "\n\n".join(parts)
+
+
 def faq_html(faq: list[tuple[str, str]]) -> str:
     """Return the visible FAQ: each question as a heading, its answer with live links."""
-    return "".join(f"<h3>{html.escape(q)}</h3><p>{linkify(a)}</p>" for q, a in faq)
+    return "".join(f"<h3>{html.escape(q)}</h3>{faq_answer_html(a)}" for q, a in faq)
 
 
 def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]:
@@ -1220,18 +1296,10 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
         "army_maps_pdf": forecast_summary.ARMY_MAPS_PDF,
         "blast_status": forecast_summary.BLAST_STATUS_HTML,
         "early_air": forecast_summary.EARLY_AIR_HTML,
-        "court_pause": forecast_summary.court_pause([day_label(d) for d in told]),
-        "court_sources": forecast_summary.COURT_SOURCES_HTML,
-        "earlier_head": forecast_summary.EARLIER_HEAD,
-        "why_monday": forecast_summary.WHY_MONDAY,
-        "why_tuesday": forecast_summary.WHY_TUESDAY,
-        "trump_hold": forecast_summary.TRUMP_HOLD,
-        "trump_source": forecast_summary.TRUMP_SOURCE_HTML,
-        "why_wednesday": forecast_summary.WHY_WEDNESDAY,
-        "wednesday_source": forecast_summary.WEDNESDAY_SOURCE_HTML,
-        "tuesday_sources": forecast_summary.TUESDAY_SOURCES_HTML,
-        "army_url": forecast_summary.ARMY_URL,
-        "army_cite": forecast_summary.ARMY_CITE,
+        "days_modeled": (
+            " " + forecast_summary.days_modeled([day_label(d) for d in told]) if told else ""
+        ),
+        "date_timeline": forecast_summary.date_timeline_html(),
         "about_time": forecast_summary.about_time_html(built_txt),
         "methodology_time": forecast_summary.methodology_time_html(built_txt),
         "analysis_short_head": forecast_summary.ANALYSIS_SHORT_HEAD,

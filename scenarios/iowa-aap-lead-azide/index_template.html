@@ -26,6 +26,8 @@ $base_css
   .doc h2 { font-size: 20px; margin: 0 0 8px; }
   .doc .caveat { background: var(--peach); padding: 8px 12px; border-radius: 6px; }
   #faq { margin-top: 28px; }
+  .doc ul, dialog ul.timeline { margin: 0 0 10px; padding-left: 1.4em; }
+  .doc li, dialog ul.timeline li { margin: 0 0 5px; }
   #summary, #faq, .doc h3 { scroll-margin-top: calc(var(--hh, 120px) + 8px); }
   .mapnote { margin: 0; padding: 4px 16px; font-size: 12px; color: var(--gray); background: var(--mist); }
   .bottomnav { display: none; }
@@ -140,7 +142,8 @@ $base_css
     instructions, orders to stay inside or leave, and health questions, follow $who.</p>
   <p><b>Who made it.</b> $about_who The model, saved weather and every assumption are public on
     <a href="$source_url" rel="noopener">GitHub</a>. The details, the evacuation, the Army&rsquo;s
-    maps, the court case and the timeline are under Methodology and References.</p>
+    maps, and how the date was set, court case included, are under Methodology and
+    References.</p>
   <p><b>Contact.</b> $contact_html</p>
   <p><b>License.</b> $license_html</p>
   <p><b>Privacy.</b> The site counts visits with Cloudflare Web Analytics, which uses no cookies.
@@ -178,12 +181,8 @@ $base_css
     $briefing_sources_html.</p>
   <h3>Timeline</h3>
   $methodology_time
-  <p><b>How the date was set.</b> $trump_hold Sources: $trump_source. $why_wednesday Source:
-    $wednesday_source.</p>
-  <p><b>Court case.</b> $court_pause Sources:
-    $court_sources.</p>
-  <p><b>$earlier_head</b> $why_tuesday Sources: $tuesday_sources. $why_monday Source:
-    <a href="$army_url" rel="noopener">$army_cite</a>.</p>
+  <p><b>How the date was set, court case included</b> (newest first).$days_modeled</p>
+  $date_timeline
   <p><b>$mentions_head</b></p>
   $mentions_html
   $cite_html

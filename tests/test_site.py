@@ -652,17 +652,19 @@ def test_court_pause_note_in_about_dialog() -> None:
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     about, cite = dialog(page, "note"), dialog(page, "cite")
     assert "Court case." not in about
-    assert "the court case and the timeline are under Methodology" in " ".join(about.split())
+    assert "how the date was set, court case included, are under Methodology" in " ".join(
+        about.split()
+    )
     assert f'href="{fs.RULING_URL}"' in fs.COURT_SHORT_HTML
-    assert "$court_pause" not in about
-    assert "<b>Court case.</b> $court_pause" in cite
-    assert "$court_sources" in cite
-    assert f'href="{fs.COURT_URL}"' in fs.COURT_SOURCES_HTML
-    assert f'href="{fs.RULING_URL}"' in fs.COURT_SOURCES_HTML
+    assert "$date_timeline" not in about
+    assert "court case included</b> (newest first).$days_modeled</p>\n  $date_timeline" in cite
+    timeline = fs.date_timeline_html()
+    assert f'href="{fs.COURT_URL}"' in timeline
+    assert f'href="{fs.RULING_URL}"' in timeline
     assert fs.RULING_URL.startswith("https://www.kcrg.com/")  # the AP report
-    assert f'href="{fs.SAND_URL}"' in fs.COURT_SOURCES_HTML
+    assert f'href="{fs.SAND_URL}"' in timeline
     assert fs.SAND_URL.startswith("https://www.iowapublicradio.org/")
-    assert f'href="{fs.FILING_URL}"' in fs.COURT_SOURCES_HTML
+    assert f'href="{fs.FILING_URL}"' in timeline
     assert fs.COURT_URL.startswith("https://www.iowapublicradio.org/")
     assert "until it rules on a request" in fs.COURT_PAUSE
     assert fs.COURT_PAUSE.endswith("These maps model Wednesday, Nov. 25.")
@@ -759,27 +761,89 @@ def test_faq_links_are_live() -> None:
     )
 
 
+def test_faq_answers_render_lists_and_tables() -> None:
+    """Answers' blocks become paragraphs, lists and tables; the structured data stays text."""
+    answer = (
+        "Intro, see https://example.org/a.\n\n"
+        "- **Nov. 25:** first & <second>\n- plain item\n\n"
+        "| Case | Yellow | Red\n| Low (7%) | 1 mile | 2 miles, up to 3 miles\n\n"
+        f"{fs.CAVEAT}"
+    )
+    out = site.faq_answer_html(answer)
+    assert out.startswith('<p>Intro, see <a href="https://example.org/a" rel="noopener">')
+    assert "<ul><li><b>Nov. 25:</b> first &amp; &lt;second&gt;</li><li>plain item</li></ul>" in out
+    assert '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>' in out
+    assert '<th scope="col">Case</th><th scope="col">Yellow</th>' in out
+    assert (
+        '<tr><th scope="row">Low (7%)</th><td>1 mile</td>'
+        "<td>2 miles<br><small>up to 3 miles</small></td></tr>"
+    ) in out
+    assert out.endswith(f"<p>{html.escape(fs.CAVEAT, quote=False)}</p>".replace("'", "&#x27;"))
+    plain = site.faq_plain(answer)
+    assert "**" not in plain
+    assert "<" not in plain.replace("<second>", "")
+    assert "- Nov. 25: first & <second>\n- plain item" in plain
+    assert "- Low (7%) \u2014 Yellow: 1 mile; Red: 2 miles, up to 3 miles" in plain
+    assert plain.endswith(fs.CAVEAT)
+    ld = json.loads(site.json_ld([("Q?", answer)], dt.datetime(2026, 11, 29, tzinfo=site.TZ)))
+    assert ld["@graph"][1]["mainEntity"][0]["acceptedAnswer"]["text"] == plain
+
+
+@pytest.mark.slow
+def test_faq_tables_have_a_row_per_case(
+    facts_ctx: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """The ground-lead and town answers list every case, each with the town caveat."""
+    facts, ctx = facts_ctx
+    _, faq, _ = fs.render(facts, {**ctx, "archived": facts})
+    answers = dict(faq)
+    n = len(facts["cases"])
+    for q in (fs.DEFAULT_VIEW_QUESTION, "How far could lead on the ground reach?"):
+        rows = [x for x in answers[q].split("\n") if x.startswith("| ")]
+        assert len(rows) == 1 + n, q  # the header and a row per case
+        assert rows[0] == "| " + " | ".join(fs.DEP_TABLE_COLS)
+    for q in (fs.DEFAULT_VIEW_QUESTION, "Where could the lead go?"):
+        items = [x for x in answers[q].split("\n") if x.startswith("- **")]
+        assert len(items) == n, q
+        assert fs.TOWN_CAVEAT in answers[q]
+
+
 @pytest.mark.slow
 def test_key_facts_lead_the_summary_and_faq(rendered: tuple[str, list, str]) -> None:
     """The time and official advice come first; how the date was set comes after."""
     summary, faq, llms = rendered
     assert summary.index("When was the detonation?") < summary.index("Where the cloud")
     assert summary.index("Where the cloud") < summary.index("How the date was set")
-    assert summary.index("How the date was set") < summary.index("Court case")
+    assert summary.index("How the date was set") < summary.index('<ul class="timeline">')
     assert fs.COURT_URL in summary
     when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
     assert when.startswith("The Army carried out the controlled detonation at 9:00 a.m.")
-    assert when.index("at 9:00 a.m. CST on Wednesday, Nov. 25") < when.index(fs.TRUMP_HOLD)
+    assert when.index(fs.BLAST_TIME_SENTENCE) < when.index("How the date was set")
     assert "had planned it for about 9 a.m." not in when  # said once, in the first sentence
-    assert fs.ADVISORY_NOV24_URL in when
-    assert (
-        "The Army had "
-        "planned Monday, Nov. 23. On Nov. 22, the government told the court, which had put "
-        "the permit on hold, that the Army had postponed it to Tuesday, Nov. 24."
-    ) in when
-    assert fs.WHY_WEDNESDAY in when
-    assert fs.ARMY_WED_URL in when
-    assert fs.COURT_PAUSE in when
+    assert f"({fs.ADVISORY_NOV24_CITE})" in when  # linked on the page by its name
+    assert f"({fs.ADVISORY_NOV24_CITE}, {fs.ADVISORY_NOV24_URL})" in site.faq_plain(when)
+    # the reports since the blast, then what is still pending, each once
+    for _, text in fs.AFTER_BLAST_ITEMS:
+        assert when.count(text) == 1, text
+    assert when.count(fs.STILL_PENDING) == 1
+    assert "still to come" not in when  # STILL_PENDING says it
+    # how the date was set: each event once, newest first, with its sources
+    spots = [when.index(f"**{label}:** {text} (Source") for label, text, _ in fs.DATE_TIMELINE]
+    assert spots == sorted(spots)
+    assert when.count("cleared the way") == 1
+    for url in (
+        fs.SECARMY_URL,
+        fs.RULING_URL,
+        fs.SAND_URL,
+        fs.TRUMP_URL,
+        fs.ARMY_WED_URL,
+        fs.RESPONSE_URL,
+        fs.FILING_URL,
+        fs.COURT_URL,
+        fs.KCCI_URL,
+        fs.ARMY_URL,
+    ):
+        assert url in when, url  # every source the paragraphs cite
     # the court lifted its hold on Nov. 23: nothing may say the permit is still on hold
     assert "on hold by court order" not in llms
     assert "the court lifted its hold on the permit on Nov. 23" in llms
@@ -965,9 +1029,9 @@ def test_court_paragraph_names_the_days_modeled() -> None:
     # the filings are the primary sources, newest first; KCCI is the news report
     assert fs.FILING_URL.startswith("https://s3.documentcloud.org/documents/28930203/")
     assert fs.RESPONSE_URL.endswith("/gov.uscourts.ca8.116088.805661522.0.pdf")
-    src = fs.TUESDAY_SOURCES_HTML
+    src = fs.TUESDAY_SOURCES_TEXT
     assert src.index(fs.RESPONSE_URL) < src.index(fs.FILING_URL) < src.index(fs.KCCI_URL)
-    assert f'href="{fs.RESPONSE_URL}"' in fs.COURT_SOURCES_HTML
+    assert f'href="{fs.RESPONSE_URL}"' in fs.date_timeline_html()
     assert any("805661522" in r and "opposition" in r for r in works_cited.REFERENCES)
     assert any("No. 26-3374" in r and "documentcloud" in r for r in works_cited.REFERENCES)
     assert any("kcci.com" in r for r in works_cited.REFERENCES)
@@ -978,7 +1042,8 @@ def test_two_days_court_paragraph(rendered_two_days: tuple[str, list, str]) -> N
     summary, faq, llms = rendered_two_days
     both = "These maps model Wednesday, Nov. 25, and Thursday, Nov. 26."
     assert both in summary
-    assert both in dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    assert "They also model Thursday, Nov. 26." in when  # said once, up top
     assert both in llms
 
 
@@ -1014,16 +1079,11 @@ def test_about_box_leads_with_when() -> None:
         "<b>Privacy.</b>",
     ]
     assert [about.index(h) for h in heads] == sorted(about.index(h) for h in heads)
-    history = (
-        "<b>How the date was set.</b> $trump_hold Sources: $trump_source. $why_wednesday "
-        "Source: $wednesday_source.</p>"
-    )
-    for moved in (history, "$why_tuesday", "$precedent", "$misting", "$release_point"):
+    for moved in ("$date_timeline", "$precedent", "$misting", "$release_point"):
         assert moved not in about
         assert moved in cite
-    assert cite.index(history) < cite.index("<b>Court case.</b> $court_pause")
-    assert "<b>$earlier_head</b> $why_tuesday Sources: $tuesday_sources. $why_monday" in cite
-    assert cite.index("$why_monday") < cite.index("$cite_html")
+    assert cite.index("$methodology_time") < cite.index("$date_timeline")
+    assert cite.index("$date_timeline") < cite.index("$cite_html")
     assert fs.TIME_HEAD == "When."
     note = fs.time_note("X")
     # in reading order: the blast and the advice before it, what officials reported since,
@@ -1143,12 +1203,11 @@ def test_window_words_match_the_blast_times() -> None:
 def test_summary_why_section_cites_both(rendered: tuple[str, list, str]) -> None:
     summary, faq, llms = rendered
     assert "<h3>When was the detonation?</h3>" in summary
-    assert fs.WHY_TUESDAY in summary
-    assert fs.TUESDAY_SOURCES_HTML in summary
-    assert (
-        fs.WHY_TUESDAY
-        in dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
-    )
+    assert "postponed the controlled detonation again, to Tuesday, Nov. 24, and intends" in summary
+    assert f'<a href="{fs.RESPONSE_URL}" rel="noopener">{fs.RESPONSE_CITE}</a>' in summary
+    when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    assert "postponed the controlled detonation again, to Tuesday, Nov. 24, and intends" in when
+    assert f"{fs.RESPONSE_CITE}, {fs.RESPONSE_URL}" in when
     assert f"- Earlier date, Tuesday: {fs.WHY_TUESDAY} Sources: {fs.TUESDAY_SOURCES_TEXT}" in llms
 
 
@@ -1316,23 +1375,30 @@ def test_wednesday_leads(rendered_wednesday_lead: tuple[str, list, str]) -> None
         assert f"<h3>{d}, an earlier planned date</h3>" in summary
     assert summary.index("Wednesday, Nov. 25</h3>") < summary.index("Monday, Nov. 23, an")
     assert "These maps model Monday, Nov. 23, Tuesday, Nov. 24, and Wednesday, Nov. 25." in summary
-    assert fs.WHY_WEDNESDAY in summary
-    assert fs.WEDNESDAY_SOURCE_HTML in summary
-    assert "Late on Nov. 22, the Army said the blasts are now scheduled for Wednesday" in summary
+    assert fs.date_timeline_html() in summary
+    assert "is now scheduled on Wednesday, November 25, 2026" in summary
+    assert f'href="{html.escape(fs.ARMY_WED_URL)}"' in summary
     # newest first: the Nov. 23 ruling, then Wednesday, Tuesday and Monday
     assert fs.COURT_HOLD.startswith(
         "On Monday, Nov. 23, 2026, the 8th U.S. Circuit Court of Appeals cleared the way"
     )
     assert fs.COURT_HOLD.index("cleared the way") < fs.COURT_HOLD.index("Late on Nov. 22")
     assert fs.COURT_HOLD.index("Tuesday, Nov. 24") < fs.COURT_HOLD.index("Late on Nov. 19")
-    # newest first: the Army Secretary's post that evening, then the ruling
-    assert fs.COURT_SOURCES_HTML.startswith(f'<a href="{fs.SECARMY_URL}"')
-    assert fs.COURT_SOURCES_HTML.index(fs.SECARMY_URL) < fs.COURT_SOURCES_HTML.index(fs.RULING_URL)
+    # newest first: the Army Secretary's post that evening, the ruling, then Wednesday,
+    # Tuesday and Monday; each event once
+    timeline = fs.date_timeline_html()
+    assert timeline.index(fs.SECARMY_URL) < timeline.index(fs.RULING_URL)
+    order = [
+        timeline.index(u) for u in (html.escape(fs.ARMY_WED_URL), fs.RESPONSE_URL, fs.ARMY_URL)
+    ]
+    assert order == sorted(order)
+    assert timeline.count("cleared the way") == 1
+    # the Army's silence on "the president's post" comes with the post, not before it
+    post = timeline.index("President Trump said")
+    assert post < timeline.index("no immediate comment on the ruling or the president")
     assert "Sand" not in fs.COURT_HOLD
     assert "cleared the way for the detonation (see Court case)" in fs.TRUMP_HOLD
-    assert f'href="{fs.SAND_URL}"' in fs.COURT_SOURCES_HTML
-    when = summary[summary.index("When was the detonation?") :]
-    assert when.index(fs.WHY_WEDNESDAY) < when.index(fs.WHY_TUESDAY) < when.index(fs.WHY_MONDAY)
+    assert f'href="{fs.SAND_URL}"' in timeline
     why = [
         llms.index(k)
         for k in (
@@ -1343,7 +1409,7 @@ def test_wednesday_leads(rendered_wednesday_lead: tuple[str, list, str]) -> None
         )
     ]
     assert why == sorted(why)  # the key facts first, then how the date was set
-    assert "<p><b>Earlier dates.</b> " in summary
+    assert "Court case" not in summary  # TRUMP_HOLD's pointer stays in llms.txt only
     assert "on Monday, Nov. 23, Tuesday, Nov. 24, Wednesday, Nov. 25." in llms
     assert "What would the map show for Tuesday, Nov. 24, an earlier planned date?" in dict(faq)
 
