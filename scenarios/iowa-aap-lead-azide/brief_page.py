@@ -183,13 +183,16 @@ def inline(text: str) -> str:
     return re.sub(r"\x00(\d+)\x00", lambda m: kept[int(m.group(1))], text)
 
 
+#: Tables with this many columns or more are set smaller, so the last column stays in view
+WIDE_COLUMNS = 9
+
+
 def _table(rows: list[str]) -> str:
     """Return a Markdown table as HTML, in a wrapper that scrolls on phones."""
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
-    out = [
-        '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr>'
-    ]
+    kind = "tablewrap wide" if len(head) >= WIDE_COLUMNS else "tablewrap"
+    out = [f'<div class="{kind}" tabindex="0" role="region" aria-label="Table"><table><thead><tr>']
     out += [f"<th>{inline(c)}</th>" for c in head]
     out.append("</tr></thead><tbody>")
     for row in body:

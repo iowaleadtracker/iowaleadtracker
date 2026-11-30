@@ -42,6 +42,8 @@ BASE_CSS = (
   .doc p { margin: 0 0 10px; }
   .doc a { color: var(--blue); overflow-wrap: anywhere; } /* long source URLs wrap on phones */
   .tablewrap { overflow-x: auto; }
+  .tablewrap.wide table { font-size: 11.5px; } /* nine or more columns: keep the last in view */
+  .tablewrap.wide th, .tablewrap.wide td { padding-right: 6px; }
   .doc table { border-collapse: collapse; margin: 6px 0 10px; font-size: 13.5px; }
   .doc th, .doc td { border-bottom: 1px solid var(--silver); padding: 5px 10px 5px 0;
                      text-align: left; vertical-align: top; }
