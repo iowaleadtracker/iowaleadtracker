@@ -56,9 +56,13 @@ airborne, two magazines, 9 a.m. CST. Model estimates, not measurements.
 | `hy_an_t0910.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: the blast at 9:10 a.m. (15:10 UTC); seven hours, to end inside the weather file; 7 hours | the same |
 | `hy_an_slow61.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: all of the lead from 10 to 61 m, spread evenly over 30 minutes from 9:00 | the same |
 | `hy_an_kblt1.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: KBLT=1, Beljaars-Holtslag vertical turbulence | the same |
+| `hy_an_kblt3.npz` (in two parts) | NOAA ARL's archived HRRR | a sensitivity run of the published case: KBLT=3, turbulence from the weather file's TKE | the same |
+| `hy_an_kblt5.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: KBLT=5, Hanna vertical turbulence | the same |
+| `hy_an_kmixd1.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: KMIXD=1, mixing depth from the temperature profile | the same |
+| `hy_an_kmixd2.npz` | NOAA ARL's archived HRRR | a sensitivity run of the published case: KMIXD=2, mixing depth from the TKE profile | the same |
 | `hy_an_split.npz` (in two parts) | NOAA ARL's archived HRRR | a sensitivity run of the published case: half of the lead as published, half from 10 to 61 m spread over 30 minutes from 9:00 (the mean of `hy_an_251` and `hy_an_slow61`) | the same |
 
-Not saved yet (their runs were still computing): `kblt3`, `kblt5`, `kmixd1`, `kmixd2`, `kmixd3`, `kmix0_50`, `kmix0_250`. Each file is added as its run finishes.
+Not saved yet (their runs were still computing): `kmixd3`, `kmix0_50`, `kmix0_250`. Each file is added as its run finishes.
 
 The arrays have the tracker files' names, units and orientation, on HYSPLIT's own cells
 (not regridded), each file cut to where its run puts anything by the same thresholds.

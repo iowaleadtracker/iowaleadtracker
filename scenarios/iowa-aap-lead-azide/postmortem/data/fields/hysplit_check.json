@@ -301,5 +301,58 @@
    "hy_an_split.npz.part1",
    "hy_an_split.npz.part2"
   ]
+ },
+ "hy_an_kblt3": {
+  "cells": [
+   705,
+   743
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 139.66882524603838,
+  "highest_5min_ugm3": 1203.7751275784103,
+  "megabytes": 4.807371,
+  "files": [
+   "hy_an_kblt3.npz.part1",
+   "hy_an_kblt3.npz.part2"
+  ]
+ },
+ "hy_an_kblt5": {
+  "cells": [
+   634,
+   700
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 189.65603162020747,
+  "highest_5min_ugm3": 1621.2335367526975,
+  "megabytes": 2.903099,
+  "files": [
+   "hy_an_kblt5.npz"
+  ]
+ },
+ "hy_an_kmixd1": {
+  "cells": [
+   708,
+   692
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 159.88294421731553,
+  "highest_5min_ugm3": 1414.466623828048,
+  "megabytes": 3.66677,
+  "files": [
+   "hy_an_kmixd1.npz"
+  ]
+ },
+ "hy_an_kmixd2": {
+  "cells": [
+   711,
+   717
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 160.38588531349282,
+  "highest_5min_ugm3": 1423.5679373086896,
+  "megabytes": 3.724146,
+  "files": [
+   "hy_an_kmixd2.npz"
+  ]
  }
 }
