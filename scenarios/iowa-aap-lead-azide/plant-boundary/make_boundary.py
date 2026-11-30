@@ -91,15 +91,20 @@ def boundary(feature: dict[str, Any], edited: str) -> dict[str, Any]:
         msg = f"MIRTA's feature is not the plant: {props}"
         raise SystemExit(msg)
     polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-    outer = [p[0] for p in polys]
-    if not any(inside(LAT0, LON0, r) for r in outer):
+    if not any(
+        inside(LAT0, LON0, p[0]) and not any(inside(LAT0, LON0, h) for h in p[1:]) for p in polys
+    ):
         msg = "the site's plant point is outside MIRTA's boundary"
         raise SystemExit(msg)
     acres = sum(ring_acres(p[0]) - sum(ring_acres(h) for h in p[1:]) for p in polys)
     lines = []
     for ring in (r for p in polys for r in p):  # holes too: they are edges of the land
         pts = [[round(y, DIGITS), round(x, DIGITS)] for x, y in ring]
-        lines.append([p for k, p in enumerate(pts) if k == 0 or p != pts[k - 1]])
+        line = [p for k, p in enumerate(pts) if k == 0 or p != pts[k - 1]]
+        if len(line) < 4 or line[0] != line[-1]:  # what --site-boundary requires
+            msg = f"a MIRTA ring has too few points once rounded: {line}"
+            raise SystemExit(msg)
+        lines.append(line)
     return {
         "name": NAME,
         "note": NOTE,
@@ -147,7 +152,7 @@ def main(argv: list[str] | None = None) -> None:
     summary = f"{points} points, {new['acres']:,} acres"
     print(f"MIRTA (edited {new['edited']}): {summary}", file=sys.stderr)
     print("unchanged" if same else "changed", file=sys.stderr)
-    if not a.check:
+    if not a.check and not same:  # an unchanged boundary keeps its file and retrieval time
         OUT.write_text(json.dumps(new, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"wrote {OUT}", file=sys.stderr)
 

@@ -849,11 +849,13 @@ function drawReference() {
 // closed lines of [latitude, longitude]: drawn as a thin purple line with a halo, on from the
 // start, with a box to hide it. Context for where the grounds end, not a property line.
 const BOUNDARY = M.boundary || null;
-const BND_COLOR = () => (isDark() ? "#b99cf2" : "#6a3fb5");
+// The line's colors follow the basemap under it (a light map can sit under a dark page).
+const bndOnDark = () => { const b = baseStyle(); return b === "dark" || b === "imagery" || (b === "none" && isDark()); };
 function drawBoundary() {
   if (!S.bnd || !BOUNDARY) return;
+  const dark = bndOnDark();
   ctx.lineJoin = "round"; ctx.lineCap = "round";
-  for (const [color, width] of [[isDark() ? "rgba(22,22,21,0.8)" : "rgba(255,255,255,0.85)", 4], [BND_COLOR(), 1.75]]) {
+  for (const [color, width] of [[dark ? "rgba(22,22,21,0.8)" : "rgba(255,255,255,0.85)", 4], [dark ? "#b99cf2" : "#6a3fb5", 1.75]]) {
     ctx.strokeStyle = color; ctx.lineWidth = width;
     for (const line of BOUNDARY.lines) {
       ctx.beginPath();

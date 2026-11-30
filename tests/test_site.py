@@ -536,12 +536,12 @@ def test_every_map_outlines_the_plant_from_dods_boundary() -> None:
     assert "not a surveyed property line" in data["note"]
     assert "safe" not in data["note"].lower()
     assert all(link["url"].startswith("https://") for link in data["links"])
-    ring = data["lines"][0]
-    assert ring[0] == ring[-1]
+    assert all(ring[0] == ring[-1] for ring in data["lines"])
     for lat, lon in ((site.LAT, site.LON), (site.ARCHIVED_LAT, site.ARCHIVED_LON)):
-        crossings = sum(
+        crossings = sum(  # even-odd over every ring, so holes and other parts count
             (a[0] > lat) != (b[0] > lat)
             and lon < a[1] + (lat - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+            for ring in data["lines"]
             for a, b in itertools.pairwise(ring)
         )
         assert crossings % 2 == 1  # the blast point is on the plant
