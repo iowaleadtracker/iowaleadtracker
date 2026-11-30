@@ -225,7 +225,7 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     # the brief's code, from the saved fields, gets what the full analysis measured
     for run, tops in low["runs"].items():
         for top, mine in tops.items():
-            if top == "115":  # the tracker alone, measured by the brief's code only
+            if top == "115":  # measured by the brief's code only
                 continue
             theirs = saved["runs"][run][top]
             assert mine["path"] == theirs["path"], (run, top)
@@ -266,11 +266,12 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     assert "Neither run says how high the cloud was." in readme  # no verdict
     # the Abstract, the Summary and the map page's change log say the same
     summary = readme.split("## Summary")[1].split("## What is needed now")[0]
-    assert "Rerun once with the top at 200 feet, the one lower height tested" in summary
-    assert "about 0.01 µg/m³, where they gave 1.3 and 0.44" in summary
+    assert "Rerun once each with the top at 377 feet" in summary
+    assert "about 0.05 and 0.01 µg/m³, where they gave 1.3 and 0.44" in summary
+    assert round(hysplit["115"]["air_ugm3"]["AS01"], 2) == 0.05
     assert round(hysplit["61"]["air_ugm3"]["AS01"], 2) == 0.01
     abstract = readme.split("## Summary")[0]
-    assert "In one test with the cloud top at 200 feet" in abstract
+    assert "In tests with the cloud top at 377 and at 200 feet" in abstract
     assert "both put its edge south of the nearest monitor too" in abstract
     (entry,) = [what for _, what in works_cited.CHANGES if "top at 200 feet" in what]
     assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in entry
@@ -412,6 +413,40 @@ def test_revision_notes_are_timestamped_newest_first() -> None:
     assert f"*Last updated {newest.group(0)[len('*Updated ') : -2]}." in top
 
 
+def test_hysplit_at_115_m_is_in_table_4_and_the_text() -> None:
+    """HYSPLIT's run with the top at 115 m: the column, and what the text says of it."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    low = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]
+    table = text[text.index("<!-- table:low_top -->") : text.index("<!-- /table:low_top -->")]
+    hy_mid, hy_low = (low["runs"]["hysplit"][top] for top in ("115", "61"))
+    assert "HYSPLIT, archived weather, top 115 m" in table
+    assert "(HYSPLIT has no run at 115 m)" not in readme  # the caption once said so
+    at_as01 = hy_mid["air_ugm3"]["AS01"]
+    assert 0.0064 < at_as01 < 0.18  # above the maker's limit, below the map's line
+    around = f"cells that range from 0 to {hy_mid['as01_cells_around_ugm3'][1]:.2g}"
+    assert f"HYSPLIT puts {at_as01:.2g} µg/m³ at AS01, in {around}" in readme
+    assert f"its north edge at {hy_mid['north_edge_at_as01']:.0f}° as at 61 m" in readme
+    assert round(hy_mid["north_edge_at_as01"]) == round(hy_low["north_edge_at_as01"]) < 232
+    assert max(abs(hy_mid["path"][m] - hy_low["path"][m]) for m in hy_mid["path"]) <= 0.5
+    assert hy_mid["air_ugm3"]["AS02"] == 0  # "At AS02 it puts 0"
+    tops = f"160, {hy_mid['highest_air_ugm3']:.0f}, and {hy_low['highest_air_ugm3']:.0f} in HYSPLIT"
+    assert tops in readme
+    over = (
+        at_as01 / json.loads((folder / "numbers.json").read_text())["readings"]["AS01"]["highest"]
+    )
+    assert f"about {over:.0f} times the highest AS01 posted" in readme
+    assert any(
+        "about 0.05 &micro;g/m&sup3;, at the edge" in what for _, what in works_cited.CHANGES
+    )
+    by_height = low["hysplit_by_height"]["115"]
+    said = "with {:.0f}% below 100 m at five minutes, and matches the low one from 15 minutes"
+    said += " on ({:.0f}% above 150 m)"
+    shares = by_height["5"]["share_below_100m"] * 100, by_height["15"]["share_above_150m"] * 100
+    assert said.format(*shares) in readme
+
+
 def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
     """One height, one run each: the text says so, and Table 4 lists every lead monitor."""
     folder = brief_page.README.parent
@@ -423,17 +458,14 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
         assert f"| {name}, µg/m³ |" in table
     # not "a lower cloud" in general: one height was run
     assert "If the cloud rose less high than the models assume" not in readme
-    assert "the one lower height tested" in readme
-    assert "the only lower height tested in both models" in readme
-    # the tracker alone was also run at 115 m; the last column is EPA's, and says so
+    assert "once each in both models" in readme
+    # both models were also run at 115 m; the last column is EPA's, and says so
     mid, lowest = (low["runs"]["analysis"][top] for top in ("115", "61"))
-    assert "115" not in low["runs"]["hysplit"]
-    assert "HYSPLIT has no run at 115 m" in readme
     assert mid["air_ugm3"]["AS01"] < 0.001  # "under 0.001 µg/m³ at AS01"
     assert f"north edge at {mid['north_edge_at_as01']:.0f}° at AS01's distance" in readme
     assert max(abs(mid["path"][m] - lowest["path"][m]) for m in mid["path"]) <= 0.3
     assert f"at {low['runs']['forecast']['115']['air_ugm3']['AS01']:.0f} µg/m³. Nearly" in readme
-    said = "is 45, {:.0f}, and {:.0f} µg/m³ for the three tops"
+    said = "is 45, {:.0f}, and {:.0f} µg/m³ for the three tops in the tracker"
     assert said.format(mid["highest_air_ugm3"], lowest["highest_air_ugm3"]) in readme
     head = table.splitlines()[1]
     numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
@@ -448,7 +480,7 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
         assert monitor["highest"] == first[name]["highest"]
         assert monitor["highest_at"].startswith("Nov. 25")
     assert {m["last"][:7] for m in latest["monitors"].values()} == {"Nov. 26", "Nov. 27"}
-    assert "| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.011 | 0.0021 |" in table
+    assert "| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.05 | 0.011 | 0.0021 |" in table
     assert table.count("none posted") == 3  # the filter samplers
     assert "The last column alone is measured" in readme
     assert "do not by themselves show lead from the blast" in readme

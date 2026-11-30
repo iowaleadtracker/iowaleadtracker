@@ -80,7 +80,9 @@ def at_site(f: lib.Fields, steps: np.ndarray, dt: float, lat: float, lon: float)
     over = np.nonzero(series >= XACT_5MIN)[0]
     out["minutes_over_5min_limit"] = float(len(over) / per_min)
     out["first_over_min_after_blast"] = float(over[0] / per_min) if len(over) else None
-    out["peak_min_after_blast"] = float(np.argmax(series) / per_min) if float(np.max(series)) > 0 else None
+    out["peak_min_after_blast"] = (
+        float(np.argmax(series) / per_min) if float(np.max(series)) > 0 else None
+    )
     return out
 
 

@@ -8,7 +8,9 @@
 # the packages in requirements.txt plus matplotlib, scipy and Pillow. FETCH_EPA=1 downloads
 # EPA's layers again instead of using the copy in data/epa. LOW_TOP_FIELDS=/path/file.npz
 # also saves the lower-cloud fields for the monitor-placement brief (see low_top.py), and
-# TOP115_FIELDS=/path/file.npz the tracker's fields with the top at 115 m (top115.py).
+# TOP115_FIELDS=/path/file.npz the fields with the top at 115 m, and top115.json (top115.py).
+# HYSPLIT_FORECAST_FIELDS=/path/file.npz saves HYSPLIT's runs on the forecast weather
+# (hysplit_forecast.py).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -64,6 +66,16 @@ hysplit src_arl_coarse 2026-11-25-9am-coarse-early2h "${ARCHIVE[0]}" &  # coarse
 hysplit src_arl_lofted 2026-11-25-9am-zhang-lofted "${ARCHIVE[@]}" &  # released at 251-502 m, 4 hours
 hysplit src_arl_top61 2026-11-25-9am-zhang-top61 "${ARCHIVE[@]}" &  # cloud top at 61 m, not 251 m
 wait
+hysplit src_arl_top115 2026-11-25-9am-zhang-top115 "${ARCHIVE[@]}"  # ... and at 115 m
+# HYSPLIT on the weather that was FORECAST: the 13Z HRRR cycle, the one the site's 9 a.m.
+# forecast matches (forecast_cycle.py), on pressure levels, converted like the analyses.
+FCST=hrrr_forecast_20261125_t13z.arl
+[[ -f $WORK/$FCST ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 13
+[[ -f $WORK/hrrr_forecast_20261125_t12z.arl ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 12  # to compare
+hysplit src_fcst_zhang 2026-11-25-9am-zhang-forecast "$FCST" &
+hysplit src_fcst_top115 2026-11-25-9am-zhang-forecast-top115 "$FCST" &
+hysplit src_fcst_top61 2026-11-25-9am-zhang-forecast-top61 "$FCST" &
+wait
 vertical() {  # vertical RUN_NAME SOURCE_RUN: the same release for 2 hours, lead by height
   local r=$WORK/$1
   [[ -s $r/cvert ]] && return
@@ -76,6 +88,7 @@ vertical() {  # vertical RUN_NAME SOURCE_RUN: the same release for 2 hours, lead
 }
 vertical vert_arl_zhang src_arl_zhang &
 vertical vert_arl_top61 src_arl_top61 &
+vertical vert_arl_top115 src_arl_top115 &
 wait
 
 # 4. EPA's public layers
@@ -90,13 +103,22 @@ cache=$WORK/forecast/scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json
 python3 "$P/scripts/forecast_vs_analysis.py" "$cache" "$WORK" "$ARL" > "$P/data/forecast_vs_analysis.json"
 python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/station_vs_hrrr.json"
 (cd "$P/scripts" && python3 monitor_coverage.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" ../data/epa "$WORK/src_arl_lofted") > "$P/data/monitor_coverage.json"
+(cd "$P/scripts" && python3 forecast_cycle.py "$cache" "$WORK" hrrr_forecast_20261125_t12z.arl "$FCST") \
+  > "$P/data/forecast_cycle.json"
 # The same case with the cloud top at 61 m. A ninth argument, a file name, also saves the
 # fields the monitor-placement brief reads (its data/low_top_fields.npz).
 (cd "$P/scripts" && python3 low_top.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" "$WORK/src_arl_top61" \
   ../data/epa "$WORK/vert_arl_zhang" "$WORK/vert_arl_top61" ${LOW_TOP_FIELDS:+"$LOW_TOP_FIELDS"}) > "$P/data/low_top.json"
-# The tracker's two runs with the top at 115 m, saved for the brief when TOP115_FIELDS is set
+# The runs with the top at 115 m (the tracker's two and HYSPLIT's), saved for the brief when
+# TOP115_FIELDS is set, with HYSPLIT's shares by height beside the fields (top115.json)
 if [[ -n ${TOP115_FIELDS:-} ]]; then
-  (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$TOP115_FIELDS")
+  (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$WORK/src_arl_top115" "$TOP115_FIELDS" \
+    "$WORK/vert_arl_top115") > "$(dirname "$TOP115_FIELDS")/top115.json"
+fi
+# HYSPLIT's three runs on the forecast weather, saved for the brief when set
+if [[ -n ${HYSPLIT_FORECAST_FIELDS:-} ]]; then
+  (cd "$P/scripts" && python3 hysplit_forecast.py "$WORK/src_fcst_zhang" "$WORK/src_fcst_top115" \
+    "$WORK/src_fcst_top61" "$HYSPLIT_FORECAST_FIELDS")
 fi
 # The tracker's short averages at EPA's sites, and its cloud started as wide as news video
 # shows: six runs that save every model step, and four with the other starting width

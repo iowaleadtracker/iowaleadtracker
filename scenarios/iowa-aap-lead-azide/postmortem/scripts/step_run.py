@@ -29,13 +29,44 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 #: run_tracker.sh's command for the lowest case, on the saved analyzed weather
-ANALYSIS = (
-    "--lat 40.825518 --lon -91.266502 --time 2026-11-25T09:00-06:00 --material lead-azide "
-    "--explosive-mass 9700lb --specific-energy 1.64 --shots 2 --confinement earth-covered "
-    "--land-use crops --spread turbulence --hours 8 --dt 60 --grid 360 --scale-min 0.15ug "
-    "--decades 4 --weather-model ncep_hrrr_conus --as-of 2026-11-26T00:51:31+00:00 "
-    "--release-case ap42-floor"
-).split()
+ANALYSIS = [
+    "--lat",
+    "40.825518",
+    "--lon",
+    "-91.266502",
+    "--time",
+    "2026-11-25T09:00-06:00",
+    "--material",
+    "lead-azide",
+    "--explosive-mass",
+    "9700lb",
+    "--specific-energy",
+    "1.64",
+    "--shots",
+    "2",
+    "--confinement",
+    "earth-covered",
+    "--land-use",
+    "crops",
+    "--spread",
+    "turbulence",
+    "--hours",
+    "8",
+    "--dt",
+    "60",
+    "--grid",
+    "360",
+    "--scale-min",
+    "0.15ug",
+    "--decades",
+    "4",
+    "--weather-model",
+    "ncep_hrrr_conus",
+    "--as-of",
+    "2026-11-26T00:51:31+00:00",
+    "--release-case",
+    "ap42-floor",
+]
 MET = HERE.parent / "data" / "met_hrrr_asof_20261126_0051Z.json"
 
 
@@ -48,16 +79,22 @@ def run(repo: Path, args: list[str], steps: Path) -> None:
     model: Any = importlib.import_module("puff_dispersal")
     calls: list[list[np.ndarray]] = []
     last_hour = [10**9]
-    add_step = grid._add_step
+    add_step = grid._add_step  # noqa: SLF001 - the one place every step's field passes
 
-    def catch(fields: Any, h: int, step: Any, dt_s: float, **kw: Any) -> None:
+    def catch(
+        fields: dict[str, np.ndarray],
+        h: int,
+        step: tuple[np.ndarray, np.ndarray],
+        dt_s: float,
+        **kw: bool,
+    ) -> None:
         if h < last_hour[0]:  # a forecast run grids its uncertainty members too
             calls.append([])
         last_hour[0] = h
         calls[-1].append((step[0] / dt_s).astype(np.float32))
         add_step(fields, h, step, dt_s, **kw)
 
-    grid._add_step = catch
+    grid._add_step = catch  # noqa: SLF001
     model.main(args)
     dt = float(args[args.index("--dt") + 1])
     # the first pass is the run the page shows; later ones are its uncertainty members

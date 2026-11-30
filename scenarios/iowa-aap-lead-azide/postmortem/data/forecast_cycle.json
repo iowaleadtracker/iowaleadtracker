@@ -1,0 +1,219 @@
+{
+ "cycles": {
+  "12Z": {
+   "pairs": 54,
+   "mean_abs_direction_difference": 2.2440645130440857,
+   "largest_direction_difference": 9.099860320956566,
+   "rms_speed_difference_ms": 0.5348516257545909,
+   "by_hour": {
+    "15": {
+     "saved_10m": [
+      42,
+      3.7
+     ],
+     "converted_10m": [
+      42.102750270732884,
+      3.7802116342871597
+     ],
+     "largest_direction_difference": 2.1729153455252685
+    },
+    "16": {
+     "saved_10m": [
+      44,
+      4.61
+     ],
+     "converted_10m": [
+      48.88185975724696,
+      4.525483399593904
+     ],
+     "largest_direction_difference": 4.881859757246957
+    },
+    "17": {
+     "saved_10m": [
+      53,
+      5.32
+     ],
+     "converted_10m": [
+      49.0911339186988,
+      5.445181356024793
+     ],
+     "largest_direction_difference": 4.423665625002627
+    },
+    "18": {
+     "saved_10m": [
+      54,
+      5.83
+     ],
+     "converted_10m": [
+      50.74699313370502,
+      6.014149981501958
+     ],
+     "largest_direction_difference": 4.100907546212227
+    },
+    "19": {
+     "saved_10m": [
+      52,
+      6.3
+     ],
+     "converted_10m": [
+      49.94549750157478,
+      6.224146527838173
+     ],
+     "largest_direction_difference": 2.881810296011224
+    },
+    "20": {
+     "saved_10m": [
+      45,
+      5.74
+     ],
+     "converted_10m": [
+      49.635463426902675,
+      5.798275605729689
+     ],
+     "largest_direction_difference": 5.0923395058275105
+    },
+    "21": {
+     "saved_10m": [
+      54,
+      5.83
+     ],
+     "converted_10m": [
+      49.1105198663185,
+      5.445181356024793
+     ],
+     "largest_direction_difference": 4.889480133681502
+    },
+    "22": {
+     "saved_10m": [
+      43,
+      5.19
+     ],
+     "converted_10m": [
+      44.92719726978714,
+      4.534313619501853
+     ],
+     "largest_direction_difference": 1.9271972697871433
+    },
+    "23": {
+     "saved_10m": [
+      35,
+      4.08
+     ],
+     "converted_10m": [
+      25.900139679043434,
+      3.5468295701936396
+     ],
+     "largest_direction_difference": 9.099860320956566
+    }
+   }
+  },
+  "13Z": {
+   "pairs": 54,
+   "mean_abs_direction_difference": 0.7232586803461218,
+   "largest_direction_difference": 3.742778059333034,
+   "rms_speed_difference_ms": 0.26362790819580545,
+   "by_hour": {
+    "15": {
+     "saved_10m": [
+      42,
+      3.7
+     ],
+     "converted_10m": [
+      42.97021871481439,
+      3.701351104664349
+     ],
+     "largest_direction_difference": 1.304123495590943
+    },
+    "16": {
+     "saved_10m": [
+      44,
+      4.61
+     ],
+     "converted_10m": [
+      45.17037451876979,
+      4.534313619501853
+     ],
+     "largest_direction_difference": 1.9393102046770423
+    },
+    "17": {
+     "saved_10m": [
+      53,
+      5.32
+     ],
+     "converted_10m": [
+      52.44181294279042,
+      5.240229002629561
+     ],
+     "largest_direction_difference": 3.131321066632495
+    },
+    "18": {
+     "saved_10m": [
+      54,
+      5.83
+     ],
+     "converted_10m": [
+      53.63278609907775,
+      5.825804665451804
+     ],
+     "largest_direction_difference": 2.922804719869248
+    },
+    "19": {
+     "saved_10m": [
+      52,
+      6.3
+     ],
+     "converted_10m": [
+      51.92716436754432,
+      6.2289646009589745
+     ],
+     "largest_direction_difference": 2.004728857292889
+    },
+    "20": {
+     "saved_10m": [
+      45,
+      5.74
+     ],
+     "converted_10m": [
+      46.17713726032889,
+      5.663920903402518
+     ],
+     "largest_direction_difference": 3.742778059333034
+    },
+    "21": {
+     "saved_10m": [
+      54,
+      5.83
+     ],
+     "converted_10m": [
+      53.983701116307316,
+      5.748912940721924
+     ],
+     "largest_direction_difference": 1.4755267514230468
+    },
+    "22": {
+     "saved_10m": [
+      43,
+      5.19
+     ],
+     "converted_10m": [
+      43.97388599021372,
+      4.967896939349688
+     ],
+     "largest_direction_difference": 2.2287574350985437
+    },
+    "23": {
+     "saved_10m": [
+      35,
+      4.08
+     ],
+     "converted_10m": [
+      34.01139680434943,
+      4.167733196834941
+     ],
+     "largest_direction_difference": 0.988603195650569
+    }
+   }
+  }
+ },
+ "closest": "13Z"
+}

@@ -79,10 +79,20 @@ def load_low_top() -> dict[str, Grid]:
 
 
 def load_top115() -> dict[str, Grid]:
-    """Read the tracker's two fields with the cloud top at 115 m (HYSPLIT wasn't rerun)."""
+    """Read the three fields with the cloud top at 115 m."""
     z = np.load(DATA / "top115_fields.npz")
     runs = [k for k in RUNS if f"{k}_air" in z]
     return {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in runs}
+
+
+def load_hysplit_forecast() -> dict[str, Grid]:
+    """Read HYSPLIT's fields on the forecast weather, by cloud top ("251", "115", "61")."""
+    path = DATA / "hysplit_forecast_fields.npz"
+    if not path.exists():
+        return {}
+    z = np.load(path)
+    tops = [k[3:-4] for k in z.files if k.endswith("_air")]
+    return {t: (z[f"top{t}_lon"], z[f"top{t}_lat"], z[f"top{t}_air"].astype(float)) for t in tops}
 
 
 def _nearest_piece(mask: np.ndarray) -> np.ndarray:
