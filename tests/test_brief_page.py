@@ -269,9 +269,10 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     abstract = readme.split("## Summary")[0]
     assert "In one test with the cloud top at 200 feet" in abstract
     assert "both put its edge south of the nearest monitor too" in abstract
-    # the change log's entry for it, the newest but for EPA's Nov. 30 air cassette results
+    # the change log's entry for it, the newest Nov. 29 entry (after Nov. 30's air cassette
+    # results and mentions)
     assert works_cited.CHANGES[0][0] == "Nov. 30"
-    entry = works_cited.CHANGES[1][1]
+    entry = next(what for when, what in works_cited.CHANGES if when == "Nov. 29")
     assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in entry
     assert "model estimates, not measurements" in entry
     assert "safe" not in readme.split("## What a lower cloud would change")[1].split("## ")[0]

@@ -106,11 +106,18 @@ bad.
 - Detroit Free Press, Nov. 23, 2026, "Army's munition explosion plans delayed. How it
   could change the risks":
   <https://www.freep.com/story/news/local/michigan/2026/11/23/army-lead-azide-munitions-michigan-explosion/92924794007/>
+- Justin Jacoby Smith (newsletter), Nov. 24, 2026, "the partitioned blast":
+  <https://hoosteen.substack.com/p/the-partitioned-blast>
 - Snopes, Nov. 25, 2026, "Did Army detonate lead azide stockpile in crucial area for US
   food supply? Here's context":
   <https://www.snopes.com/fact-check/army-lead-azide-food-supply/>
 - Construction Physics (newsletter), Nov. 28, 2026, "Reading List 11/28/2026":
   <https://www.construction-physics.com/p/reading-list-11282026>
+- Blue Shirt Justice League (Facebook), Nov. 28, 2026, "11-28-26 Update: Post Army
+  Detonation of Lead Azide in Middletown, Iowa":
+  <https://www.facebook.com/groups/541396761947002/posts/1157678810318791/>
+- Kathy E. Gill (newsletter), Nov. 29, 2026, "The week ending November 28":
+  <https://kathyegill.substack.com/p/the-week-ending-november-28>
 
 ## License
 

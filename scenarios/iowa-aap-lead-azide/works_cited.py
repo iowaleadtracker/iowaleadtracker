@@ -74,7 +74,8 @@ LICENSE_TEXT = (
     f"License: maps, text and images {CONTENT_LICENSE} ({CONTENT_LICENSE_URL}); code "
     f"{CODE_LICENSE} ({CODE_LICENSE_URL}). {LICENSE_OTHERS}"
 )
-#: News stories that mention the Iowa Lead Tracker, newest first: (outlet, date, URL).
+#: Stories, newsletters and posts that mention the Iowa Lead Tracker, oldest first:
+#: (outlet, date, URL).
 #: Link the original publisher, not a syndicated copy (the Free Press story also ran on
 #: Yahoo News). Add one only after reading what it says about the map.
 MENTIONS_HEAD = "Mentions of the Iowa Lead Tracker."
@@ -91,6 +92,15 @@ MENTIONS = [
             "army-lead-azide-munitions-michigan-explosion/92924794007/"
         ),
     ),
+    # J. J. Smith, "the partitioned blast," newsletter on Substack, published Nov. 24, 2026;
+    # read in full Nov. 30. An essay, not a news story. It says: "A concerned Iowan built
+    # the Iowa Lead Tracker to give people an idea of what to expect without requiring
+    # scientific expertise."
+    (
+        "Justin Jacoby Smith (newsletter)",
+        "Nov. 24, 2026",
+        "https://hoosteen.substack.com/p/the-partitioned-blast",
+    ),
     # J. Esposito, "Did Army detonate lead azide stockpile in crucial area for US food
     # supply? Here's context," Snopes, published Nov. 25, 2026; read in full Nov. 26. It
     # says: "For up-to-date information on the spread of the plume, the U.S. Army is
@@ -106,6 +116,27 @@ MENTIONS = [
         "Construction Physics (newsletter)",
         "Nov. 28, 2026",
         "https://www.construction-physics.com/p/reading-list-11282026",
+    ),
+    # S. Smith, R. Kroutil and M. Thomas, "11-28-26 Update: Post Army Detonation of Lead
+    # Azide in Middletown, Iowa," posted by Scott Smith (admin) in the public Facebook group
+    # Blue Shirt Justice League, Nov. 28, 2026, 5:52 p.m. (the group's own statement, with a
+    # PDF); read in full Nov. 30 from the PDF in that post. It links the site
+    # (https://iowaleadtracker.com/#0900-mid) and says: "What appears to be the most accurate
+    # preliminary analysis of the actual plume from the detonation is the link here". It
+    # quotes the site's Nov. 28 preliminary-analysis paragraph and reprints the site's NOAA
+    # HYSPLIT map with its key. Its other claims are the group's own.
+    (
+        "Blue Shirt Justice League (Facebook)",
+        "Nov. 28, 2026",
+        "https://www.facebook.com/groups/541396761947002/posts/1157678810318791/",
+    ),
+    # K. E. Gill, "The week ending November 28," newsletter on Substack, published Nov. 29,
+    # 2026; read in full Nov. 30. A "Go deeper" link in a weekly roundup, not a news story:
+    # "Iowa Lead Tracker, anonymous." (linking https://iowaleadtracker.com/#0900-mid).
+    (
+        "Kathy E. Gill (newsletter)",
+        "Nov. 29, 2026",
+        "https://kathyegill.substack.com/p/the-week-ending-november-28",
     ),
 ]
 #: A bulleted list, one mention per line, in the order of MENTIONS.
@@ -822,6 +853,15 @@ CHANGES = [
             "&ldquo;About EPA&rsquo;s data: preliminary, as posted.&rdquo; The header, summary "
             "and questions no longer call the air cassette results pending. The maps&rsquo; "
             "numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 30",
+        (
+            "Three more mentions of the Iowa Lead Tracker: Justin Jacoby Smith&rsquo;s "
+            "newsletter (Nov. 24), the Blue Shirt Justice League&rsquo;s Nov. 28 statement in "
+            "its public Facebook group, and Kathy E. Gill&rsquo;s newsletter (Nov. 29). The maps "
+            "did not change."
         ),
     ),
     (
