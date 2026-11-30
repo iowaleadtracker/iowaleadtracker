@@ -64,14 +64,14 @@ def main(args: list[str]) -> None:
     """Write every field to the file named last."""
     fine, path = (Path(a) for a in args)
     out: dict[str, np.ndarray] = {}
-    for wx in TRACKER_TIMES:
+    for wx, times in TRACKER_TIMES.items():
         f = lib.tracker(fine / TRACKER_FILE[wx].format("251"))
         air = low_top.worst_hour(f)
         c = window(f, air)
         out |= {f"{wx}_lat": c["lat"], f"{wx}_lon": c["lon"], f"{wx}_base": c["field"]}
         for name, (north, east) in sens_control.MOVES.items():
             out[f"{wx}_{name}"] = window(f, moved(f, air, north, east))["field"]
-        for name in TRACKER_TIMES[wx]:
+        for name in times:
             g = lib.tracker(fine / TRACKER_FILE[wx].format(name))
             out[f"{wx}_{name}"] = window(g, low_top.worst_hour(g))["field"]
     np.savez_compressed(path, **out)  # type: ignore[arg-type]
