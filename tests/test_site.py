@@ -723,6 +723,53 @@ def test_faq_links_are_live() -> None:
     )
 
 
+def test_faq_answers_render_lists_and_tables() -> None:
+    """Answers' blocks become paragraphs, lists and tables; the structured data stays text."""
+    answer = (
+        "Intro, see https://example.org/a.\n\n"
+        "- **Nov. 25:** first & <second>\n- plain item\n\n"
+        "| Case | Yellow | Red\n| Low (7%) | 1 mile | 2 miles, up to 3 miles\n\n"
+        f"{fs.CAVEAT}"
+    )
+    out = site.faq_answer_html(answer)
+    assert out.startswith('<p>Intro, see <a href="https://example.org/a" rel="noopener">')
+    assert "<ul><li><b>Nov. 25:</b> first &amp; &lt;second&gt;</li><li>plain item</li></ul>" in out
+    assert '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>' in out
+    assert '<th scope="col">Case</th><th scope="col">Yellow</th>' in out
+    assert (
+        '<tr><th scope="row">Low (7%)</th><td>1 mile</td>'
+        "<td>2 miles<br><small>up to 3 miles</small></td></tr>"
+    ) in out
+    assert out.endswith(f"<p>{html.escape(fs.CAVEAT, quote=False)}</p>".replace("'", "&#x27;"))
+    plain = site.faq_plain(answer)
+    assert "**" not in plain
+    assert "<" not in plain.replace("<second>", "")
+    assert "- Nov. 25: first & <second>\n- plain item" in plain
+    assert "- Low (7%) \u2014 Yellow: 1 mile; Red: 2 miles, up to 3 miles" in plain
+    assert plain.endswith(fs.CAVEAT)
+    ld = json.loads(site.json_ld([("Q?", answer)], dt.datetime(2026, 11, 29, tzinfo=site.TZ)))
+    assert ld["@graph"][1]["mainEntity"][0]["acceptedAnswer"]["text"] == plain
+
+
+@pytest.mark.slow
+def test_faq_tables_have_a_row_per_case(
+    facts_ctx: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """The ground-lead and town answers list every case, each with the town caveat."""
+    facts, ctx = facts_ctx
+    _, faq, _ = fs.render(facts, {**ctx, "archived": facts})
+    answers = dict(faq)
+    n = len(facts["cases"])
+    for q in (fs.DEFAULT_VIEW_QUESTION, "How far could lead on the ground reach?"):
+        rows = [x for x in answers[q].split("\n") if x.startswith("| ")]
+        assert len(rows) == 1 + n, q  # the header and a row per case
+        assert rows[0] == "| " + " | ".join(fs.DEP_TABLE_COLS)
+    for q in (fs.DEFAULT_VIEW_QUESTION, "Where could the lead go?"):
+        items = [x for x in answers[q].split("\n") if x.startswith("- **")]
+        assert len(items) == n, q
+        assert fs.TOWN_CAVEAT in answers[q]
+
+
 @pytest.mark.slow
 def test_key_facts_lead_the_summary_and_faq(rendered: tuple[str, list, str]) -> None:
     """The time and official advice come first; how the date was set comes after."""
@@ -733,17 +780,31 @@ def test_key_facts_lead_the_summary_and_faq(rendered: tuple[str, list, str]) -> 
     assert fs.COURT_URL in summary
     when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
     assert when.startswith("The Army carried out the controlled detonation at 9:00 a.m.")
-    assert when.index("at 9:00 a.m. CST on Wednesday, Nov. 25") < when.index(fs.TRUMP_HOLD)
+    assert when.index(fs.BLAST_TIME_SENTENCE) < when.index("How the date was set")
     assert "had planned it for about 9 a.m." not in when  # said once, in the first sentence
-    assert fs.ADVISORY_NOV24_URL in when
-    assert (
-        "The Army had "
-        "planned Monday, Nov. 23. On Nov. 22, the government told the court, which had put "
-        "the permit on hold, that the Army had postponed it to Tuesday, Nov. 24."
-    ) in when
-    assert fs.WHY_WEDNESDAY in when
-    assert fs.ARMY_WED_URL in when
-    assert fs.COURT_PAUSE in when
+    assert f"({fs.ADVISORY_NOV24_CITE})" in when  # linked on the page by its name
+    # the reports since the blast, then what is still pending, each once
+    for _, text in fs.AFTER_BLAST_ITEMS:
+        assert when.count(text) == 1, text
+    assert when.count(fs.STILL_PENDING) == 1
+    assert "still to come" not in when  # STILL_PENDING says it
+    # how the date was set: each event once, newest first, with its sources
+    spots = [when.index(f"**{label}:** {text} (Source") for label, text, _ in fs.DATE_TIMELINE]
+    assert spots == sorted(spots)
+    assert when.count("cleared the way") == 1
+    for url in (
+        fs.SECARMY_URL,
+        fs.RULING_URL,
+        fs.SAND_URL,
+        fs.TRUMP_URL,
+        fs.ARMY_WED_URL,
+        fs.RESPONSE_URL,
+        fs.FILING_URL,
+        fs.COURT_URL,
+        fs.KCCI_URL,
+        fs.ARMY_URL,
+    ):
+        assert url in when, url  # every source the paragraphs cite
     # the court lifted its hold on Nov. 23: nothing may say the permit is still on hold
     assert "on hold by court order" not in llms
     assert "the court lifted its hold on the permit on Nov. 23" in llms
@@ -942,7 +1003,8 @@ def test_two_days_court_paragraph(rendered_two_days: tuple[str, list, str]) -> N
     summary, faq, llms = rendered_two_days
     both = "These maps model Wednesday, Nov. 25, and Thursday, Nov. 26."
     assert both in summary
-    assert both in dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    assert "They also model Thursday, Nov. 26." in when  # said once, up top
     assert both in llms
 
 
@@ -1109,10 +1171,9 @@ def test_summary_why_section_cites_both(rendered: tuple[str, list, str]) -> None
     assert "<h3>When was the detonation?</h3>" in summary
     assert fs.WHY_TUESDAY in summary
     assert fs.TUESDAY_SOURCES_HTML in summary
-    assert (
-        fs.WHY_TUESDAY
-        in dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
-    )
+    when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    assert "postponed the controlled detonation again, to Tuesday, Nov. 24, and intends" in when
+    assert f"{fs.RESPONSE_CITE}, {fs.RESPONSE_URL}" in when
     assert f"- Earlier date, Tuesday: {fs.WHY_TUESDAY} Sources: {fs.TUESDAY_SOURCES_TEXT}" in llms
 
 

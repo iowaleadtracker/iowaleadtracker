@@ -984,7 +984,11 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
         "@type": "FAQPage",
         "url": SITE_URL + "#faq",
         "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {"@type": "Answer", "text": faq_plain(a)},
+            }
             for q, a in faq
         ],
     }
@@ -1069,9 +1073,80 @@ def linkify(text: str) -> str:
     return _URL.sub(link, html.escape(text))
 
 
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+
+
+def _faq_blocks(answer: str) -> list[tuple[str, list[str]]]:
+    """Split an answer into ("p" | "ul" | "table", lines) blocks (forecast_summary._blocks)."""
+    out = []
+    for block in answer.split("\n\n"):
+        lines = block.split("\n")
+        if all(x.startswith("- ") for x in lines):
+            out.append(("ul", [x[2:] for x in lines]))
+        elif all(x.startswith("| ") for x in lines):
+            out.append(("table", [x[2:] for x in lines]))
+        else:
+            out.append(("p", [" ".join(lines)]))
+    return out
+
+
+def _faq_inline(text: str) -> str:
+    return _BOLD.sub(r"<b>\1</b>", linkify(text))
+
+
+def _faq_cell(text: str) -> str:
+    """Put a table cell's second number ("16 miles, up to 22 miles") on a small line below."""
+    first, sep, rest = text.partition(", up to ")
+    return _faq_inline(first) + (f"<br><small>up to {_faq_inline(rest)}</small>" if sep else "")
+
+
+def faq_answer_html(answer: str) -> str:
+    """Return one answer's paragraphs, lists and tables, with live links."""
+    parts = []
+    for kind, lines in _faq_blocks(answer):
+        if kind == "p":
+            parts.append(f"<p>{_faq_inline(lines[0])}</p>")
+        elif kind == "ul":
+            parts.append("<ul>" + "".join(f"<li>{_faq_inline(x)}</li>" for x in lines) + "</ul>")
+        else:
+            head, *rows = (x.split(" | ") for x in lines)
+            parts.append(
+                '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>'
+                "<thead><tr>"
+                + "".join(f'<th scope="col">{_faq_inline(h)}</th>' for h in head)
+                + "</tr></thead><tbody>"
+                + "".join(
+                    f'<tr><th scope="row">{_faq_inline(r[0])}</th>'
+                    + "".join(f"<td>{_faq_cell(v)}</td>" for v in r[1:])
+                    + "</tr>"
+                    for r in rows
+                )
+                + "</tbody></table></div>"
+            )
+    return "".join(parts)
+
+
+def faq_plain(answer: str) -> str:
+    """Return an answer as plain text for the structured data: a table row per line."""
+    parts = []
+    for kind, lines in _faq_blocks(answer):
+        if kind == "table":
+            head, *rows = (x.split(" | ") for x in lines)
+            items = [
+                f"{r[0]} \u2014 "
+                + "; ".join(f"{h}: {v}" for h, v in zip(head[1:], r[1:], strict=True))
+                for r in rows
+            ]
+        else:
+            items = lines
+        text = lines[0] if kind == "p" else "\n".join(f"- {x}" for x in items)
+        parts.append(_BOLD.sub(r"\1", text))
+    return "\n\n".join(parts)
+
+
 def faq_html(faq: list[tuple[str, str]]) -> str:
     """Return the visible FAQ: each question as a heading, its answer with live links."""
-    return "".join(f"<h3>{html.escape(q)}</h3><p>{linkify(a)}</p>" for q, a in faq)
+    return "".join(f"<h3>{html.escape(q)}</h3>{faq_answer_html(a)}" for q, a in faq)
 
 
 def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]:
