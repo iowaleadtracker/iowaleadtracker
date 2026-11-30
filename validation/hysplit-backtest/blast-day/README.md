@@ -56,6 +56,7 @@ analyses above, these files are on pressure levels every 25 hPa, not HRRR's nati
 | `2026-11-25-9am-zhang-top61` | 8 | Zhang; on both archive files, with the cloud released from 10 to 61.0 m (200 ft) instead of 10 to 250.9 m (a test of a cloud lower than the modeled one; only the top start height differs from `2026-11-25-9am-zhang`) |
 | `2026-11-25-9am-zhang-top115` | 8 | Zhang; as `-top61`, with the top of the release at 115.0 m, near what news video shows half a minute after the blast |
 | `2026-11-25-9am-zhang-forecast`, `-forecast-top115`, `-forecast-top61` | 8 | Zhang; the reference run and the two lower tops on the weather that was forecast: the 13Z HRRR cycle on pressure levels (`forecast_hrrr.sh 13`). Only the weather file differs from the archived-weather inputs |
+| `2026-11-25-9am-zhang-5min`, `-top115-5min`, `-top61-5min`, `-forecast-5min`, `-forecast-top115-5min`, `-forecast-top61-5min` | 8 | Zhang; the six inputs above with the main grid's averaging time set to 5 minutes in place of an hour, and nothing else changed, for the map and animation fields (`scripts/save_hysplit_fields.py`) |
 | `2026-11-25-9am-zhang-analyses` | 8 | Zhang; on the hourly pressure-level analyses, 0.005° grid shifted southwest |
 | `2026-11-25-9am-zhang` | 8 | Zhang; on both archive files (the comparison's reference run) |
 | `2026-11-25-9am-emerson` | 8 | Emerson; on both archive files |
