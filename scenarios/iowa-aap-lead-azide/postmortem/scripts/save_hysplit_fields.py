@@ -94,7 +94,7 @@ def save(out: Path, name: str, runs: list[Path], hourly_run: Path | None) -> dic
     if hourly_run:
         _, ref = periods(hourly_run)
         worst = [
-            float(np.abs(hourly[h] - ref[h][AIR][r, c]).max() / ref[h][AIR].max())
+            float(np.max(np.abs(hourly[h] - ref[h][AIR][r, c])) / np.max(ref[h][AIR]))
             for h in range(hours)
         ]
         report["hourly_check"] = {"largest_share_of_hours_peak": max(worst), "by_hour": worst}
