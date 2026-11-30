@@ -156,6 +156,18 @@ for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155" \
 done
 (cd "$P/scripts" && python3 short_peaks.py "$STEPS" ../data/epa) > "$P/data/short_peaks.json"
 (cd "$P/scripts" && python3 start_width.py "$STEPS" ../data/epa) > "$P/data/start_width.json"
+# The six runs of Table 4 on map cells four times finer, in a fixed square around the plant
+FINE=$WORK/fine
+mkdir -p "$FINE"
+for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155"; do
+  n=${spec%%:*}
+  read -r -a extra <<< "${spec#*:}"
+  [[ -f $FINE/an_$n.html ]] || python3 "$P/scripts/step_run.py" analysis "$FINE/an_$n.html" \
+    "$FINE/an_$n.npz" --grid 600 --extent-km 50 "${extra[@]}"
+  [[ -f $FINE/fc_$n.html ]] || python3 "$P/scripts/run_forecast_case.py" "$WORK/forecast" low \
+    "$FINE/fc_$n.html" --grid 600 --extent-km 50 "${extra[@]}"
+done
+(cd "$P/scripts" && python3 fine_grid.py "$STEPS" "$FINE" ../data/epa) > "$P/data/fine_grid.json"
 # ... and those ten runs' fields in a small form, for drawing other maps (data/fields)
 (cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
 # The sensitivity runs' fields, saved for the brief when set

@@ -778,6 +778,19 @@ CHANGES = [
     (
         "Nov. 29",
         (
+            "The preliminary analysis adds a check of the tracker&rsquo;s map cells, which "
+            "are about 0.4 mile across and draw its cloud about a cell too wide. On cells four "
+            "times finer, the tracker&rsquo;s value at the nearest continuous lead monitor "
+            "(AS01), on the weather analyzed afterward, is 0.064 &micro;g/m&sup3;, not the 1.3 "
+            "its tables give: that monitor is just outside the modeled cloud&rsquo;s edge, "
+            "not inside it, as NOAA&rsquo;s HYSPLIT already suggested. On the forecast the "
+            "monitor stays inside the cloud. These are model estimates, not measurements. "
+            "The maps on this site are drawn on the larger cells and did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
             "The preliminary analysis adds two checks of the tracker&rsquo;s assumptions. "
             "Its tables give hourly means; over five minutes, as EPA&rsquo;s continuous "
             "monitors report, the modeled values at a monitor in the cloud are 3.5 to 12 "

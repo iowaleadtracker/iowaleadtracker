@@ -588,6 +588,35 @@ def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]
     return out
 
 
+def fine_grid() -> dict[str, Any]:
+    """Return the tracker's runs on its own map cells and on cells four times finer.
+
+    From ``../data/fine_grid.json`` (``../scripts/fine_grid.py``): for each run, the cell
+    size, the nearest monitor's value and the range of the 3 x 3 cells around it, the
+    cloud's north edge at that monitor's distance, the path at 5 miles and the highest
+    value anywhere.
+    """
+    saved = json.loads((WIDER / "fine_grid.json").read_text())
+    name = XACT[0]
+    runs: dict[str, Any] = {}
+    for run in ("forecast", "analysis"):
+        runs[run] = {}
+        for top in STEP_TOPS:
+            runs[run][top] = {}
+            for grid in ("own_grid", "fine_grid"):
+                m = saved["runs"][run][top][grid]
+                runs[run][top][grid] = {
+                    "cell_km": m["cell_km"],
+                    "as01_ugm3": m["air_ugm3"][name],
+                    "as01_cells_around_ugm3": m["cells_around_ugm3"][name],
+                    "north_edge_at_as01": m["as01"]["edges_at_army_line"][1],
+                    "path_5": m["path"]["5"],
+                    "highest_air_ugm3": m["highest_air_ugm3"],
+                    "air_ugm3": {k: m["air_ugm3"][k] for k in LOW_TOP_SITES},
+                }
+    return {"runs": runs}
+
+
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     """Compute everything the README quotes."""
     out: dict[str, Any] = {
@@ -618,6 +647,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["video"] = video_height()
     out["short_peaks"] = short_peaks()
     out["start_width"] = start_width()
+    out["fine_grid"] = fine_grid()
     if (lib.DATA / "sensitivity_fields.npz").exists():
         out["sensitivity"] = sensitivity(grids, out["sites"])
     return out
@@ -742,6 +772,33 @@ def five_minute_table(five: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def fine_grid_table(fine: dict[str, Any]) -> str:
+    """Build Table 7: the nearest monitor on the tracker's own cells and on finer ones."""
+    name = XACT[0]
+    head = (
+        f"| Tracker run | {name}, own cells | {name}, fine cells | Fine cells around {name} | "
+        "North edge, own cells | North edge, fine cells | Highest anywhere, own cells | "
+        "Highest anywhere, fine cells |"
+    )
+    rows = [head, "|---" * 8 + "|"]
+    labels = {"forecast": "Forecast", "analysis": "Analyzed weather"}
+    for run, label in labels.items():
+        for top in STEP_TOPS:
+            own, small = (fine["runs"][run][top][g] for g in ("own_grid", "fine_grid"))
+            low, high = small["as01_cells_around_ugm3"]
+            cells = [
+                num(own["as01_ugm3"]),
+                num(small["as01_ugm3"]),
+                f"{num(low)} to {num(high)}",
+                f"{own['north_edge_at_as01']:.0f}°",
+                f"{small['north_edge_at_as01']:.0f}°",
+                num(own["highest_air_ugm3"]),
+                num(small["highest_air_ugm3"]),
+            ]
+            rows.append(f"| {label}, top {top} m | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
 def tables(n: dict[str, Any]) -> dict[str, str]:
     """Build the README's tables."""
     head = "| Site | Kind | From the modeled source | " + " | ".join(RUNS.values())
@@ -822,6 +879,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         "low_top": low_top_table(n["low_top"], n["readings_latest"]),
         "short_peaks": short_peaks_table(n["short_peaks"]),
         "start_width": start_width_table(n["start_width"]),
+        "fine_grid": fine_grid_table(n["fine_grid"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

@@ -68,7 +68,7 @@
 
 ## Results read from the wider analysis
 
-`brief.py` also reads five files from the folder beside the brief's, `../../data`, which
+`brief.py` also reads six files from the folder beside the brief's, `../../data`, which
 the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures the brief
 quotes from them (`numbers.json`, under `wider`):
 
@@ -82,6 +82,8 @@ quotes from them (`numbers.json`, under `wider`):
 - `short_peaks.json` (`short_peaks.py`, from runs `step_run.py` made): the tracker's
   highest 1-, 5-, 15- and 60-minute means at EPA's sites in six runs, from its one-minute
   steps, and when the modeled cloud arrives at each.
+- `fine_grid.json` (`fine_grid.py`): the six tracker runs of Table 4 on the tracker's own
+  map cells and on cells four times finer, measured at EPA's sites.
 - `start_width.json` (`start_width.py`): four tracker runs with the cloud started 35 m
   wide, as news video suggests, beside the same runs with the tracker's own width.
 

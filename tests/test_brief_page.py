@@ -374,8 +374,59 @@ def test_brief_reports_short_averages_and_the_starting_width() -> None:
     assert "({:.1f} and {:.1f}; {:.1f} and {:.1f})".format(*between) in readme
     assert as12[0]["air_ugm3"]["AS12"] / as12[1]["air_ugm3"]["AS12"] < 3  # "up to about three"
     section = readme.split("## Two more checks")[1].split("## Reproduce it")[0]
-    assert section.count("Model estimates, not measurements.") == 2
+    assert section.count("Model estimates, not measurements.") == 3  # one per table
     assert "safe" not in section
+
+
+def test_brief_reports_the_finer_map_cells() -> None:
+    """Table 7 and its text quote numbers.json: the tracker on cells four times finer."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    runs = numbers["fine_grid"]["runs"]
+    for tops in runs.values():
+        for both in tops.values():
+            assert 0.65 < both["own_grid"]["cell_km"] < 0.70  # "about 0.66 to 0.69 km"
+            assert round(both["fine_grid"]["cell_km"], 2) == 0.17
+    own, fine = (runs["analysis"]["251"][g] for g in ("own_grid", "fine_grid"))
+    said = "falls from {:.1f} to {:.3f} µg/m³, below the 0.18 line"
+    assert said.format(own["as01_ugm3"], fine["as01_ugm3"]) in readme
+    edges = (own["north_edge_at_as01"], fine["north_edge_at_as01"])
+    assert "moves from {:.0f}° to {:.0f}°, where AS01 is at 232°".format(*edges) in readme
+    assert edges[0] > 232 > edges[1]  # inside the line, then outside
+    low, high = fine["as01_cells_around_ugm3"]
+    assert f"range from {low:.4f} to {high:.2f}" in readme
+    assert round(fine["as01_ugm3"] / 0.0064) == 10  # "about ten times the maker's limit"
+    assert round(own["as01_ugm3"] / fine["as01_ugm3"]) == 20  # "about twenty times lower"
+    for top in ("115", "61"):  # "essentially nothing at 115 m and 61 m"
+        assert runs["analysis"][top]["fine_grid"]["as01_ugm3"] < 0.001
+    fc = {top: runs["forecast"][top] for top in ("251", "115", "61")}
+    said = "goes from {:.0f} to {:.0f} µg/m³"
+    assert said.format(*(fc["251"][g]["as01_ugm3"] for g in ("own_grid", "fine_grid"))) in readme
+    said = "from {:.0f} and {:.0f} to {:.1f} and {:.1f}, with the north edge at {:.0f}°"
+    values = [fc[t][g]["as01_ugm3"] for g in ("own_grid", "fine_grid") for t in ("115", "61")]
+    assert said.format(*values, fc["115"]["fine_grid"]["north_edge_at_as01"]) in readme
+    for top in ("115", "61"):  # inside the line still; "from about 0.2 to 12"
+        assert fc[top]["fine_grid"]["north_edge_at_as01"] > 232
+        low, high = fc[top]["fine_grid"]["as01_cells_around_ugm3"]
+        assert round(low, 1) == 0.2
+        assert 11 <= high <= 12.5
+    ratios = [
+        both["fine_grid"]["highest_air_ugm3"] / both["own_grid"]["highest_air_ugm3"]
+        for tops in runs.values()
+        for both in tops.values()
+    ]
+    assert min(ratios) > 3.5 and max(ratios) < 6.5  # "four to six times higher"
+    peaks = [runs[r]["251"]["fine_grid"]["highest_air_ugm3"] for r in runs]
+    assert [round(p) for p in peaks] == [163, 163]
+    hysplit = numbers["low_top"]["runs"]["hysplit"]["251"]
+    assert round(hysplit["highest_air_ugm3"]) == 160
+    assert f"as HYSPLIT has it ({hysplit['air_ugm3']['AS01']:.2f}, Table 2)" in readme
+    assert "Table 7." in readme
+    assert "were not redrawn" in readme
+    (entry,) = [what for _, what in works_cited.CHANGES if "map cells" in what]
+    assert "0.064 &micro;g/m&sup3;, not the 1.3" in entry
+    assert "model estimates, not measurements" in entry
 
 
 def test_revision_notes_are_timestamped_newest_first() -> None:
