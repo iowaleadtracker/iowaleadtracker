@@ -43,9 +43,9 @@ airborne, two magazines, 9 a.m. CST. Model estimates, not measurements.
 | `hy_an_251.npz` | NOAA ARL's archived HRRR (analyzed afterward) | 251 m (published) | 0.003°, about 330 m north to south by 250 m |
 | `hy_an_115.npz` | the same | 115 m | the same |
 | `hy_an_61.npz` | the same | 61 m | the same |
-| `hy_fc_251.npz` | the 13Z HRRR forecast, from NOAA's archive of the raw forecast on pressure levels (a reconstruction of the site's 9 a.m. forecast) | 251 m | the same |
-| `hy_fc_115.npz` | the same forecast | 115 m | the same |
-| `hy_fc_61.npz` | the same forecast | 61 m | the same |
+| `hy_fc_251.npz` (in two parts) | the 13Z HRRR forecast, from NOAA's archive of the raw forecast on pressure levels (a reconstruction of the site's 9 a.m. forecast) | 251 m | the same |
+| `hy_fc_115.npz` (in two parts) | the same forecast | 115 m | the same |
+| `hy_fc_61.npz` (in two parts) | the same forecast | 61 m | the same |
 | `hy_an_bottom_heavy.npz` | NOAA ARL's archived HRRR | 251 m, with all of the lead between 10 and 125 m (a sensitivity run) | the same |
 | `hy_an_top_heavy.npz` | NOAA ARL's archived HRRR | 251 m, with all of the lead between 125 and 251 m (a sensitivity run) | the same |
 
@@ -65,10 +65,10 @@ What differs from the tracker's files:
   same cloud.
 - `air_10min_ugm3` is each pair of 5-minute fields averaged.
 - `ground` is HYSPLIT's deposition summed over the eight hours.
-- The values are rounded so that each file fits the repository's 4,000 KB limit: the
-  float32 fields to within 0.4% and the animation frames to within 0.8% (a little
-  coarser where `hysplit_check.json` says so under `fraction_bits_kept`). The check below
-  was made before the rounding.
+- Nothing is rounded beyond the arrays' own types. The repository takes files up to
+  4,000 KB, so the larger files are stored in parts (`hy_fc_251.npz.part1`, `.part2`):
+  `cat hy_fc_251.npz.part* > hy_fc_251.npz` joins them, and `load` in
+  `save_hysplit_fields.py` reads either form. `hysplit_check.json` lists each run's files.
 - The fields are not smoothed. HYSPLIT counts particles in cells, so its short averages
   are noisier than its hourly ones, most of all at the cloud's edges and late in the run,
   where a cell may hold a few particles or none. Read single cells with care.
