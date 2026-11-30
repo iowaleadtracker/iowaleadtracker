@@ -103,6 +103,12 @@ minutes. `../../scripts/save_hysplit_5min.py` keeps the rest:
   (when each 5 minutes ends, in minutes after 9:00 a.m. CST). The runs with the blast at
   8:50 and 9:10 start ten minutes off, and the 9:10 run has 84 steps, not 96.
 
+- `NAME_5min.npz`, one for every run above (`hy_an_251_5min.npz` and so on): every
+  5-minute frame, on the same cells as `NAME.npz`. `lat`, `lon`, `end_min` (as in the site
+  file) and `air_5min_ugm3` (steps, rows, columns) float16: the mean of each 5 minutes in
+  µg/m³, values under 0.0001 set to zero. There are 96 frames (84 for the 9:10 run).
+  Averaging them in pairs gives the 10-minute frames of `NAME.npz`.
+
 `hysplit_check.json` has, for each file, its size and highest values, and a check: each
 hour's mean of twelve 5-minute fields against the same case run with hourly output. The
 largest difference in any hour is under 0.005% of that hour's highest value.
