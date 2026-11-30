@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import html
+import itertools
 import json
 import math
 import re
@@ -524,6 +525,30 @@ def test_armys_final_maps_are_offered_for_the_blast_they_were_made_for() -> None
     readme = (site.ARMY_OUTLINES.parent / "README.md").read_text(encoding="utf-8")
     flat = " ".join(readme.split())
     assert "don't use this to decide if you're safe; follow official instructions" in flat
+
+
+def test_every_map_outlines_the_plant_from_dods_boundary() -> None:
+    """DoD's MIRTA boundary goes on every map, holds the plant point, and says what it is."""
+    assert site.plant_boundary() == ["--site-boundary", str(site.PLANT_BOUNDARY)]
+    for run in site.archived_runs("python"):
+        assert "--site-boundary" in run.cmd
+    data = json.loads(site.PLANT_BOUNDARY.read_text(encoding="utf-8"))
+    assert data["site"] == "Iowa Army Ammunition Plant"
+    assert "not a surveyed property line" in data["note"]
+    assert "safe" not in data["note"].lower()
+    assert all(link["url"].startswith("https://") for link in data["links"])
+    assert all(ring[0] == ring[-1] for ring in data["lines"])
+    for lat, lon in ((site.LAT, site.LON), (site.ARCHIVED_LAT, site.ARCHIVED_LON)):
+        crossings = sum(  # even-odd over every ring, so holes and other parts count
+            (a[0] > lat) != (b[0] > lat)
+            and lon < a[1] + (lat - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+            for ring in data["lines"]
+            for a, b in itertools.pairwise(ring)
+        )
+        assert crossings % 2 == 1  # the blast point is on the plant
+    assert 15_000 < data["acres"] < 25_000
+    assert "Military Installations, Ranges, and Training Areas" in " ".join(works_cited.REFERENCES)
+    # the box: on from the start, and hides the outline: tests/frontend/map.spec.js
 
 
 def test_armys_outlines_are_southwest_of_the_plant() -> None:

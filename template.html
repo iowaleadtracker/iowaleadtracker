@@ -8,19 +8,19 @@
 :root {
   --bg: #f6f5f2; --surface: #ffffff; --ink: #1d1d1b; --ink-2: #55544f; --ink-3: #6b6a64;
   --line: #e3e1db; --accent: #2a78d6; --map-bg: #e9e7e1; --chip: #f0efec;
-  --c-air: #eb6834; --c-dry: #8b5f31; --c-wet: #1baf7a;
+  --c-air: #eb6834; --c-dry: #8b5f31; --c-wet: #1baf7a; --c-bnd: #6a3fb5;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161615; --surface: #1f1f1d; --ink: #f0efea; --ink-2: #b9b8b1; --ink-3: #9a9993;
     --line: #34332f; --accent: #3987e5; --map-bg: #262624; --chip: #2a2a27;
-    --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70;
+    --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --surface: #1f1f1d; --ink: #f0efea; --ink-2: #b9b8b1; --ink-3: #9a9993;
   --line: #34332f; --accent: #3987e5; --map-bg: #262624; --chip: #2a2a27;
-  --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70;
+  --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2;
 }
 * { box-sizing: border-box; }
 /* eslint-disable-next-line css/no-important -- hidden must win over any display rule */
@@ -198,6 +198,7 @@ body.embedded > header { display: none; }
       <div id="legzones" hidden></div>
       <div class="lz" id="legenv" hidden></div>
       <div id="legref" hidden></div>
+      <div id="legbnd" hidden></div>
       <div id="legsites" hidden></div>
       <div id="legsite" hidden></div>
       <div id="leghy" hidden><div id="leghybands"></div><div class="legnote" id="leghytext" style="border-top:0;padding-top:0;margin-top:3px"></div></div>
@@ -292,6 +293,7 @@ body.embedded > header { display: none; }
   <label class="opt" id="fixtopwrap" hidden><input type="checkbox" id="fixtop" checked> <span id="fixtoplabel"></span></label>
   <label class="opt" id="rangewrap">Color scale <input id="decades" type="range" min="2" max="8" value="5" aria-label="Color scale range"> <span id="decout"></span></label>
   <label class="opt" id="envwrap" hidden><input type="checkbox" id="showEnv"> <span id="envlabel"></span></label>
+  <label class="opt" id="bndwrap" hidden><input type="checkbox" id="showBnd" checked autocomplete="off"> <span id="bndlabel"></span></label>
   <label class="opt" id="refwrap" hidden><input type="checkbox" id="showRef"> <span id="reflabel"></span></label>
   <label class="opt" id="siteswrap" hidden><input type="checkbox" id="showSites" checked autocomplete="off"> <span id="siteslabel"></span></label>
   <label class="opt"><input type="checkbox" id="showPuffs" checked> puffs</label>
@@ -603,7 +605,7 @@ renderStatic();
 
 // ---------- state ----------
 const S = {
-  hour: 1, field: "conc", units: M.units || "mass", puffs: true, wind: true, sky: false, hy: false, ref: false, sites: false, base: "auto", playing: false,
+  hour: 1, field: "conc", units: M.units || "mass", puffs: true, wind: true, sky: false, hy: false, ref: false, bnd: false, sites: false, base: "auto", playing: false,
   lat: M.lat, lon: M.lon, z: 8,
   zoneMetric: M.zoneMetric || "m60", locs: M.loc.map((l) => l.value), track: true, env: false,
   dlocs: M.depLoc ? M.depLoc.map((l) => l.value) : [1e-6, 1e-5, 1e-4],
@@ -841,6 +843,35 @@ function drawReference() {
     ctx.fillStyle = REF_INK; ctx.fillText(m.label, x - 7, y - 2);
   }
   ctx.textAlign = "left";
+}
+// ---------- the release site's grounds (--site-boundary) ----------
+// An outline of the plant from another source (for example the Department of Defense's), as
+// closed lines of [latitude, longitude]: drawn as a thin purple line with a halo, on from the
+// start, with a box to hide it. Context for where the grounds end, not a property line.
+const BOUNDARY = M.boundary || null;
+// The line's colors follow the basemap under it (a light map can sit under a dark page).
+const bndOnDark = () => { const b = baseStyle(); return b === "dark" || b === "imagery" || (b === "none" && isDark()); };
+function drawBoundary() {
+  if (!S.bnd || !BOUNDARY) return;
+  const dark = bndOnDark();
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const [color, width] of [[dark ? "rgba(22,22,21,0.8)" : "rgba(255,255,255,0.85)", 4], [dark ? "#b99cf2" : "#6a3fb5", 1.75]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    for (const line of BOUNDARY.lines) {
+      ctx.beginPath();
+      line.forEach(([la, lo], i) => { const [x, y] = toScreen(la, lo); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.closePath(); ctx.stroke();
+    }
+  }
+  ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+}
+function boundaryLegend() {
+  $("legbnd").hidden = !S.bnd;
+  if (!S.bnd) return;
+  const links = (BOUNDARY.links || []).filter((l) => /^https:\/\//i.test(l.url))
+    .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join(", ");
+  $("legbnd").innerHTML = `<div class="lz"><svg width="26" height="10" aria-hidden="true"><rect x="2" y="1.5" width="22" height="7" rx="1" fill="none" style="stroke:var(--c-bnd)" stroke-width="1.75"/></svg>${esc(BOUNDARY.name)}</div>` +
+    (BOUNDARY.note || links ? `<div class="legnote" style="border-top:0;padding-top:0;margin-top:1px">${esc(BOUNDARY.note || "")}${links ? " Source: " + links + "." : ""}</div>` : "");
 }
 // ---------- measurement sites from another source (--reference-sites) ----------
 // For example an agency's sampling sites: a symbol for each kind of site (M.sites.kinds),
@@ -1415,6 +1446,7 @@ function draw() {
   drawOverlay();
   drawHysplitEdges();
   drawReference();
+  drawBoundary();
   if (S.hy) drawSource(); else drawOwn(h);       // HYSPLIT: the source alone, without this model's wind, path and puffs
   drawSites();
 }
@@ -1834,6 +1866,13 @@ if (M.outlines) {                                 // outlines from another sourc
   $("refwrap").hidden = false;
   $("reflabel").textContent = M.outlines.name;
   $("showRef").addEventListener("change", (e) => { S.ref = e.target.checked; render(); });
+}
+if (BOUNDARY) {                                   // the plant's grounds came with this map
+  $("bndwrap").hidden = false;
+  $("bndlabel").textContent = BOUNDARY.name;
+  S.bnd = $("showBnd").checked = true;            // on from the start; the box hides it
+  boundaryLegend();
+  $("showBnd").addEventListener("change", (e) => { S.bnd = e.target.checked; boundaryLegend(); render(); });
 }
 if (SITES) {                                      // measurement sites from another source came with this map
   $("siteswrap").hidden = false;

@@ -140,6 +140,9 @@ ARMY_OUTLINES = HERE / "army-final-maps" / "outlines.json"
 # EPA's sampling sites and its continuous lead monitors' readings, saved by
 # tools/refresh_epa.py; on the blast's maps, as a layer readers can switch on.
 EPA_SITES = HERE / "epa_sites.json"
+# The Department of Defense's boundary of the plant (MIRTA), saved by
+# plant-boundary/make_boundary.py; on every map, with a box to hide it.
+PLANT_BOUNDARY = HERE / "plant-boundary" / "boundary.json"
 ARMY_BLAST = (DATE, "09:00")  # the blast the Army's final maps are for
 # NOAA's HYSPLIT model for the same blast on NOAA ARL's archive of HRRR, saved as fields the
 # archived-weather maps can show (hysplit-archived/README.md). A button under the map
@@ -703,11 +706,17 @@ def archived_runs(py: str) -> list[Run]:
                 *("--home-url", SITE_URL),
                 *("--home-name", SITE_NAME),  # the button beside "NOAA HYSPLIT"
                 *army_outlines(DATE, t),
+                *plant_boundary(),
                 *("--legend-note", f"{name} case, blast {blast_label(t, DATE)}, {ARCHIVED_NOTE}"),
                 *("-o", str(out)),
             ]
             runs.append(Run(f"archived {case} {t}", cmd, out))
     return runs
+
+
+def plant_boundary() -> list[str]:
+    """Return the option that outlines the plant's grounds on a map, if the file is saved."""
+    return ["--site-boundary", str(PLANT_BOUNDARY)] if PLANT_BOUNDARY.exists() else []
 
 
 def army_outlines(day: str, t: str) -> list[str]:
@@ -762,6 +771,7 @@ def build() -> None:
                     *sky,
                     *("--home-url", SITE_URL),
                     *army_outlines(day, t),
+                    *plant_boundary(),
                     *("--legend-note", f"{name} case, blast {blast_label(t, day)}{forecast}"),
                     *("-o", str(out)),
                 ]

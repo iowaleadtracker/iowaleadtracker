@@ -76,6 +76,7 @@ test("each fixture shows only the layers its data has", async ({ page }) => {
   await expect(page.locator("#envwrap")).toBeVisible();     // the model spread
   await expect(page.locator("#modelseg")).toBeHidden();     // no saved HYSPLIT run
   await expect(page.locator("#siteswrap")).toBeVisible();   // EPA's sampling sites
+  await expect(page.locator("#bndwrap")).toBeVisible();     // DoD's plant boundary
   await openMap(page, fixture("archived"));
   await expect(page.locator("#skywrap")).toBeHidden();      // built without the weather layer
   await expect(page.locator("#modelseg")).toBeVisible();    // NOAA HYSPLIT
@@ -105,6 +106,29 @@ test("the Army's zones are off until ticked", async ({ page }) => {
   await expect(page.locator("#legref")).toBeHidden();
   await page.locator("#showRef").check();
   await expect(page.locator("#legref")).toBeVisible();
+});
+
+test("the plant's DoD boundary is on from the start, with a key, and the box hides it", async ({ page }) => {
+  const data = fixture("forecast");
+  const errors = await openMap(page, data);
+  await expect(page.locator("#bndwrap")).toBeVisible();
+  await expect(page.locator("#bndlabel")).toHaveText(data.meta.boundary.name);
+  await expect(page.locator("#showBnd")).toBeChecked();
+  await expect(page.locator("#legbnd")).toBeVisible();
+  await expect(page.locator("#legbnd")).toContainText("not a surveyed property line");
+  await page.locator("#showBnd").uncheck();
+  await expect(page.locator("#legbnd")).toBeHidden();
+  await page.locator("#showBnd").check();
+  await expect(page.locator("#legbnd")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a map without a boundary offers no box", async ({ page }) => {
+  const data = fixture("forecast");
+  delete data.meta.boundary;
+  await openMap(page, data);
+  await expect(page.locator("#bndwrap")).toBeHidden();
+  await expect(page.locator("#legbnd")).toBeHidden();
 });
 
 test("EPA's sites are on from the start, with a key, turn off, and open in the legend when tapped", async ({ page, isMobile }) => {
@@ -549,14 +573,17 @@ test("text from the data can't inject markup or script", async ({ page }) => {
   data.meta.title = evil;
   data.meta.outlines.name = evil;
   data.meta.outlines.links = [{ url: "javascript:window.__xss=1", text: evil }];
+  data.meta.boundary.note = evil;
+  data.meta.boundary.links = [{ url: "javascript:window.__xss=1", text: evil }];
   data.hours.forEach((h) => { h.stab = evil; });
   if (data.meta.explosionOpts) data.meta.explosionOpts.layers = evil;
   const errors = await openMap(page, data);
   await expect(page.locator("#title")).toHaveText(evil);           // shown as text
   await page.locator("#showRef").check();
   await expect(page.locator("#legref")).toContainText(evil);
-  for (const id of ["#legref", "#met", "#expl", "#title"]) await expect(page.locator(`${id} img`)).toHaveCount(0);
-  await expect(page.locator('#legref a[href^="javascript:"]')).toHaveCount(0);
+  await expect(page.locator("#legbnd")).toContainText(evil);
+  for (const id of ["#legref", "#legbnd", "#met", "#expl", "#title"]) await expect(page.locator(`${id} img`)).toHaveCount(0);
+  for (const id of ["#legref", "#legbnd"]) await expect(page.locator(`${id} a[href^="javascript:"]`)).toHaveCount(0);
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   expect(errors).toEqual([]);
 });

@@ -163,6 +163,7 @@ def build() -> None:
             *as_of,
             *sky,
             *("--home-url", site.SITE_URL),
+            *site.plant_boundary(),
             *("--legend-note", note),
             *("-o", str(out)),
         ]
