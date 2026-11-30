@@ -450,7 +450,15 @@ def test_page_shows_the_runs_side_by_side(page: str, tmp_path: Path) -> None:
     drawn = {r["drawn"] for r in runs}  # one date on all twelve, set when the fields change
     assert len(drawn) == 1
     assert re.fullmatch(r"(Nov|Dec)\. \d{1,2}, 2026", drawn.pop())
-    viewer = page.split('<div class="runs" id="compare-runs">')[1].split("</div>", maxsplit=1)[0]
+    viewer = page.split('<div class="runs" id="compare-runs">')[1].split(
+        "</fieldset></div>", maxsplit=1
+    )[0]
+    # each side is a grid: a row for each model on each weather, a column for each cloud top
+    assert viewer.count('<span class="h row">') == 2 * 4
+    for row in ("Tracker, forecast", "Tracker, analyzed weather", "HYSPLIT, forecast"):
+        assert viewer.count(f'<span class="h row">{row}</span>') == 2
+    assert viewer.count('<span class="h top">') == 2 * 3
+    assert viewer.count('<span class="vh">HYSPLIT, analyzed weather, cloud top </span>61 m') == 2
     assert "<script" not in page
     for side, start in zip("ab", brief_page.RUN_START, strict=True):
         assert viewer.count(f'name="run-{side}"') == len(runs)

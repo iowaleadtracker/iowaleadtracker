@@ -45,6 +45,9 @@ RUNS_LIST = "runs.json"
 RUN_SIZE = (900, 1065)
 RUN_START = ("tracker-forecast-251", "tracker-analyzed-251")
 RUN_COUNT = 12
+#: The viewer's rows: one model on one weather. Its columns are the cloud tops.
+RUN_MODELS = {"tracker": "Tracker", "hysplit": "HYSPLIT"}
+RUN_WEATHER = {"forecast": "forecast", "analyzed": "analyzed weather"}
 #: Show the picture whose place among the pictures matches the chosen button's among the buttons.
 RUNS_CSS = (
     ",\n".join(
@@ -115,13 +118,19 @@ $base_css
   .runs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
   .runs fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .runs legend { font-weight: 600; font-size: 13.5px; padding: 0 0 4px; }
+  .runs .pick { display: grid; grid-template-columns: max-content repeat(3, minmax(0, 1fr));
+                gap: 5px 6px; align-items: center; position: relative; }
+  .runs .h { font-size: 12.5px; }
+  .runs .h.top { text-align: center; color: var(--gray); }
+  .runs .vh { position: absolute; width: 1px; height: 1px; overflow: hidden;
+              clip-path: inset(50%); white-space: nowrap; }
   .runs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .runs label { display: inline-block; margin: 0 4px 6px 0; padding: 5px 8px; font-size: 12.5px;
+  .runs label { display: block; padding: 5px 4px; font-size: 12.5px; text-align: center;
                 min-height: 24px; box-sizing: border-box;
                 border: 1px solid var(--silver); border-radius: 12px; cursor: pointer; }
   .runs input:checked + label { background: var(--blue); border-color: var(--blue); color: #fff; }
   .runs input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .doc .runs figure.run { display: none; margin: 4px 0 0; }
+  .doc .runs figure.run { display: none; margin: 6px 0 0; grid-column: 1 / -1; }
 $runs_css
   @media (max-width: 600px) { .runs { grid-template-columns: 1fr; } }
   .doc pre { background: var(--mist); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
@@ -302,27 +311,35 @@ def _viewer() -> str:
         msg = f"brief page: the viewer's styles are written for {RUN_COUNT} runs, not {len(runs)}"
         raise ValueError(msg)
     width, height = RUN_SIZE
+    tops = list(dict.fromkeys(r["key"].rsplit("-", 1)[1] for r in runs))
+    heads = '<span class="h">Cloud top</span>' + "".join(
+        f'<span class="h top">{top} m</span>' for top in tops
+    )
     sides = []
-    for side, label, start in (
-        ("a", "Map on the left", RUN_START[0]),
-        ("b", "Map on the right", RUN_START[1]),
-    ):
-        buttons, figures = [], []
-        for run in runs:
+    places = (("a", "Map on the left", RUN_START[0]), ("b", "Map on the right", RUN_START[1]))
+    for side, label, start in places:
+        cells, figures = [heads], []
+        for n, run in enumerate(runs):
+            model, weather, top = run["key"].split("-")
+            row = f"{RUN_MODELS[model]}, {RUN_WEATHER[weather]}"
+            if n % len(tops) == 0:  # a new row: one model on one weather, its tops side by side
+                cells.append(f'<span class="h row">{row}</span>')
             ident = f"run-{side}-{run['key']}"
             title = html.escape(run["title"])
-            short = html.escape(run["short"])
             checked = " checked" if run["key"] == start else ""
-            buttons.append(
+            cells.append(
                 f'<input type="radio" name="run-{side}" id="{ident}"{checked}>'
-                f'<label for="{ident}">{short}</label>'
+                f'<label for="{ident}"><span class="vh">{row}, cloud top </span>{top} m</label>'
             )
             figures.append(
                 f'<figure class="run"><img src="{run["file"]}" alt="Map: {title}" '
                 f'width="{width}" height="{height}" decoding="async" loading="lazy">'
                 f"<figcaption>{title}</figcaption></figure>"
             )
-        sides.append(f"<fieldset><legend>{label}</legend>{''.join(buttons + figures)}</fieldset>")
+        sides.append(
+            f'<fieldset><legend>{label}</legend><div class="pick">{"".join(cells + figures)}'
+            "</div></fieldset>"
+        )
     return f'<div class="runs" id="compare-runs">{"".join(sides)}</div>'
 
 
