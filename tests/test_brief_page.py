@@ -372,7 +372,18 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
     said = "is 45, {:.0f}, and {:.0f} µg/m³ for the three tops"
     assert said.format(mid["highest_air_ugm3"], lowest["highest_air_ugm3"]) in readme
     head = table.splitlines()[1]
-    assert head.endswith("| Measured: EPA's highest posted reading after the blast |")
+    numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    latest, first = numbers["readings_latest"], numbers["readings"]
+    said = f"| Measured: EPA's highest posted reading after the blast, as of {latest['saved']} |"
+    assert head.endswith(said)
+    assert latest["saved"] == "Nov. 29, 2:58 p.m. CST"  # the caption and revision note say so
+    assert "saved for the site's map at 2:58 p.m. CST Nov. 29" in readme
+    assert f"posted {latest['posted']} readings since the detonation" in readme
+    assert f"{latest['zero']} of them zero" in readme
+    for name, monitor in latest["monitors"].items():  # "unchanged from Table 3"
+        assert monitor["highest"] == first[name]["highest"]
+        assert monitor["highest_at"].startswith("Nov. 25")
+    assert {m["last"][:7] for m in latest["monitors"].values()} == {"Nov. 26", "Nov. 27"}
     assert "| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.011 | 0.0021 |" in table
     assert table.count("none posted") == 3  # the filter samplers
     assert "The last column alone is measured" in readme

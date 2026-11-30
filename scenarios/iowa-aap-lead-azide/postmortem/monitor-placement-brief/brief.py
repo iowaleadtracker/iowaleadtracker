@@ -18,6 +18,7 @@ the ``<!-- table:NAME -->`` markers in ``README.md``. Pass ``--no-map`` to skip 
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import json
 import math
 import sys
@@ -157,6 +158,40 @@ def readings() -> dict[str, dict[str, Any]]:
             "last_utc": max(r["time_utc"] for r in mine),
         }
     return out
+
+
+#: EPA's data as saved for the site's map (tools/refresh_epa.py), newer than data/epa
+MAP_EPA = HERE.parents[1] / "epa_sites.json"
+
+
+def central(utc: str) -> str:
+    """Return a time like 2026-11-29T20:58Z as "Nov. 29, 2:58 p.m. CST"."""
+    cst = dt.timezone(dt.timedelta(hours=-6))
+    t = dt.datetime.strptime(utc, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.UTC).astimezone(cst)
+    half = "a.m." if t.hour < 12 else "p.m."
+    return f"{t:%b}. {t.day}, {(t.hour - 1) % 12 + 1}:{t:%M} {half} CST"
+
+
+def latest_readings() -> dict[str, Any]:
+    """Return each continuous monitor's readings since the blast in the map's saved copy."""
+    saved = json.loads(MAP_EPA.read_text(encoding="utf-8"))
+    monitors: dict[str, Any] = {}
+    for site in saved["sites"]:
+        if site.get("id") in XACT:
+            x = site["readings"]["xact"]
+            monitors[site["id"]] = {
+                "posted": x["posted"],
+                "zero": x["zero"],
+                "highest": x["max"]["v"],
+                "highest_at": central(x["max"]["t"]),
+                "last": central(x["last"]["t"]),
+            }
+    return {
+        "saved": central(saved["retrieved"]),
+        "posted": sum(m["posted"] for m in monitors.values()),
+        "zero": sum(m["zero"] for m in monitors.values()),
+        "monitors": {k: monitors[k] for k in XACT},
+    }
 
 
 def ground() -> dict[str, Any]:
@@ -384,6 +419,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
         "paths": {k: {str(m): ring_peak(g, m) for m in RINGS_MI} for k, g in grids.items()},
         "in_rerun_path": in_rerun_path(grids),
         "readings": readings(),
+        "readings_latest": latest_readings(),
         "army_map": lib.army_placement(),
         "ground": ground(),
     }
@@ -416,16 +452,17 @@ def num(x: float) -> str:
 
 
 #: Heading of Table 4's last column, the only one that is not a model's
-MEASURED = "Measured: EPA's highest posted reading after the blast"
+MEASURED = "Measured: EPA's highest posted reading after the blast, as of {}"
 
 
-def low_top_table(low: dict[str, Any], measured: dict[str, dict[str, Any]]) -> str:
+def low_top_table(low: dict[str, Any], latest: dict[str, Any]) -> str:
     """Build Table 4: each run by cloud top, and EPA's highest posted reading at each site."""
     runs = [by_top[top] for by_top in low["runs"].values() for top in by_top]
     head = " | ".join(
         f"{RUNS[run]}, top {top} m" for run, by_top in low["runs"].items() for top in by_top
     )
-    rows = [f"| | {head} | {MEASURED} |", "|---" * (len(runs) + 2) + "|"]
+    measured = latest["monitors"]
+    rows = [f"| | {head} | {MEASURED.format(latest['saved'])} |", "|---" * (len(runs) + 2) + "|"]
     for m in RINGS_MI:
         cells = [f"{r['path'][str(m)]:.0f}°" for r in runs]
         rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " | |")
@@ -514,7 +551,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     grd.append(f"| The same if all of the lead became airborne | {line} |")
     return {
         "ground": "\n".join(grd),
-        "low_top": low_top_table(n["low_top"], n["readings"]),
+        "low_top": low_top_table(n["low_top"], n["readings_latest"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

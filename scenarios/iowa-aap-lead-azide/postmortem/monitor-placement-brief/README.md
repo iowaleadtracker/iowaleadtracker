@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 9:40 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 9:49 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -345,14 +345,17 @@ the starting width from about 63 m to 15 m with the top at 61 m, and to 29 m at 
 from the modeled source at which the modeled air is highest, and the highest hourly mean
 lead in air at the ground, µg/m³. Values below 0.001 are shown as 0. These columns are
 model estimates, not measurements. The last column alone is measured: the highest reading
-EPA had posted for each continuous monitor from the detonation through 6:36 a.m. CST
-Nov. 26, as in Table 3. Those are EPA's preliminary values. They are about the size of
+EPA had posted for each continuous monitor since the detonation, in the copy of EPA's
+data saved for the site's map at 2:58 p.m. CST Nov. 29. That is a later pull than the rest
+of this brief uses; by then the four had posted 333 readings since the detonation, the
+latest on Nov. 26 and 27, 312 of them zero, and each monitor's highest was unchanged from
+Table 3. Those are EPA's preliminary values. They are about the size of
 readings these instruments posted before the detonation, so they do not by themselves
 show lead from the blast. EPA had
 posted no results for the filter samplers.*
 
 <!-- table:low_top -->
-| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 61 m | Measured: EPA's highest posted reading after the blast |
+| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 29, 2:58 p.m. CST |
 |---|---|---|---|---|---|---|---|---|---|
 | Path at 5 miles | 227° | 224° | 223° | 212° | 208° | 208° | 210° | 209° | |
 | Path at 10 miles | 229° | 227° | 226° | 214° | 212° | 212° | 216° | 213° | |
@@ -668,6 +671,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 9:49 p.m. CST: the measured column of Table 4 now uses the latest copy
+of EPA's readings saved for the site's map (pulled Nov. 29, 2:58 p.m. CST) and gives that
+time in its heading. No value in it changed: each monitor's highest reading is still the
+one it posted on Nov. 25.*
 
 *Updated Nov. 29, 2026, 9:40 p.m. CST: Table 4 gains the tracker rerun with the cloud top at
 115 m, near what the video shows, and a last column with EPA's highest posted reading at

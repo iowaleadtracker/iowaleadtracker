@@ -257,6 +257,41 @@
    "last_utc": "2026-11-26 12:36"
   }
  },
+ "readings_latest": {
+  "saved": "Nov. 29, 2:58 p.m. CST",
+  "posted": 333,
+  "zero": 312,
+  "monitors": {
+   "AS01": {
+    "posted": 84,
+    "zero": 82,
+    "highest": 0.002084,
+    "highest_at": "Nov. 25, 9:10 a.m. CST",
+    "last": "Nov. 26, 3:01 p.m. CST"
+   },
+   "AS02": {
+    "posted": 85,
+    "zero": 83,
+    "highest": 0.00427,
+    "highest_at": "Nov. 25, 1:51 p.m. CST",
+    "last": "Nov. 26, 3:39 p.m. CST"
+   },
+   "AS03": {
+    "posted": 82,
+    "zero": 78,
+    "highest": 0.004292,
+    "highest_at": "Nov. 25, 11:41 a.m. CST",
+    "last": "Nov. 27, 7:21 a.m. CST"
+   },
+   "AS04": {
+    "posted": 82,
+    "zero": 69,
+    "highest": 0.010228,
+    "highest_at": "Nov. 25, 10:00 a.m. CST",
+    "last": "Nov. 26, 3:21 p.m. CST"
+   }
+  }
+ },
  "army_map": {
   "k": 89.0141242308409,
   "x0": 768.2163455965156,
