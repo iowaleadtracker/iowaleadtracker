@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 10:17 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 10:42 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -297,7 +297,11 @@ about one model cell (see "What a lower cloud would change").
    the tracker with its cloud-height factor changed, and HYSPLIT with only the top of its
    release line changed. Two more HYSPLIT runs, two hours long, record the lead by height
    every five minutes. `../scripts/low_top.py` made them and saved the fields
-   this brief reads.
+   this brief reads. The same was done with the top at 115 m (`../scripts/top115.py`).
+   HYSPLIT was also run at the three tops on the weather that was forecast: the 13Z cycle
+   of NOAA's HRRR, from NOAA's public archive of the raw forecast on pressure levels,
+   which is the cycle the site's 9 a.m. forecast matches (`../scripts/forecast_cycle.py`,
+   `../scripts/hysplit_forecast.py`).
 
 Everything the brief states can be checked from this repository: the brief's folder, and
 the `data` and `scripts` folders beside it (`../data`, `../scripts`). Those hold the wider
@@ -341,7 +345,8 @@ starting width and the depth of its layers are set from the top, so they shrink 
 the starting width from about 63 m to 15 m with the top at 61 m, and to 29 m at 115 m.
 
 *Table 4. The three runs for the 7% case with the cloud top at 251 m, as in Tables 1 and
-2, at 115 m, and at 61 m: the direction
+2, at 115 m, and at 61 m, and HYSPLIT rerun at the three tops on the weather that was
+forecast (the 13Z HRRR cycle from NOAA's archive, a reconstruction): the direction
 from the modeled source at which the modeled air is highest, and the highest hourly mean
 lead in air at the ground, µg/m³. Values below 0.001 are shown as 0. These columns are
 model estimates, not measurements. The last column alone is measured: the highest reading
@@ -355,19 +360,19 @@ show lead from the blast. EPA had
 posted no results for the filter samplers.*
 
 <!-- table:low_top -->
-| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 115 m | HYSPLIT, archived weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 29, 2:58 p.m. CST |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Path at 5 miles | 227° | 224° | 223° | 212° | 208° | 208° | 210° | 209° | 209° | |
-| Path at 10 miles | 229° | 227° | 226° | 214° | 212° | 212° | 216° | 212° | 213° | |
-| Path at 20 miles | 231° | 229° | 229° | 216° | 214° | 214° | 217° | 215° | 215° | |
-| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.05 | 0.011 | 0.0021 |
-| AS02, µg/m³ | 2.5 | 0.94 | 1.0 | 0 | 0 | 0 | 0.015 | 0 | 0.034 | 0.0043 |
-| AS03, µg/m³ | 1.5 | 1.2 | 1.2 | 0 | 0 | 0 | 0 | 0 | 0 | 0.0043 |
-| AS04, µg/m³ | 0.76 | 0.51 | 0.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0.010 |
-| AS06, µg/m³ | 0.011 | 0.027 | 0.79 | 5.9 | 1.7 | 1.9 | 6.4 | 5.1 | 5.7 | none posted |
-| AS12, µg/m³ | 0 | 0 | 0 | 6.8 | 9.7 | 9.3 | 4.0 | 3.9 | 3.9 | none posted |
-| AS13, µg/m³ | 1.1 | 1.9 | 1.8 | 0.58 | 0.0048 | 0.0071 | 1.0 | 0.69 | 0.89 | none posted |
-| Highest anywhere, µg/m³ | 39 | 87 | 138 | 45 | 99 | 145 | 160 | 357 | 624 | |
+| | Tracker, forecast, top 251 m | Tracker, forecast, top 115 m | Tracker, forecast, top 61 m | Tracker, analyzed weather, top 251 m | Tracker, analyzed weather, top 115 m | Tracker, analyzed weather, top 61 m | HYSPLIT, archived weather, top 251 m | HYSPLIT, archived weather, top 115 m | HYSPLIT, archived weather, top 61 m | HYSPLIT, forecast weather, top 251 m | HYSPLIT, forecast weather, top 115 m | HYSPLIT, forecast weather, top 61 m | Measured: EPA's highest posted reading after the blast, as of Nov. 29, 2:58 p.m. CST |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Path at 5 miles | 227° | 224° | 223° | 212° | 208° | 208° | 210° | 209° | 209° | 232° | 231° | 231° | |
+| Path at 10 miles | 229° | 227° | 226° | 214° | 212° | 212° | 216° | 212° | 213° | 234° | 234° | 232° | |
+| Path at 20 miles | 231° | 229° | 229° | 216° | 214° | 214° | 217° | 215° | 215° | 233° | 233° | 233° | |
+| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 | 0.0021 |
+| AS02, µg/m³ | 2.5 | 0.94 | 1.0 | 0 | 0 | 0 | 0.015 | 0 | 0.034 | 1.8 | 1.9 | 2.1 | 0.0043 |
+| AS03, µg/m³ | 1.5 | 1.2 | 1.2 | 0 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0.92 | 0.98 | 0.0043 |
+| AS04, µg/m³ | 0.76 | 0.51 | 0.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0.58 | 0.5 | 0.34 | 0.010 |
+| AS06, µg/m³ | 0.011 | 0.027 | 0.79 | 5.9 | 1.7 | 1.9 | 6.4 | 5.1 | 5.7 | 0.38 | 0.51 | 0.3 | none posted |
+| AS12, µg/m³ | 0 | 0 | 0 | 6.8 | 9.7 | 9.3 | 4.0 | 3.9 | 3.9 | 0.03 | 0.039 | 0.059 | none posted |
+| AS13, µg/m³ | 1.1 | 1.9 | 1.8 | 0.58 | 0.0048 | 0.0071 | 1.0 | 0.69 | 0.89 | 0.49 | 0.44 | 0.49 | none posted |
+| Highest anywhere, µg/m³ | 39 | 87 | 138 | 45 | 99 | 145 | 160 | 357 | 624 | 136 | 295 | 341 | |
 <!-- /table:low_top -->
 
 - **On analyzed weather, AS01 drops out of the cloud in both models, by very different
@@ -380,6 +385,16 @@ posted no results for the filter samplers.*
   its distance, the edge of the 0.18 line moves from 234° to 229° in HYSPLIT and
   from 236° to 225° in the tracker.
 - **On the forecast, AS01 stays inside the cloud,** at 12 µg/m³ against 15.
+- **HYSPLIT on the forecast weather agrees with the tracker's forecast.** Its path is
+  231° to 234° at every top, along the line of monitors. It puts 8.3, 6.7, and 6.9 µg/m³
+  at AS01 for the three tops, and 0.34 µg/m³ or more at each of the four monitors in
+  every run. A lower top changes little here. This is a reconstruction of the forecast,
+  not the site's own: it uses NOAA's public archive of the raw HRRR forecast, the 13Z
+  cycle, on pressure levels. The site's 9 a.m. forecast came through another service
+  that doesn't name the cycle; the 13Z cycle's wind at the plant differs from it by
+  0.7° on average over the eight hours, and the 12Z cycle's by 2.2°
+  (`../data/forecast_cycle.json`). These files have fewer levels near the ground than
+  the archive behind HYSPLIT's other runs, and no surface fluxes.
 - **The other three monitors hardly change on analyzed weather.** AS03 and AS04 stay at
   essentially nothing in both models. At AS02, HYSPLIT's value goes from 0.015 to
   0.034 µg/m³: it rises, where AS01's falls. Values this small in HYSPLIT come from a
@@ -488,6 +503,7 @@ is NOAA's and is not included (last two rows below).
 | The figures quoted from the wider analysis (`numbers.json`, `wider`) | `brief.py`, from the saved results in `../data` | Python |
 | The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4.2, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
+| The 115 m fields, and HYSPLIT's on the forecast weather | the same `reproduce.sh`, with `TOP115_FIELDS` and `HYSPLIT_FORECAST_FIELDS` set to file names | the same, and NOAA's raw HRRR forecast files for the 12Z and 13Z cycles |
 
 The code is five short files: `brief.py` (the numbers and tables), `brief_map.py` (the
 map), `brief_lib.py` (the source, distances, and the Army's map), `place_army_map.py`, and
@@ -678,6 +694,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 10:42 p.m. CST: Table 4 gains HYSPLIT on the weather that was forecast, at the three
+cloud tops. It is a reconstruction from NOAA's public archive of the raw HRRR forecast on
+pressure levels, 13Z cycle, the cycle the site's 9 a.m. forecast matches. On it HYSPLIT's
+path is 231° to 234°, along the line of monitors, and it puts 8.3, 6.7, and 6.9 µg/m³ at AS01
+for the three tops, as the tracker's forecast put AS01 inside the cloud. These are model
+estimates, not measurements. The published maps did not change.*
 
 *Updated Nov. 29, 2026, 10:17 p.m. CST: HYSPLIT has now been run with the cloud top at 115 m, on the same
 archived weather as its other two runs, and Table 4 has the column. It gives nearly what

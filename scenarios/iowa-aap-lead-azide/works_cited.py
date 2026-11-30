@@ -788,7 +788,9 @@ CHANGES = [
             "models give nearly what they gave at 200 feet: on the weather analyzed "
             "afterward the tracker leaves essentially nothing at the nearest continuous lead "
             "monitor, and NOAA&rsquo;s HYSPLIT about 0.05 &micro;g/m&sup3;, at the edge of its "
-            "cloud. "
+            "cloud. Run on the weather that was forecast (rebuilt from NOAA&rsquo;s archive "
+            "of the forecast), HYSPLIT puts the cloud along the line of monitors at every "
+            "height tried, as the tracker&rsquo;s forecast did. "
             "These are model estimates, not measurements. The maps did not change."
         ),
     ),
