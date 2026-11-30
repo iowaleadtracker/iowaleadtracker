@@ -334,7 +334,7 @@ def test_air_cassette_results_go_to_the_nearest_air_site_one_per_location() -> N
     [x] = r["samples"]
     assert (x["id"], x["t"], x["result"], x["status"]) == ("AS-2", None, "NON DETECT", "nd")
     assert x["when"] == epa.CASSETTE_WHEN  # EPA gives no time; its field says "during event"
-    assert x["note"] == "EPA’s map puts this result 0.4 mi from the site"
+    assert x["note"] == "EPA\u2019s map puts this result 0.4 mi from the site"
     # at the lead monitor, beside its Xact results; within a few meters, no note
     [x] = by_id["AS01"]["readings"]["cassette"]["samples"]
     assert x["id"] == "AS-1"
