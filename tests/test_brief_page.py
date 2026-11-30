@@ -537,6 +537,23 @@ def test_hysplit_on_the_forecast_weather_is_in_table_4_and_called_a_reconstructi
     assert any(said in what for _, what in works_cited.CHANGES)
 
 
+def test_seismic_blast_time_is_stated_with_its_limits() -> None:
+    """The note under Table 10: the times come from blast_time.json, and it claims no more."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    blast = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["blast_time"]
+    assert blast["first_arrival_utc"] == "2026-11-25T15:00:34Z"  # 9:00:34 a.m. CST
+    assert "at 9:00:34 a.m. CST" in readme
+    assert max(blast["source_time_utc"]) == "2026-11-25T15:00:28Z"
+    assert "the source time is 9:00:27 to 9:00:28" in readme
+    quiet = blast["near"]["8:50"]["highest_times_median"]
+    assert quiet < 4 < blast["main_times_median"]  # the 9:00 arrival stands out; 8:50 doesn't
+    assert f"more than {quiet:.1f} times the background" in readme
+    assert f"no more than {blast['near']['9:10']['highest_times_median']:.1f}." in readme
+    assert "so that this was the blast is likely, not shown" in readme
+    assert "- EarthScope, 2026:" in readme
+
+
 def test_more_tests_of_the_published_run_match_the_numbers() -> None:
     """The sensitivity section: its tables are there and its text gives the computed figures."""
     folder = brief_page.README.parent

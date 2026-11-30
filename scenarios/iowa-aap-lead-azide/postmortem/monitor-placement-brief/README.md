@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 12:47 a.m. CST. Every change since the first version is in the
+*Last updated Nov. 30, 2026, 6:09 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -696,7 +696,8 @@ and the tracker has no release spread over time.
 
 *Table 10. The blast ten minutes earlier and later, and half of the lead released at 9:00
 as published with the other half spread evenly over the next 30 minutes from 10 to 61 m:
-the direction from the modeled source at which the modeled air is highest, the north edge of the 0.18 µg/m³ line at AS01's distance (AS01 is at 232°), and at each site the highest hourly mean lead in air at the ground, µg/m³, in its nearest cell, with the lowest and highest of the nine cells around it in parentheses. Values below 0.001 are shown as 0. Model estimates, not measurements. Each run's hours are counted from its own blast.*
+the direction from the modeled source at which the modeled air is highest, the north edge of the 0.18 µg/m³ line at AS01's distance (AS01 is at 232°), and at each site the highest hourly mean lead in air at the ground, µg/m³, in its nearest cell, with the lowest and highest of the nine cells around it in parentheses. Values below 0.001 are shown as 0. Model estimates, not measurements. Each run's hours are counted from its own blast. A seismic record puts the blast at
+about 9:00:28 a.m. (below), so the 8:50 and 9:10 rows are tests, not likely times.*
 
 <!-- table:sens_time -->
 | Run | Path at 5 mi | Path at 10 mi | Path at 20 mi | North edge at AS01's distance | AS01, µg/m³ | AS02, µg/m³ | AS03, µg/m³ | AS04, µg/m³ | AS06, µg/m³ | AS12, µg/m³ | AS13, µg/m³ |
@@ -715,6 +716,20 @@ the direction from the modeled source at which the modeled air is highest, the n
 Ten minutes earlier, HYSPLIT puts 0.96 µg/m³ at AS01; ten minutes later, 0.25; with half of the
 release drawn out, 0.22. The edge is at 236°, 232°, and 232°. The tracker on analyzed weather
 puts 0.0071 at AS01 with the blast at 9:10.
+
+**A seismic record puts the blast at about 9:00:28 a.m.** The nearest seismic station
+that was recording, N41A at Stronghurst, Illinois, 37 km from the magazines, has a sharp
+arrival in its record from 8:40 to 9:20 a.m. (EarthScope 2026): at 9:00:34 a.m. CST,
+with the main motion 5 seconds later at 17 times the background. That gap fits a
+source about 42 km away. At ordinary speeds for the upper crust the source time is
+9:00:27 to 9:00:28, which agrees with the Army's 9:00 a.m. Within two minutes of 8:50 the
+ground never moved more than 2.2 times the background, and within two minutes of 9:10 no
+more than 4.0. From 9:12 the record has longer rumbles that build over a minute or more, as
+traffic or a train near a station does; nothing sharp like the 9:00 arrival comes before
+it or after. One station's vertical record gives a time and a rough distance, not
+a direction, so that this was the blast is likely, not shown. The 8:50 and 9:10 rows of
+Table 10 therefore show how fast the cloud's edge moved with the wind that morning. They
+are not likely times for the blast.
 
 **How HYSPLIT mixes the air.** HYSPLIT has settings for how it works out turbulence (KBLT)
 and the depth of the mixed layer (KMIXD), and a least mixing depth (KMIX0). The published
@@ -923,6 +938,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   https://www.kcrg.com/video/2026/11/25/drone-footage-shows-detonation-lead-azide-iowa/
   (watched Nov. 29, 2026). Source of the cloud heights read from video; KCRG's live
   coverage and a viewer's video are credited in `data/video_sources.md`.
+- EarthScope, 2026: vertical seismogram from station N41A (Stronghurst, Illinois) of the
+  Central and Eastern US Network (N4), 14:40 to 15:20 UTC Nov. 25, 2026, from EarthScope's
+  public archive, https://service.earthscope.org/fdsnws/dataselect/1/ (retrieved Nov. 30,
+  2026). The record and how it is read are in `../data/seismic/`.
 - EPA, 2024a: Hazard standards and clearance levels for lead in paint, dust and soil
   (TSCA sections 402 and 403). Dust-lead action levels of 5 µg/ft² for floors, 40 for
   window sills, and 100 for window troughs,
@@ -992,6 +1011,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 30, 2026, 6:09 a.m. CST: a seismic record of the blast is added under Table 10. The nearest
+station, 37 km away, has a sharp arrival at 9:00:34 a.m. CST, which puts the blast at
+about 9:00:28 a.m. and nothing like it at 8:50 or 9:10. It is one station's record, so that the
+signal was the blast is likely, not shown. No table changed. The published maps did not
+change.*
 
 *Updated Nov. 30, 2026, 12:47 a.m. CST: a new section, "More tests of the published run," with Tables 8 to 12:
 HYSPLIT rerun with the lead in the upper or lower half of the cloud's height, the sources

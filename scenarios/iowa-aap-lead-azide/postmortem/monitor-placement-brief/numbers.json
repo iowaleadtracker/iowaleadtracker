@@ -1609,6 +1609,36 @@
    }
   }
  },
+ "blast_time": {
+  "station": "N4 N41A 00 HHZ",
+  "km_from_source": 36.64040268462222,
+  "band_hz": [
+   1.0,
+   10.0
+  ],
+  "first_arrival_utc": "2026-11-25T15:00:34Z",
+  "main_arrival_utc": "2026-11-25T15:00:39Z",
+  "main_times_median": 16.52577826156985,
+  "seconds_between": 5,
+  "km_from_gap": 42.0,
+  "source_time_utc": [
+   "2026-11-25T15:00:27Z",
+   "2026-11-25T15:00:28Z",
+   "2026-11-25T15:00:28Z"
+  ],
+  "highest_before_first_arrival": 2.1735452958741774,
+  "near": {
+   "8:50": {
+    "highest_times_median": 2.1735452958741774
+   },
+   "9:00": {
+    "highest_times_median": 16.52577826156985
+   },
+   "9:10": {
+    "highest_times_median": 3.9826429566303947
+   }
+  }
+ },
  "sensitivity": {
   "forecast": {
    "published": {

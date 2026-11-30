@@ -681,6 +681,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["short_peaks"] = short_peaks()
     out["start_width"] = start_width()
     out["fine_grid"] = fine_grid()
+    out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
     if (lib.DATA / "sensitivity_fields.npz").exists():
         out["sensitivity"] = sensitivity(grids, out["sites"])
     return out

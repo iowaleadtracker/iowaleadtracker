@@ -93,6 +93,9 @@ quotes from them (`numbers.json`, under `wider`):
 - `short_peaks.json` (`short_peaks.py`, from runs `step_run.py` made): the tracker's
   highest 1-, 5-, 15- and 60-minute means at EPA's sites in six runs, from its one-minute
   steps, and when the modeled cloud arrives at each.
+- `blast_time.json` (`blast_time.py`): the arrival of the blast at the nearest seismic
+  station, the source time it implies, and how quiet the record is near 8:50 and 9:10,
+  from the seismogram in `seismic/` (its README says where it is from).
 - `fine_grid.json` (`fine_grid.py`): the six tracker runs of Table 4 on the tracker's own
   map cells and on cells four times finer, measured at EPA's sites.
 - `start_width.json` (`start_width.py`): four tracker runs with the cloud started 35 m
