@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 8:50 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 8:40 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -649,7 +649,7 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 Newest first. Times are Central.
 
-*Updated Nov. 29, 2026, 8:50 p.m. CST: a height for the visible cloud, read from news video,
+*Updated Nov. 29, 2026, 8:40 p.m. CST: a height for the visible cloud, read from news video,
 added to "What a lower cloud would change": at most about 100 to 130 m (330 to 430 ft) 26
 seconds after the blast, about half the models' top, and still rising. The abstract and the
 limits no longer say no one has checked the models' cloud height. The video is credited in
