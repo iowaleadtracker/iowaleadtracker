@@ -89,6 +89,20 @@ What differs from the tracker's files:
   are noisier than its hourly ones, most of all at the cloud's edges and late in the run,
   where a cell may hold a few particles or none. Read single cells with care.
 
+### The 5-minute record
+
+The files above keep each run's highest 5-minute mean and its 10-minute frames, not each 5
+minutes. `../../scripts/save_hysplit_5min.py` keeps the rest:
+
+- `hy_sites_5min.npz`: for every run above, the 5-minute series in the nine cells around
+  each of seven EPA sites (AS01 to AS04, AS06, AS12, AS13). `sites`, `site_lat`,
+  `site_lon`; `cell_lat` and `cell_lon` (site, 3), the centers of the three rows and three
+  columns of cells around each site; and for each run `NAME_air` (steps, site, row,
+  column; kg/m³, the 0 to 10 m layer; `[:, s, 1, 1]` is the cell nearest site `s`),
+  `NAME_ground` (lead on the ground at the end of each 5 minutes, kg/m²) and `NAME_end_min`
+  (when each 5 minutes ends, in minutes after 9:00 a.m. CST). The runs with the blast at
+  8:50 and 9:10 start ten minutes off, and the 9:10 run has 84 steps, not 96.
+
 `hysplit_check.json` has, for each file, its size and highest values, and a check: each
 hour's mean of twelve 5-minute fields against the same case run with hourly output. The
 largest difference in any hour is under 0.005% of that hour's highest value.

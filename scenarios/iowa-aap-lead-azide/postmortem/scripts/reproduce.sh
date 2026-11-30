@@ -228,6 +228,9 @@ print(' '.join(sens_control.VARIANTS))"); do
 done
 hy+=("hy_an_split=$WORK/src5_an_251+$WORK/sens_slow61")
 (cd "$P/scripts" && python3 save_hysplit_fields.py ../data/fields "${hy[@]}") > "$P/data/fields/hysplit_check.json"
+# ... and their 5-minute record: every value around EPA's sites, and every frame
+(cd "$P/scripts" && python3 save_hysplit_5min.py sites ../data/epa ../data/fields/hy_sites_5min.npz "${hy[@]}")
+(cd "$P/scripts" && python3 save_hysplit_5min.py frames ../data/fields "${hy[@]}")
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"
