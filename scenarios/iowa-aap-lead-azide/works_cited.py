@@ -784,9 +784,11 @@ CHANGES = [
             "after the blast, about half the 820 feet both models assume, and still rising "
             "when the clip ends. It is a rough reading by eye from one clip, of the cloud "
             "that could be seen and not of the lead, and it does not say how high the cloud "
-            "finally rose. Rerun with the top at 377 feet, near what the video shows, the "
-            "tracker gives nearly what it gave at 200 feet: on the weather analyzed "
-            "afterward it leaves essentially nothing at the nearest continuous lead monitor. "
+            "finally rose. Rerun with the top at 377 feet, near what the video shows, both "
+            "models give nearly what they gave at 200 feet: on the weather analyzed "
+            "afterward the tracker leaves essentially nothing at the nearest continuous lead "
+            "monitor, and NOAA&rsquo;s HYSPLIT about 0.05 &micro;g/m&sup3;, at the edge of its "
+            "cloud. "
             "These are model estimates, not measurements. The maps did not change."
         ),
     ),
