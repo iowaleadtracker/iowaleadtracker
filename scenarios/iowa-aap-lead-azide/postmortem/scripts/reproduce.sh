@@ -9,6 +9,8 @@
 # EPA's layers again instead of using the copy in data/epa. LOW_TOP_FIELDS=/path/file.npz
 # also saves the lower-cloud fields for the monitor-placement brief (see low_top.py), and
 # TOP115_FIELDS=/path/file.npz the fields with the top at 115 m, and top115.json (top115.py).
+# HYSPLIT_FORECAST_FIELDS=/path/file.npz saves HYSPLIT's runs on the forecast weather
+# (hysplit_forecast.py).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -65,6 +67,15 @@ hysplit src_arl_lofted 2026-11-25-9am-zhang-lofted "${ARCHIVE[@]}" &  # released
 hysplit src_arl_top61 2026-11-25-9am-zhang-top61 "${ARCHIVE[@]}" &  # cloud top at 61 m, not 251 m
 wait
 hysplit src_arl_top115 2026-11-25-9am-zhang-top115 "${ARCHIVE[@]}"  # ... and at 115 m
+# HYSPLIT on the weather that was FORECAST: the 13Z HRRR cycle, the one the site's 9 a.m.
+# forecast matches (forecast_cycle.py), on pressure levels, converted like the analyses.
+FCST=hrrr_forecast_20261125_t13z.arl
+[[ -f $WORK/$FCST ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 13
+[[ -f $WORK/hrrr_forecast_20261125_t12z.arl ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 12  # to compare
+hysplit src_fcst_zhang 2026-11-25-9am-zhang-forecast "$FCST" &
+hysplit src_fcst_top115 2026-11-25-9am-zhang-forecast-top115 "$FCST" &
+hysplit src_fcst_top61 2026-11-25-9am-zhang-forecast-top61 "$FCST" &
+wait
 vertical() {  # vertical RUN_NAME SOURCE_RUN: the same release for 2 hours, lead by height
   local r=$WORK/$1
   [[ -s $r/cvert ]] && return
@@ -92,6 +103,8 @@ cache=$WORK/forecast/scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json
 python3 "$P/scripts/forecast_vs_analysis.py" "$cache" "$WORK" "$ARL" > "$P/data/forecast_vs_analysis.json"
 python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/station_vs_hrrr.json"
 (cd "$P/scripts" && python3 monitor_coverage.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" ../data/epa "$WORK/src_arl_lofted") > "$P/data/monitor_coverage.json"
+(cd "$P/scripts" && python3 forecast_cycle.py "$cache" "$WORK" hrrr_forecast_20261125_t12z.arl "$FCST") \
+  > "$P/data/forecast_cycle.json"
 # The same case with the cloud top at 61 m. A ninth argument, a file name, also saves the
 # fields the monitor-placement brief reads (its data/low_top_fields.npz).
 (cd "$P/scripts" && python3 low_top.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" "$WORK/src_arl_top61" \
@@ -101,6 +114,11 @@ python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/
 if [[ -n ${TOP115_FIELDS:-} ]]; then
   (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$WORK/src_arl_top115" "$TOP115_FIELDS" \
     "$WORK/vert_arl_top115") > "$(dirname "$TOP115_FIELDS")/top115.json"
+fi
+# HYSPLIT's three runs on the forecast weather, saved for the brief when set
+if [[ -n ${HYSPLIT_FORECAST_FIELDS:-} ]]; then
+  (cd "$P/scripts" && python3 hysplit_forecast.py "$WORK/src_fcst_zhang" "$WORK/src_fcst_top115" \
+    "$WORK/src_fcst_top61" "$HYSPLIT_FORECAST_FIELDS")
 fi
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"

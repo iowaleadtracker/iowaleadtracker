@@ -85,6 +85,16 @@ def load_top115() -> dict[str, Grid]:
     return {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in runs}
 
 
+def load_hysplit_forecast() -> dict[str, Grid]:
+    """Read HYSPLIT's fields on the forecast weather, by cloud top ("251", "115", "61")."""
+    path = DATA / "hysplit_forecast_fields.npz"
+    if not path.exists():
+        return {}
+    z = np.load(path)
+    tops = [k[3:-4] for k in z.files if k.endswith("_air")]
+    return {t: (z[f"top{t}_lon"], z[f"top{t}_lat"], z[f"top{t}_air"].astype(float)) for t in tops}
+
+
 def _nearest_piece(mask: np.ndarray) -> np.ndarray:
     """Return the connected piece of a mask that starts nearest the plume tip.
 

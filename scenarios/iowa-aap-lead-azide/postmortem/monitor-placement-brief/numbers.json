@@ -566,7 +566,8 @@
      ],
      "north_edge_at_as01": 229.0
     }
-   }
+   },
+   "hysplit_forecast": {}
   },
   "hysplit_ground_61": {
    "highest_ugft2": 340.3838442976121,

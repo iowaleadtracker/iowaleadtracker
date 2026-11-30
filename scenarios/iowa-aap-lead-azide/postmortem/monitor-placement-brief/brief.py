@@ -62,6 +62,8 @@ LOW_CASE = 0.07  # share of the lead airborne in the case the fields are for
 XACT_LIMIT = {5: 6.4e-3, 15: 1.0e-3, 30: 0.36e-3, 60: 0.13e-3}
 # The cloud-top test: the published runs' top and the lower one, m above the ground.
 TOPS_M = {"251": 250.9, "115": 115.0, "61": 61.0}
+# Table 4 also has HYSPLIT on the weather that was forecast (data/README.md).
+LOW_TOP_RUNS = {**RUNS, "hysplit_forecast": "HYSPLIT, forecast weather"}
 # The sites Table 4 lists: the four continuous lead monitors, then the filter sites of Table 2.
 LOW_TOP_SITES = (*XACT, *FILTER)
 
@@ -277,9 +279,12 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     by_height = saved["hysplit_by_height"] | saved115["hysplit_by_height"]
     as01 = site_list[XACT[0]]
     runs: dict[str, Any] = {}
-    for run in RUNS:
+    forecast = lib.load_hysplit_forecast()
+    for run in LOW_TOP_RUNS:
         runs[run] = {}
-        by_top = {"251": grids[run], "115": mid.get(run), "61": low[run]}
+        by_top = {"251": grids.get(run), "115": mid.get(run), "61": low.get(run)}
+        if run == "hysplit_forecast":
+            by_top = {top: forecast.get(top) for top in TOPS_M}
         for top, g in by_top.items():
             if g is None:
                 continue
@@ -462,7 +467,7 @@ def low_top_table(low: dict[str, Any], latest: dict[str, Any]) -> str:
     """Build Table 4: each run by cloud top, and EPA's highest posted reading at each site."""
     runs = [by_top[top] for by_top in low["runs"].values() for top in by_top]
     head = " | ".join(
-        f"{RUNS[run]}, top {top} m" for run, by_top in low["runs"].items() for top in by_top
+        f"{LOW_TOP_RUNS[run]}, top {top} m" for run, by_top in low["runs"].items() for top in by_top
     )
     measured = latest["monitors"]
     rows = [f"| | {head} | {MEASURED.format(latest['saved'])} |", "|---" * (len(runs) + 2) + "|"]
