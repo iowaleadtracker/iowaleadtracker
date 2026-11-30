@@ -269,10 +269,46 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     abstract = readme.split("## Summary")[0]
     assert "In one test with the cloud top at 200 feet" in abstract
     assert "both put its edge south of the nearest monitor too" in abstract
-    newest = works_cited.CHANGES[0][1]
-    assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in newest
-    assert "model estimates, not measurements" in newest
+    (entry,) = [what for _, what in works_cited.CHANGES if "top at 200 feet" in what]
+    assert "about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44" in entry
+    assert "model estimates, not measurements" in entry
     assert "safe" not in readme.split("## What a lower cloud would change")[1].split("## ")[0]
+
+
+def test_brief_gives_the_cloud_height_read_from_video() -> None:
+    """The video paragraph quotes numbers.json, credits the clip, and checks in no frame."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    video = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["video"]
+    early, late = video["frames"]
+    assert (early["seconds_after_blast"], late["seconds_after_blast"]) == (11, 26)
+    assert round(video["magazine_spacing_m"]) == 251
+    said = "the two tops read {:.0f} and {:.0f} m (270 and 370 ft)"
+    assert said.format(*early["top_m"].values()) in readme
+    said = "where the clip ends, {:.0f} and {:.0f} m (330 and 430 ft)"
+    assert said.format(*late["top_m"].values()) in readme
+    assert [round(m / 0.3048, -1) for m in early["top_m"].values()] == [270, 370]
+    assert [round(m / 0.3048, -1) for m in late["top_m"].values()] == [330, 430]
+    assert f"reaches about {early['debris_streak_m']:.0f} m (550 ft)" in readme
+    assert round(early["debris_streak_m"] / 0.3048, -1) == 550
+    assert f"rising about {video['rise_m_per_s']:.1f} m a second" in readme
+    assert f"({video['share_of_model_top'] * 100:.0f}%)" in readme
+    assert round(video["seconds_more_to_model_top"], -1) == 100  # "about 100 more seconds"
+    assert round(video["read_to_m"]) == 5  # "good to about 5 m at each end"
+    # a rough reading, of the cloud that could be seen: said in the text and the change log
+    section = readme.split("**What video of the blast shows.**")[1].split("## Reproduce it")[0]
+    assert "not the same as where the lead went" in section
+    assert "says nothing about how high the cloud finally rose" in section
+    assert "safe" not in section
+    (entry,) = [what for _, what in works_cited.CHANGES if "news video" in what]
+    assert "330 to 430 feet" in entry
+    assert "not of the lead" in entry
+    # the footage isn't ours to republish: credits and positions only, no frames
+    credit = (folder / "data" / "video_sources.md").read_text(encoding="utf-8")
+    assert "Associated Press" in credit
+    assert "Associated Press, 2026:" in readme
+    pictures = {".png", ".jpg", ".jpeg", ".mp4"}
+    assert not [f.name for f in (folder / "data").iterdir() if f.suffix in pictures]
 
 
 def test_revision_notes_are_timestamped_newest_first() -> None:

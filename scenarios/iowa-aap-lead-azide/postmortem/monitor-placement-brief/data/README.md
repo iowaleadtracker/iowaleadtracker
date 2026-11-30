@@ -31,6 +31,12 @@
   times after the blast (`hysplit_by_height`), from two two-hour HYSPLIT runs that record
   the lead in 25 m layers every five minutes. `brief.py` recomputes the measures from the
   fields and reads only those two from this file; a test checks the two sets agree.
+- `cloud_height_video.json`: where the tops and feet of the two visible clouds sit, in
+  pixels, in two frames of one news clip of the blast, read by eye. `brief.py` turns them
+  into heights using the distance between the magazines as the scale.
+- `video_sources.md`: who made each video of the blast that was watched, where to watch
+  it, and how the heights were read. The frames themselves are not here: the footage is
+  not published under a license that allows copying it.
 - `source.json`: where the release is modeled from: the two magazines, as latitude and
   longitude and as offsets from the point the site used for the whole plant.
 - `epa/epa_air_stations.csv`, `epa/epa_xact_public_viewer.csv`: EPA's public site list and

@@ -330,6 +330,48 @@ def wider_checks() -> dict[str, Any]:
     }
 
 
+def video_height() -> dict[str, Any]:
+    """Height of the visible cloud in one news clip, from ``data/cloud_height_video.json``.
+
+    The two clouds' feet are taken to be over the two magazines, so the magazines' spacing
+    over the feet's spacing in pixels is the most a pixel can span (it spans less if the
+    camera looked along the line between them). Heights are in meters above the feet.
+    """
+    read = json.loads((HERE / "data" / "cloud_height_video.json").read_text())
+    (lat_a, lon_a), (lat_b, lon_b) = lib.source_coordinates()
+    north = (lat_a - lat_b) * lib.KM_PER_DEG
+    east = (lon_a - lon_b) * lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    spacing_m = math.hypot(east, north) * 1000
+    first = read["frames"][0]["clouds"]
+    feet_px = abs(first[0]["foot_x"] - first[1]["foot_x"])
+    scale = spacing_m / feet_px
+    frames = []
+    for frame in read["frames"]:
+        tops = {c["name"]: (c["foot_y"] - c["top_y"]) * scale for c in frame["clouds"]}
+        entry: dict[str, Any] = {
+            "seconds_after_blast": frame["clip_s"] - read["blast_first_visible_s"],
+            "top_m": tops,
+        }
+        if streak := frame.get("debris_streak"):
+            entry["debris_streak_m"] = (streak["foot_y"] - streak["top_y"]) * scale
+        frames.append(entry)
+    early, late = frames[0], frames[-1]
+    highest = max(late["top_m"].values())
+    rise = (highest - max(early["top_m"].values())) / (
+        late["seconds_after_blast"] - early["seconds_after_blast"]
+    )
+    return {
+        "magazine_spacing_m": spacing_m,
+        "feet_spacing_px": feet_px,
+        "m_per_px_at_most": scale,
+        "read_to_m": read["read_to_px"] * scale,
+        "frames": frames,
+        "rise_m_per_s": rise,
+        "share_of_model_top": highest / TOPS_M["251"],
+        "seconds_more_to_model_top": (TOPS_M["251"] - highest) / rise,
+    }
+
+
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     """Compute everything the README quotes."""
     out: dict[str, Any] = {
@@ -356,6 +398,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     }
     out["low_top"] = low_top(grids, out["sites"])
     out["wider"] = wider_checks()
+    out["video"] = video_height()
     return out
 
 

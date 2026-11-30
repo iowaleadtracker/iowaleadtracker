@@ -708,5 +708,31 @@
     "analysis": 28.91244947220315
    }
   }
+ },
+ "video": {
+  "magazine_spacing_m": 250.8083209550056,
+  "feet_spacing_px": 245,
+  "m_per_px_at_most": 1.0237074324694106,
+  "read_to_m": 5.118537162347053,
+  "frames": [
+   {
+    "seconds_after_blast": 11,
+    "top_m": {
+     "left": 82.92030203002226,
+     "right": 112.60781757163517
+    },
+    "debris_streak_m": 168.91172635745275
+   },
+   {
+    "seconds_after_blast": 26,
+    "top_m": {
+     "left": 99.29962094953284,
+     "right": 130.01084392361514
+    }
+   }
+  ],
+  "rise_m_per_s": 1.1602017567986649,
+  "share_of_model_top": 0.5181779351279997,
+  "seconds_more_to_model_top": 104.19666697450391
  }
 }

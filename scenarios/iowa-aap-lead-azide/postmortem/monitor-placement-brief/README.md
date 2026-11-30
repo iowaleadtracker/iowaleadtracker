@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 5:38 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 8:50 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -44,7 +44,9 @@ its edge. The analysis is itself a model product, so this is
 the likely size and direction of the forecast error, not a measured one.
 
 How high the cloud rose matters at that edge. Both models assume it topped out at about
-820 feet, and no one has checked that against the blast. Rerun once with the top at 200 feet,
+820 feet. The one check against the blast, a reading from a news video, has the cloud
+that could be seen no higher than about half that 26 seconds afterward, and still rising.
+Rerun once with the top at 200 feet,
 the one lower height tested, both put the cloud's edge south of the nearest monitor as
 well, and the path 1° to 4° farther south. For the 7% case the tracker then leaves
 essentially nothing at that monitor and HYSPLIT about 0.01 µg/m³, where they gave 1.3 and
@@ -320,7 +322,8 @@ brief's code recomputes it (`numbers.json`, under `wider`).
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
   its 26% case. They are on the map to show where the Army's forecast ran.
 - **Cloud height.** Both models spread the release up to about 820 feet (251 m) above the
-  ground, an assumption no one has checked against the blast. A cloud released above
+  ground, an assumption checked only against one news video (the end of the next
+  section). A cloud released above
   the modeled top, between 251 and 502 m, went less far south in one HYSPLIT test: toward
   222° in its first hour, against 215° (`../data/monitor_coverage.json`). A lower cloud changes what AS01's readings can show; the next section tests
   one.
@@ -330,8 +333,8 @@ brief's code recomputes it (`numbers.json`, under `wider`).
 
 Both models spread the release up a vertical line to about 820 feet (251 m) above the
 ground. That top comes from a formula for blasts in the open air, halved as a rough
-allowance for a charge inside an earth-covered magazine. No one has checked it against
-this blast. The runs here repeat the 7% case once, with the top at 200 feet (61 m), the
+allowance for a charge inside an earth-covered magazine. The only check against this blast is the reading from video at the end of this
+section. The runs here repeat the 7% case once, with the top at 200 feet (61 m), the
 only lower height tested. In HYSPLIT nothing else changed. In the tracker the cloud's
 starting width and the depth of its layers are set from the top, so they shrink with it:
 the starting width from about 63 m to 15 m.
@@ -403,6 +406,29 @@ posted reading. Near-zero readings at AS01 would then need little or no shift of
 cloud's edge, and no smaller release. The tracker's figure overstates how cleanly the
 cloud misses AS01; HYSPLIT's edge still brushes it. Neither run says how high the cloud
 was.
+
+**What video of the blast shows.** One news clip gives a rough height: drone footage
+credited to the Associated Press, as KCRG posted it (Associated Press 2026). It shows two
+white clouds side by side. If they stand over the two magazines, which are about 251 m
+apart, the distance between them in the picture gives its scale, and each cloud's height
+can be read from it. About 11 seconds after the blast the two tops read 83 and 113 m (270
+and 370 ft) above the clouds' feet, and at 26 seconds, where the clip ends, 99 and 130 m
+(330 and 430 ft). A dark streak of debris reaches about 169 m (550 ft) in the first of
+those frames. The taller cloud was then rising about 1.2 m a second. So half a minute
+after the blast the cloud that could be seen was at about half the models' 251 m top
+(52%), and about twice the 61 m tested above. It would have reached the models' top had it
+kept rising at that rate for about 100 more seconds; the clip ends before that, and in
+KCRG's live coverage from the ground the cloud fades from sight within about a minute.
+
+This is a reading by eye from one clip, good to about 5 m at each end, and not a survey.
+It is an upper limit as far as the camera's angle goes: if the drone looked along the line
+between the magazines at an angle, a pixel spans less and every height is lower. Trees
+hide the clouds' feet, which could add 10 to 20 m. Where the drone was is not known. The
+white cloud is what the camera could see, which is not the same as where the lead went,
+and it says nothing about how high the cloud finally rose. No frame of the video is in
+this repository, because the footage is not ours to republish; `data/video_sources.md`
+credits each clip and says where to watch it, and `data/cloud_height_video.json` holds
+the positions read, which `brief.py` turns into these heights.
 
 ## Reproduce it
 
@@ -548,6 +574,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 ## Sources
 
+- Associated Press, 2026: Drone footage shows detonation of lead azide in Iowa. Video, 37
+  seconds, as posted by KCRG, Nov. 25, 2026,
+  https://www.kcrg.com/video/2026/11/25/drone-footage-shows-detonation-lead-azide-iowa/
+  (watched Nov. 29, 2026). Source of the cloud heights read from video; KCRG's live
+  coverage and a viewer's video are credited in `data/video_sources.md`.
 - EPA, 2024a: Hazard standards and clearance levels for lead in paint, dust and soil
   (TSCA sections 402 and 403). Dust-lead action levels of 5 µg/ft² for floors, 40 for
   window sills, and 100 for window troughs,
@@ -617,6 +648,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 8:50 p.m. CST: a height for the visible cloud, read from news video,
+added to "What a lower cloud would change": at most about 100 to 130 m (330 to 430 ft) 26
+seconds after the blast, about half the models' top, and still rising. The abstract and the
+limits no longer say no one has checked the models' cloud height. The video is credited in
+`data/video_sources.md`; no frame of it is in the repository. No model was rerun and no
+map or table changed.*
 
 *Updated Nov. 29, 2026, 5:38 p.m. CST: four statements brought up to date. The first line now
 says its date is that of EPA's readings, not of the brief. EPA's count of samples taken

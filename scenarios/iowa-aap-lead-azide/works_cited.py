@@ -778,6 +778,18 @@ CHANGES = [
     (
         "Nov. 29",
         (
+            "The preliminary analysis adds a first check of the models&rsquo; cloud height "
+            "against the blast. Read from news video credited to the Associated Press, the "
+            "cloud that could be seen was at most about 330 to 430 feet high 26 seconds "
+            "after the blast, about half the 820 feet both models assume, and still rising "
+            "when the clip ends. It is a rough reading by eye from one clip, of the cloud "
+            "that could be seen and not of the lead, and it does not say how high the cloud "
+            "finally rose. No model was rerun and the maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
             "The preliminary analysis adds a test of how high the cloud rose. Both models "
             "assume it topped out at about 820 feet, which no one has checked against the "
             "blast. Rerun once with the top at 200 feet on the weather analyzed afterward, both "
