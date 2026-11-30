@@ -30,6 +30,15 @@
   as the 61 m fields are. HYSPLIT's is on NOAA ARL's archived HRRR, from the 61 m control
   file with only the top start height changed. Written by `../../scripts/top115.py`
   (`reproduce.sh` with `TOP115_FIELDS` set).
+- `hysplit_forecast_fields.npz`: HYSPLIT's field for the 7% case on the weather that was
+  forecast, with the cloud top at 250.9, 115.0 and 61.0 m: arrays `top251_*`, `top115_*`
+  and `top61_*`, each with `lon`, `lat` and `air`, cut as the other fields are. The
+  weather is the 13Z cycle of NOAA's HRRR for Nov. 25, from NOAA's public archive of the
+  raw forecast on pressure levels: a reconstruction of what the site's 9 a.m. forecast
+  (served by Open-Meteo, which doesn't name the cycle) was drawn from.
+  `../../data/forecast_cycle.json` compares the 12Z and 13Z cycles with the site's saved
+  forecast at the plant. Written by `../../scripts/hysplit_forecast.py` (`reproduce.sh`
+  with `HYSPLIT_FORECAST_FIELDS` set).
 - `top115.json`: the share of HYSPLIT's lead below 100 m and above 150 m at times after
   the blast for the 115 m release, in the form of `hysplit_by_height` in `low_top.json`.
   Written by the same script, from a two-hour run that records the lead by height.

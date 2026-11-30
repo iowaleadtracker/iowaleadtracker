@@ -11,6 +11,7 @@
 # TOP115_FIELDS=/path/file.npz the fields with the top at 115 m, and top115.json (top115.py).
 # HYSPLIT_FORECAST_FIELDS=/path/file.npz saves HYSPLIT's runs on the forecast weather
 # (hysplit_forecast.py).
+# SENSITIVITY_FIELDS=/path/file.npz saves the sensitivity runs' fields (sensitivity.py).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -67,6 +68,26 @@ hysplit src_arl_lofted 2026-11-25-9am-zhang-lofted "${ARCHIVE[@]}" &  # released
 hysplit src_arl_top61 2026-11-25-9am-zhang-top61 "${ARCHIVE[@]}" &  # cloud top at 61 m, not 251 m
 wait
 hysplit src_arl_top115 2026-11-25-9am-zhang-top115 "${ARCHIVE[@]}"  # ... and at 115 m
+# Sensitivity runs of the published case, four hours each (sens_control.py lists them)
+sens() {  # sens NAME
+  local r=$WORK/sens_$1
+  [[ -s $r/cdump ]] && return
+  python3 "$P/scripts/sens_control.py" "$1" "$WORK/src_arl_zhang/CONTROL" "$BD/SETUP.CFG" "$r"
+  for f in ASCDATA.CFG LANDUSE.ASC ROUGLEN.ASC; do ln -sf "$HYSPLIT_DIR/bdyfiles/$f" "$r/$f"; done
+  for f in "${ARCHIVE[@]}"; do ln -sf "$WORK/$f" "$r/$f"; done
+  (cd "$r" && "$HYSPLIT_DIR/exec/hycs_std" > hycs_std.log 2>&1)
+}
+for name in $(python3 -c "import sys; sys.path.insert(0, '$P/scripts'); import sens_control
+print(' '.join(sens_control.VARIANTS))"); do
+  sens "$name" &
+  (( $(jobs -r | wc -l) < 4 )) || wait -n
+done
+wait
+# ... and the tracker's forecast map with the blast ten minutes early and late
+for t in 0850 0910; do
+  [[ -f $WORK/maps/fc_low_t$t.html ]] || python3 "$P/scripts/run_forecast_case.py" \
+    "$WORK/forecast" low "$WORK/maps/fc_low_t$t.html" --time "2026-11-25T${t:0:2}:${t:2:2}-06:00"
+done
 # HYSPLIT on the weather that was FORECAST: the 13Z HRRR cycle, the one the site's 9 a.m.
 # forecast matches (forecast_cycle.py), on pressure levels, converted like the analyses.
 FCST=hrrr_forecast_20261125_t13z.arl
@@ -137,6 +158,10 @@ done
 (cd "$P/scripts" && python3 start_width.py "$STEPS" ../data/epa) > "$P/data/start_width.json"
 # ... and those ten runs' fields in a small form, for drawing other maps (data/fields)
 (cd "$P/scripts" && python3 save_fields.py "$STEPS" ../data/fields)
+# The sensitivity runs' fields, saved for the brief when set
+if [[ -n ${SENSITIVITY_FIELDS:-} ]]; then
+  (cd "$P/scripts" && python3 sensitivity.py "$WORK" "$FC" "$WORK/maps" ../data/epa "$SENSITIVITY_FIELDS")
+fi
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"

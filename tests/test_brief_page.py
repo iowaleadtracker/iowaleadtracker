@@ -225,7 +225,7 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     # the brief's code, from the saved fields, gets what the full analysis measured
     for run, tops in low["runs"].items():
         for top, mine in tops.items():
-            if top == "115":  # measured by the brief's code only
+            if top == "115" or run == "hysplit_forecast":  # measured by the brief's code only
                 continue
             theirs = saved["runs"][run][top]
             assert mine["path"] == theirs["path"], (run, top)
@@ -447,6 +447,38 @@ def test_hysplit_at_115_m_is_in_table_4_and_the_text() -> None:
     assert said.format(*shares) in readme
 
 
+def test_hysplit_on_the_forecast_weather_is_in_table_4_and_called_a_reconstruction() -> None:
+    """HYSPLIT on the 13Z forecast: the columns, the cycle check, and what the text says."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    runs = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["low_top"]["runs"]
+    fcst = runs["hysplit_forecast"]
+    assert list(fcst) == ["251", "115", "61"]
+    head = text[text.index("<!-- table:low_top -->") :].splitlines()[1]
+    for top in fcst:
+        assert f"| HYSPLIT, forecast weather, top {top} m |" in head
+    cycles = json.loads((folder.parent / "data" / "forecast_cycle.json").read_text())
+    assert cycles["closest"] == "13Z"
+    d13, d12 = (cycles["cycles"][c]["mean_abs_direction_difference"] for c in ("13Z", "12Z"))
+    assert (
+        f"by {d13:.1f}° on average over the eight hours, and the 12Z cycle's by {d12:.1f}°"
+        in readme
+    )
+    assert "This is a reconstruction of the forecast, not the site's own" in readme
+    assert "the 13Z cycle, on pressure levels" in readme
+    paths = [b for r in fcst.values() for b in r["path"].values()]
+    assert f"Its path is {min(paths):.0f}° to {max(paths):.0f}° at every top" in readme
+    at_as01 = [r["air_ugm3"]["AS01"] for r in fcst.values()]
+    assert "It puts {:.1f}, {:.1f}, and {:.1f} µg/m³ at AS01".format(*at_as01) in readme
+    monitors = ("AS01", "AS02", "AS03", "AS04")
+    least = min(r["air_ugm3"][s] for r in fcst.values() for s in monitors)
+    assert least >= 0.18  # every monitor inside the map's line in every run
+    assert f"and {least:.2g} µg/m³ or more at each of the four monitors" in readme
+    said = "along the line of monitors at every height tried"
+    assert any(said in what for _, what in works_cited.CHANGES)
+
+
 def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> None:
     """One height, one run each: the text says so, and Table 4 lists every lead monitor."""
     folder = brief_page.README.parent
@@ -480,7 +512,8 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
         assert monitor["highest"] == first[name]["highest"]
         assert monitor["highest_at"].startswith("Nov. 25")
     assert {m["last"][:7] for m in latest["monitors"].values()} == {"Nov. 26", "Nov. 27"}
-    assert "| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.05 | 0.011 | 0.0021 |" in table
+    row = "| AS01, µg/m³ | 15 | 11 | 12 | 1.3 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 |"
+    assert row + " 0.0021 |" in table
     assert table.count("none posted") == 3  # the filter samplers
     assert "The last column alone is measured" in readme
     assert "do not by themselves show lead from the blast" in readme
