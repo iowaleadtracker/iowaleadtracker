@@ -788,6 +788,43 @@ With the published top HYSPLIT's highest 5-minute mean at AS01 is 3.5 µg/m³, a
 8 times its hourly mean, in cells that range from 0.52 to 15. Its cloud reaches AS01 between
 10 and 20 minutes after the blast. AS01's highest posted reading was 0.002 µg/m³.
 
+**Which runs come nearest the readings.** The continuous monitors posted a reading about
+every five minutes, nearly all zero. Table 13 puts every HYSPLIT run on the archived
+weather in order of its highest 5-minute mean at any of the four.
+
+*Table 13. HYSPLIT's runs on archived weather, 7% case, lowest first: the highest 5-minute
+mean lead in air at the ground in the cell nearest each continuous monitor, and the
+highest in any of the nine cells around any of them, µg/m³. The spans are fixed 5 minutes
+counted from the blast. Values below 0.001 are shown as 0. Model estimates, not
+measurements, except the last row, which is what EPA's monitors posted.*
+
+<!-- table:sens_rank -->
+| HYSPLIT run | AS01 | AS02 | AS03 | AS04 | Highest in the 9 cells around any monitor |
+|---|---|---|---|---|---|
+| KBLT 1 | 0 | 0 | 0 | 0 | 0 |
+| All of the lead over 30 minutes from 10 to 61 m | 0 | 0 | 0 | 0 | 1.9 |
+| KMIXD 2 | 0.1 | 0.14 | 0 | 0 | 3.2 |
+| KBLT 5 | 0.39 | 0 | 0 | 0 | 5.1 |
+| Top at 61 m | 0.13 | 0.41 | 0 | 0 | 2.5 |
+| Lead in the lower half, 10 to 125 m | 0.42 | 0.41 | 0 | 0 | 3.4 |
+| Top at 115 m | 0.46 | 0 | 0 | 0 | 3.3 |
+| Sources 300 m south | 0.88 | 0.21 | 0 | 0 | 6.7 |
+| Sources 300 m east | 1.1 | 0.14 | 0 | 0 | 10 |
+| Half at 9:00, half over 30 minutes from 10 to 61 m | 1.7 | 0.093 | 0 | 0 | 7.7 |
+| Blast at 9:10 | 2.5 | 0.16 | 0 | 0 | 9.0 |
+| KMIXD 3 | 2.8 | 0.21 | 0 | 0 | 13 |
+| KMIXD 1 | 2.9 | 0.047 | 0 | 0 | 14 |
+| KBLT 3 | 3.4 | 0.5 | 0.28 | 0.1 | 13 |
+| Published (top 251 m) | 3.5 | 0.19 | 0 | 0 | 15 |
+| KMIX0 250 | 3.5 | 0.19 | 0 | 0 | 15 |
+| KMIX0 50 | 3.5 | 0.19 | 0 | 0 | 15 |
+| Lead in the upper half, 125 to 251 m | 5.6 | 0.66 | 0 | 0 | 26 |
+| Sources 300 m west | 6.6 | 0.22 | 0 | 0 | 32 |
+| Blast at 8:50 | 8.4 | 0.67 | 0 | 0 | 29 |
+| Sources 300 m north | 9.4 | 0.42 | 0 | 0 | 24 |
+| Measured: EPA's highest posted reading | 0.0021 | 0.0043 | 0.0043 | 0.010 | |
+<!-- /table:sens_rank -->
+
 ## Reproduce it
 
 From the repository root, with Python 3.10 or later:

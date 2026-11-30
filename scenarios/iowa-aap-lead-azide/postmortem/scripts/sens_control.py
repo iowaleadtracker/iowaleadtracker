@@ -7,7 +7,7 @@ Usage::
 BASE_CONTROL is the published run's control file after ``place_sources.py`` (two
 magazines, each a line from 10 to 250.9 m, released at 15:00 UTC over 0.1 hour) and
 BASE_SETUP its ``SETUP.CFG``. RUN_DIR gets ``CONTROL`` and ``SETUP.CFG`` for the run NAME,
-which changes one thing (see ``VARIANTS``). Every run also writes its main grid as 5-minute
+which changes one thing, or for the last of them two (see ``VARIANTS``). Every run also writes its main grid as 5-minute
 means in place of hourly ones, as the ``-5min`` control files in ``blast-day`` do, so that
 ``save_hysplit_fields.py`` can save it for maps and animation; the hourly fields are the
 means of twelve of them.
@@ -43,6 +43,7 @@ VARIANTS = {
     "kmixd3": "KMIXD=3, mixing depth from a modified Richardson number",
     "kmix0_50": "KMIX0=50, least mixing depth 50 m",
     "kmix0_250": "KMIX0=250, least mixing depth 250 m",
+    "kblt1_top115": "KBLT=1 together with the cloud top at 115 m (two changes at once)",
 }
 SETUP = {
     "kblt1": "kblt = 1",
@@ -53,8 +54,10 @@ SETUP = {
     "kmixd3": "kmixd = 3",
     "kmix0_50": "kmix0 = 50",
     "kmix0_250": "kmix0 = 250",
+    "kblt1_top115": "kblt = 1",
 }
 HEIGHTS = {"top_heavy": (125.0, 250.9), "bottom_heavy": (10.0, 125.0), "slow61": (10.0, 61.0)}
+HEIGHTS["kblt1_top115"] = (10.0, 115.0)
 MOVES = {"north": (1, 0), "south": (-1, 0), "east": (0, 1), "west": (0, -1)}
 START = {"t0850": "26 11 25 14 50", "t0910": "26 11 25 15 10"}
 RUN_HOURS = {"t0910": 7}  # the others keep the published eight

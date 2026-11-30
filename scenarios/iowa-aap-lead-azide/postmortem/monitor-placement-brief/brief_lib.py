@@ -118,10 +118,12 @@ def load_sensitivity() -> dict[str, Any]:
     the 61 m one, HYSPLIT's saved file itself, for its short means.
     """
     out: dict[str, Any] = {"hysplit": {}}
+    short: dict[str, Grid] = {}
     for stem in sorted({p.name.split(".npz")[0] for p in FIELDS.glob("hy_an_*.npz*")}):
         z = open_fields(stem)
         air = z["air_hourly"].astype(float).max(axis=0)
         out["hysplit"][stem[len("hy_an_") :]] = (z["lon"], z["lat"], air)
+        short[stem[len("hy_an_") :]] = (z["lon"], z["lat"], z["air_5min_max"].astype(float))
     z = np.load(DATA / "sensitivity_fields.npz")
     for model in ("forecast", "analysis"):
         lon, lat = z[f"{model}_lon"], z[f"{model}_lat"]
@@ -130,6 +132,7 @@ def load_sensitivity() -> dict[str, Any]:
             n: (lon, lat, z[f"{model}_{n}"].astype(float)) for n in names if n not in ("lon", "lat")
         }
     out["five"] = {top: open_fields(f"hy_an_{top}") for top in ("251", "61")}
+    out["short"] = short  # each HYSPLIT run's highest 5-minute mean
     return out
 
 

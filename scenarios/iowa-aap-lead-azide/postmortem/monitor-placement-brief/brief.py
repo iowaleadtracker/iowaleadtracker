@@ -531,6 +531,31 @@ SENS_TABLES: dict[str, list[tuple[str, str, str]]] = {
     ],
 }
 FRAME_MIN = 10  # minutes in each frame of the fields saved for maps
+#: Every HYSPLIT run on archived weather that is saved with 5-minute fields, for Table 13
+RANK_LABELS = {
+    "251": "Published (top 251 m)",
+    "115": "Top at 115 m",
+    "61": "Top at 61 m",
+    "top_heavy": "Lead in the upper half, 125 to 251 m",
+    "bottom_heavy": "Lead in the lower half, 10 to 125 m",
+    "north": "Sources 300 m north",
+    "south": "Sources 300 m south",
+    "east": "Sources 300 m east",
+    "west": "Sources 300 m west",
+    "t0850": "Blast at 8:50",
+    "t0910": "Blast at 9:10",
+    "split": "Half at 9:00, half over 30 minutes from 10 to 61 m",
+    "slow61": "All of the lead over 30 minutes from 10 to 61 m",
+    "kblt1": "KBLT 1",
+    "kblt3": "KBLT 3",
+    "kblt5": "KBLT 5",
+    "kmixd1": "KMIXD 1",
+    "kmixd2": "KMIXD 2",
+    "kmixd3": "KMIXD 3",
+    "kmix0_50": "KMIX0 50",
+    "kmix0_250": "KMIX0 250",
+    "kblt1_top115": "KBLT 1 with the top at 115 m",
+}
 
 
 def around(grid: lib.Grid, lat: float, lon: float) -> list[float]:
@@ -594,6 +619,21 @@ def five_minute(five: dict[str, Any], site_list: dict[str, dict[str, Any]]) -> d
     return out
 
 
+def ranking(short: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) -> list[Any]:
+    """Return HYSPLIT's runs ordered by their highest 5-minute mean at any continuous monitor.
+
+    For each run: the highest 5-minute mean in the cell nearest each monitor, µg/m³, the
+    highest of those, and the highest in any of the 3 x 3 cells around any monitor. Ties
+    are ordered by that last figure.
+    """
+    rows = []
+    for run, grid in short.items():
+        at = {k: nearest(grid, site_list[k]["lat"], site_list[k]["lon"]) * UG for k in XACT}
+        near = max(around(grid, site_list[k]["lat"], site_list[k]["lon"])[1] for k in XACT)
+        rows.append({"run": run, "min5": at, "worst": max(at.values()), "worst_around": near})
+    return sorted(rows, key=lambda r: (r["worst"], r["worst_around"], r["run"]))
+
+
 def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Return the brief's measures of every sensitivity run, beside the published runs."""
     saved = lib.load_sensitivity()
@@ -602,6 +642,7 @@ def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]
         out[model] = {"published": measure(grids[model], site_list)}
         out[model] |= {run: measure(g, site_list) for run, g in saved[model].items()}
     out["five_minute"] = five_minute(saved["five"], site_list)
+    out["ranking"] = ranking(saved["short"], site_list)
     # what the HYSPLIT runs of the tables span, the published run left out
     names = {run for rows in SENS_TABLES.values() for model, run, _ in rows if model == "hysplit"}
     runs = {n: out["hysplit"][n] for n in sorted(names - {"published"})}
@@ -787,6 +828,23 @@ def sens_table(sens: dict[str, Any], rows: list[tuple[str, str, str]]) -> str:
     return "\n".join(out)
 
 
+def ranking_table(rows: list[Any], latest: dict[str, Any]) -> str:
+    """Build Table 13: HYSPLIT's runs by their highest 5-minute mean at the monitors."""
+    head = "| HYSPLIT run | " + " | ".join(XACT) + " | Highest in the 9 cells around any monitor |"
+    out = [head, "|---" * (len(XACT) + 2) + "|"]
+    for r in rows:
+        cells = " | ".join(num(r["min5"][k]) for k in XACT)
+        out.append(f"| {RANK_LABELS[r['run']]} | {cells} | {num(r['worst_around'])} |")
+    got = [
+        np.format_float_positional(
+            latest["monitors"][k]["highest"], precision=2, fractional=False, min_digits=2
+        )
+        for k in XACT
+    ]
+    out.append("| Measured: EPA's highest posted reading | " + " | ".join(got) + " | |")
+    return "\n".join(out)
+
+
 def five_minute_table(five: dict[str, Any]) -> str:
     """Build the table of HYSPLIT's short means at the continuous monitors."""
     head = "| HYSPLIT run | Monitor | Highest hourly mean | Highest 15-minute mean | "
@@ -909,6 +967,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     if sens := n.get("sensitivity"):
         more = {k: sens_table(sens, listed) for k, listed in SENS_TABLES.items()}
         more["sens_five"] = five_minute_table(sens["five_minute"])
+        more["sens_rank"] = ranking_table(sens["ranking"], n["readings_latest"])
     return {
         **more,
         "ground": "\n".join(grd),
