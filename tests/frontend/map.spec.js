@@ -270,6 +270,35 @@ test("a water spot lists each lab sample as EPA posted it, with no number where 
   expect(errors).toEqual([]);
 });
 
+test("an air cassette result without a time says what EPA labels it, and gives no limit", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's air cassette layer (no time, no unit)
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const as06 = sites.sites.find((s) => s.id === "AS06"), as01 = sites.sites.find((s) => s.id === "AS01");
+  const nd = (id, note) => ({ id, t: null, when: "“during event,” no time given", result: "NON DETECT", status: "nd", ...(note ? { note } : {}) });
+  const summary = (x) => ({ unit: "", posted: 1, during: 1, zero: 0, before: 0, nondetect: 1, pending: 0, max: null, maxBefore: null, last: null, samples: [x] });
+  as06.readings.cassette = summary(nd("AS-6", "EPA’s map puts this result 0.4 mi from the site"));
+  as01.readings.cassette = summary(nd("AS-1"));
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", "AS06");
+  await expect(detail.locator(".insthead").first()).toHaveText("Air cassette");
+  await expect(detail).toContainText("1 labeled “during event” by EPA, with no sampling time");
+  await expect(detail).not.toContainText("collected since the blast");   // EPA gives no time
+  await expect(detail.locator(".samples")).toHaveText("AS-6 “during event,” no time given: NON DETECT (EPA’s map puts this result 0.4 mi from the site)");
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail).not.toContainText("Army's published detection limit");   // not EPA's, and not for these
+  await expect(detail).not.toContainText("Highest since the blast");   // a non-detect isn't a number
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds[as06.kind].fill.color);
+  await page.locator("#siteclose").click();
+  // at a lead monitor: the Xact's results, then the cassette's under its own name
+  await page.selectOption("#sitepick", "AS01");
+  await expect(detail.locator(".insthead")).toHaveText([sites.instruments.xact.name, "Air cassette"]);
+  await expect(detail.locator(".samples")).toHaveText("AS-1 “during event,” no time given: NON DETECT");
+  await expect(detail).toContainText("Also here, no results posted: DustTrak, AreaRAE, Summa canister.");
+  expect(errors).toEqual([]);
+});
+
 test("closing a site's details: focus goes to the list, Escape closes too, and the × fits a finger", async ({ page, isMobile }) => {
   const errors = await openMap(page, fixture("forecast"));
   await page.locator("#showSites").check();
