@@ -354,5 +354,44 @@
   "files": [
    "hy_an_kmixd2.npz"
   ]
+ },
+ "hy_an_kmix0_250": {
+  "cells": [
+   702,
+   713
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 160.05778036287666,
+  "highest_5min_ugm3": 1416.430109202338,
+  "megabytes": 3.792722,
+  "files": [
+   "hy_an_kmix0_250.npz"
+  ]
+ },
+ "hy_an_kmix0_50": {
+  "cells": [
+   702,
+   713
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 160.05778036287666,
+  "highest_5min_ugm3": 1416.430109202338,
+  "megabytes": 3.792722,
+  "files": [
+   "hy_an_kmix0_50.npz"
+  ]
+ },
+ "hy_an_kmixd3": {
+  "cells": [
+   692,
+   712
+  ],
+  "hours": 8,
+  "highest_hourly_ugm3": 160.27221268662592,
+  "highest_5min_ugm3": 1421.0621657184674,
+  "megabytes": 3.711506,
+  "files": [
+   "hy_an_kmixd3.npz"
+  ]
  }
 }
