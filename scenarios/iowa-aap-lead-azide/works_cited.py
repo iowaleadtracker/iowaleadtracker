@@ -58,12 +58,14 @@ CONTACT_TEXT = (
     f"{INSTAGRAM_URL}. {CONTACT_LIMIT}"
 )
 #: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, the
-#: code is MIT. The basemap tiles and the weather data keep their own terms.
+#: code is MIT. The weather data (Open-Meteo) and basemap tiles (Esri) keep their own terms.
 CONTENT_LICENSE = "CC BY 4.0"
 CONTENT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 CODE_LICENSE = "MIT"
 CODE_LICENSE_URL = "https://opensource.org/licenses/MIT"
-LICENSE_OTHERS = "Basemap tiles and weather data keep their own terms (see the references)."
+LICENSE_OTHERS = (
+    "Weather data: Open-Meteo, CC BY 4.0. Basemap tiles: Esri, under Esri\u2019s terms."
+)
 LICENSE_HTML = (
     f"Maps, text and images: {_a(CONTENT_LICENSE_URL, CONTENT_LICENSE)}. "
     f"Code: {_a(CODE_LICENSE_URL, CODE_LICENSE)}. {LICENSE_OTHERS}"
