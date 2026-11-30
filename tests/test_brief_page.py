@@ -416,7 +416,8 @@ def test_brief_reports_the_finer_map_cells() -> None:
         for tops in runs.values()
         for both in tops.values()
     ]
-    assert min(ratios) > 3.5 and max(ratios) < 6.5  # "four to six times higher"
+    assert min(ratios) > 3.5  # "four to six times higher"
+    assert max(ratios) < 6.5
     peaks = [runs[r]["251"]["fine_grid"]["highest_air_ugm3"] for r in runs]
     assert [round(p) for p in peaks] == [163, 163]
     hysplit = numbers["low_top"]["runs"]["hysplit"]["251"]
