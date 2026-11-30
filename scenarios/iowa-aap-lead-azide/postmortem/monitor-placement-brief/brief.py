@@ -390,6 +390,7 @@ def video_height() -> dict[str, Any]:
         entry: dict[str, Any] = {
             "seconds_after_blast": frame["clip_s"] - read["blast_first_visible_s"],
             "top_m": tops,
+            "width_m": {c["name"]: (c["right_x"] - c["left_x"]) * scale for c in frame["clouds"]},
         }
         if streak := frame.get("debris_streak"):
             entry["debris_streak_m"] = (streak["foot_y"] - streak["top_y"]) * scale
@@ -409,6 +410,70 @@ def video_height() -> dict[str, Any]:
         "share_of_model_top": highest / TOPS_M["251"],
         "seconds_more_to_model_top": (TOPS_M["251"] - highest) / rise,
     }
+
+
+#: Tops of the tracker runs whose every step was saved, and the labels of the width runs
+STEP_TOPS = ("251", "115", "61")
+WIDTH_CASES = ("251", "251, video width", "115", "115, video width")
+WIDTH_RUN_M = 35.0  # the starting spread (sigma) run in place of the tracker's own
+
+
+def short_peaks() -> dict[str, Any]:
+    """Return the tracker's short averages at the continuous monitors, by run and top.
+
+    From ``../data/short_peaks.json`` (``../scripts/short_peaks.py``), µg/m³: the highest
+    hourly mean, the highest 15- and 5-minute means, when the modeled air first passes the
+    maker's 5-minute limit (minutes after the blast) and for how many minutes it is above.
+    """
+    saved = json.loads((WIDER / "short_peaks.json").read_text())
+    runs: dict[str, Any] = {}
+    ratios = []
+    for run in ("forecast", "analysis"):
+        runs[run] = {}
+        for top in STEP_TOPS:
+            runs[run][top] = {}
+            for name in XACT:
+                v = saved["runs"][run][top][name]
+                hourly, five = v["clock_hour_max_ugm3"], v["running_max_ugm3"]["5"]
+                runs[run][top][name] = {
+                    "hourly": hourly,
+                    "min15": v["running_max_ugm3"]["15"],
+                    "min5": five,
+                    "first_over_min": v["first_over_min_after_blast"],
+                    "minutes_over": v["minutes_over_5min_limit"],
+                }
+                if hourly >= lib.ARMY_AIR * UG:  # where the hourly map has the site in the cloud
+                    ratios.append(five / hourly)
+    return {
+        "step_s": saved["step_s"],
+        "runs": runs,
+        "five_min_over_hourly": [min(ratios), max(ratios)],
+    }
+
+
+def start_width() -> dict[str, Any]:
+    """Return the tracker's runs with its own starting width and with the video's.
+
+    From ``../data/start_width.json`` (``../scripts/start_width.py``).
+    """
+    saved = json.loads((WIDER / "start_width.json").read_text())
+    runs: dict[str, Any] = {}
+    change = []
+    for run in ("forecast", "analysis"):
+        runs[run] = {}
+        for case in WIDTH_CASES:
+            m = saved["runs"][run][case]
+            runs[run][case] = {
+                "sigma_m": saved["start"][case]["sigma_y_m"],
+                "path_5": m["path"]["5"],
+                "air_ugm3": {k: m["air_ugm3"][k] for k in LOW_TOP_SITES},
+                "between_cells_ugm3": {k: m["air_between_cells_ugm3"][k] for k in LOW_TOP_SITES},
+                "highest_air_ugm3": m["highest_air_ugm3"],
+            }
+        for own, video in (WIDTH_CASES[:2], WIDTH_CASES[2:]):
+            a, b = (runs[run][c]["between_cells_ugm3"] for c in (own, video))
+            change += [b[k] / a[k] - 1 for k in LOW_TOP_SITES if a[k] >= lib.ARMY_AIR * UG]
+    return {"runs": runs, "between_cells_change": [min(change), max(change)]}
 
 
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
@@ -439,6 +504,8 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["low_top"] = low_top(grids, out["sites"])
     out["wider"] = wider_checks()
     out["video"] = video_height()
+    out["short_peaks"] = short_peaks()
+    out["start_width"] = start_width()
     return out
 
 
@@ -476,6 +543,52 @@ def low_top_table(low: dict[str, Any], latest: dict[str, Any]) -> str:
         rows.append(f"| {name}, µg/m³ | " + " | ".join(cells) + f" | {got} |")
     cells = [num(r["highest_air_ugm3"]) for r in runs]
     rows.append("| Highest anywhere, µg/m³ | " + " | ".join(cells) + " | |")
+    return "\n".join(rows)
+
+
+SHORT_HEAD = "Highest 5-minute mean | First above the 5-minute limit | Minutes above it"
+
+
+def short_peaks_table(short: dict[str, Any]) -> str:
+    """Build Table 5: the nearest monitor's hourly, 15- and 5-minute values in each run."""
+    name = XACT[0]
+    rows = [
+        f"| Tracker run | {name}, highest hourly mean | Highest 15-minute mean | {SHORT_HEAD} |",
+        "|---|---|---|---|---|---|",
+    ]
+    labels = {"forecast": "Forecast", "analysis": "Analyzed weather"}
+    for run, label in labels.items():
+        for top in STEP_TOPS:
+            v = short["runs"][run][top][name]
+            if v["first_over_min"] is None:
+                when, stay = "never", "0"
+            else:
+                when, stay = (
+                    f"{v['first_over_min']:.0f} min after the blast",
+                    f"{v['minutes_over']:.0f}",
+                )
+            cells = [num(v[k]) for k in ("hourly", "min15", "min5")]
+            rows.append(f"| {label}, top {top} m | " + " | ".join(cells) + f" | {when} | {stay} |")
+    return "\n".join(rows)
+
+
+def start_width_table(width: dict[str, Any]) -> str:
+    """Build Table 6: each run with the tracker's own starting width and the video's."""
+    labels = {"forecast": "Forecast", "analysis": "Analyzed weather"}
+    cols = [(run, case) for run in labels for case in WIDTH_CASES]
+    head = " | ".join(
+        f"{labels[run]}, top {case[:3]} m" + (", video width" if "video" in case else "")
+        for run, case in cols
+    )
+    got = [width["runs"][run][case] for run, case in cols]
+    rows = [f"| | {head} |", "|---" * (len(cols) + 1) + "|"]
+    rows.append("| Starting spread, m | " + " | ".join(f"{g['sigma_m']:.0f}" for g in got) + " |")
+    rows.append("| Path at 5 miles | " + " | ".join(f"{g['path_5']:.0f}°" for g in got) + " |")
+    for name in XACT:
+        cells = [num(g["air_ugm3"][name]) for g in got]
+        rows.append(f"| {name}, µg/m³ | " + " | ".join(cells) + " |")
+    cells = [num(g["highest_air_ugm3"]) for g in got]
+    rows.append("| Highest anywhere, µg/m³ | " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
 
@@ -552,6 +665,8 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
     return {
         "ground": "\n".join(grd),
         "low_top": low_top_table(n["low_top"], n["readings_latest"]),
+        "short_peaks": short_peaks_table(n["short_peaks"]),
+        "start_width": start_width_table(n["start_width"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

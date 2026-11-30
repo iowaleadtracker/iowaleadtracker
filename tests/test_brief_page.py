@@ -7,6 +7,7 @@ the site and its mirror.
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
 import re
@@ -311,6 +312,69 @@ def test_brief_gives_the_cloud_height_read_from_video() -> None:
     assert "Associated Press, 2026:" in readme
     pictures = {".png", ".jpg", ".jpeg", ".mp4"}
     assert not [f.name for f in (folder / "data").iterdir() if f.suffix in pictures]
+
+
+def test_brief_reports_short_averages_and_the_starting_width() -> None:
+    """Tables 5 and 6 and their text quote numbers.json; EPA's AS01 readings are as said."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    short, width, video = numbers["short_peaks"], numbers["start_width"], numbers["video"]
+    assert "## Two more checks: averaging time and starting width" in brief_page.README.read_text(
+        encoding="utf-8"
+    )
+    low, high = short["five_min_over_hourly"]
+    assert f"is {low:.1f} to {high:.0f} times its highest hourly mean" in readme
+    fc, an = (short["runs"][run]["251"]["AS01"] for run in ("forecast", "analysis"))
+    assert f"AS01's is {fc['min5']:.0f} µg/m³ against {fc['hourly']:.0f}" in readme
+    assert f"it is {an['min5']:.0f} µg/m³ against {an['hourly']:.1f}" in readme
+    assert (fc["first_over_min"], an["first_over_min"]) == (11, 11)
+    assert f"for {fc['minutes_over']:.0f} and {an['minutes_over']:.0f} minutes" in readme
+    ratios = [
+        v["AS01"]["min5"] / v["AS01"]["hourly"]
+        for tops in short["runs"].values()
+        for v in tops.values()
+        if v["AS01"]["hourly"] > 0.18
+    ]
+    assert (round(min(ratios)), round(max(ratios))) == (7, 12)  # "a factor of 7 to 12"
+    for top in ("115", "61"):  # "stay under 0.001 µg/m³"
+        assert short["runs"]["analysis"][top]["AS01"]["min5"] < 0.001
+    # EPA's readings at AS01 that hour: five minutes apart, zero from 9:15 to 10:00 a.m.
+    with (folder / "data" / "epa" / "epa_xact_public_viewer.csv").open(encoding="utf-8") as fh:
+        as01 = [r for r in csv.DictReader(fh) if r["station_id"] == "AS01"]
+    hour = [r for r in as01 if "2026-11-25 15:15" <= r["time_utc"] <= "2026-11-25 16:00"]
+    assert len(hour) == 10
+    assert all(float(r["concentration"]) == 0 for r in hour)
+    peak = max(as01, key=lambda r: float(r["concentration"]))
+    assert peak["time_utc"] in {"2026-11-25 15:10", "2026-11-25 15:11"}  # 9:10 and 9:11 a.m.
+    # the starting width: what the video shows, what was run, and what changed
+    early, late = (list(f["width_m"].values()) for f in video["frames"])
+    assert "about {:.0f} and {:.0f} m across 11 seconds".format(*early) in readme
+    assert "about {:.0f} and {:.0f} m at 26 seconds".format(*late) in readme
+    runs = width["runs"]
+    for tops in runs.values():
+        assert round(tops["251"]["sigma_m"]) == 63
+        assert round(tops["115"]["sigma_m"]) == 29
+        for own, wide in (("251", "251, video width"), ("115", "115, video width")):
+            assert round(tops[wide]["sigma_m"]) == 35
+            assert abs(tops[own]["path_5"] - tops[wide]["path_5"]) <= 1
+            a, b = (tops[k]["air_ugm3"]["AS01"] for k in (own, wide))
+            assert f"{a:.2g}" == f"{b:.2g}" or max(a, b) < 0.001
+    low, high = width["between_cells_change"]
+    assert f"between {low * 100:.0f}% and +{high * 100:.0f}%" in readme
+    as02 = [runs["forecast"][k] for k in ("251", "251, video width")]
+    as12 = [runs["analysis"][k] for k in ("115", "115, video width")]
+    said = "from {:.1f} to {:.1f} µg/m³, and at the filter sampler AS12"
+    assert said.format(*(r["air_ugm3"]["AS02"] for r in as02)) in readme
+    assert "from {:.1f} to 3.5, while".format(as12[0]["air_ugm3"]["AS12"]) in readme
+    assert round(as12[1]["air_ugm3"]["AS12"], 1) == 3.5
+    between = [r["between_cells_ugm3"]["AS02"] for r in as02]
+    between += [r["between_cells_ugm3"]["AS12"] for r in as12]
+    assert "({:.1f} and {:.1f}; {:.1f} and {:.1f})".format(*between) in readme
+    assert as12[0]["air_ugm3"]["AS12"] / as12[1]["air_ugm3"]["AS12"] < 3  # "up to about three"
+    section = readme.split("## Two more checks")[1].split("## Reproduce it")[0]
+    assert section.count("Model estimates, not measurements.") == 2
+    assert "safe" not in section
 
 
 def test_revision_notes_are_timestamped_newest_first() -> None:

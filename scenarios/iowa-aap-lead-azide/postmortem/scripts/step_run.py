@@ -1,0 +1,82 @@
+"""Run the tracker once and also save the air at the ground at every model step.
+
+Usage (from the repository root)::
+
+    python scenarios/iowa-aap-lead-azide/postmortem/scripts/step_run.py analysis OUT.html \
+        STEPS.npz [puff_dispersal options]
+    python scenarios/iowa-aap-lead-azide/postmortem/scripts/step_run.py forecast OUT.html \
+        STEPS.npz FORECAST_WORKTREE [puff_dispersal options]
+
+The tracker's map pages hold hourly means. A monitor that reports every few minutes sees
+the cloud pass in less than an hour, so a like-for-like comparison needs the model's
+shorter averages (``short_peaks.py``). This runs the lowest case exactly as
+``run_tracker.sh`` (``analysis``) or ``run_forecast_case.py`` (``forecast``) does, with
+any extra options added, and writes the page as they do. It also catches each model
+step's field of air at the ground as the model grids it, and saves them in STEPS.npz:
+``air`` (steps, rows north first, columns) in the model's own units, and ``dt`` in seconds.
+Nothing in the model is changed. No network is used.
+"""
+
+from __future__ import annotations
+
+import importlib
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+#: run_tracker.sh's command for the lowest case, on the saved analyzed weather
+ANALYSIS = (
+    "--lat 40.825518 --lon -91.266502 --time 2026-11-25T09:00-06:00 --material lead-azide "
+    "--explosive-mass 9700lb --specific-energy 1.64 --shots 2 --confinement earth-covered "
+    "--land-use crops --spread turbulence --hours 8 --dt 60 --grid 360 --scale-min 0.15ug "
+    "--decades 4 --weather-model ncep_hrrr_conus --as-of 2026-11-26T00:51:31+00:00 "
+    "--release-case ap42-floor"
+).split()
+MET = HERE.parent / "data" / "met_hrrr_asof_20261126_0051Z.json"
+
+
+def run(repo: Path, args: list[str], steps: Path) -> None:
+    """Run ``repo``'s tracker with ``args``; save every step's ground-level air field."""
+    os.environ["PUFF_MET_CACHE_ONLY"] = "1"
+    os.chdir(repo)
+    sys.path.insert(0, str(repo))
+    grid: Any = importlib.import_module("dispersal.grid")
+    model: Any = importlib.import_module("puff_dispersal")
+    calls: list[list[np.ndarray]] = []
+    last_hour = [10**9]
+    add_step = grid._add_step
+
+    def catch(fields: Any, h: int, step: Any, dt_s: float, **kw: Any) -> None:
+        if h < last_hour[0]:  # a forecast run grids its uncertainty members too
+            calls.append([])
+        last_hour[0] = h
+        calls[-1].append((step[0] / dt_s).astype(np.float32))
+        add_step(fields, h, step, dt_s, **kw)
+
+    grid._add_step = catch
+    model.main(args)
+    dt = float(args[args.index("--dt") + 1])
+    # the first pass is the run the page shows; later ones are its uncertainty members
+    np.savez_compressed(steps, air=np.stack(calls[0]), dt=dt, passes=len(calls))
+
+
+def main(argv: list[str]) -> None:
+    """Build the command for the chosen weather and run it."""
+    kind, out, steps = argv[0], Path(argv[1]).resolve(), Path(argv[2]).resolve()
+    if kind == "analysis":
+        repo = HERE.parents[3]
+        args = [*ANALYSIS, "--met-cache", str(MET), *argv[3:], "-o", str(out)]
+    else:
+        repo = Path(argv[3]).resolve()
+        sys.path.insert(0, str(HERE))
+        forecast: Any = importlib.import_module("run_forecast_case")
+        args = forecast.command(repo, "low", out, argv[4:])[2:]
+    run(repo, args, steps)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

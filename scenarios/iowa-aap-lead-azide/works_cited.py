@@ -778,6 +778,19 @@ CHANGES = [
     (
         "Nov. 29",
         (
+            "The preliminary analysis adds two checks of the tracker&rsquo;s assumptions. "
+            "Its tables give hourly means; over five minutes, as EPA&rsquo;s continuous "
+            "monitors report, the modeled values at a monitor in the cloud are 3.5 to 12 "
+            "times higher, which widens the gap with EPA&rsquo;s readings. Starting the cloud "
+            "as wide as footage of it shows changes nothing at the monitors. The analysis now "
+            "also says that a value in the single map cell nearest a site can change up to "
+            "about threefold when the model&rsquo;s grid moves by part of a cell. These are "
+            "model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
             "The preliminary analysis adds a first check of the models&rsquo; cloud height "
             "against the blast. Read from news video credited to the Associated Press, the "
             "cloud that could be seen was at most about 330 to 430 feet high 26 seconds "

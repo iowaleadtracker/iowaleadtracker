@@ -98,6 +98,21 @@ python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/
 if [[ -n ${TOP115_FIELDS:-} ]]; then
   (cd "$P/scripts" && python3 top115.py "$WORK/maps" "$TOP115_FIELDS")
 fi
+# The tracker's short averages at EPA's sites, and its cloud started as wide as news video
+# shows: six runs that save every model step, and four with the other starting width
+STEPS=$WORK/steps
+mkdir -p "$STEPS"
+for spec in "251:" "115:--church-factor 0.22917" "61:--church-factor 0.12155" \
+    "251w35:--cloud-radius-frac 0.1395" "115w35:--church-factor 0.22917 --cloud-radius-frac 0.3043"; do
+  n=${spec%%:*}
+  read -r -a extra <<< "${spec#*:}"
+  [[ -f $STEPS/an_$n.npz ]] || python3 "$P/scripts/step_run.py" analysis "$STEPS/an_$n.html" \
+    "$STEPS/an_$n.npz" "${extra[@]}"
+  [[ -f $STEPS/fc_$n.npz ]] || python3 "$P/scripts/step_run.py" forecast "$STEPS/fc_$n.html" \
+    "$STEPS/fc_$n.npz" "$WORK/forecast" "${extra[@]}"
+done
+(cd "$P/scripts" && python3 short_peaks.py "$STEPS" ../data/epa) > "$P/data/short_peaks.json"
+(cd "$P/scripts" && python3 start_width.py "$STEPS" ../data/epa) > "$P/data/start_width.json"
 AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 coarse.py "$AN_CACHE" ../data/epa "$WORK/src_arl_coarse") > "$P/data/coarse.json"
 (cd "$P/scripts" && python3 snapshots.py "$cache" "$AN_CACHE" "$WORK/run_arl_zhang" "$WORK/run_analyses_zhang") > "$P/data/snapshots.json"

@@ -6,7 +6,7 @@ A short, reproducible brief on one map. EPA's readings are as of Nov. 26, 2026, 
 CST, about 22 hours after the Army detonated its lead azide stockpile at the Iowa Army
 Ammunition Plant. The model runs and the text have been revised since; see the line below.
 
-*Last updated Nov. 29, 2026, 9:49 p.m. CST. Every change since the first version is in the
+*Last updated Nov. 29, 2026, 10:27 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -327,6 +327,10 @@ brief's code recomputes it (`numbers.json`, under `wider`).
   the modeled top, between 251 and 502 m, went less far south in one HYSPLIT test: toward
   222° in its first hour, against 215° (`../data/monitor_coverage.json`). A lower cloud changes what AS01's readings can show; the next section tests
   one.
+- **Hourly means, and single cells.** The tables give hourly means in the cell nearest
+  each site. A monitor that reports every five minutes sees several times more as the
+  cloud passes, and a nearest-cell value near a cloud's edge can change up to about
+  threefold when the model's grid moves by part of a cell ("Two more checks").
 - **No peer review.** The only reviews so far were by AI referees.
 
 ## What a lower cloud would change
@@ -452,6 +456,89 @@ and it says nothing about how high the cloud finally rose. No frame of the video
 this repository, because the footage is not ours to republish; `data/video_sources.md`
 credits each clip and says where to watch it, and `data/cloud_height_video.json` holds
 the positions read, which `brief.py` turns into these heights.
+
+## Two more checks: averaging time and starting width
+
+Two of the models' assumptions were tested in the tracker alone. Neither changes which runs
+have the nearest monitor in the cloud.
+
+**Averaging time.** The tables above give each run's highest hourly mean. EPA's continuous
+monitors posted a reading about every five minutes, and the modeled cloud passes a monitor
+in much less than an hour, so its short averages are far higher than its hourly mean.
+Table 5 gives them for AS01, from the tracker's one-minute steps. HYSPLIT's output here is
+hourly, so it is not in the table.
+
+*Table 5. AS01 in the six tracker runs of Table 4, 7% case: the highest hourly mean lead
+in air at the ground, as in Table 4, and the highest means over any 15 and any 5 minutes,
+µg/m³; when the modeled air first passes the maker's 5-minute limit for the monitor
+(0.0064 µg/m³), and for how many minutes it is above it. Values below 0.001 are shown as
+0. Model estimates, not measurements.*
+
+<!-- table:short_peaks -->
+| Tracker run | AS01, highest hourly mean | Highest 15-minute mean | Highest 5-minute mean | First above the 5-minute limit | Minutes above it |
+|---|---|---|---|---|---|
+| Forecast, top 251 m | 15 | 59 | 109 | 11 min after the blast | 15 |
+| Forecast, top 115 m | 12 | 46 | 122 | 14 min after the blast | 13 |
+| Forecast, top 61 m | 12 | 48 | 128 | 15 min after the blast | 12 |
+| Analyzed weather, top 251 m | 1.3 | 5.1 | 15 | 11 min after the blast | 8 |
+| Analyzed weather, top 115 m | 0 | 0 | 0 | never | 0 |
+| Analyzed weather, top 61 m | 0 | 0 | 0 | never | 0 |
+<!-- /table:short_peaks -->
+
+- **The 5-minute values are several times the hourly ones.** Wherever the hourly map has
+  a continuous monitor in the cloud, its highest 5-minute mean is 3.5 to 12 times its
+  highest hourly mean. In the published run on the forecast, AS01's is 109 µg/m³
+  against 15. On analyzed weather with the published top it is 15 µg/m³ against 1.3.
+- **The modeled cloud passes AS01 in the first half hour.** In those two runs the air at
+  AS01 first passes the 5-minute limit 11 minutes after the blast and stays above it for
+  15 and 8 minutes.
+- **AS01 was reporting then.** EPA's posted readings for AS01 are about five minutes apart
+  through that hour, and every one stamped from 9:15 to 10:00 a.m. is zero. Its highest,
+  0.002 µg/m³, is stamped 9:10 and 9:11 a.m., about when the modeled cloud would arrive.
+  EPA's data don't say whether a stamp marks the start or the end of a sample, and two of
+  the other monitors posted readings that size before the blast (Table 3).
+- **What this changes.** Compared like for like, every run that has AS01 in the cloud is
+  further from what AS01 posted than Table 4 shows, by a factor of 7 to 12. It does not
+  change which runs have AS01 in the cloud: with the top at 115 m or 61 m on analyzed
+  weather, the 5-minute values there stay under 0.001 µg/m³.
+
+**Starting width.** The tracker starts each blast's cloud with a horizontal spread (one
+standard deviation) of a quarter of its top: 63 m for the published top and 29 m for
+115 m. In the video (Associated Press 2026) the two visible clouds are about 113 and
+130 m across 11 seconds after the blast, and about 113 and 198 m at 26 seconds. Like the
+heights, these are upper limits read by eye. If a cloud's visible edge is about two
+spreads from its middle, that is a spread of roughly 30 to 50 m. Table 6 repeats four
+runs with the spread set to 35 m and the rest of the run as it was.
+
+*Table 6. The tracker's runs for the 7% case with its own starting spread and with 35 m
+("video width"), for the published top and for 115 m: the direction of the path at 5 miles
+and the highest hourly mean lead in air at the ground in the cell nearest each continuous
+monitor, µg/m³. Values below 0.001 are shown as 0. Model estimates, not measurements.*
+
+<!-- table:start_width -->
+| | Forecast, top 251 m | Forecast, top 251 m, video width | Forecast, top 115 m | Forecast, top 115 m, video width | Analyzed weather, top 251 m | Analyzed weather, top 251 m, video width | Analyzed weather, top 115 m | Analyzed weather, top 115 m, video width |
+|---|---|---|---|---|---|---|---|---|
+| Starting spread, m | 63 | 35 | 29 | 35 | 63 | 35 | 29 | 35 |
+| Path at 5 miles | 227° | 228° | 224° | 224° | 212° | 212° | 208° | 208° |
+| AS01, µg/m³ | 15 | 15 | 11 | 11 | 1.3 | 1.3 | 0 | 0 |
+| AS02, µg/m³ | 2.5 | 3.6 | 0.94 | 0.96 | 0 | 0 | 0 | 0 |
+| AS03, µg/m³ | 1.5 | 2.0 | 1.2 | 1.2 | 0 | 0 | 0 | 0 |
+| AS04, µg/m³ | 0.76 | 0.75 | 0.51 | 0.51 | 0 | 0 | 0 | 0 |
+| Highest anywhere, µg/m³ | 39 | 40 | 87 | 88 | 45 | 45 | 99 | 98 |
+<!-- /table:start_width -->
+
+- **The starting width makes no difference at the monitors.** The path is within 1° and
+  AS01's value is the same to two figures in every pair. Read between the centers of the four nearest
+  cells, the values at sites inside a cloud change by between -15% and +3%. A few miles out the cloud is many times wider than it started.
+- **It did show how much one cell matters.** The tracker fits its grid to the cloud, so a
+  different width moved the grid by part of a cell (cells are about 0.66 km). That alone
+  changed the nearest-cell value at AS02 on the forecast from 2.5 to 3.6 µg/m³,
+  and at the filter sampler AS12, on analyzed weather with the 115 m top, from 9.7 to
+  3.5, while the values read between cell centers there hardly moved (3.0 and
+  2.9; 8.4 and 8.3). So a nearest-cell value in Tables 1, 2 and 4, at a site
+  near a cloud's edge or where the cloud is a few cells wide, is uncertain by a factor
+  of up to about three from the grid alone. AS01's values are not affected: 15 and 15,
+  1.3 and 1.3, and essentially nothing in both 115 m runs on analyzed weather.
 
 ## Reproduce it
 
@@ -671,6 +758,14 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Nov. 29, 2026, 10:27 p.m. CST: a new section, "Two more checks: averaging time and
+starting width," with Tables 5 and 6. The tracker's highest 5-minute values at the
+continuous monitors are 3.5 to 12 times its hourly ones, which widens the gap with EPA's
+readings. Starting the cloud as wide as the video shows changes nothing at the monitors.
+The second test also showed that a value in the single cell nearest a site can change up
+to about threefold when the model's grid moves by part of a cell; the limits now say so.
+The published maps did not change.*
 
 *Updated Nov. 29, 2026, 9:49 p.m. CST: the measured column of Table 4 now uses the latest copy
 of EPA's readings saved for the site's map (pulled Nov. 29, 2:58 p.m. CST) and gives that
