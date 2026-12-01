@@ -271,11 +271,17 @@ test("a water spot lists each lab sample as EPA posted it, with no number where 
   await expect(detail).not.toContainText("Army's published detection limit");   // that one is for lead in air
   // filled in EPA's blue: results were posted from it since the blast
   expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.water.fill.color);
+  if (!after.readings.water.pending) expect(await detail.locator(".sitehead svg path").getAttribute("stroke-dasharray")).toBeNull();   // nothing pending: a solid outline
   await page.locator("#siteclose").click();
-  // a sample still to be collected: listed as such, not counted
+  // the key says what a dotted outline means, and how many sites have one
+  const nPending = sites.sites.filter((s) => Object.values(s.readings || {}).some((r) => r && r.pending > 0)).length;
+  await expect(page.locator("#legsites")).toContainText(`Dotted outline: a result still pending (${nPending} site${nPending > 1 ? "s" : ""})`);
+  await expect(page.locator("#legsites .lz", { hasText: "Dotted outline" }).locator("svg path").first()).toHaveAttribute("stroke-dasharray", "2 2");
+  // a sample still to be collected: listed as such, not counted, and outlined with dots
   await page.selectOption("#sitepick", key(pending));
   await expect(detail).toContainText("Still to come");
   await expect(detail.locator(".samples")).toContainText("not yet collected");
+  await expect(detail.locator(".sitehead svg path")).toHaveAttribute("stroke-dasharray", "2 2");
   expect(errors).toEqual([]);
 });
 
@@ -303,6 +309,7 @@ test("a soil result says only what EPA posted: within or below background, no ti
   await expect(detail).not.toContainText("not yet collected");   // pending is the result, not the sample
   // outlined: a result not known to be from after the blast doesn't fill the site
   expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe("#fff");
+  await expect(detail.locator(".sitehead svg path")).toHaveAttribute("stroke-dasharray", "2 2");   // SS-D-1-T5 is pending
   expect(errors).toEqual([]);
 });
 

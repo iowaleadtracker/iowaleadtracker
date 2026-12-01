@@ -816,7 +816,9 @@ CHANGES = [
             "the details say so, and the sites stay outlined, since a result isn&rsquo;t known "
             "to be from after the blast. Soil sampling locations are no longer labeled "
             "&ldquo;before the blast.&rdquo; The page no longer lists soil among the results "
-            "still pending, except at structures. The maps&rsquo; numbers did not change."
+            "still pending, except at structures. A site with a result still pending (a soil result, "
+            "or a water sample not yet collected) is now outlined with dots, on the map and in "
+            "the key. The maps&rsquo; numbers did not change."
         ),
     ),
     (
