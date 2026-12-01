@@ -121,6 +121,21 @@ MENTIONS = [
         "Nov. 28, 2026",
         "https://www.facebook.com/groups/541396761947002/posts/1157678810318791/",
     ),
+    # H. Sherif, "Independent team probes lead contamination after US Army Iowa
+    # detonations," Al Jazeera, published Dec. 1, 2026; read in full Dec. 1. It does not
+    # link the site. It says: "But an analysis published by the Iowa Lead Tracker, an online
+    # project, used data from the National Oceanic and Atmospheric Administration (NOAA) to
+    # place the plume's trajectory farther south." and "The Iowa Lead Tracker cautions that
+    # its findings are preliminary, unofficial and subject to peer review." Its other claims
+    # (the monitors, the Blue Shirt Justice League's testing) are its own and its sources'.
+    (
+        "Al Jazeera",
+        "Dec. 1, 2026",
+        (
+            "https://www.aljazeera.com/news/2026/12/1/"
+            "independent-team-probes-lead-contamination-after-us-army-iowa-detonations"
+        ),
+    ),
 ]
 #: A bulleted list, one mention per line, in the order of MENTIONS.
 MENTIONS_HTML = (
@@ -817,6 +832,13 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 1",
+        (
+            "A new mention of the Iowa Lead Tracker: Al Jazeera&rsquo;s Dec. 1 story on the "
+            "Blue Shirt Justice League&rsquo;s independent testing. The maps did not change."
+        ),
+    ),
     (
         "Dec. 1",
         (

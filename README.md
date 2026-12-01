@@ -114,6 +114,9 @@ bad.
 - Blue Shirt Justice League (Facebook), Nov. 28, 2026, "11-28-26 Update: Post Army
   Detonation of Lead Azide in Middletown, Iowa":
   <https://www.facebook.com/groups/541396761947002/posts/1157678810318791/>
+- Al Jazeera, Dec. 1, 2026, "Independent team probes lead contamination after US Army
+  Iowa detonations":
+  <https://www.aljazeera.com/news/2026/12/1/independent-team-probes-lead-contamination-after-us-army-iowa-detonations>
 
 ## License
 
