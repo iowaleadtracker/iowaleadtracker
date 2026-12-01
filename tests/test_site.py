@@ -266,6 +266,7 @@ def test_header_and_about_box_name_the_weather() -> None:
         if d == "Nov. 30" and "air cassette" in w and "EPA sampling sites" in w
     ]
     assert "EPA Press Office 2026c" in cassettes
+    assert any(d == "Nov. 30" and "Blue Shirt Justice League" in w for d, w in works_cited.CHANGES)
     assert any("opens on a 9 a.m. blast, the low case, and archived weather" in w for w in nov26)
     assert any(
         "Opening on the low case is not a finding that little lead got out." in w for w in nov26
@@ -1176,7 +1177,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
     assert fs.EPA_WATER in fs.AFTER_BLAST
-    assert fs.EPA_WATER_URL in fs.BLAST_STATUS_HTML
+    assert fs.EPA_WATER_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
     assert fs.EPA_WATER_URL in fs.about_time_html("X")
     assert any(
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
@@ -1188,7 +1189,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
         assert "non-detect for lead" in text
         assert "detection limit" in text
-    assert fs.EPA_CASSETTE_URL in fs.BLAST_STATUS_HTML
+    assert fs.EPA_CASSETTE_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
     assert ("Nov. 29", fs.EPA_CASSETTE_FOUND) in fs.AFTER_BLAST_ITEMS
     assert any(
         r.startswith("EPA Press Office, 2026c:") and fs.EPA_CASSETTE_URL in r

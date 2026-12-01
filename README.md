@@ -111,6 +111,9 @@ bad.
   <https://www.snopes.com/fact-check/army-lead-azide-food-supply/>
 - Construction Physics (newsletter), Nov. 28, 2026, "Reading List 11/28/2026":
   <https://www.construction-physics.com/p/reading-list-11282026>
+- Blue Shirt Justice League (Facebook), Nov. 28, 2026, "11-28-26 Update: Post Army
+  Detonation of Lead Azide in Middletown, Iowa":
+  <https://www.facebook.com/groups/541396761947002/posts/1157678810318791/>
 
 ## License
 
