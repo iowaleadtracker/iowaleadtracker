@@ -423,7 +423,8 @@ test("on a phone, a tapped site's details scroll into view, and a double tap kee
 });
 
 test("crowded labels: some are left out at a wide zoom, all are back zoomed in", async ({ page, isMobile }) => {
-  const errors = await openMap(page, fixture("forecast"));
+  const data = fixture("forecast");
+  const errors = await openMap(page, data);
   await page.locator("#showSites").check();
   const [sx, sy] = await siteAtCenter(page, "AS02");
   // zoom about AS02: on phones it is at the map's center, where the buttons zoom (mobile
@@ -437,6 +438,10 @@ test("crowded labels: some are left out at a wide zoom, all are back zoomed in",
   await expect.poll(async () => { const [shown, wanted] = await labels(); return shown < wanted && shown >= 1; }).toBe(true);
   await zoom(7);   // zoomed in: room for every label on screen
   await expect.poll(async () => { const [shown, wanted] = await labels(); return wanted >= 1 && shown === wanted; }).toBe(true);
+  // only results are labeled, however far in: no names of sites without one, unless open
+  const withResult = data.meta.sites.sites.filter((s) => Object.values(s.readings || {}).some((r) => r && r.max)).length;
+  await zoom(3);
+  expect((await labels())[1]).toBeLessThanOrEqual(withResult + 1);   // + the open site's name, if one is open
   expect(errors).toEqual([]);
 });
 

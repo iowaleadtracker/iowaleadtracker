@@ -1091,15 +1091,17 @@ function drawSites() {
     ctx.stroke(); ctx.setLineDash([]);
     if (shape === "square-dot") { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill(); }
   }
-  // Labels: the highest result where there is one; other sites' names once zoomed in. Where
-  // sites crowd, labels go in order (the open site, then the highest results, then names),
+  // Labels: the highest result where there is one, and the open site's name. Other sites are
+  // named on hover (desktop) and in their details (a tap or click): their names crowded the map
+  // once zoomed in, and they say nothing about lead. Where sites crowd, labels go in order (the
+  // open site, then the highest results),
   // each right of its symbol or else left of it, and one that would overlap a label already
   // placed is left out; zooming in spreads the sites and brings them back.
   ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   const cands = [];
   for (const { s, shape, p: [x, y] } of pts) {
     const r = headline(s), v = r && r.max ? r.max.v : null;
-    const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && S.z >= 10.5 ? s.id : "";
+    const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && s === siteSel ? s.id : "";
     // results in air (µg/m³) first, then other units (water, µg/L): values in different units
     // can't be ranked against each other
     const air = v != null && ((r && r.unit) || "").endsWith("/m³");

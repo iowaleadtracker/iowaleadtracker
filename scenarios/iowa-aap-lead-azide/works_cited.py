@@ -818,7 +818,10 @@ CHANGES = [
             "&ldquo;before the blast.&rdquo; The page no longer lists soil among the results "
             "still pending, except at structures. A site with a result still pending (a soil "
             "result, or a water sample not yet collected) is now outlined with dots, on the map "
-            "and in the key. The maps&rsquo; numbers did not change."
+            "and in the key. Zoomed in, sites are no longer labeled by name: the labels are the "
+            "continuous lead monitors&rsquo; highest results and the open site&rsquo;s name; "
+            "pointing at a site, or tapping it, still names it. The maps&rsquo; numbers did not "
+            "change."
         ),
     ),
     (
