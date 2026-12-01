@@ -665,8 +665,10 @@ SOIL_RESULT = {
     "PENDING": ("pending", "Pending"),
 }
 #: A soil result goes to the soil spot nearest it if one is within this many meters, else
-#: it is a spot of its own. On Dec. 1, 59 of 61 were within 10 m of a spot; the other two
-#: (SS-D-1-03, SS-D-1-T5) were 7.5 and 17.8 km from any.
+#: it is a spot of its own. On Dec. 1, 55 of 61 were within 10 m of a listed spot. Four
+#: (SS-D-1-T1 to SS-D-4-T1) sit on points EPA's soil location layer lists without a start
+#: time, which sample_spots() leaves out, and two (SS-D-1-03, SS-D-1-T5) are 7.5 and 17.8 km
+#: from any point it lists: six spots of their own.
 SOIL_MATCH_M = 50.0
 #: Where a soil result's time would be: EPA's layer gives none.
 SOIL_WHEN = "no time given"
@@ -735,25 +737,30 @@ def add_soil_results(
     EPA's location IDs there.
     """
     found: dict[int, list[dict[str, Any]]] = {}
-    own: dict[tuple[float, float], list[dict[str, Any]]] = {}
+    out = [copy.deepcopy(s) for s in spots]
     for ft in features:
         lat, lon, sample = soil_sample(ft)
+        # the nearest spot, counting the ones made for earlier results: results within
+        # SOIL_MATCH_M of each other share one spot, as at the listed ones
         d, k = min(
-            ((meters_between(lat, lon, s["lat"], s["lon"]), k) for k, s in enumerate(spots)),
+            ((meters_between(lat, lon, s["lat"], s["lon"]), k) for k, s in enumerate(out)),
             default=(math.inf, -1),
         )
         if d <= SOIL_MATCH_M:
             found.setdefault(k, []).append(sample)
         elif miles_from_plant(lat, lon) <= MAX_MILES:
-            own.setdefault((round(lat, 5), round(lon, 5)), []).append(sample)
+            found[len(out)] = [sample]
+            out.append(
+                {
+                    "lat": round(lat, 5),
+                    "lon": round(lon, 5),
+                    "kind": "soil",
+                    "instruments": ["soil"],
+                    "readings": {},
+                }
+            )
         else:
             warn(f"left out soil result {sample['id']}, more than {MAX_MILES:.0f} miles away")
-    out = [copy.deepcopy(s) for s in spots]
-    for (lat, lon), samples in own.items():
-        found[len(out)] = samples
-        out.append(
-            {"lat": lat, "lon": lon, "kind": "soil", "instruments": ["soil"], "readings": {}}
-        )
     for k, samples in found.items():
         out[k]["readings"]["soil"] = soil_summary(samples)
         out[k]["id"] = ", ".join(x["id"] for x in out[k]["readings"]["soil"]["samples"])
@@ -862,7 +869,7 @@ def summarize(
     }
 
 
-#: EPA's IAAAP feature services (the names in their URLs): the five this reads, and the ones
+#: EPA's IAAAP feature services (the names in their URLs): the six this reads, and the ones
 #: it leaves out on purpose. Any other is new, and download() warns about it.
 READ = {
     "Air_Sampling_and_Monitoring_Location",

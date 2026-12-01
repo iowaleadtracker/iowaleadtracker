@@ -1171,7 +1171,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         assert "early readings only" in text.lower()
         assert "still pending and are needed" in text.replace("</b>", "")
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert "soil at structures, and from dust and tap-water sampling" in fs.EARLY_AIR
+    assert "soil, dust and tap-water sampling" in fs.EARLY_AIR
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
@@ -1579,7 +1579,9 @@ def test_change_log_follows_the_method_note() -> None:
     head = f"<h3>{works_cited.CHANGES_HEAD}</h3>"
     assert body.index(works_cited.method_intro(pct)) < body.index(head)
     assert body.index(head) < body.index("<h3>References</h3>")
-    months = {"Nov.": 11, "Dec.": 12}  # the log's months so far, as AP style writes them
+    # AP-style months; the log began in Nov. 2026, so January to October come after December
+    ap = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct."]
+    months = {"Nov.": 11, "Dec.": 12} | {m: 13 + i for i, m in enumerate(ap)}
     days = [(months[when.split()[0]], int(when.split()[-1])) for when, _ in works_cited.CHANGES]
     assert days == sorted(days, reverse=True)
     assert any(

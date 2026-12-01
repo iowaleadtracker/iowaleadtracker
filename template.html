@@ -954,14 +954,15 @@ function labResultsDl(r) {
   // soil results come with no time and no word on whether they were taken before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
-    : r.untimed != null ? `${esc(r.untimed)} posted by EPA, with no sampling time`
+    : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet")
     : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
   return `<dl><dt>Results posted</dt><dd>${counts}</dd>` +
     (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
     (r.background ? `<dt>Posted as &ldquo;within or below background&rdquo;</dt><dd>${esc(r.background)} of ${esc(done.length)}</dd>` : "") +
     (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
-    (r.pending ? `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>` : "") +
-    (r.background != null ? "<dt>Background level</dt><dd>not published by EPA</dd>" : "") +
+    // soil: the sample was taken and its result is pending; water: the sample is still to come
+    (r.pending ? (r.untimed != null ? `<dt>Results pending</dt><dd>${esc(r.pending)}</dd>` : `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>`) : "") +
+    (r.background ? "<dt>Background level</dt><dd>not published by EPA</dd>" : "") +
     "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
     `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>`;
 }

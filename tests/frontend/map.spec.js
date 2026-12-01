@@ -307,6 +307,8 @@ test("a soil result says only what EPA posted: within or below background, no ti
   await expect(detail.locator(".samples")).toContainText("SS-01-A no time given: Within or below background");
   await expect(detail.locator(".samples")).toContainText("SS-D-1-T5 no time given: Pending");
   await expect(detail).not.toContainText("not yet collected");   // pending is the result, not the sample
+  await expect(detail.locator("dt", { hasText: "Results pending" }).locator("+ dd")).toHaveText("1");
+  await expect(detail).not.toContainText("Still to come");
   // outlined: a result not known to be from after the blast doesn't fill the site
   expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe("#fff");
   await expect(detail.locator(".sitehead svg path")).toHaveAttribute("stroke-dasharray", "2 2");   // SS-D-1-T5 is pending

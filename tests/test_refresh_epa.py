@@ -500,3 +500,12 @@ def test_the_soil_results_layer_is_read() -> None:
     assert "Non_Structures_Soils_Locations" in epa.READ
     with pytest.raises(SystemExit, match="soil results layer came back empty"):
         epa.require_records({"soil results": []})
+
+
+def test_soil_results_away_from_listed_spots_share_a_spot_within_50_m() -> None:
+    """Two results a few meters apart, far from any listed spot, are one place on the map."""
+    near = [_soil_result("SS-X-03", 40.9, -91.2), _soil_result("SS-X-T5", 40.90002, -91.2)]
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, near)
+    soil = [s for s in out["sites"] if s["kind"] == "soil" and s["readings"].get("soil")]
+    assert [s["id"] for s in soil] == ["SS-X-03, SS-X-T5"]
+    assert soil[0]["readings"]["soil"]["untimed"] == 2
