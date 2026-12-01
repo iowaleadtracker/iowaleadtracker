@@ -92,15 +92,6 @@ MENTIONS = [
             "army-lead-azide-munitions-michigan-explosion/92924794007/"
         ),
     ),
-    # J. J. Smith, "the partitioned blast," newsletter on Substack, published Nov. 24, 2026;
-    # read in full Nov. 30. An essay, not a news story. It says: "A concerned Iowan built
-    # the Iowa Lead Tracker to give people an idea of what to expect without requiring
-    # scientific expertise."
-    (
-        "Justin Jacoby Smith (newsletter)",
-        "Nov. 24, 2026",
-        "https://hoosteen.substack.com/p/the-partitioned-blast",
-    ),
     # J. Esposito, "Did Army detonate lead azide stockpile in crucial area for US food
     # supply? Here's context," Snopes, published Nov. 25, 2026; read in full Nov. 26. It
     # says: "For up-to-date information on the spread of the plume, the U.S. Army is
@@ -129,14 +120,6 @@ MENTIONS = [
         "Blue Shirt Justice League (Facebook)",
         "Nov. 28, 2026",
         "https://www.facebook.com/groups/541396761947002/posts/1157678810318791/",
-    ),
-    # K. E. Gill, "The week ending November 28," newsletter on Substack, published Nov. 29,
-    # 2026; read in full Nov. 30. A "Go deeper" link in a weekly roundup, not a news story:
-    # "Iowa Lead Tracker, anonymous." (linking https://iowaleadtracker.com/#0900-mid).
-    (
-        "Kathy E. Gill (newsletter)",
-        "Nov. 29, 2026",
-        "https://kathyegill.substack.com/p/the-week-ending-november-28",
     ),
 ]
 #: A bulleted list, one mention per line, in the order of MENTIONS.
@@ -858,10 +841,8 @@ CHANGES = [
     (
         "Nov. 30",
         (
-            "Three more mentions of the Iowa Lead Tracker: Justin Jacoby Smith&rsquo;s "
-            "newsletter (Nov. 24), the Blue Shirt Justice League&rsquo;s Nov. 28 statement in "
-            "its public Facebook group, and Kathy E. Gill&rsquo;s newsletter (Nov. 29). The maps "
-            "did not change."
+            "A new mention of the Iowa Lead Tracker: the Blue Shirt Justice League&rsquo;s "
+            "Nov. 28 statement in its public Facebook group. The maps did not change."
         ),
     ),
     (

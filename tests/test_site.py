@@ -255,7 +255,7 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entries: EPA's air cassette results, three mentions, the cloud-height test,
+    # the newest entries: EPA's air cassette results, a new mention, the cloud-height test,
     # the water times
     assert [when for when, _ in works_cited.CHANGES[:4]] == [
         "Nov. 30",
