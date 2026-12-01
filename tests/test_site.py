@@ -1176,7 +1176,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
     assert fs.EPA_WATER in fs.AFTER_BLAST
-    assert fs.EPA_WATER_URL in fs.BLAST_STATUS_HTML
+    assert fs.EPA_WATER_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
     assert fs.EPA_WATER_URL in fs.about_time_html("X")
     assert any(
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
@@ -1188,7 +1188,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
         assert "non-detect for lead" in text
         assert "detection limit" in text
-    assert fs.EPA_CASSETTE_URL in fs.BLAST_STATUS_HTML
+    assert fs.EPA_CASSETTE_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
     assert ("Nov. 29", fs.EPA_CASSETTE_FOUND) in fs.AFTER_BLAST_ITEMS
     assert any(
         r.startswith("EPA Press Office, 2026c:") and fs.EPA_CASSETTE_URL in r

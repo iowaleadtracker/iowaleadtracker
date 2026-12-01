@@ -729,12 +729,7 @@ BLAST_STATUS_HTML = (
     "<b>Official:</b> the Army carried out the detonation at 9:00 a.m. CST Wednesday, "
     "Nov. 25. At 3 p.m. it said air sensors report no lead detection at this time and ground "
     "sampling is underway, with results to be published when available "
-    f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). On Nov. 28, EPA said its '
-    "first lab results found no lead in the 38 water samples it took after the blast at public "
-    f'water supplies (<a href="{EPA_WATER_URL}" rel="noopener">{EPA_WATER_CITE}</a>). On '
-    "Nov. 29, it said all 61 of its air cassette samples were non-detect for lead, without "
-    "publishing their detection limit "
-    f'(<a href="{EPA_CASSETTE_URL}" rel="noopener">{EPA_CASSETTE_CITE}</a>). Updates: '
+    f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). Updates: '
     f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
     f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
     "<b>Follow official instructions.</b>"
