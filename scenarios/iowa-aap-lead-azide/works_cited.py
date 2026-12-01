@@ -818,6 +818,41 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
+        "Dec. 1",
+        (
+            "On the maps, the &ldquo;EPA sampling sites&rdquo; box adds EPA&rsquo;s first soil "
+            "results, posted Nov. 30 for 61 locations away from structures: 57 &ldquo;within or "
+            "below background&rdquo; and 4 pending. They are shown in each soil site&rsquo;s "
+            "details the way water results are, at the soil sampling spot within 50 meters "
+            "(55 of them) or at a spot of their own (6). EPA&rsquo;s map gives no amounts of "
+            "lead, no background level, no method or detection limit, and no sampling times, "
+            "and doesn&rsquo;t say whether these samples were taken before or after the blast; "
+            "the details say so, and the sites stay outlined, since a result isn&rsquo;t known "
+            "to be from after the blast. Soil sampling locations are no longer labeled "
+            "&ldquo;before the blast.&rdquo; A site with a result still pending (a soil "
+            "result, or a water sample not yet collected) is now outlined with dots, on the map "
+            "and in the key. Zoomed in, sites are no longer labeled by name: the labels are the "
+            "continuous lead monitors&rsquo; highest results and the open site&rsquo;s name; "
+            "pointing at a site, or tapping it, still names it. The maps&rsquo; numbers did not "
+            "change."
+        ),
+    ),
+    (
+        "Nov. 30",
+        (
+            "The preliminary analysis takes up EPA&rsquo;s air filter results, posted Nov. 29: "
+            "non-detect at all 39 sites, with no sampling times, air flows, lab method or "
+            "detection limit. Two of those filters, at AS06 and AS12, are where both models "
+            "put the cloud on the weather analyzed afterward. For the 7% case the models "
+            "would have put about half a microgram to five micrograms of lead on each, "
+            "depending on the pump&rsquo;s flow, if it ran while the cloud passed. Whether a "
+            "lab would report that depends on the limit EPA has not given, so the results "
+            "can&rsquo;t yet be weighed; the analysis says what EPA would need to publish, "
+            "and that independent air, soil and surface testing with published methods is "
+            "needed. These are model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
         "Nov. 30",
         (
             "On the maps, the &ldquo;EPA sampling sites&rdquo; box adds EPA&rsquo;s air "
@@ -843,6 +878,52 @@ CHANGES = [
         (
             "A new mention of the Iowa Lead Tracker: the Blue Shirt Justice League&rsquo;s "
             "Nov. 28 statement in its public Facebook group. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds a check of the tracker&rsquo;s map cells, which "
+            "are about 0.4 mile across and draw its cloud about a cell too wide. On cells four "
+            "times finer, the tracker&rsquo;s value at the nearest continuous lead monitor "
+            "(AS01), on the weather analyzed afterward, is 0.064 &micro;g/m&sup3;, not the 1.3 "
+            "its tables gave: that monitor is just outside the modeled cloud&rsquo;s edge, "
+            "not inside it, as NOAA&rsquo;s HYSPLIT already suggested. On the forecast the "
+            "monitor stays inside the cloud. The analysis&rsquo;s tables and map now use the "
+            "finer cells. These are model estimates, not measurements. "
+            "The maps on this site are drawn on the larger cells and did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds two checks of the tracker&rsquo;s assumptions. "
+            "Its tables give hourly means; over five minutes, as EPA&rsquo;s continuous "
+            "monitors report, the modeled values at a monitor in the cloud are 3.5 to 12 "
+            "times higher, which widens the gap with EPA&rsquo;s readings. Starting the cloud "
+            "as wide as footage of it shows changes nothing at the monitors. The analysis now "
+            "also says that a value in the single map cell nearest a site can change up to "
+            "about threefold when the model&rsquo;s grid moves by part of a cell. These are "
+            "model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds a first check of the models&rsquo; cloud height "
+            "against the blast. Read from news video credited to the Associated Press, the "
+            "cloud that could be seen was at most about 330 to 430 feet high 26 seconds "
+            "after the blast, about half the 820 feet both models assume, and still rising "
+            "when the clip ends. It is a rough reading by eye from one clip, of the cloud "
+            "that could be seen and not of the lead, and it does not say how high the cloud "
+            "finally rose. Rerun with the top at 377 feet, near what the video shows, both "
+            "models give nearly what they gave at 200 feet: on the weather analyzed "
+            "afterward the tracker leaves essentially nothing at the nearest continuous lead "
+            "monitor, and NOAA&rsquo;s HYSPLIT about 0.05 &micro;g/m&sup3;, at the edge of its "
+            "cloud. Run on the weather that was forecast (rebuilt from NOAA&rsquo;s archive "
+            "of the forecast), HYSPLIT puts the cloud along the line of monitors at every "
+            "height tried, as the tracker&rsquo;s forecast did. "
+            "These are model estimates, not measurements. The maps did not change."
         ),
     ),
     (

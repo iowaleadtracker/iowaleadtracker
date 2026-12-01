@@ -906,11 +906,15 @@ function siteFill(s) {
   const r = sinceBlast(headline(s)) ? headline(s) : rs[0], v = r.max ? r.max.v : 0;
   return (F.breaks.find((b) => b.below != null && v < b.below) || F.breaks[F.breaks.length - 1]).color;
 }
-function shapeSvg(shape, fill = "#fff") {
+// A site with a result still pending (EPA's "Pending"; a water sample not yet collected) is
+// outlined with dots, on the map, beside its name and in the key, whatever its fill.
+const sitePending = (s) => Object.values(s.readings || {}).some((r) => !!(r && r.pending > 0));
+const PENDING_DASH = [2, 2];
+function shapeSvg(shape, fill = "#fff", dotted = false) {
   const r = siteR(shape), d = { diamond: `M7 ${7 - r}L${7 + r} 7L7 ${7 + r}L${7 - r} 7Z`,
     triangle: `M7 ${7 - r}L${7 + r * 0.95} ${7 + r * 0.7}L${7 - r * 0.95} ${7 + r * 0.7}Z`,
     circle: `M${7 - r} 7a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z` }[shape] || `M${7 - r} ${7 - r}h${2 * r}v${2 * r}h${-2 * r}Z`;
-  return `<svg class="ssw" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="${d}" fill="${esc(fill)}" stroke="#1d1d1b" stroke-width="${shape === "diamond" ? 1.8 : 1.4}"/>` +
+  return `<svg class="ssw" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="${d}" fill="${esc(fill)}" stroke="#1d1d1b" stroke-width="${shape === "diamond" ? 1.8 : 1.4}"${dotted ? ` stroke-dasharray="${PENDING_DASH.join(" ")}"` : ""}/>` +
     (shape === "square-dot" ? '<circle cx="7" cy="7" r="1.8" fill="#1d1d1b"/>' : "") + "</svg>";
 }
 // Readings as posted, in the source's unit: three decimals, as EPA's feed and the brief show them.
@@ -941,19 +945,24 @@ const siteLinks = () => ((SITES.links || []).length ? " Source: " + SITES.links.
 const mainInst = (s) => { const K = SITES.kinds[s.kind], ids = s.instruments || []; return K.instrument && ids.includes(K.instrument) ? K.instrument : ids[0]; };
 const resultOf = (s, id) => (s.readings && s.readings[id]) || null;
 const headline = (s) => resultOf(s, mainInst(s));
-// Lab results posted one per sample (EPA's water and air cassette layers): counts, then each
+// Lab results posted one per sample (EPA's water, air cassette and soil layers): counts, then each
 // sample as posted, with its text result ("NON DETECT") as EPA wrote it. No detection limit is
 // published for them. Air cassette results come without a time ("during" counts them): each
 // says what EPA labels it instead.
 function labResultsDl(r) {
   const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
+  // soil results come with no time and no word on whether they were taken before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
+    : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet")
     : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
   return `<dl><dt>Results posted</dt><dd>${counts}</dd>` +
     (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
+    (r.background ? `<dt>Posted as &ldquo;within or below background&rdquo;</dt><dd>${esc(r.background)} of ${esc(done.length)}</dd>` : "") +
     (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
-    (r.pending ? `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>` : "") +
+    // soil: the sample was taken and its result is pending; water: the sample is still to come
+    (r.pending ? (r.untimed != null ? `<dt>Results pending</dt><dd>${esc(r.pending)}</dd>` : `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>`) : "") +
+    (r.background ? "<dt>Background level</dt><dd>not published by EPA</dd>" : "") +
     "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
     `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>`;
 }
@@ -981,6 +990,14 @@ function fillKey() {
       ? v.fill.breaks.map((b) => `<div class="lz">${shapeSvg(v.shape, b.color)}<span>${esc(v.label)}, highest result ${esc(b.label || "")}</span></div>`).join("")
       : `<div class="lz">${shapeSvg(v.shape, v.fill.color)}<span>${esc(v.label)}, results posted</span></div>`)).join("");
 }
+// The key's line for dotted outlines: only when a site has a result pending, with the
+// symbols of the kinds that do and how many sites.
+function pendingKey() {
+  const sites = SITES.sites.filter(sitePending);
+  if (!sites.length) return "";
+  const shapes = kindsInOrder().filter(([k]) => sites.some((s) => s.kind === k)).map(([, v]) => shapeSvg(v.shape, "#fff", true)).join("");
+  return `<div class="lz">${shapes}<span>Dotted outline: a result still pending (${sites.length} site${sites.length > 1 ? "s" : ""})</span></div>`;
+}
 function siteLegend() {
   $("legsites").hidden = !S.sites || !!siteSel;
   $("legsite").hidden = !S.sites || !siteSel;
@@ -989,7 +1006,7 @@ function siteLegend() {
     const n = {}; for (const s of SITES.sites) n[s.kind] = (n[s.kind] || 0) + 1;
     $("legsites").innerHTML = kindsInOrder().filter(([k]) => n[k]).map(([k, v]) =>
       `<div class="lz">${shapeSvg(v.shape)}<span>${esc(v.label)} (${n[k]})</span></div>`).join("") +
-      fillKey() +
+      fillKey() + pendingKey() +
       (labelUnits().length ? `<div class="lz muted" style="font-size:11.5px">Labels: highest result since the blast${labelUnits().length === 1 ? ", " + esc(labelUnits()[0]) : ""}. Tap a site for details.</div>`
         : '<div class="lz muted" style="font-size:11.5px">Tap a site for details.</div>') +
       // the same details without a pointer: pick a site by name, and the map centers on it
@@ -1015,7 +1032,7 @@ function siteLegend() {
   const withResults = others.filter((i) => resultOf(s, i)), without = others.filter((i) => !resultOf(s, i));
   const first = [r, ...withResults.map((i) => resultOf(s, i))].find((x) => x && x.last);
   $("legsite").innerHTML =
-    `<div class="sitehead">${shapeSvg(K.shape, siteFill(s) || "#fff")}<span>${esc(s.id || K.label)}</span><button type="button" id="siteclose" aria-label="Close the site's details">×</button></div>` +
+    `<div class="sitehead">${shapeSvg(K.shape, siteFill(s) || "#fff", sitePending(s))}<span>${esc(s.id || K.label)}</span><button type="button" id="siteclose" aria-label="Close the site's details">×</button></div>` +
     `<div class="sitesub">${s.id ? esc(K.label) + " · " : ""}${fromSource(s)}</div>` +
     (s.start ? `<dl><dt>${(s.starts || []).length > 1 ? `${s.starts.length} samples, started` : "Sampling started"}</dt><dd>${(s.starts && s.starts.length ? s.starts : [s.start]).map(fmtWhen).join("<br>")}</dd></dl>` : "") +
     // the kind's own instrument: described, then its results
@@ -1070,18 +1087,22 @@ function drawSites() {
     if (siteSel === s) { ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--accent"); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke(); }
     shapePath(ctx, shape, x, y, r);
     ctx.fillStyle = siteFill(s) || "#fff"; ctx.fill();
-    ctx.strokeStyle = ink; ctx.lineWidth = shape === "diamond" ? 2 : 1.4; ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = shape === "diamond" ? 2 : 1.4;
+    if (sitePending(s)) ctx.setLineDash(PENDING_DASH);
+    ctx.stroke(); ctx.setLineDash([]);
     if (shape === "square-dot") { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill(); }
   }
-  // Labels: the highest result where there is one; other sites' names once zoomed in. Where
-  // sites crowd, labels go in order (the open site, then the highest results, then names),
+  // Labels: the highest result where there is one, and the open site's name. Other sites are
+  // named on hover (desktop) and in their details (a tap or click): their names crowded the map
+  // once zoomed in, and they say nothing about lead. Where sites crowd, labels go in order (the
+  // open site, then the highest results),
   // each right of its symbol or else left of it, and one that would overlap a label already
   // placed is left out; zooming in spreads the sites and brings them back.
   ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   const cands = [];
   for (const { s, shape, p: [x, y] } of pts) {
     const r = headline(s), v = r && r.max ? r.max.v : null;
-    const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && S.z >= 10.5 ? s.id : "";
+    const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && s === siteSel ? s.id : "";
     // results in air (µg/m³) first, then other units (water, µg/L): values in different units
     // can't be ranked against each other
     const air = v != null && ((r && r.unit) || "").endsWith("/m³");
