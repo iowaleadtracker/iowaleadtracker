@@ -255,8 +255,11 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entries are of Nov. 30, among them EPA's air cassette results
-    assert works_cited.CHANGES[0][0] == "Nov. 30"
+    # the newest entry is EPA's soil results (Dec. 1); then Nov. 30's, among them its cassettes
+    assert works_cited.CHANGES[0][0] == "Dec. 1"
+    assert "soil results" in works_cited.CHANGES[0][1]
+    assert "within or below background" in works_cited.CHANGES[0][1]
+    assert works_cited.CHANGES[1][0] == "Nov. 30"
     (cassettes,) = [
         w
         for d, w in works_cited.CHANGES
@@ -1168,7 +1171,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         assert "early readings only" in text.lower()
         assert "still pending and are needed" in text.replace("</b>", "")
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert "soil, dust and tap-water sampling" in fs.EARLY_AIR
+    assert "soil at structures, and from dust and tap-water sampling" in fs.EARLY_AIR
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
@@ -1576,7 +1579,8 @@ def test_change_log_follows_the_method_note() -> None:
     head = f"<h3>{works_cited.CHANGES_HEAD}</h3>"
     assert body.index(works_cited.method_intro(pct)) < body.index(head)
     assert body.index(head) < body.index("<h3>References</h3>")
-    days = [int(when.split()[-1]) for when, _ in works_cited.CHANGES]
+    months = {"Nov.": 11, "Dec.": 12}  # the log's months so far, as AP style writes them
+    days = [(months[when.split()[0]], int(when.split()[-1])) for when, _ in works_cited.CHANGES]
     assert days == sorted(days, reverse=True)
     assert any(
         "turbulence" in what and works_cited.TURBULENCE_URL in what

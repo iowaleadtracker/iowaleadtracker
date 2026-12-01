@@ -688,9 +688,12 @@ EARLY_AIR_READINGS = (
     "through 4 p.m. CST, was below the 0.18 micrograms per cubic meter detection limit the "
     f"Army cites ({EPA_VIEWER_CITE}). These are early readings only."
 )
+# EPA posted soil results away from structures on Nov. 30 (Non_Structures_Soils_Locations,
+# tools/refresh_epa.py), as within or below background, with no amounts; its Nov. 29 release
+# (EPA Press Office 2026c) lists soil at structures, dust and tap water as still to come.
 STILL_PENDING = (
-    "Lab results from soil, dust and tap-water sampling are still pending and are needed "
-    "before anyone knows where lead settled."
+    "Lab results from soil at structures, and from dust and tap-water sampling, are still "
+    "pending and are needed before anyone knows where lead settled."
 )
 EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
 # When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the

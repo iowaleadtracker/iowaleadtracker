@@ -406,3 +406,97 @@ def test_the_air_cassette_layer_is_read() -> None:
     epa.require_records({"air cassette results": CASSETTES})
     with pytest.raises(SystemExit, match="air cassette results layer came back empty"):
         epa.require_records({"air cassette results": []})
+
+
+def _soil_result(name: str, lat: float, lon: float, flag: str = "Yes") -> dict:
+    """Return a record of EPA's soil results layer (Non_Structures_Soils_Locations)."""
+    available = "No" if flag == "Pending" else "Yes"
+    return {
+        "attributes": {
+            "Location_ID": name,
+            "Latitude": lat,
+            "Longitude": lon,
+            "Result_Available": available,
+            "Below_Background": flag,
+        },
+        "geometry": {"x": lon, "y": lat},
+    }
+
+
+# two results at the soil spot (40.8, -91.2), one 5 m off and pending; one about 11 km away
+SOIL_RESULTS = [
+    _soil_result("SS-01-A", 40.8, -91.2),
+    _soil_result("SS-D-1-T5", 40.80004, -91.2, "Pending"),
+    _soil_result("SS-D-1-03", 40.9, -91.2),
+]
+
+
+def test_soil_results_go_to_the_nearest_soil_spot_or_their_own() -> None:
+    """EPA's soil results: at the spot within 50 m, by coordinates; else a spot of their own."""
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS)
+    soil = {s.get("id"): s for s in out["sites"] if s["kind"] == "soil"}
+    assert sorted(soil) == ["SS-01-A, SS-D-1-T5", "SS-D-1-03"]
+    here = soil["SS-01-A, SS-D-1-T5"]
+    assert here["starts"] == ["2026-11-23T10:00Z", "2026-11-23T12:30Z"]  # the spot's own times
+    r = here["readings"]["soil"]
+    assert (r["untimed"], r["background"], r["pending"]) == (1, 1, 1)
+    assert (r["posted"], r["before"], r["zero"]) == (0, 0, 0)  # not counted as since the blast
+    assert r["max"] is None
+    assert [(x["id"], x["t"], x["when"], x["result"], x["status"]) for x in r["samples"]] == [
+        ("SS-01-A", None, "no time given", "Within or below background", "background"),
+        ("SS-D-1-T5", None, "no time given", "Pending", "pending"),
+    ]
+    alone = soil["SS-D-1-03"]
+    assert "start" not in alone
+    assert alone["readings"]["soil"]["samples"][0]["id"] == "SS-D-1-03"
+    # the soil sites without results stay as they were, and the module's own list is untouched
+    assert epa.sample_spots(SOIL, "soil")[0]["readings"] == {"soil": None}
+
+
+def test_soil_results_change_what_the_soil_details_say() -> None:
+    """With results, the label drops "before the blast" and the text says what EPA hasn't."""
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS)
+    assert out["kinds"]["soil"]["label"] == "Soil sampling location"
+    text = out["instruments"]["soil"]["text"]
+    assert "Every start time EPA lists for its soil sampling is before the blast." in text
+    assert "“within or below background” or pending" in text
+    assert "hasn't published the background level, the amounts of lead" in text
+    assert "doesn't say whether these samples were taken before or after the blast" in text
+    assert "hasn't posted locations or results" not in text
+    assert "2 soil sampling spots have posted results" in out["note"]
+    # without results, as before
+    assert epa.summarize(SITES, READINGS, SOIL, NOW)["kinds"]["soil"]["label"].endswith(
+        "(before the blast)"
+    )
+
+
+def test_soil_results_the_map_cant_show_stop_the_refresh() -> None:
+    """A result above background ("No"), or one that contradicts itself, is read first."""
+    for flag in ("No", "Above", ""):
+        with pytest.raises(ValueError, match="unknown soil result"):
+            epa.summarize(
+                SITES, READINGS, SOIL, NOW, None, None, [_soil_result("S", 40.8, -91.2, flag)]
+            )
+    odd = _soil_result("S", 40.8, -91.2)
+    odd["attributes"]["Result_Available"] = "No"
+    with pytest.raises(ValueError, match="disagree"):
+        epa.summarize(SITES, READINGS, SOIL, NOW, None, None, [odd])
+
+
+def test_the_saved_file_passes_the_maps_checks_with_soil_results(tmp_path: Path) -> None:
+    data = epa.summarize(SITES, READINGS, SOIL, NOW, WATER, CASSETTES, SOIL_RESULTS)
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    ns = argparse.Namespace(reference_sites=str(path))
+    assert puff._reference_sites(ns) is not None
+    s = next(x for x in data["sites"] if x.get("id") == "SS-D-1-03")
+    s["readings"]["soil"]["samples"][0]["status"] = "below"  # a status the page doesn't know
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    with pytest.raises(SystemExit, match="results summary"):
+        puff._reference_sites(ns)
+
+
+def test_the_soil_results_layer_is_read() -> None:
+    assert "Non_Structures_Soils_Locations" in epa.READ
+    with pytest.raises(SystemExit, match="soil results layer came back empty"):
+        epa.require_records({"soil results": []})

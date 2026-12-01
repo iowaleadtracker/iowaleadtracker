@@ -279,6 +279,33 @@ test("a water spot lists each lab sample as EPA posted it, with no number where 
   expect(errors).toEqual([]);
 });
 
+test("a soil result says only what EPA posted: within or below background, no time, no level", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's soil results layer (Nov. 30)
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const i = sites.sites.findIndex((s) => s.kind === "soil");
+  const spot = sites.sites[i];
+  spot.id = "SS-01-A, SS-D-1-T5";
+  spot.readings.soil = { unit: "", posted: 0, untimed: 1, zero: 0, before: 0, background: 1, pending: 1, max: null, maxBefore: null, last: null,
+    samples: [{ id: "SS-01-A", t: null, when: "no time given", result: "Within or below background", status: "background" },
+      { id: "SS-D-1-T5", t: null, when: "no time given", result: "Pending", status: "pending" }] };
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", spot.id);
+  await expect(detail.locator(".insthead").first()).toHaveText(sites.instruments.soil.name);
+  await expect(detail).toContainText("1 posted by EPA, with no sampling time");
+  await expect(detail).not.toContainText("since the blast, 0 before it");   // EPA doesn't say when
+  await expect(detail.locator("dt", { hasText: "within or below background" }).locator("+ dd")).toHaveText("1 of 1");
+  await expect(detail.locator("dt", { hasText: "Background level" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail.locator(".samples")).toContainText("SS-01-A no time given: Within or below background");
+  await expect(detail.locator(".samples")).toContainText("SS-D-1-T5 no time given: Pending");
+  await expect(detail).not.toContainText("not yet collected");   // pending is the result, not the sample
+  // outlined: a result not known to be from after the blast doesn't fill the site
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe("#fff");
+  expect(errors).toEqual([]);
+});
+
 test("an air cassette result without a time says what EPA labels it, and gives no limit", async ({ page }) => {
   // the shape tools/refresh_epa.py writes for EPA's air cassette layer (no time, no unit)
   const data = fixture("forecast"), sites = data.meta.sites;

@@ -1218,7 +1218,7 @@ def _is_number(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-SAMPLE_STATUS = ("nd", "pending", "value")
+SAMPLE_STATUS = ("nd", "pending", "value", "background")
 
 
 def _sample_ok(x: object) -> bool:
@@ -1263,7 +1263,7 @@ def _site_result(r: Json) -> Json:
         # lab results, one per sample (EPA's water layer): optional counts and a list
         and all(
             k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
-            for k in ("before", "nondetect", "pending", "during")
+            for k in ("before", "nondetect", "pending", "during", "untimed", "background")
         )
         and r.get("during", 0) <= r["posted"]
         and (
