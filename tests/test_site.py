@@ -255,11 +255,12 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entry is EPA's soil results (Dec. 1); then Nov. 30's, among them its cassettes
-    assert works_cited.CHANGES[0][0] == "Dec. 1"
-    assert "soil results" in works_cited.CHANGES[0][1]
-    assert "within or below background" in works_cited.CHANGES[0][1]
-    assert works_cited.CHANGES[1][0] == "Nov. 30"
+    # the newest entries are Al Jazeera's mention and EPA's soil results (Dec. 1); then
+    # Nov. 30's, among them its cassettes
+    assert [when for when, _ in works_cited.CHANGES[:3]] == ["Dec. 1", "Dec. 1", "Nov. 30"]
+    assert "Al Jazeera" in works_cited.CHANGES[0][1]
+    (soil,) = [w for d, w in works_cited.CHANGES if d == "Dec. 1" and "soil results" in w]
+    assert "within or below background" in soil
     (cassettes,) = [
         w
         for d, w in works_cited.CHANGES
