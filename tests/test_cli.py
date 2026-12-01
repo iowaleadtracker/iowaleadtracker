@@ -193,17 +193,24 @@ def test_the_saved_epa_sites_load() -> None:
         url = s["readings"]["xact"]["url"]
         assert url.startswith("https://experience.arcgis.com/experience/00329268")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
-    for s in out["sites"]:  # every instrument has an entry; results from Xact, water, cassettes
+    posted = {"xact", "water", "cassette", "soil"}
+    for s in out["sites"]:  # every instrument has an entry; results from these four only
         assert set(s["readings"]) == set(s["instruments"])
-        assert all(
-            r is None for i, r in s["readings"].items() if i not in {"xact", "water", "cassette"}
-        )
+        assert all(r is None for i, r in s["readings"].items() if i not in posted)
         assert all(s["readings"][i] is not None for i in {"xact", "water"} & set(s["readings"]))
     # EPA's air cassette results (Nov. 29): one per location, each a non-detect with no time
     cassettes = [s["readings"]["cassette"] for s in out["sites"] if s["readings"].get("cassette")]
     samples = [x for r in cassettes for x in r["samples"]]
     assert len(samples) == 39
     assert all(x["status"] == "nd" and x["t"] is None and x["when"] for x in samples)
+    # EPA's soil results (Nov. 30): within or below background, or pending, with no time;
+    # none counts as since the blast, since EPA doesn't say when the samples were taken
+    soil = [s["readings"]["soil"] for s in out["sites"] if s["readings"].get("soil")]
+    samples = [x for r in soil for x in r["samples"]]
+    assert len(samples) == 61
+    assert {x["status"] for x in samples} <= {"background", "pending"}
+    assert all(x["t"] is None and x["when"] for x in samples)
+    assert all(r["posted"] == 0 for r in soil)
     # EPA's water results, one per sample, each listed with its result as posted
     water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
     assert water

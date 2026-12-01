@@ -255,8 +255,11 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entries are of Nov. 30, among them EPA's air cassette results
-    assert works_cited.CHANGES[0][0] == "Nov. 30"
+    # the newest entry is EPA's soil results (Dec. 1); then Nov. 30's, among them its cassettes
+    assert works_cited.CHANGES[0][0] == "Dec. 1"
+    assert "soil results" in works_cited.CHANGES[0][1]
+    assert "within or below background" in works_cited.CHANGES[0][1]
+    assert works_cited.CHANGES[1][0] == "Nov. 30"
     (cassettes,) = [
         w
         for d, w in works_cited.CHANGES
@@ -1576,7 +1579,10 @@ def test_change_log_follows_the_method_note() -> None:
     head = f"<h3>{works_cited.CHANGES_HEAD}</h3>"
     assert body.index(works_cited.method_intro(pct)) < body.index(head)
     assert body.index(head) < body.index("<h3>References</h3>")
-    days = [int(when.split()[-1]) for when, _ in works_cited.CHANGES]
+    # AP-style months; the log began in Nov. 2026, so January to October come after December
+    ap = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct."]
+    months = {"Nov.": 11, "Dec.": 12} | {m: 13 + i for i, m in enumerate(ap)}
+    days = [(months[when.split()[0]], int(when.split()[-1])) for when, _ in works_cited.CHANGES]
     assert days == sorted(days, reverse=True)
     assert any(
         "turbulence" in what and works_cited.TURBULENCE_URL in what

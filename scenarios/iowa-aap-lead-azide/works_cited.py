@@ -804,6 +804,26 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
+        "Dec. 1",
+        (
+            "On the maps, the &ldquo;EPA sampling sites&rdquo; box adds EPA&rsquo;s first soil "
+            "results, posted Nov. 30 for 61 locations away from structures: 57 &ldquo;within or "
+            "below background&rdquo; and 4 pending. They are shown in each soil site&rsquo;s "
+            "details the way water results are, at the soil sampling spot within 50 meters "
+            "(55 of them) or at a spot of their own (6). EPA&rsquo;s map gives no amounts of "
+            "lead, no background level, no method or detection limit, and no sampling times, "
+            "and doesn&rsquo;t say whether these samples were taken before or after the blast; "
+            "the details say so, and the sites stay outlined, since a result isn&rsquo;t known "
+            "to be from after the blast. Soil sampling locations are no longer labeled "
+            "&ldquo;before the blast.&rdquo; A site with a result still pending (a soil "
+            "result, or a water sample not yet collected) is now outlined with dots, on the map "
+            "and in the key. Zoomed in, sites are no longer labeled by name: the labels are the "
+            "continuous lead monitors&rsquo; highest results and the open site&rsquo;s name; "
+            "pointing at a site, or tapping it, still names it. The maps&rsquo; numbers did not "
+            "change."
+        ),
+    ),
+    (
         "Nov. 30",
         (
             "The preliminary analysis takes up EPA&rsquo;s air filter results, posted Nov. 29: "

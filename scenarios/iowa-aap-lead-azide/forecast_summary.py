@@ -688,6 +688,10 @@ EARLY_AIR_READINGS = (
     "through 4 p.m. CST, was below the 0.18 micrograms per cubic meter detection limit the "
     f"Army cites ({EPA_VIEWER_CITE}). These are early readings only."
 )
+# EPA's first soil results (Nov. 30, Non_Structures_Soils_Locations) say only "within or
+# below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 29 release
+# (EPA Press Office 2026c) lists soil at structures and elsewhere as still to come. So soil
+# stays on this list.
 STILL_PENDING = (
     "Lab results from soil, dust and tap-water sampling are still pending and are needed "
     "before anyone knows where lead settled."

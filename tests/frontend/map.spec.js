@@ -271,11 +271,47 @@ test("a water spot lists each lab sample as EPA posted it, with no number where 
   await expect(detail).not.toContainText("Army's published detection limit");   // that one is for lead in air
   // filled in EPA's blue: results were posted from it since the blast
   expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.water.fill.color);
+  if (!after.readings.water.pending) expect(await detail.locator(".sitehead svg path").getAttribute("stroke-dasharray")).toBeNull();   // nothing pending: a solid outline
   await page.locator("#siteclose").click();
-  // a sample still to be collected: listed as such, not counted
+  // the key says what a dotted outline means, and how many sites have one
+  const nPending = sites.sites.filter((s) => Object.values(s.readings || {}).some((r) => r && r.pending > 0)).length;
+  await expect(page.locator("#legsites")).toContainText(`Dotted outline: a result still pending (${nPending} site${nPending > 1 ? "s" : ""})`);
+  await expect(page.locator("#legsites .lz", { hasText: "Dotted outline" }).locator("svg path").first()).toHaveAttribute("stroke-dasharray", "2 2");
+  // a sample still to be collected: listed as such, not counted, and outlined with dots
   await page.selectOption("#sitepick", key(pending));
   await expect(detail).toContainText("Still to come");
   await expect(detail.locator(".samples")).toContainText("not yet collected");
+  await expect(detail.locator(".sitehead svg path")).toHaveAttribute("stroke-dasharray", "2 2");
+  expect(errors).toEqual([]);
+});
+
+test("a soil result says only what EPA posted: within or below background, no time, no level", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's soil results layer (Nov. 30)
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const i = sites.sites.findIndex((s) => s.kind === "soil");
+  const spot = sites.sites[i];
+  spot.id = "SS-01-A, SS-D-1-T5";
+  spot.readings.soil = { unit: "", posted: 0, untimed: 1, zero: 0, before: 0, background: 1, pending: 1, max: null, maxBefore: null, last: null,
+    samples: [{ id: "SS-01-A", t: null, when: "no time given", result: "Within or below background", status: "background" },
+      { id: "SS-D-1-T5", t: null, when: "no time given", result: "Pending", status: "pending" }] };
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", spot.id);
+  await expect(detail.locator(".insthead").first()).toHaveText(sites.instruments.soil.name);
+  await expect(detail).toContainText("1 posted by EPA, with no sampling time");
+  await expect(detail).not.toContainText("since the blast, 0 before it");   // EPA doesn't say when
+  await expect(detail.locator("dt", { hasText: "within or below background" }).locator("+ dd")).toHaveText("1 of 1");
+  await expect(detail.locator("dt", { hasText: "Background level" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail.locator(".samples")).toContainText("SS-01-A no time given: Within or below background");
+  await expect(detail.locator(".samples")).toContainText("SS-D-1-T5 no time given: Pending");
+  await expect(detail).not.toContainText("not yet collected");   // pending is the result, not the sample
+  await expect(detail.locator("dt", { hasText: "Results pending" }).locator("+ dd")).toHaveText("1");
+  await expect(detail).not.toContainText("Still to come");
+  // outlined: a result not known to be from after the blast doesn't fill the site
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe("#fff");
+  await expect(detail.locator(".sitehead svg path")).toHaveAttribute("stroke-dasharray", "2 2");   // SS-D-1-T5 is pending
   expect(errors).toEqual([]);
 });
 
@@ -389,7 +425,8 @@ test("on a phone, a tapped site's details scroll into view, and a double tap kee
 });
 
 test("crowded labels: some are left out at a wide zoom, all are back zoomed in", async ({ page, isMobile }) => {
-  const errors = await openMap(page, fixture("forecast"));
+  const data = fixture("forecast");
+  const errors = await openMap(page, data);
   await page.locator("#showSites").check();
   const [sx, sy] = await siteAtCenter(page, "AS02");
   // zoom about AS02: on phones it is at the map's center, where the buttons zoom (mobile
@@ -403,6 +440,10 @@ test("crowded labels: some are left out at a wide zoom, all are back zoomed in",
   await expect.poll(async () => { const [shown, wanted] = await labels(); return shown < wanted && shown >= 1; }).toBe(true);
   await zoom(7);   // zoomed in: room for every label on screen
   await expect.poll(async () => { const [shown, wanted] = await labels(); return wanted >= 1 && shown === wanted; }).toBe(true);
+  // only results are labeled, however far in: no names of sites without one, unless open
+  const withResult = data.meta.sites.sites.filter((s) => Object.values(s.readings || {}).some((r) => r && r.max)).length;
+  await zoom(3);
+  expect((await labels())[1]).toBeLessThanOrEqual(withResult + 1);   // + the open site's name, if one is open
   expect(errors).toEqual([]);
 });
 
