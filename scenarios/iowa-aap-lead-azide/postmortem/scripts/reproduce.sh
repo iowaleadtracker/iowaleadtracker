@@ -115,7 +115,9 @@ done
 # forecast matches (forecast_cycle.py), on pressure levels, converted like the analyses.
 FCST=hrrr_forecast_20261125_t13z.arl
 [[ -f $WORK/$FCST ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 13
-[[ -f $WORK/hrrr_forecast_20261125_t12z.arl ]] || WORK=$WORK "$BD/forecast_hrrr.sh" 12  # to compare
+for cc in 12 14; do  # the cycles before and after it, to compare
+  [[ -f $WORK/hrrr_forecast_20261125_t${cc}z.arl ]] || WORK=$WORK "$BD/forecast_hrrr.sh" $cc
+done
 hysplit src_fcst_zhang 2026-11-25-9am-zhang-forecast "$FCST" &
 hysplit src_fcst_top115 2026-11-25-9am-zhang-forecast-top115 "$FCST" &
 hysplit src_fcst_top61 2026-11-25-9am-zhang-forecast-top61 "$FCST" &
@@ -147,7 +149,11 @@ cache=$WORK/forecast/scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json
 python3 "$P/scripts/forecast_vs_analysis.py" "$cache" "$WORK" "$ARL" > "$P/data/forecast_vs_analysis.json"
 python3 "$P/scripts/station_vs_hrrr.py" "$WORK" "$ARL" "$P/data/obs" > "$P/data/station_vs_hrrr.json"
 (cd "$P/scripts" && python3 monitor_coverage.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" ../data/epa "$WORK/src_arl_lofted") > "$P/data/monitor_coverage.json"
-(cd "$P/scripts" && python3 forecast_cycle.py "$cache" "$WORK" hrrr_forecast_20261125_t12z.arl "$FCST") \
+# Which HRRR cycle each saved pull matches, level by level: the 8:36 a.m. pull the site
+# showed at 9 a.m., and the 9:05 a.m. pull (182e5e9) behind the "forecast" maps
+git show 182e5e9:scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json > "$WORK/met_182e5e9.json"
+(cd "$P/scripts" && python3 forecast_cycle.py "$cache" "$WORK" hrrr_forecast_20261125_t12z.arl "$FCST" \
+  hrrr_forecast_20261125_t14z.arl --pull "$FORECAST_COMMIT=$cache" --pull "182e5e9=$WORK/met_182e5e9.json") \
   > "$P/data/forecast_cycle.json"
 # The same case with the cloud top at 61 m. A ninth argument, a file name, also saves the
 # fields the monitor-placement brief reads (its data/low_top_fields.npz).

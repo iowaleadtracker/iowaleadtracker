@@ -42,8 +42,10 @@ about half the size. `api2arl_v4` needs ecCodes (`apt-get install libeccodes0`).
 forecast (`hrrr.tCCz.wrfprsfFF.grib2`, forecast hours valid 15 to 23 UTC), for running
 HYSPLIT on the weather that was forecast before the blast. The site's 9 a.m. forecast came
 through Open-Meteo, which doesn't name the cycle; the first comparison's
-`scripts/forecast_cycle.py` compares the 12Z and 13Z cycles with the site's saved forecast
-at the plant, and the 13Z cycle is the closer (`data/forecast_cycle.json`). Like the
+`scripts/forecast_cycle.py` compares the 12Z, 13Z and 14Z cycles with the site's saved
+forecast at the plant, and the 13Z cycle is the closest (`data/forecast_cycle.json`). Level
+by level, the 8:36 a.m. pull matches 13Z at every level but 950 hPa, where it matches 12Z;
+the 9:05 a.m. pull (`182e5e9`) matches 13Z at every level. Neither matches 14Z. Like the
 analyses above, these files are on pressure levels every 25 hPa, not HRRR's native levels.
 
 ## Runs
