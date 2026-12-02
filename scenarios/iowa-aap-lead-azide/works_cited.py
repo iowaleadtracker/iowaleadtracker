@@ -35,6 +35,12 @@ def doi(d: str) -> str:
 SOURCE_URL = "https://github.com/iowaleadtracker/iowaleadtracker"
 # The spread-method cross-check (HYSPLIT and tracer data) linked from the methodology table.
 TURBULENCE_URL = SOURCE_URL + "/blob/main/TURBULENCE.md"
+# The preliminary analysis of where EPA's continuous lead monitors sat: its page on the site
+# (built by brief_page.py from the brief's README) and its folder in the repository.
+ANALYSIS_PATH = "/monitor-placement/"
+ANALYSIS_URL = "https://iowaleadtracker.com" + ANALYSIS_PATH
+ANALYSIS_FOLDER = "scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief"
+ANALYSIS_FOLDER_URL = f"{SOURCE_URL}/tree/main/{ANALYSIS_FOLDER}"
 #: The site's role inbox (no personal name; see the README's writing rules).
 CONTACT_EMAIL = "contact@iowaleadtracker.com"
 #: The site's Instagram account, for updates.
@@ -51,7 +57,25 @@ CONTACT_TEXT = (
     f"Questions or corrections: {CONTACT_EMAIL}. Updates: Instagram @{INSTAGRAM_HANDLE}, "
     f"{INSTAGRAM_URL}. {CONTACT_LIMIT}"
 )
-#: News stories that mention the Iowa Lead Tracker, newest first: (outlet, date, URL).
+#: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, the
+#: code is MIT. The weather data (Open-Meteo) and basemap tiles (Esri) keep their own terms.
+CONTENT_LICENSE = "CC BY 4.0"
+CONTENT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+CODE_LICENSE = "MIT"
+CODE_LICENSE_URL = "https://opensource.org/licenses/MIT"
+LICENSE_OTHERS = (
+    "Weather data: Open-Meteo, CC BY 4.0. Basemap tiles: Esri, under Esri\u2019s terms."
+)
+LICENSE_HTML = (
+    f"Maps, text and images: {_a(CONTENT_LICENSE_URL, CONTENT_LICENSE)}. "
+    f"Code: {_a(CODE_LICENSE_URL, CODE_LICENSE)}. {LICENSE_OTHERS}"
+)
+LICENSE_TEXT = (
+    f"License: maps, text and images {CONTENT_LICENSE} ({CONTENT_LICENSE_URL}); code "
+    f"{CODE_LICENSE} ({CODE_LICENSE_URL}). {LICENSE_OTHERS}"
+)
+#: Stories, newsletters and posts that mention the Iowa Lead Tracker, oldest first:
+#: (outlet, date, URL).
 #: Link the original publisher, not a syndicated copy (the Free Press story also ran on
 #: Yahoo News). Add one only after reading what it says about the map.
 MENTIONS_HEAD = "Mentions of the Iowa Lead Tracker."
@@ -68,12 +92,59 @@ MENTIONS = [
             "army-lead-azide-munitions-michigan-explosion/92924794007/"
         ),
     ),
+    # J. Esposito, "Did Army detonate lead azide stockpile in crucial area for US food
+    # supply? Here's context," Snopes, published Nov. 25, 2026; read in full Nov. 26. It
+    # says: "For up-to-date information on the spread of the plume, the U.S. Army is
+    # releasing lead azide deposition maps. In addition, the open-source tracking
+    # alternative Iowa Lead Tracker, which is independent of the Army, is also tracking the
+    # plume."
+    ("Snopes", "Nov. 25, 2026", "https://www.snopes.com/fact-check/army-lead-azide-food-supply/"),
+    # B. Potter, "Reading List 11/28/2026," Construction Physics (newsletter), published
+    # Nov. 28, 2026; read in full Nov. 28. A link in a weekly reading list, not a news story.
+    # It says: "And because we're in a Golden Age of dashboards, someone built an online
+    # tracker estimating the dispersal of the resulting dust cloud. [Iowa Lead Tracker]"
+    (
+        "Construction Physics (newsletter)",
+        "Nov. 28, 2026",
+        "https://www.construction-physics.com/p/reading-list-11282026",
+    ),
+    # S. Smith, R. Kroutil and M. Thomas, "11-28-26 Update: Post Army Detonation of Lead
+    # Azide in Middletown, Iowa," posted by Scott Smith (admin) in the public Facebook group
+    # Blue Shirt Justice League, Nov. 28, 2026, 5:52 p.m. (the group's own statement, with a
+    # PDF); read in full Nov. 30 from the PDF in that post. It links the site
+    # (https://iowaleadtracker.com/#0900-mid) and says: "What appears to be the most accurate
+    # preliminary analysis of the actual plume from the detonation is the link here". It
+    # quotes the site's Nov. 28 preliminary-analysis paragraph and reprints the site's NOAA
+    # HYSPLIT map with its key. Its other claims are the group's own.
+    (
+        "Blue Shirt Justice League (Facebook)",
+        "Nov. 28, 2026",
+        "https://www.facebook.com/groups/541396761947002/posts/1157678810318791/",
+    ),
+    # H. Sherif, "Independent team probes lead contamination after US Army Iowa
+    # detonations," Al Jazeera, published Dec. 1, 2026; read in full Dec. 1. It does not
+    # link the site. It says: "But an analysis published by the Iowa Lead Tracker, an online
+    # project, used data from the National Oceanic and Atmospheric Administration (NOAA) to
+    # place the plume's trajectory farther south." and "The Iowa Lead Tracker cautions that
+    # its findings are preliminary, unofficial and subject to peer review." Its other claims
+    # (the monitors, the Blue Shirt Justice League's testing) are its own and its sources'.
+    (
+        "Al Jazeera",
+        "Dec. 1, 2026",
+        (
+            "https://www.aljazeera.com/news/2026/12/1/"
+            "independent-team-probes-lead-contamination-after-us-army-iowa-detonations"
+        ),
+    ),
 ]
+#: A bulleted list, one mention per line, in the order of MENTIONS.
 MENTIONS_HTML = (
-    "; ".join(
-        f'<a href="{url}" rel="noopener">{outlet}</a>, {date}' for outlet, date, url in MENTIONS
+    '<ul class="mentions">'
+    + "".join(
+        f'<li><a href="{url}" rel="noopener">{outlet}</a>, {date}</li>'
+        for outlet, date, url in MENTIONS
     )
-    + "."
+    + "</ul>"
 )
 ACCESSED = "accessed 20 November 2026"
 
@@ -140,11 +211,67 @@ REFERENCES = [
     "Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in "
     "radiative effect estimates. <i>Proc. Natl. Acad. Sci. USA</i>, <b>117</b>, "
     "26&thinsp;076&ndash;26&thinsp;082, " + doi("10.1073/pnas.2014761117") + ".",
+    "EPA Press Office, 2026a: EPA releases initial water source lab results indicating "
+    "Wednesday&rsquo;s controlled detonation in Iowa did not result in an elevation of lead in "
+    "water bodies that serve as sources of drinking water. News release, U.S. Environmental "
+    "Protection Agency, 28 November 2026, accessed 28 November 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled"
+    )
+    + ".",
+    # read Nov. 29: "results for 64 post-detonation water samples, both drinking water
+    # sources and recreational sources, have been released", each on EPA's Iowa Data map
+    "EPA Press Office, 2026b: New lab results: EPA provides public update on latest sample "
+    "results regarding Army&rsquo;s controlled detonation in Iowa. News release, U.S. "
+    "Environmental Protection Agency, 28 November 2026, accessed 29 November 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-public-update-latest-sample-results-regarding-armys"
+    )
+    + ".",
+    # read in full Nov. 30: "61 lab results from all air cassettes which were placed at 39
+    # locations", "All air cassette samples came back as non-detect for lead", "over 3,300
+    # samples", "1,632 samples were collected pre-detonation. 1,697 post-detonation samples
+    # have been collected as of today at 5:45 pm CT"; no method or detection limit given
+    "EPA Press Office, 2026c: New lab results: EPA provides update on latest sample results "
+    "received regarding Army&rsquo;s controlled detonation in Iowa. News release, U.S. "
+    "Environmental Protection Agency, 29 November 2026, accessed 30 November 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys"
+    )
+    + ".",
+    # read in full Dec. 1: "lab results from 114 pre- and post-detonation samples from 57
+    # locations of soil from non-structures, all of which have come back within or below
+    # background lead levels for the area", "four additional locations that have
+    # pre-detonation results, with post-detonation results pending", "awaiting further soil
+    # sample results in the geographic areas immediately around IAAAP", "background amounts
+    # of lead in soil in Iowa range between 8.4 to 38.2 mg/kg", "1,634 samples were collected
+    # pre-detonation. 1,707 post-detonation samples have been collected as of today at 1:30pm
+    # CT"; no amounts, and no method or detection limit for lead
+    "EPA Press Office, 2026d: New lab results: EPA provides first soil update on latest "
+    "sample results received regarding Army&rsquo;s controlled detonation in Iowa. News "
+    "release, U.S. Environmental Protection Agency, 30 November 2026, accessed 1 December "
+    "2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-first-soil-update-latest-sample-results-received"
+    )
+    + ".",
+    "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
+    "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
+    "Agency, accessed 25 November 2026, "
+    + _a("https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6")
+    + ".",
     (
         "EPA, 1978: National ambient air quality standards for lead. <i>Fed. Regist.</i>, "
         "<b>43</b>, "
         "46246."
     ),
+    "EPA, 1999: Compendium Method TO-15: Determination of volatile organic compounds (VOCs) "
+    "in air collected in specially-prepared canisters and analyzed by gas "
+    "chromatography/mass spectrometry (GC/MS). <i>Compendium of Methods for the Determination "
+    "of Toxic Organic Compounds in Ambient Air</i>, 2nd ed., EPA/625/R-96/010b, U.S. "
+    "Environmental Protection Agency, accessed 28 November 2026, "
+    + _a("https://www.epa.gov/sites/default/files/2019-11/documents/to-15r.pdf")
+    + ".",
     (
         "EPA, 2008: National ambient air quality standards for lead. <i>Fed. Regist.</i>, "
         "<b>73</b>, "
@@ -155,10 +282,17 @@ REFERENCES = [
         "Regist.</i>, <b>81</b>, 71906."
     ),
     (
-        "EPA, 2024: Reconsideration of the dust-lead hazard standards and dust-lead "
+        "EPA, 2024a: Reconsideration of the dust-lead hazard standards and dust-lead "
         "post-abatement clearance levels. <i>Fed. Regist.</i>, <b>89</b>, 89456. Codified at "
         "40 CFR 745.227(e)(8)(viii)."
     ),
+    "EPA, 2024b: National Lead Laboratory Accreditation Program: Laboratory quality standards "
+    "for recognition, revision 4.0. U.S. Environmental Protection Agency, October 2024, "
+    "accessed 26 November 2026, "
+    + _a(
+        "https://www.epa.gov/system/files/documents/2024-10/final-lqsr-4.0_document_10.10.2024.pdf"
+    )
+    + ".",
     "EPA, 2026: Emergency hazardous waste management facility permit for storage and treatment "
     "of lead azide, Iowa Army Ammunition Plant. EPA RCRA ID IA7213820445, U.S. EPA Region 7, "
     "13 November 2026, "
@@ -197,9 +331,27 @@ REFERENCES = [
     "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, "
     + _a("https://narac.llnl.gov/hotspot")
     + ".",
+    "Honeywell, cited 2026: AreaRAE Pro RAEMet sensor. Product page, RAE Systems by "
+    "Honeywell, accessed 28 November 2026, "
+    + _a(
+        "https://automation.honeywell.com/us/en/products/gas-and-flame-detection/portables/multi-gas/arearae-pro-raemet-sensor"
+    )
+    + ".",
+    "Iowa Environmental Mesonet, 2026: ASOS observations for Burlington (BRL), Fort Madison "
+    "(FSW) and Mount Pleasant (MPZ), Iowa, 25 November 2026, 8:30&ndash;10:30 a.m. CST. Iowa "
+    "State University, accessed 26 November 2026, "
+    + _a("https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS")
+    + ".",
     "Iowa HHS, 2026: Planned lead azide detonation fact sheet&mdash;November 23, 2026. Iowa "
     f"Department of Health and Human Services, {ACCESSED}, "
     + _a("https://hhs.iowa.gov/media/19822/download?inline=")
+    + ".",
+    "Iowa&rsquo;s News Now, 2026: Middletown officials say normal activities can resume "
+    "following lead azide detonation. CBS2 Iowa, 25 November 2026, accessed 25 November 2026, "
+    + _a(
+        "https://cbs2iowa.com/news/local/"
+        "middletown-officials-say-normal-activities-can-resume-following-lead-azide-detonation"
+    )
     + ".",
     "KCCI, 2026: Court records: Army plans to detonate lead azide by Tuesday. KCCI 8 News, "
     "22 November 2026, accessed 22 November 2026, "
@@ -232,11 +384,27 @@ REFERENCES = [
     "screenshot; army.mil refuses this site&rsquo;s tools), "
     + _a("https://www.army.mil/article/297089")
     + ".",
+    "McFate, L., 2026d: Deposition maps as of 3:00 PM (CST) &ndash; lead azide. U.S. Army "
+    "Sustainment Command, 25 November 2026, accessed 25 November 2026, "
+    + _a("https://www.army.mil/article/297109")
+    + ".",
+    "McFate, L., 2026e: Deposition map 1 as of 8:00 AM (CST). Image, &ldquo;Mitigated 0.26 "
+    "Deposition&rdquo; (lead on the ground). Iowa Army Ammunition Plant, DVIDS, 25 November "
+    "2026, accessed 26 November 2026, "
+    + _a("https://www.dvidshub.net/image/10118630/deposition-map-1-800-am-cst")
+    + ".",
+    "McFate, L., 2026f: Deposition map 2 at 8:00 AM (CST). Image, &ldquo;Mitigated 0.26 "
+    "Dispersion&rdquo; (lead in air, with times T+0.5 to T+5 hours). Iowa Army Ammunition "
+    "Plant, DVIDS, 25 November 2026, accessed 26 November 2026, "
+    + _a("https://www.dvidshub.net/image/10118629/deposition-map-2-800-am-cst")
+    + ".",
     "New York Times, 2026: Live coverage of the Iowa lead azide detonation. <i>The New York "
     "Times</i>, 25 November 2026 (read by the maintainer; not fetched by this site&rsquo;s "
     "tools, which nytimes.com blocks), "
     + _a("https://www.nytimes.com/live/2026/11/25/us/iowa-detonation-ammunition-news")
     + ".",
+    "NOAA Air Resources Laboratory, 2026: HYSPLIT. Web page describing the model and its uses, "
+    "accessed 26 November 2026, " + _a("https://www.arl.noaa.gov/hysplit/") + ".",
     "NOAA, 2025: Radar images: Reflectivity. NOAA JetStream, last updated 11 March 2025, "
     "accessed 23 November 2026, " + _a("https://www.noaa.gov/jetstream/reflectivity") + ".",
     (
@@ -286,6 +454,12 @@ REFERENCES = [
         "Stull, R. B., 1988: <i>An Introduction to Boundary Layer Meteorology</i>. Kluwer "
         "Academic, 666 pp."
     ),
+    "TSI, cited 2026: DustTrak II aerosol monitor 8530. Product page, TSI Incorporated, "
+    "accessed 28 November 2026, "
+    + _a(
+        "https://tsi.com/products/aerosol-and-dust-monitors/aerosol-and-dust-monitors/dusttrak-ii-aerosol-monitor-8530"
+    )
+    + ".",
     (
         "Turner, D. B., 1970: <i>Workbook of Atmospheric Dispersion Estimates</i>. Rev. ed. Public "
         "Health Service Publ. 999-AP-26, National Air Pollution Control Administration."
@@ -313,6 +487,14 @@ REFERENCES = [
     "U.S. Army, 2026d: Public and media advisory regarding the detonation of lead azide at Iowa "
     "Army Ammunition Plant in Middletown, Iowa. U.S. Army Sustainment Command, 18 November 2026, "
     + _a("https://d34w7g4gy10iej.cloudfront.net/pubs/pdf_78366.pdf")
+    + ".",
+    # The plant's outline on the maps (plant-boundary/make_boundary.py). The layer's
+    # description and its "DoD Sites - Boundary" layer were read on 29 November 2026.
+    "U.S. Department of Defense, 2026: Military Installations, Ranges, and Training Areas "
+    "(MIRTA): DoD Sites &ndash; Boundary. Defense Installations Spatial Data Infrastructure "
+    "(DISDI) Program, hosted by the U.S. Army Corps of Engineers, data last edited "
+    "3 November 2026, accessed 29 November 2026, "
+    + _a("https://www.arcgis.com/home/item.html?id=fc0f38c5a19a46dbacd92f2fb823ef8c")
     + ".",
     "U.S. Department of Justice, 2026: Respondents&rsquo; notice of the Army&rsquo;s intent to "
     "respond to immediate threat under RCRA&rsquo;s emergency exclusion. <i>Iowa Environmental "
@@ -364,7 +546,9 @@ def data_credits(models: list[str]) -> str:
         "providers (World Light Gray Canvas, World Dark Gray Canvas, World Topographic Map, and "
         "World Imagery), including &copy; "
         + _a("https://www.openstreetmap.org/copyright", "OpenStreetMap contributors")
-        + " (Open Database License)."
+        + " (Open Database License). The plant&rsquo;s boundary: U.S. Department of Defense "
+        "(MIRTA), hosted by the U.S. Army Corps of Engineers; for planning only, not a "
+        "surveyed property line."
     )
 
 
@@ -403,8 +587,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Charges",
             (
                 "Two equal blasts inside earth-covered magazines at about 9 a.m. Wednesday "
-                "(McFate 2026b; FEMA 2026), also modeled at 8:30 and 9:30 a.m. in case the time "
-                "shifts"
+                "(McFate 2026b; FEMA 2026); 8:30 and 9:30 a.m. were also modeled until Nov. 26"
             ),
             (
                 "Two detonations at about noon on the earlier Monday date (Iowa HHS 2026); drums "
@@ -461,12 +644,19 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Weather",
             (
-                f"{ctx['n_models'][:1].upper() + ctx['n_models'][1:]} forecast models pulled "
+                "Archived weather (the map opens on it): NOAA&rsquo;s HRRR model as served at "
+                "6:51 p.m. CST on Nov. 25, after the eight hours modeled had passed; one "
+                "weather source, two deposition schemes. Forecast "
+                "(before the blast): "
+                f"{ctx['n_models']} forecast models pulled "
                 f"{ctx['got_txt']}; "
                 f"{html.escape(ctx['shown_model'])} shown; &plusmn;5&deg; direction error around "
                 "each"
             ),
-            "Open-Meteo (Zippenfenig 2023); 5 &times; 5 grid of points around the plant",
+            (
+                "Open-Meteo (Zippenfenig 2023); Dowell et al. (2022); 5 &times; 5 grid of points "
+                "around the plant"
+            ),
         ),
         (
             "Cloud spread",
@@ -602,10 +792,457 @@ def method_intro(pct: dict[str, str]) -> str:
     )
 
 
+#: How the analysis after the blast was made, shown under the method note.
+ANALYSIS_HEAD = "The analysis after the blast."
+ANALYSIS_METHOD = (
+    f'The <a href="{ANALYSIS_PATH}">preliminary analysis</a> of where EPA&rsquo;s four '
+    "continuous lead monitors (Xact, stations AS01&ndash;AS04) sat runs this model twice: "
+    "on the forecast the map showed at 9 a.m. on "
+    "Nov. 25, and on NOAA&rsquo;s hourly analyses of that morning&rsquo;s weather from the "
+    "HRRR system (Dowell et al. 2022). It also runs NOAA&rsquo;s HYSPLIT model (Stein et al. "
+    "2015) on NOAA&rsquo;s archive of HRRR. It models the release from two magazines that a "
+    "reader pointed to and that match published imagery; no official source confirms that "
+    "location. It places the Army&rsquo;s map by the county lines printed on it. The "
+    "results are model estimates, not measurements, and no one outside the project has "
+    f"reviewed them. The text, the code, and the data are on {_a(ANALYSIS_FOLDER_URL, 'GitHub')}."
+)
+
+#: The HYSPLIT view of the archived-weather maps, shown under the method note.
+HYSPLIT_HEAD = "The HYSPLIT view."
+HYSPLIT_METHOD = (
+    "On the archived-weather maps, the &ldquo;NOAA HYSPLIT&rdquo; button under the map shows "
+    "the result of NOAA&rsquo;s HYSPLIT model (Stein et al. 2015) for the same blast in place "
+    "of this site&rsquo;s: the same amount of lead in the same four particle sizes, released "
+    "at 9 a.m. from the two magazines, on NOAA Air Resources Laboratory&rsquo;s archive of the "
+    "HRRR weather model. It shows HYSPLIT&rsquo;s hourly mean near the ground, or its lead on "
+    "the ground, scaled to the case chosen. The colors are the four of HYSPLIT&rsquo;s own "
+    "plots (cyan, green, blue, and yellow, lowest to highest), between the same lowest and "
+    "highest levels as this site&rsquo;s map, so switching back and forth compares the two. "
+    "The saved file holds hourly means and lead on the ground, so the peak, end-of-hour, and "
+    "levels-of-concern views are off while it shows. This site ran HYSPLIT once, ahead of "
+    "time, and reads its saved output. It is a second model&rsquo;s estimate, not a "
+    "measurement, and not a forecast from NOAA. The inputs and the output are on "
+    f"{_a(SOURCE_URL + '/tree/main/scenarios/iowa-aap-lead-azide/hysplit-archived', 'GitHub')}."
+)
+
+#: The Army's final maps drawn on the site's maps, shown under the HYSPLIT note.
+ARMY_BOX_HEAD = "The Army&rsquo;s final forecast on the map."
+ARMY_BOX_METHOD = (
+    "On the maps for the 9 a.m. blast, the &ldquo;Army&rsquo;s final forecast&rdquo; box draws "
+    "the zones of the U.S. Army&rsquo;s final &ldquo;Mitigated 0.26&rdquo; maps (stamped a/o "
+    "250700NOV26; McFate 2026e,f): on the air views, the path it shaded for lead in air of 0.18 "
+    "&micro;g/m&sup3; or more and the times it marked along it; on the deposition view, its "
+    "zones for lead on the ground of 5 and 100 &micro;g/ft&sup2; or more. Each map is a small "
+    "picture, about 0.6 mile (1 km) per pixel, and the copies traced match the ones the Army "
+    "posted on DVIDS. This site picked the zones out by color and placed "
+    "each picture by fitting public county boundaries to the county lines drawn on it, good "
+    "to about a pixel. The Army&rsquo;s plant marker covers about the first 8 miles (13 km) "
+    "of every zone, "
+    "so the lines stop there. The Army&rsquo;s maps are its forecast for 26% of the lead "
+    "airborne and stay the same whichever case the map shows. The tracing and placing are "
+    "this site&rsquo;s, not the Army&rsquo;s. The pictures, the lines, and the code are on "
+    f"{_a(SOURCE_URL + '/tree/main/scenarios/iowa-aap-lead-azide/army-final-maps', 'GitHub')}."
+)
+
 #: What changed in the maps and their method, newest first (Central time dates). Add an
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 1",
+        (
+            "The page and the maps&rsquo; &ldquo;EPA sampling sites&rdquo; box now give what "
+            "EPA&rsquo;s Nov. 30 news release says about its first soil results (EPA Press "
+            "Office 2026d): they are from 114 samples taken before and after the blast at 57 "
+            "locations away from structures, all within or below background; four more "
+            "locations have results from before the blast, with those from after it pending; "
+            "and EPA is awaiting soil results from next to the plant. The site had said "
+            "EPA&rsquo;s map doesn&rsquo;t say whether the samples were taken before or after "
+            "the blast; the map still doesn&rsquo;t, for any one result. EPA gives "
+            "Iowa&rsquo;s background as 8.4 to 38.2 mg/kg, from the U.S. Geological Survey, "
+            "but still hasn&rsquo;t published the amounts of lead, a method or a detection "
+            "limit. EPA&rsquo;s sample totals are updated to its Nov. 30 figures: 1,634 "
+            "before the detonation and 1,707 after it. EPA&rsquo;s posted data and the "
+            "maps&rsquo; numbers did not change."
+        ),
+    ),
+    (
+        "Dec. 1",
+        (
+            "A new mention of the Iowa Lead Tracker: Al Jazeera&rsquo;s Dec. 1 story on the "
+            "Blue Shirt Justice League&rsquo;s independent testing. The maps did not change."
+        ),
+    ),
+    (
+        "Dec. 1",
+        (
+            "On the maps, the &ldquo;EPA sampling sites&rdquo; box adds EPA&rsquo;s first soil "
+            "results, posted Nov. 30 for 61 locations away from structures: 57 &ldquo;within or "
+            "below background&rdquo; and 4 pending. They are shown in each soil site&rsquo;s "
+            "details the way water results are, at the soil sampling spot within 50 meters "
+            "(55 of them) or at a spot of their own (6). EPA&rsquo;s map gives no amounts of "
+            "lead, no background level, no method or detection limit, and no sampling times, "
+            "and doesn&rsquo;t say whether these samples were taken before or after the blast; "
+            "the details say so, and the sites stay outlined, since a result isn&rsquo;t known "
+            "to be from after the blast. Soil sampling locations are no longer labeled "
+            "&ldquo;before the blast.&rdquo; A site with a result still pending (a soil "
+            "result, or a water sample not yet collected) is now outlined with dots, on the map "
+            "and in the key. Zoomed in, sites are no longer labeled by name: the labels are the "
+            "continuous lead monitors&rsquo; highest results and the open site&rsquo;s name; "
+            "pointing at a site, or tapping it, still names it. The maps&rsquo; numbers did not "
+            "change."
+        ),
+    ),
+    (
+        "Nov. 30",
+        (
+            "The preliminary analysis takes up EPA&rsquo;s air filter results, posted Nov. 29: "
+            "non-detect at all 39 sites, with no sampling times, air flows, lab method or "
+            "detection limit. Two of those filters, at AS06 and AS12, are where both models "
+            "put the cloud on the weather analyzed afterward. For the 7% case the models "
+            "would have put about half a microgram to five micrograms of lead on each, "
+            "depending on the pump&rsquo;s flow, if it ran while the cloud passed. Whether a "
+            "lab would report that depends on the limit EPA has not given, so the results "
+            "can&rsquo;t yet be weighed; the analysis says what EPA would need to publish, "
+            "and that independent air, soil and surface testing with published methods is "
+            "needed. These are model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 30",
+        (
+            "On the maps, the &ldquo;EPA sampling sites&rdquo; box adds EPA&rsquo;s air "
+            "cassette (filter) results, posted Nov. 29: one result for each of 39 air sites, "
+            "each &ldquo;NON DETECT,&rdquo; shown in the site&rsquo;s details the way water "
+            "results are, and those sites are now filled. EPA says it has 61 air cassette "
+            "results from 39 locations, taken before, during and up to eight hours after the "
+            "detonation, all non-detect for lead (EPA Press Office 2026c). Its map gives one "
+            "result per location, labeled &ldquo;during event,&rdquo; without a time. EPA "
+            "hasn&rsquo;t published the sampling method, filter type, air flow rate, sampling "
+            "periods or detection limit, and the details say so. Results are placed by their "
+            "coordinates: two (AS-5 and AS-8) are 0.4 and 0.7 mile from their stations, and "
+            "the details say that too. The box&rsquo;s note adds EPA&rsquo;s sample totals and "
+            "the results it hasn&rsquo;t released yet (tap water, soil, dust and other air "
+            "samples), and now opens from a line under the key and each site&rsquo;s details, "
+            "&ldquo;About EPA&rsquo;s data: preliminary, as posted.&rdquo; The header, summary "
+            "and questions no longer call the air cassette results pending. The maps&rsquo; "
+            "numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 30",
+        (
+            "A new mention of the Iowa Lead Tracker: the Blue Shirt Justice League&rsquo;s "
+            "Nov. 28 statement in its public Facebook group. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds a check of the tracker&rsquo;s map cells, which "
+            "are about 0.4 mile across and draw its cloud about a cell too wide. On cells four "
+            "times finer, the tracker&rsquo;s value at the nearest continuous lead monitor "
+            "(AS01), on the weather analyzed afterward, is 0.064 &micro;g/m&sup3;, not the 1.3 "
+            "its tables gave: that monitor is just outside the modeled cloud&rsquo;s edge, "
+            "not inside it, as NOAA&rsquo;s HYSPLIT already suggested. On the forecast the "
+            "monitor stays inside the cloud. The analysis&rsquo;s tables and map now use the "
+            "finer cells. These are model estimates, not measurements. "
+            "The maps on this site are drawn on the larger cells and did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds two checks of the tracker&rsquo;s assumptions. "
+            "Its tables give hourly means; over five minutes, as EPA&rsquo;s continuous "
+            "monitors report, the modeled values at a monitor in the cloud are 3.5 to 12 "
+            "times higher, which widens the gap with EPA&rsquo;s readings. Starting the cloud "
+            "as wide as footage of it shows changes nothing at the monitors. The analysis now "
+            "also says that a value in the single map cell nearest a site can change up to "
+            "about threefold when the model&rsquo;s grid moves by part of a cell. These are "
+            "model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds a first check of the models&rsquo; cloud height "
+            "against the blast. Read from news video credited to the Associated Press, the "
+            "cloud that could be seen was at most about 330 to 430 feet high 26 seconds "
+            "after the blast, about half the 820 feet both models assume, and still rising "
+            "when the clip ends. It is a rough reading by eye from one clip, of the cloud "
+            "that could be seen and not of the lead, and it does not say how high the cloud "
+            "finally rose. Rerun with the top at 377 feet, near what the video shows, both "
+            "models give nearly what they gave at 200 feet: on the weather analyzed "
+            "afterward the tracker leaves essentially nothing at the nearest continuous lead "
+            "monitor, and NOAA&rsquo;s HYSPLIT about 0.05 &micro;g/m&sup3;, at the edge of its "
+            "cloud. Run on the weather that was forecast (rebuilt from NOAA&rsquo;s archive "
+            "of the forecast), HYSPLIT puts the cloud along the line of monitors at every "
+            "height tried, as the tracker&rsquo;s forecast did. "
+            "These are model estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "The preliminary analysis adds a test of how high the cloud rose. Both models "
+            "assume it topped out at about 820 feet, which no one has checked against the "
+            "blast. Rerun once with the top at 200 feet on the weather analyzed afterward, both "
+            "put the cloud&rsquo;s edge south of the nearest continuous lead monitor (AS01) as "
+            "well, one of them by about a single model cell. For the 7% case the tracker then "
+            "leaves essentially nothing there and "
+            "NOAA&rsquo;s HYSPLIT about 0.01 &micro;g/m&sup3;, where they gave 1.3 and 0.44. On "
+            "the forecast the monitor stays inside the cloud. The analysis says why the two "
+            "models differ; neither run says how high the cloud was. These are model "
+            "estimates, not measurements. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 29",
+        (
+            "On the maps, every water sampling site in the &ldquo;EPA sampling sites&rdquo; box "
+            "now counts as sampled after the blast, with its collection times corrected. "
+            "EPA&rsquo;s map stores Iowa clock times as if they were UTC, so 35 of its 64 water "
+            "results had been read as taken before the 9 a.m. blast; EPA says all 64 are "
+            "post-detonation samples (EPA Press Office 2026b). Each read &ldquo;NON "
+            "DETECT.&rdquo; A water site&rsquo;s details now say EPA tests water for total lead "
+            "(EPA Press Office 2026a) and still give no detection limit. The lead monitors&rsquo; "
+            "times were already right. The maps&rsquo; numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "Construction Physics, a newsletter (Nov. 28), added to the mentions of the Iowa "
+            "Lead Tracker, which are now a bulleted list. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "The &ldquo;EPA sampling sites&rdquo; box is now on when a map opens; untick it to "
+            "hide the sites. The maps&rsquo; numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "The preliminary analysis adds the maker&rsquo;s published detection limit for lead "
+            "on the kind of monitor EPA used (0.0064 &micro;g/m&sup3; for 5-minute samples) and "
+            "what follows from it at the nearest monitor, and how EPA says it averaged the "
+            "readings (over five minutes from 7 a.m. to 2 p.m. on the day of the blast, hourly "
+            "otherwise). It no longer lists an inlet too small for coarse particles as a "
+            "possible reason for the near-zero readings, since EPA says the monitors used total "
+            "suspended particulate inlets (EPA Press Office 2026a). Each of its revision notes "
+            "now gives the time as well as the date. Its finding about where the monitors sat "
+            "is unchanged. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "On the maps for the 9 a.m. blast, a new &ldquo;EPA sampling sites&rdquo; box, off "
+            "by default, shows sites from EPA&rsquo;s public map: its four continuous lead "
+            "monitors, its air sampling sites, and its soil and water sampling locations (so "
+            "far all sampled before the blast), one symbol for each kind. A site is filled only "
+            "once results from it have been posted "
+            "since the blast, in the colors EPA&rsquo;s map uses (gray where EPA uses green); "
+            "today that is the four lead monitors, each labeled with its highest reading. Tap "
+            "or click a site for its results, the Army&rsquo;s published detection limit and a "
+            "link to the site on EPA&rsquo;s map. These are EPA&rsquo;s preliminary "
+            "measurements as posted, not model estimates; a reading near zero doesn&rsquo;t "
+            "show whether a cloud missed the monitor or little lead got out. The maps&rsquo; "
+            "numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "The header, the About box, the summary and the questions add EPA&rsquo;s Nov. 28 "
+            "news release: its first lab results found no lead in the 38 water samples it took "
+            "after the blast at public water supplies (EPA Press Office 2026a). Results for tap "
+            "water, soil, dust and air samples are still to come. The preliminary analysis now "
+            "gives the continuous lead monitors&rsquo; inlets from the same release (total "
+            "suspended particulate) and notes that EPA says they were switched off at 3 p.m. "
+            "Nov. 26, though its feed shows readings from AS03 until 7:21 a.m. Nov. 27, and that "
+            "they read 0.0 for 30 hours after the blast, though the feed shows small nonzero "
+            "readings in that time. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 28",
+        (
+            "The preliminary analysis and this change log no longer say EPA&rsquo;s real-time "
+            "dust monitors (DustTrak) don&rsquo;t measure lead. Their maker&rsquo;s description "
+            "says what they measure (the mass of particles in the air, by light scattering; "
+            "TSI, cited 2026), not what they can&rsquo;t. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 27",
+        (
+            "&ldquo;When was the detonation?&rdquo; is rewritten in order, in three short "
+            "paragraphs: the blast and the advice before it, what officials have reported "
+            "since, then the Army&rsquo;s maps and where to get help. The page still says to "
+            "follow official instructions in the header, the About box, the summary&rsquo;s "
+            "opening note and the last question. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 27",
+        (
+            "&ldquo;EPA&rsquo;s four real-time lead monitors&rdquo; now reads &ldquo;four "
+            "continuous lead monitors&rdquo; and says which: the Xact analyzers at stations "
+            "AS01&ndash;AS04, which measure lead directly, not the air-sample cassettes at "
+            "EPA&rsquo;s other stations (such as AS-06 and AS-12), whose lead results need lab "
+            "analysis. Some of those stations also have real-time dust monitors. The "
+            "lab-analyzed samplers are called air-sample cassettes throughout. "
+            "Same on the preliminary analysis page and its map. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 27",
+        (
+            "The map opens on the U.S. Army mitigated case (26%), the Army&rsquo;s own estimate, "
+            "since its deposition maps haven&rsquo;t been updated. The header and About box are "
+            "shorter: the official word and links, this site&rsquo;s preliminary analysis, and "
+            "the lab results still needed. The Nov. 24 evacuation and the Army&rsquo;s maps "
+            "moved here, under Timeline; the court case is here too. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 27",
+        (
+            "The summary has a new section, &ldquo;How this compares with the NOAA HYSPLIT "
+            "model&rdquo;. It says in plain words what NOAA and HYSPLIT are, that this site "
+            "ran HYSPLIT itself, and how the two models&rsquo; results compare: the direction "
+            "of the lead on the ground and how far 5 &micro;g/ft&sup2; reaches in each case. "
+            "The numbers come from the maps. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 27",
+        (
+            "The maps for the 9 a.m. blast have a new box under the map, &ldquo;Army&rsquo;s "
+            "final forecast&rdquo;. It draws the zones from the Army&rsquo;s own final forecast "
+            "maps, for 26% of the lead airborne, over either model&rsquo;s result: lead in "
+            "air of 0.18 &micro;g/m&sup3; or more with the Army&rsquo;s time marks, and lead "
+            "on the ground of 5 and 100 &micro;g/ft&sup2; or more. This site traced them "
+            "from the Army&rsquo;s pictures and placed them by county lines, to about 0.6 "
+            "mile. The maps&rsquo; own numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 27",
+        (
+            "The archived-weather maps have a new button under the map, &ldquo;NOAA "
+            "HYSPLIT&rdquo;, beside &ldquo;Iowa Lead Tracker&rdquo;. It switches the map from "
+            "this site&rsquo;s model to NOAA&rsquo;s HYSPLIT model, run on NOAA&rsquo;s archive "
+            "of the same weather model for the same assumed release, in the colors of "
+            "HYSPLIT&rsquo;s own plots. It is a second model&rsquo;s estimate, not a "
+            "measurement. The deposition view now opens showing 5 &micro;g/ft&sup2; or more, "
+            "EPA&rsquo;s lowest dust-lead action level (for indoor floors), the way the air "
+            "views open at 0.15 &micro;g/m&sup3;. Before, its colors ran down to one "
+            "ten-thousandth of the map&rsquo;s highest value, amounts far below what a lab "
+            "must be able to measure on a dust wipe (80% of the action level; EPA 2024b). "
+            "Untick &ldquo;show only&rdquo; under the map to see the lower values: they are "
+            "hidden, not zero, and the level is a choice about what to draw, not a line between "
+            "safe and unsafe. The maps&rsquo; own numbers did not change."
+        ),
+    ),
+    (
+        "Nov. 26",
+        (
+            f'Correction to the <a href="{ANALYSIS_PATH}">preliminary analysis</a> of '
+            "EPA&rsquo;s monitors. It said soil samples would show lead that came down. For "
+            "the amounts the models put on the ground, soil samples probably can&rsquo;t: "
+            "even the highest would add less than 0.1 mg/kg to soil that already holds about "
+            "22 mg/kg. Wipes of surfaces near the path can. The analysis and its summary on "
+            "this page now say so. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 26",
+        "Snopes (Nov. 25) added to the mentions of the Iowa Lead Tracker. The maps did not change.",
+    ),
+    (
+        "Nov. 26",
+        (
+            "The page gives the blast time as 9:00 a.m. CST, from the Army&rsquo;s own 3 p.m. "
+            "maps (&ldquo;DTG: 25NOV2026 0900 CST&rdquo;), and adds the weather observed at "
+            "blast time at the Burlington, Fort Madison and Mount Pleasant airports (Iowa "
+            "Environmental Mesonet): northeast winds of about 7 to 12 mph, close to the "
+            "archived and forecast winds, and clear skies, unlike the forecast&rsquo;s 100% "
+            "cloud cover. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 26",
+        (
+            "The map now opens on a 9 a.m. blast, the low case, and archived weather "
+            "(NOAA&rsquo;s HRRR model as served at 6:51 p.m. CST on Nov. 25, after the hours "
+            "modeled had passed). Opening on the low case is not a finding that little lead "
+            "got out. A new Weather menu also has the forecast shown before the "
+            "blast; those maps did not change. Before, the map opened on the EPA permit case "
+            "and showed only the forecast. The 8:30 and 9:30 a.m. blast times are gone; 9 a.m. is "
+            "the time the Army had set. The archived-weather maps start the cloud midway between "
+            "the two magazines the blasts were in (40.8096, &minus;91.2692), from a "
+            "reader&rsquo;s tip checked against published imagery and video; the forecast maps "
+            "still start it at the point for the whole plant. The summary, the questions, and "
+            "llms.txt describe both sets of maps."
+        ),
+    ),
+    (
+        "Nov. 26",
+        (
+            "Added a preliminary analysis of where EPA&rsquo;s four real-time lead monitors "
+            "sat, compared with the forecast path and with models rerun on NOAA&rsquo;s weather "
+            f'analysis (<a href="{ANALYSIS_PATH}">the analysis</a>). The header, the About '
+            "box, the summary, the questions, and llms.txt report it. The header also links "
+            "EPA&rsquo;s data viewer and the Army&rsquo;s updates. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 25",
+        (
+            "After the blast: the page now says Middletown&rsquo;s city clerk reported that the "
+            "Army, CDC, EPA and FEMA had confirmed normal activities could resume (CBS2 Iowa, "
+            "Nov. 25), and the FEMA evacuation is shown as Nov. 24 advice. Text written before "
+            "the blast is now in the past tense: what the map shows, how sure it is, the "
+            "forecast winds, the release point, the mitigation, and how to cite the map. The "
+            "Wednesday to Friday page says the Thursday and Friday runs are for reference, and "
+            "its forecast refresh stops. The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 25",
+        (
+            "The &ldquo;When&rdquo; paragraph no longer repeats the planned 9 a.m. time (from "
+            "the Army&rsquo;s Nov. 24 advisory and FEMA&rsquo;s alert); the "
+            "Army&rsquo;s Nov. 24 advisory is now cited on its evacuation and shelter advice. "
+            "The maps did not change."
+        ),
+    ),
+    (
+        "Nov. 25",
+        (
+            "The Army&rsquo;s 3 p.m. update: air sensors report no lead detection, ground "
+            "sampling is underway, and people should wait for its all-clear. EPA&rsquo;s "
+            "real-time readings through 4 p.m. were all below the 0.18 &micro;g/m&sup3; "
+            "detection limit the Army cites; lab and soil and water results are still pending. "
+            "The Army&rsquo;s latest maps (191 sq mi above 5 &micro;g/ft&sup2;) replace the "
+            "Nov. 24 ones as &ldquo;latest&rdquo;. The maps here did not change."
+        ),
+    ),
+    (
+        "Nov. 25",
+        (
+            "Early air readings: EPA&rsquo;s four real-time lead monitors southwest of the "
+            "plant, through 12:20 p.m. CST, with a note that lab results from the other air "
+            "samples, and soil and water sampling, are still pending and needed. The maps did "
+            "not change."
+        ),
+    ),
     (
         "Nov. 25",
         (
@@ -747,6 +1384,9 @@ def render(ctx: dict[str, Any], site_url: str, built_txt: str) -> str:
     today = dt.datetime.now(SITE_TZ).date()
     return f"""
   <p><b>{METHOD_HEAD}</b> {method_intro(ctx["pct"])}</p>
+  <p><b>{ANALYSIS_HEAD}</b> {ANALYSIS_METHOD}</p>
+  <p><b>{HYSPLIT_HEAD}</b> {HYSPLIT_METHOD}</p>
+  <p><b>{ARMY_BOX_HEAD}</b> {ARMY_BOX_METHOD}</p>
   <h3>{CHANGES_HEAD}</h3>
   {changes_html()}
   <h3>References</h3>
@@ -754,15 +1394,15 @@ def render(ctx: dict[str, Any], site_url: str, built_txt: str) -> str:
   <ul class="refs">{refs}</ul>
   <p class="meta">{data_credits(ctx.get("models", []))}</p>
   <h3>Key assumptions</h3>
-  <div class="tablewrap"><table class="assume">
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
     {ASSUME_HEAD}
     <tbody>{rows}</tbody></table></div>
   <h3>Citing this map</h3>
-  <p>Iowa Lead Tracker, 2026: Unofficial estimate of lead dispersal from the planned
-    detonation at the Iowa Army Ammunition Plant (25 November 2026, per the Army on
-    22 November). Interactive map, accessed
+  <p>Iowa Lead Tracker, 2026: Unofficial estimate of lead dispersal from the 25 November
+    2026 detonation at the Iowa Army Ammunition Plant. Interactive map, accessed
     {today.day} {today.strftime("%B %Y")}, {_a(site_url)}.</p>
   <p class="meta">{CONTACT_HTML}</p>
+  <p class="meta">{LICENSE_HTML}</p>
   <p class="meta">Model code: puff_dispersal.py ({_a(SOURCE_URL)}), a Gaussian puff
     screening model. It is not a regulatory or emergency-response model.
     Last updated {html.escape(built_txt)}.</p>"""

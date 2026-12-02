@@ -39,6 +39,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, TextIO, TypeAlias
@@ -66,7 +67,7 @@ from dispersal.met import (
     rotated_met,
 )
 from dispersal.model import run_model
-from dispersal.output import hysplit_files, pack, write_html
+from dispersal.output import hysplit_files, hysplit_overlay, pack, write_html
 from dispersal.particles import particle_properties
 from dispersal.source_term import (
     COARSE_BINS,
@@ -323,6 +324,26 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         "later runs (reproducible, and spares the API)",
     )
     p.add_argument(
+        "--weather-at",
+        default=None,
+        metavar="LAT,LON",
+        help="center the weather grid on this point instead of the release point, so a run "
+        "can use weather saved (--met-cache) for a nearby release point; the grid is in "
+        "map coordinates, so the cloud still gets the weather where it is",
+    )
+    p.add_argument(
+        "--weather-label",
+        default=None,
+        metavar="TEXT",
+        help="describe the weather on the map with this text instead of the source's own "
+        "name, e.g. for weather saved after the fact, which is no longer a forecast",
+    )
+    p.add_argument(
+        "--no-sky-layer",
+        action="store_true",
+        help="leave the sky cover and rain layer off the map (it is labeled as a forecast)",
+    )
+    p.add_argument(
         "--as-of",
         default=None,
         metavar="TIME",
@@ -481,10 +502,66 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         "are hidden (toggle in page)",
     )
     p.add_argument(
+        "--dep-scale-min",
+        type=parse_areal,
+        default=None,
+        help="minimum deposition to show, e.g. 5ug/ft2: the deposition color scale starts "
+        "here and runs --decades above it; lower values are hidden (toggle in page)",
+    )
+    p.add_argument(
         "--home-url",
         default=None,
         help="site the map belongs to; shown in a banner when the map page is "
         "opened on its own instead of inside that site",
+    )
+    p.add_argument(
+        "--home-name",
+        default=None,
+        metavar="NAME",
+        help="name of that site; with --hysplit-overlay, the button for this model's own "
+        'result carries it (default: "This model")',
+    )
+    p.add_argument(
+        "--hysplit-overlay",
+        default=None,
+        metavar="FILE",
+        help="add a saved NOAA HYSPLIT run for the same release (a file made by a "
+        "scenario's make_overlay.py) to the map as a second view readers can switch to; it "
+        "is scaled to this run's release mass",
+    )
+    p.add_argument(
+        "--reference-outlines",
+        default=None,
+        metavar="FILE",
+        help="add outlines from another source (for example an agency's published map) that "
+        'readers can switch on: a JSON file with a name, a note, links, and under "air" and '
+        '"dep" a list of zones, each a label and lines of [latitude, longitude] points',
+    )
+    p.add_argument(
+        "--site-boundary",
+        default=None,
+        metavar="FILE",
+        help="outline the release site's grounds on the map (for example an agency's "
+        "boundary of the plant), with a box to hide it: a JSON file with a name, a note, "
+        '"links" and "lines", each a closed line of [latitude, longitude] points',
+    )
+    p.add_argument(
+        "--reference-sites",
+        default=None,
+        metavar="FILE",
+        help="add measurement sites from another source (for example an agency's sampling "
+        "sites) that readers can switch on and tap for details: a JSON file with a name, a "
+        'note, links, "kinds" (a label, a shape and, optionally, the instrument a site\'s '
+        'details describe), "instruments" (a name, a description and, optionally, a shape '
+        'and a detection limit for each) and "sites", each a kind, a latitude and '
+        'longitude, its instruments and, optionally, an id and "readings": for each '
+        "instrument there, a summary of its results or null",
+    )
+    p.add_argument(
+        "--hysplit-overlay-note",
+        default=None,
+        metavar="TEXT",
+        help="what the saved HYSPLIT run used, shown in the legend of its view",
     )
     p.add_argument(
         "--legend-note",
@@ -632,6 +709,10 @@ def _resolve_run(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
     a.as_of = parse_time(a.as_of)[0] if a.as_of else None
     if 3600 % a.dt:
         p.error("--dt must divide 3600")
+    try:  # refuse a bad --weather-at here, before any weather model is tried
+        weather_point(a)
+    except ValueError as e:
+        p.error(str(e))
     if not (-90 < a.lat < 90 and -180 <= a.lon <= 360):
         p.error("lat/lon out of range")
     if a.hours < 1 or a.hours > 240:
@@ -796,12 +877,33 @@ def _particle_bins(a: argparse.Namespace, log: TextIO) -> list[Bin]:
     return bins
 
 
+def weather_point(a: argparse.Namespace) -> tuple[float, float]:
+    """Return where the weather grid is centered: ``--weather-at``, else the release point.
+
+    Raises
+    ------
+    ValueError
+        If ``--weather-at`` isn't a latitude and longitude on Earth.
+    """
+    at = getattr(a, "weather_at", None)
+    if not at:
+        return a.lat, a.lon
+    try:
+        lat, lon = (float(x) for x in at.split(","))
+    except ValueError:
+        msg = f"--weather-at needs LAT,LON, not {at!r}"
+        raise ValueError(msg) from None
+    if not (-90 < lat < 90 and -180 <= lon <= 360):
+        msg = f"--weather-at is not a place on Earth: {at!r}"
+        raise ValueError(msg)
+    return lat, lon
+
+
 def _try_model(a: argparse.Namespace, m: str, log: TextIO, *, use_levels: bool) -> MetRun | None:
     """Return weather from one named model, or None (logged) if it doesn't cover the run."""
     try:
         nm, mt, el = build_met(
-            a.lat,
-            a.lon,
+            *weather_point(a),
             a.start,
             a.hours,
             a.wind_grid,
@@ -835,8 +937,7 @@ def _load_weather(a: argparse.Namespace, log: TextIO) -> list[MetRun]:
                 mets.append(got)
     if not mets:
         nm, mt, el = build_met(
-            a.lat,
-            a.lon,
+            *weather_point(a),
             a.start,
             a.hours,
             a.wind_grid,
@@ -963,6 +1064,300 @@ def _wind_from(u: float, v: float) -> int:
     return round((math.degrees(math.atan2(-u, -v)) + 360) % 360)
 
 
+def _hysplit_overlay(
+    a: argparse.Namespace, xe: FloatArray, ye: FloatArray, coslat0: float
+) -> tuple[dict[str, FloatArray], Json | None]:
+    """Return ``--hysplit-overlay`` on the map's grid and its note, or nothing without it."""
+    path = getattr(a, "hysplit_overlay", None)
+    if not path:
+        return {}, None
+    rows = a.lat + np.degrees((ye[:-1] + ye[1:]) / 2 / R_EARTH)
+    cols = a.lon + np.degrees((xe[:-1] + xe[1:]) / 2 / (R_EARTH * coslat0))
+    try:
+        fields, note = hysplit_overlay(path, a.start, a.hours, a.release_mass, (rows, cols))
+    except (OSError, ValueError, KeyError) as e:
+        raise SystemExit(f"--hysplit-overlay: {e}") from None
+    note["note"] = getattr(a, "hysplit_overlay_note", None) or ""
+    return fields, note
+
+
+def _is_line(line: object, points: int = 0) -> bool:
+    """Tell whether ``line`` is a list of [latitude, longitude] number pairs."""
+    return (
+        isinstance(line, list)
+        and (len(line) == points if points else len(line) > 0)
+        and all(
+            isinstance(pt, list)
+            and len(pt) == 2
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in pt)
+            for pt in line
+        )
+    )
+
+
+def _outline_layers(data: Json) -> Json:
+    """Return the "air" and "dep" outlines of a file, checked for labels and point pairs."""
+    layers: Json = {k: data[k] for k in ("air", "dep") if k in data}
+    if not layers:
+        msg = 'no "air" or "dep" outlines in the file'
+        raise ValueError(msg)
+    for layer in layers.values():
+        for zone in layer["zones"]:
+            if not zone["label"] or not all(_is_line(ln) for ln in zone["lines"]):
+                msg = "each zone needs a label and lines of [latitude, longitude] points"
+                raise ValueError(msg)
+        for mark in layer.get("marks", []):
+            if not mark["label"] or not _is_line(mark["line"], points=2):
+                msg = "each mark needs a label and a line of two [latitude, longitude] points"
+                raise ValueError(msg)
+    return layers
+
+
+def _https(url: str) -> str:
+    """Return a link's address, refusing anything but https (it goes into the page)."""
+    if not url.startswith("https://"):
+        msg = f"links must be https:// addresses, not {url!r}"
+        raise ValueError(msg)
+    return url
+
+
+def _reference_outlines(a: argparse.Namespace) -> Json | None:
+    """Return the outlines of ``--reference-outlines`` for the page, or nothing without it."""
+    path = getattr(a, "reference_outlines", None)
+    if not path:
+        return None
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        links = [(str(ln["text"]), str(ln["url"])) for ln in data.get("links", [])]
+        return {
+            "name": str(data["name"]),
+            "note": str(data.get("note", "")),
+            "links": [{"text": t, "url": _https(u)} for t, u in links],
+            **_outline_layers(data),
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"--reference-outlines: {e!r}") from None
+
+
+def _closed_lines(lines: Json) -> Json:
+    """Return a boundary's lines, checked: each closed, of [latitude, longitude] points."""
+    if not (isinstance(lines, list) and lines and all(_is_line(ln) for ln in lines)):
+        msg = "lines must be a list of lines of [latitude, longitude] points"
+        raise ValueError(msg)
+    if any(len(ln) < 4 or ln[0] != ln[-1] for ln in lines):  # a triangle at least, closed
+        msg = "each line must be closed: at least 4 points, the last the first"
+        raise ValueError(msg)
+    return lines
+
+
+def _site_boundary(a: argparse.Namespace) -> Json | None:
+    """Return the outline of ``--site-boundary`` for the page, or nothing without it."""
+    path = getattr(a, "site_boundary", None)
+    if not path:
+        return None
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        links = [(str(ln["text"]), str(ln["url"])) for ln in data.get("links", [])]
+        lines = _closed_lines(data["lines"])
+        return {
+            "name": str(data["name"]),
+            "note": str(data.get("note", "")),
+            "links": [{"text": t, "url": _https(u)} for t, u in links],
+            "lines": lines,
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"--site-boundary: {e!r}") from None
+
+
+SITE_SHAPES = ("diamond", "square", "square-dot", "triangle", "circle")
+
+
+HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def _site_fill(fill: Json) -> Json:
+    """Check a kind's fill: one #rrggbb color, or breaks (below a number, then the rest)."""
+    breaks = fill.get("breaks")
+    if breaks is None:
+        if not HEX_COLOR.match(str(fill.get("color"))):
+            msg = "a kind's fill needs a #rrggbb color"
+            raise ValueError(msg)
+        return {"color": str(fill["color"])}
+    ok = (
+        isinstance(breaks, list)
+        and len(breaks) >= 2
+        and all(HEX_COLOR.match(str(b.get("color"))) for b in breaks)
+        and all(_is_number(b.get("below")) for b in breaks[:-1])
+        and "below" not in breaks[-1]
+    )
+    if not ok:
+        msg = "a kind's fill breaks need #rrggbb colors, each but the last with a number below"
+        raise ValueError(msg)
+    return {"breaks": [{k: b[k] for k in ("below", "color", "label") if k in b} for b in breaks]}
+
+
+def _site_limit(limit: Json) -> Json:
+    """Return an instrument's detection limit: a positive number, its unit, whose, a link."""
+    v = limit["v"]
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0:
+        msg = "a detection limit needs a positive number"
+        raise ValueError(msg)
+    out = {"v": v, "unit": str(limit["unit"]), "label": str(limit.get("label", ""))}
+    return out | ({"url": _site_or_https(str(limit["url"]))} if "url" in limit else {})
+
+
+def _site_or_https(url: str) -> str:
+    """Return a link that is a path on the same site ("/...") or an https address."""
+    return url if url.startswith("/") and not url.startswith("//") else _https(url)
+
+
+ISO_MINUTE = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\dZ$")
+
+
+def _is_number(v: object) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+SAMPLE_STATUS = ("nd", "pending", "value", "background")
+
+
+def _sample_ok(x: object) -> bool:
+    """Return whether one lab sample is EPA's number, a time (or none yet) and a result.
+
+    A result posted without a time (EPA's air cassettes) says what stands for one in
+    ``when``; a sample may add a ``note``. Both are text.
+    """
+    return (
+        isinstance(x, dict)
+        and isinstance(x.get("id"), str)
+        and isinstance(x.get("result"), str)
+        and x.get("status") in SAMPLE_STATUS
+        and (x.get("t") is None or bool(ISO_MINUTE.match(str(x["t"]))))
+        and ("v" not in x or _is_number(x["v"]))
+        and all(k not in x or isinstance(x[k], str) for k in ("when", "note"))
+        and (x["status"] == "pending" or x.get("t") is not None or "when" in x)
+    )
+
+
+def _site_result(r: Json) -> Json:
+    """Check one instrument's results summary: counts, values and times of the right types.
+
+    It goes into the page's markup, so nothing in it may be text where a number belongs.
+    """
+    ok = (
+        all(
+            isinstance(r.get(k), int) and not isinstance(r.get(k), bool) for k in ("posted", "zero")
+        )
+        and 0 <= r["zero"] <= r["posted"]
+        and isinstance(r.get("unit", ""), str)
+        and isinstance(r.get("first", ""), str)
+        and all(
+            r.get(k) is None
+            or (
+                isinstance(r[k], dict)
+                and _is_number(r[k].get("v"))
+                and ISO_MINUTE.match(str(r[k].get("t")))
+            )
+            for k in ("max", "maxBefore", "last")
+        )
+        # lab results, one per sample (EPA's water layer): optional counts and a list
+        and all(
+            k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
+            for k in ("before", "nondetect", "pending", "during", "untimed", "background")
+        )
+        and r.get("during", 0) <= r["posted"]
+        and (
+            "samples" not in r
+            or (isinstance(r["samples"], list) and all(_sample_ok(x) for x in r["samples"]))
+        )
+    )
+    if not ok:
+        msg = "a results summary needs whole-number counts and values with YYYY-MM-DDTHH:MMZ times"
+        raise ValueError(msg)
+    return r | ({"url": _https(str(r["url"]))} if "url" in r else {})
+
+
+def _check_site(s: Json, kinds: Json, instruments: Json) -> None:
+    """Check one site: a listed kind, a position, described instruments, its results."""
+    if s["kind"] not in kinds or not _is_line([[s["lat"], s["lon"]]], points=1):
+        msg = "each site needs a listed kind and a latitude and longitude"
+        raise ValueError(msg)
+    if any(i not in instruments for i in s.get("instruments", [])):
+        msg = f"site {s.get('id', '?')} lists an instrument that isn't described"
+        raise ValueError(msg)
+    readings = s.get("readings", {})
+    if not isinstance(readings, dict) or any(
+        i not in s.get("instruments", []) or not (r is None or isinstance(r, dict))
+        for i, r in readings.items()
+    ):
+        msg = (
+            f"site {s.get('id', '?')}: readings must map its own instruments to a "
+            "summary of results, or to null when none are posted"
+        )
+        raise ValueError(msg)
+    for k, r in readings.items():
+        if r is not None:
+            readings[k] = _site_result(r)
+    times = [s["start"]] if "start" in s else []
+    if any(not ISO_MINUTE.match(str(t)) for t in times + list(s.get("starts", []))):
+        msg = f"site {s.get('id', '?')}: start times must be YYYY-MM-DDTHH:MMZ"
+        raise ValueError(msg)
+
+
+def _site_layers(data: Json) -> Json:
+    """Return the kinds, instruments and sites of a file, checked against each other."""
+    kinds = {
+        str(k): {
+            "label": str(v["label"]),
+            "shape": str(v["shape"]),
+            **({"instrument": str(v["instrument"])} if "instrument" in v else {}),
+            **({"fill": _site_fill(v["fill"])} if "fill" in v else {}),
+        }
+        for k, v in data["kinds"].items()
+    }
+    if any(k["shape"] not in SITE_SHAPES for k in kinds.values()):
+        msg = f"each kind's shape must be one of {', '.join(SITE_SHAPES)}"
+        raise ValueError(msg)
+    instruments = {
+        str(k): {
+            "name": str(v["name"]),
+            "text": str(v.get("text", "")),
+            **({"shape": str(v["shape"])} if "shape" in v else {}),
+            **({"limit": _site_limit(v["limit"])} if "limit" in v else {}),
+        }
+        for k, v in data.get("instruments", {}).items()
+    }
+    if any(i.get("shape", "circle") not in SITE_SHAPES for i in instruments.values()):
+        msg = f"an instrument's shape must be one of {', '.join(SITE_SHAPES)}"
+        raise ValueError(msg)
+    if any("instrument" in k and k["instrument"] not in instruments for k in kinds.values()):
+        msg = "a kind's instrument must be one of the described instruments"
+        raise ValueError(msg)
+    for s in data["sites"]:
+        _check_site(s, kinds, instruments)
+    return {"kinds": kinds, "instruments": instruments, "sites": data["sites"]}
+
+
+def _reference_sites(a: argparse.Namespace) -> Json | None:
+    """Return the sites of ``--reference-sites`` for the page, or nothing without it."""
+    path = getattr(a, "reference_sites", None)
+    if not path:
+        return None
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        links = [(str(ln["text"]), str(ln["url"])) for ln in data.get("links", [])]
+        keep = ("retrieved", "event", "unit")
+        return {
+            "name": str(data["name"]),
+            "note": str(data.get("note", "")),
+            "links": [{"text": t, "url": _https(u)} for t, u in links],
+            **{k: str(data[k]) for k in keep if k in data},
+            **_site_layers(data),
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"--reference-sites: {e!r}") from None
+
+
 def _hours_output(
     a: argparse.Namespace, met: MetField, hourly: Sequence[Json], F: dict[str, FloatArray]
 ) -> list[Json]:
@@ -1040,6 +1435,9 @@ def _hours_output(
                 ],
             }
         )
+    if getattr(a, "no_sky_layer", False):  # the page then hides its sky cover and rain layer
+        for hour in hours_out:
+            hour.pop("sky", None)
     return hours_out
 
 
@@ -1168,6 +1566,7 @@ def _meta(
         "zUp": met.z_up,
         "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "homeUrl": a.home_url,
+        "homeName": getattr(a, "home_name", None),
         "legendNote": a.legend_note,
         "caseRange": getattr(a, "case_range", None),
         "scavenging": a.scavenging,
@@ -1205,6 +1604,7 @@ def _meta(
         ),
         "scaleMax": a.scale_max,
         "scaleMin": a.scale_min,
+        "depScaleMin": getattr(a, "dep_scale_min", None),
         "decades": max(2, min(8, a.decades)),
         "units": a.units,
         "zoneMetric": a.zone_metric,
@@ -1258,13 +1658,16 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
     print(f"grid: {conc.shape[2]}x{conc.shape[1]} cells of {dx / 1000:.3g} km", file=log)
 
     coslat0 = math.cos(math.radians(a.lat))
+    overlay, overlay_note = _hysplit_overlay(a, xe, ye, coslat0)
     hours_out = _hours_output(a, met, hourly, F)
     sky_meta, sky_hours = _sky_grid_output(a)
     for h, sh in zip(hours_out, sky_hours, strict=False):
         h["skyGrid"] = sh
     bins_out = _bins_output(a, bins)
     payload: Json = {
-        "meta": _meta(a, met, src_name, elev, bins_out, ensemble),
+        "meta": _meta(
+            a, met, getattr(a, "weather_label", None) or src_name, elev, bins_out, ensemble
+        ),
         "grid": {
             "nx": conc.shape[2],
             "ny": conc.shape[1],
@@ -1274,9 +1677,21 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
             "west": a.lon + math.degrees(xe[0] / (R_EARTH * coslat0)),
             "east": a.lon + math.degrees(xe[-1] / (R_EARTH * coslat0)),
             **{k: pack(v) for k, v in F.items()},
+            **{k: pack(v) for k, v in overlay.items()},
         },
         "hours": hours_out,
     }
+    if overlay_note:
+        payload["meta"]["hysplitOverlay"] = overlay_note
+    outlines = _reference_outlines(a)
+    if outlines:
+        payload["meta"]["outlines"] = outlines
+    boundary = _site_boundary(a)
+    if boundary:
+        payload["meta"]["boundary"] = boundary
+    sites = _reference_sites(a)
+    if sites:
+        payload["meta"]["sites"] = sites
     payload["meta"]["hysplit"] = hysplit_files(a, bins_out, payload["grid"])
     if sky_meta:
         payload["meta"]["skyGrid"] = sky_meta

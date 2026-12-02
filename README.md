@@ -55,7 +55,12 @@ python3 scenarios/iowa-aap-lead-azide/make_map_picker.py --build
 
 Open the HTML file in a browser. The saved forecasts in `met_cache/` reproduce the live
 site on any date (the site build passes `--as-of`, the time they were pulled); delete the
-cache file to download fresh forecasts from Open-Meteo. A mirror of the site, built from
+cache file to download fresh forecasts from Open-Meteo. `--weather-at LAT,LON` centers the
+weather grid on another point, so a run can reuse weather saved for a nearby release point.
+`--dep-scale-min 5ug/ft2` hides deposition below a level until the reader unticks a box, as
+`--scale-min` does for air. `--reference-outlines FILE` adds outlines from another source, such as an agency's published
+map, that readers can switch on. `--hysplit-overlay FILE` adds a saved NOAA HYSPLIT run for the same release to the map, as a
+second view readers can switch to (see `scenarios/iowa-aap-lead-azide/hysplit-archived/`). A mirror of the site, built from
 this repository, is at https://iowaleadtracker.github.io/ for readers who can't reach
 iowaleadtracker.com. The `--publish`
 and `--deploy` options are for the maintainer (merges to `main` deploy through
@@ -101,6 +106,17 @@ bad.
 - Detroit Free Press, Nov. 23, 2026, "Army's munition explosion plans delayed. How it
   could change the risks":
   <https://www.freep.com/story/news/local/michigan/2026/11/23/army-lead-azide-munitions-michigan-explosion/92924794007/>
+- Snopes, Nov. 25, 2026, "Did Army detonate lead azide stockpile in crucial area for US
+  food supply? Here's context":
+  <https://www.snopes.com/fact-check/army-lead-azide-food-supply/>
+- Construction Physics (newsletter), Nov. 28, 2026, "Reading List 11/28/2026":
+  <https://www.construction-physics.com/p/reading-list-11282026>
+- Blue Shirt Justice League (Facebook), Nov. 28, 2026, "11-28-26 Update: Post Army
+  Detonation of Lead Azide in Middletown, Iowa":
+  <https://www.facebook.com/groups/541396761947002/posts/1157678810318791/>
+- Al Jazeera, Dec. 1, 2026, "Independent team probes lead contamination after US Army
+  Iowa detonations":
+  <https://www.aljazeera.com/news/2026/12/1/independent-team-probes-lead-contamination-after-us-army-iowa-detonations>
 
 ## License
 

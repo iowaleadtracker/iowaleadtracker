@@ -1,0 +1,1058 @@
+"""Save EPA's public sampling sites and lead readings for the map (``epa_sites.json``).
+
+Usage::
+
+    python3 tools/refresh_epa.py            # downloads; needs the network
+    python3 tools/refresh_epa.py --check    # prints what changed, writes nothing
+
+It reads six public layers behind EPA's Iowa Army Ammunition Plant response data viewer
+(the brief's ``epa_fetch.py`` reads two of them): the air sampling sites and the
+instruments EPA lists at each, the real-time readings of the four continuous lead monitors
+(Xact, AS01 to AS04), the soil sampling locations, the water samples with their lab
+results (the layer EPA added on Nov. 28, which replaced its water locations on its map),
+the air cassette (filter) results (added Nov. 29), each shown at its air site, and the
+soil results (added Nov. 30), each shown at its soil sampling spot. It
+also lists EPA's other IAAAP layers and warns about any it doesn't know, since EPA adds
+them without notice. It writes
+``scenarios/iowa-aap-lead-azide/epa_sites.json``, which the site build hands to the map as
+``--reference-sites``. Refreshing it is a deliberate step, like the saved forecasts: the
+file is the record of what EPA had posted when it was pulled, and a build with it makes
+the same maps on any machine.
+
+The values are EPA's preliminary data as posted. The lead layer does not name the
+substance or give a detection limit; EPA calls the stations "Xact stations monitoring for
+lead" (the brief's EPA 2026b). The water layer gives each result as text ("NON DETECT", or
+a pending note) in µg/L, without naming what was tested for or giving a detection limit.
+The air cassette layer gives one result per location as text ("NON DETECT"), with no unit,
+time, method or detection limit. The soil results layer says only whether each location is
+below background ("Yes", which EPA's map shows as "Within or below background.") or
+pending, with no value, unit, time, background level, method or detection limit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import datetime as dt
+import json
+import math
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENARIO = ROOT / "scenarios" / "iowa-aap-lead-azide"
+BRIEF = SCENARIO / "postmortem" / "monitor-placement-brief"
+OUT = SCENARIO / "epa_sites.json"
+UTC = dt.timezone.utc
+# The plant point the site uses (as epa_fetch.py), for distances.
+LAT0, LON0 = 40.825518, -91.266502
+#: The detonation, 9 a.m. CST Nov. 25, 2026 (as the brief's RELEASE_UTC): readings at or
+#: after it are "since the blast", earlier ones are the baseline.
+EVENT = dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC)
+#: EPA's water results layer marks its Date_Collected field as UTC, but its times are the
+#: clock time in Iowa (CST, UTC-6): read as UTC, 35 of its 64 results (6:00 a.m. to 8:50 a.m.
+#: CST Nov. 25) would come before the 9 a.m. blast, yet EPA says all 64 are "post-detonation
+#: water samples" with results on this map (EPA Press Office 2026b in works_cited), and its
+#: pre-blast baseline found lead at four places (EPA Press Office 2026a) where this layer has
+#: no detection. Read as CST they run from noon to 7:37 p.m., all after the blast. The Xact
+#: layer's times are UTC: its monitors stop near 21:00Z Nov. 26, the 3 p.m. CST switch-off
+#: EPA gives. water_sites() warns if a result still comes before the blast.
+WATER_CLOCK = dt.timedelta(hours=6)
+# EPA's original viewer (cited in works_cited.py) now only shows this newer app inside it,
+# "Iowa Army Ammunition Plant Response Sample Data Viewer", so links go to the newer one.
+VIEWER = "https://experience.arcgis.com/experience/00329268edc24f068127d26200d35a45"
+VIEWER_ITEM = "https://www.arcgis.com/sharing/rest/content/items/00329268edc24f068127d26200d35a45"
+# The viewer's data source for the Xact lead layer. A link with ?data_filter=<this>:<where>
+# opens the viewer with that layer filtered to one station (Experience Builder's URL
+# parameters). download() checks the viewer still has it, since EPA rebuilds its apps.
+XACT_SOURCE = "dataSource_1-1a214a59c41-layer-7"
+
+
+def viewer_link(station_id: str) -> str:
+    """Return EPA's viewer with its lead layer filtered to one station, as EPA spells it."""
+    where = urllib.parse.quote(f"Air_Station_ID='{station_id}'", safe="")
+    return f"{VIEWER}/?data_filter={XACT_SOURCE}:{where}"
+
+
+def check_viewer() -> None:
+    """Stop if EPA's viewer no longer has the Xact data source the links filter."""
+    with urllib.request.urlopen(f"{VIEWER_ITEM}/data?f=json", timeout=60) as r:  # noqa: S310
+        app = json.load(r)
+    used = {
+        u.get("dataSourceId")
+        for w in app.get("widgets", {}).values()
+        for u in (w.get("useDataSources") or [])
+    }
+    if XACT_SOURCE not in used:
+        msg = f"EPA's viewer no longer uses {XACT_SOURCE}; find its Xact layer's id again"
+        raise SystemExit(msg)
+
+
+BRIEF_URL = "https://iowaleadtracker.com/monitor-placement/"
+
+#: What each instrument is, for the map's detail view, with the symbol beside its results
+#: (the shape of the kind of site it stands for; the Summa canister, which stands for none,
+#: a circle); whether it has posted results is
+#: shown from the data (``readings``), not written here. Keep these to what the sources say,
+#: and don't say what an instrument can't measure unless its source says so:
+#: Xact and the air cassette from the monitor-placement brief (EPA 2026a, 2026b there), and
+#: the Xact's inlets from EPA's Nov. 28 news release (EPA Press Office 2026a in works_cited);
+#: DustTrak from TSI's DustTrak II 8530 page, AreaRAE from Honeywell's AreaRAE Pro RAEMet
+#: sensor page, the Summa canister from EPA Compendium Method TO-15 (EPA/625/R-96/010b,
+#: 1999). All three are in works_cited.py (checked 28 November 2026).
+#: The detection limit shown beside lead-in-air results: the only one published, the
+#: Army's, from the legend of its 3 p.m. air map ("0.18 ug/m3 - Lead Air Sampling Method
+#: Detection Limit"; McFate 2026d in works_cited.py). It is for the Army's sampling method;
+#: EPA hasn't published the Xact monitors' own.
+AIR_LIMIT = {
+    "v": 0.18,
+    "unit": "µg/m³",
+    "label": "the Army's lead air sampling method, from its 3 p.m. maps of Nov. 25 (McFate 2026d)",
+    # the site's Methodology and References, where McFate 2026d is listed: a path on the
+    # site, so the mirror and local builds open their own copy
+    "url": "/#references",
+}
+INSTRUMENTS: dict[str, dict[str, Any]] = {
+    "xact": {
+        "name": "Xact continuous lead monitor",
+        "shape": "diamond",
+        "limit": AIR_LIMIT,
+        "text": "Collects particles from the air on a filter tape and measures their metals "
+        "by X-ray fluorescence as it runs, so its readings post without a lab. EPA says it "
+        "used total suspended particulate (TSP) inlets, to catch larger particles too; it "
+        "hasn't published the model or detection limit. EPA also says they read 0.0 µg/m³ for "
+        "30 hours after the blast, though its feed shows some small nonzero readings in that "
+        "time, and that it switched them off at 3 p.m. Nov. 26, though its feed shows AS03 "
+        "readings until 7:21 a.m. Nov. 27 (EPA, Nov. 28).",
+    },
+    "cassette": {
+        "name": "Air cassette",
+        "shape": "square",
+        "limit": AIR_LIMIT,
+        # What EPA has said about them: its Nov. 29 release (EPA Press Office 2026c in
+        # works_cited, read in full Nov. 30): "61 lab results from all air cassettes which
+        # were placed at 39 locations", taken "prior to, during and up to eight hours after
+        # the controlled detonation", "All air cassette samples came back as non-detect for
+        # lead". Its layer (Air_Cassette_Sample_Results, posted Nov. 29) gives one result per
+        # location, in a field named During_Event_Sample_Result, with no time or unit. Neither
+        # gives the method, filter, flow rate, sampling periods or detection limit.
+        "text": "A filter that collects particles from the air. A lab measures the lead on it. "
+        "EPA says it has lab results for 61 air cassette samples from 39 locations, taken at "
+        "different times before, during and up to eight hours after the detonation, and that "
+        "all were non-detect for lead (EPA, Nov. 29). Its map gives one result per location, "
+        "labeled \u201cduring event,\u201d without a sampling time. EPA hasn't published the "
+        "sampling method, filter type, air flow rate, sampling periods or detection limit, so a "
+        "non-detect doesn't show how little was there.",
+    },
+    "dusttrak": {
+        "name": "DustTrak",
+        "shape": "square-dot",
+        "text": "A light-scattering laser photometer that gives real-time readings of the "
+        "mass of particles in the air (TSI).",
+    },
+    "arearae": {
+        "name": "AreaRAE",
+        "shape": "square-dot",
+        "text": "A wireless monitor for up to seven hazards, including gamma radiation, "
+        "volatile organic compounds, combustible and toxic gases, and oxygen (Honeywell).",
+    },
+    "summa": {
+        "name": "Summa canister",
+        "text": "A specially prepared stainless steel canister that takes in a sample of "
+        "air for a lab to test for volatile organic compounds (EPA Method TO-15).",
+    },
+    "water": {
+        "name": "Water sample",
+        "shape": "circle",
+        # EPA's water results layer (IAAAP_Water_Sampling_Locations, read Nov. 28, 2026):
+        # fields External_Sample_Number, Date_Collected, Results_Text, Result_Units only.
+        # What was tested for is from EPA's Nov. 28 release (EPA Press Office 2026a): "All
+        # water and dust wipe sampling will be analyzed for total lead only." It gives no
+        # detection limit. summarize() adds what its results are, from the data (water_text).
+        "text": "Water collected for a lab to test for total lead (EPA, Nov. 28). EPA posts "
+        "each sample's result as text and hasn't published a detection limit, so a "
+        "non-detect doesn't show how little was there.",
+    },
+    "soil": {
+        "name": "Soil sample",
+        "shape": "triangle",
+        "text": "EPA lists where and when it started sampling soil.",
+    },
+}
+#: EPA's spellings in ``Instrument_Type``.
+ALIASES = {
+    "dust trak": "dusttrak",
+    "dusttrak": "dusttrak",
+    "arearae": "arearae",
+    "air cassette": "cassette",
+    "summa cannister": "summa",
+    "summa canister": "summa",
+}
+#: One symbol per kind of site, by what it can say about lead. No common standard exists
+#: for these; the diamond and square follow the monitor-placement brief's map. A site's
+#: details describe the kind's own instrument (the sample that says something about lead)
+#: and only name the other instruments there.
+#:
+#: "fill" is the color a site's symbol is filled with once results have been posted from
+#: it since the blast (until then it is outlined): the colors EPA's own map uses for each
+#: layer (its web map 4ac8e3f8e6f94a209292e5992aba5d5f, read Nov. 28, 2026). EPA colors
+#: each lead reading by one break, 32 µg/m³: "breaks" fill a monitor by its highest result
+#: since the blast, in the color of the first break it is below, else the last. Below the
+#: break EPA uses green; the site uses a neutral gray instead, so the map never reads as
+#: saying a place is safe (AGENTS.md). At or above it, EPA's yellow.
+KINDS: dict[str, dict[str, Any]] = {
+    "lead": {
+        "label": "Continuous lead monitor (Xact)",
+        "shape": "diamond",
+        "instrument": "xact",
+        "fill": {
+            "breaks": [
+                {"below": 32, "color": "#8f8f8f", "label": "below 32 µg/m³"},
+                {"color": "#ffee00", "label": "32 µg/m³ or more"},
+            ]
+        },
+    },
+    "realtime": {
+        "label": "Air filter, with dust and gas monitors",
+        "shape": "square-dot",
+        "instrument": "cassette",
+        "fill": {"color": "#149ece"},
+    },
+    "filter": {
+        "label": "Air filter and gas canister",
+        "shape": "square",
+        "instrument": "cassette",
+        "fill": {"color": "#e500ff"},
+    },
+    "soil": {
+        "label": "Soil sampling location",
+        "shape": "triangle",
+        "instrument": "soil",
+        "fill": {"color": "#966400"},
+    },
+    # EPA's own map draws its water sites as circles too
+    "water": {
+        "label": "Water sampling location",
+        "shape": "circle",
+        "instrument": "water",
+        "fill": {"color": "#0000ff"},
+    },
+}
+#: EPA's own totals and what it says is still to come, from its Nov. 30 release (EPA Press
+#: Office 2026d in works_cited, read in full Dec. 1): "a total of over 3,300 samples of air,
+#: water, soil, and dust", "1,634 samples were collected pre-detonation. 1,707 post-detonation
+#: samples have been collected as of today at 1:30pm CT", it "is awaiting further soil sample
+#: results in the geographic areas immediately around IAAAP", and it "continues to prepare to
+#: receive, validate, and release post-detonation data on water from taps, soil from
+#: structures and non-structures, and dust both inside and on the exterior of structures,
+#: and air samples." Update it with EPA's next release.
+EPA_TOTALS = (
+    "EPA says it has collected over 3,300 samples of air, water, soil and dust: 1,634 before "
+    "the detonation and 1,707 after it, as of 1:30 p.m. Nov. 30. As of then, results still to be "
+    "released included tap water, soil from structures and more soil from elsewhere, dust "
+    "inside and outside structures, and other air samples (EPA, Nov. 30)."
+)
+NOTE = (
+    "EPA's preliminary data as posted, saved {when}. {which} {totals} A reading near zero "
+    "doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not "
+    "model estimates."
+)
+
+
+def iso(ms: float) -> str:
+    """Return an ESRI time (ms since 1970, UTC) as ``YYYY-MM-DDTHH:MMZ``."""
+    return dt.datetime.fromtimestamp(ms / 1000, UTC).strftime("%Y-%m-%dT%H:%MZ")
+
+
+def station(sid: str) -> str:
+    """Return EPA's station ID without its hyphen: the two layers spell them differently."""
+    return sid.replace("-", "").strip().upper()
+
+
+def instrument_keys(text: str) -> list[str]:
+    """Return the instruments named in an ``Instrument_Type``, as keys of INSTRUMENTS."""
+    out = []
+    for part in text.split(","):
+        word = part.strip()
+        key = ALIASES.get(word.lower())
+        if key and key not in out:
+            out.append(key)
+        elif not key and word:
+            raise ValueError(f"unknown instrument {word!r}: add it to ALIASES and INSTRUMENTS")
+    return out
+
+
+def summarize_readings(recs: list[dict[str, Any]], unit: str) -> dict[str, Any]:
+    """Summarize one instrument's results: since the blast, before it, and the last one."""
+    # a record without a time or a value is not a measurement: left out
+    rows = sorted(
+        (r["Mon_Date_Time"], float(r["Mon_Results"]))
+        for r in recs
+        if r.get("Mon_Date_Time") is not None and r.get("Mon_Results") is not None
+    )
+    if not rows:
+        msg = "a station has records but no measurements"
+        raise ValueError(msg)
+    event_ms = EVENT.timestamp() * 1000
+    after = [(t, v) for t, v in rows if t >= event_ms]
+    before = [(t, v) for t, v in rows if t < event_ms]
+
+    def peak(rs: list[tuple[float, float]]) -> dict[str, Any] | None:
+        if not rs:
+            return None
+        t, v = max(rs, key=lambda r: (r[1], -r[0]))  # the first time it reached the highest
+        return {"v": v, "t": iso(t)}
+
+    t_last, v_last = rows[-1]
+    return {
+        "unit": unit,
+        "posted": len(after),
+        "zero": sum(v == 0 for _, v in after),
+        "max": peak(after),
+        "maxBefore": peak(before),
+        "first": iso(rows[0][0]),
+        "last": {"v": v_last, "t": iso(t_last)},
+    }
+
+
+#: Sample locations farther than this from the plant are left out: EPA's first water layer
+#: put five samples at one point in the Atlantic, about 960 miles away, which can't be a
+#: site of this response. download() reports how many were left out.
+MAX_MILES = 300.0
+
+
+def miles_from_plant(lat: float, lon: float) -> float:
+    """Return the distance from the plant point the site uses, in miles."""
+    dy = (lat - LAT0) * 111.195
+    dx = (lon - LON0) * 111.195 * math.cos(math.radians(LAT0))
+    return math.hypot(dx, dy) / 1.609344
+
+
+def sample_spots(features: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
+    """Return one site per spot for a layer of sample locations with start times.
+
+    EPA lists some spots several times, with different start times; each spot is one
+    place on the map, with every start time. Spots beyond MAX_MILES are left out.
+    """
+    spots: dict[tuple[float, float], list[str]] = {}
+    for ft in features:
+        if ft.get("geometry") and ft["attributes"].get("Sample_Start_Date_Time"):
+            key = (round(ft["geometry"]["y"], 5), round(ft["geometry"]["x"], 5))
+            spots.setdefault(key, []).append(iso(ft["attributes"]["Sample_Start_Date_Time"]))
+    return sorted(
+        (
+            {
+                "lat": lat,
+                "lon": lon,
+                "kind": kind,
+                "instruments": [kind],
+                "readings": {kind: None},
+                "start": min(starts),
+                "starts": sorted(starts),
+            }
+            for (lat, lon), starts in spots.items()
+            if miles_from_plant(lat, lon) <= MAX_MILES
+        ),
+        key=lambda s: (s["start"], s["lat"], s["lon"]),
+    )
+
+
+#: EPA's words for a lab result that found nothing (``Results_Text``), upper case.
+NON_DETECT = {"NON DETECT", "NON-DETECT", "NONDETECT", "ND"}
+
+
+def water_result(text: str | None) -> tuple[str, float | None]:
+    """Return ``("nd" | "pending" | "value", number)`` for one ``Results_Text``.
+
+    Anything else stops the refresh, so a new kind of result is read before it is shown.
+    """
+    t = (text or "").strip()
+    if t.upper() in NON_DETECT:
+        return "nd", None
+    if not t or t.lower().startswith("pending"):
+        return "pending", None
+    msg = f"unknown water result {t!r}: decide how the map shows it in water_result()"
+    try:
+        v = float(t)
+    except ValueError:
+        raise ValueError(msg) from None
+    if not math.isfinite(v):  # "nan", "inf": not a measurement
+        raise ValueError(msg)
+    return "value", v
+
+
+def water_sample(a: dict[str, Any]) -> dict[str, Any]:
+    """Return one sample of EPA's water layer: its number, time, result as posted, status."""
+    status, v = water_result(a.get("Results_Text"))
+    when = a.get("Date_Collected")
+    if when is not None:  # CST clock time stored as UTC (WATER_CLOCK)
+        when += WATER_CLOCK.total_seconds() * 1000
+    if status != "pending" and when is None:
+        msg = f"water sample {a.get('External_Sample_Number')!r} has a result but no time"
+        raise ValueError(msg)
+    sample: dict[str, Any] = {
+        "id": (a.get("External_Sample_Number") or "").strip().rstrip("-"),
+        "t": iso(when) if when is not None else None,
+        "result": (a.get("Results_Text") or "").strip(),
+        "status": status,
+        "_ms": when,
+    }
+    if v is not None:
+        sample["v"] = v
+    return sample
+
+
+def water_summary(samples: list[dict[str, Any]], unit: str) -> dict[str, Any]:
+    """Summarize one spot's samples like the Xact monitors' results, with each sample listed."""
+    samples = sorted(samples, key=lambda x: (x["_ms"] is None, x["_ms"] or 0, x["id"]))
+    event_ms = EVENT.timestamp() * 1000
+    done = [x for x in samples if x["status"] != "pending"]
+    after = [x for x in done if x["_ms"] >= event_ms]
+    before = [x for x in done if x["_ms"] < event_ms]
+
+    def peak(xs: list[dict[str, Any]]) -> dict[str, Any] | None:
+        vs = [x for x in xs if "v" in x]
+        if not vs:
+            return None
+        top = max(vs, key=lambda x: (x["v"], -x["_ms"]))  # the first time it got there
+        return {"v": top["v"], "t": top["t"]}
+
+    valued = [x for x in done if "v" in x]
+    r: dict[str, Any] = {
+        "unit": unit,
+        "posted": len(after),
+        "zero": sum(x.get("v") == 0 for x in after),
+        "before": len(before),
+        "nondetect": sum(x["status"] == "nd" for x in done),
+        "pending": len(samples) - len(done),
+        "max": peak(after),
+        "maxBefore": peak(before),
+        "last": {"v": valued[-1]["v"], "t": valued[-1]["t"]} if valued else None,
+        "samples": [{k: v for k, v in x.items() if k != "_ms"} for x in samples],
+    }
+    if done:
+        r["first"] = done[0]["t"]
+    return r
+
+
+def water_sites(features: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return one site per spot of EPA's water results layer, with every sample's result.
+
+    Each spot's ``readings["water"]`` counts its results since the blast and before it, gives
+    the highest numeric result in each, and lists each sample: EPA's number for it, when it
+    was collected, and its result as posted. A sample still to be collected (no time,
+    "Pending ...") is listed but not counted. Spots beyond MAX_MILES are left out.
+    """
+    spots: dict[tuple[float, float], list[dict[str, Any]]] = {}
+    units = set()
+    nowhere = []
+    for ft in features:
+        a = ft["attributes"]
+        if a.get("Latitude") is None or a.get("Longitude") is None:
+            nowhere.append(a.get("External_Sample_Number") or "?")
+            continue
+        sample = water_sample(a)
+        if sample["status"] != "pending":
+            units.add((a.get("Result_Units") or "").strip())
+        spots.setdefault((round(a["Latitude"], 5), round(a["Longitude"], 5)), []).append(sample)
+    if nowhere:
+        warn(f"left out {len(nowhere)} water samples without a location: {', '.join(nowhere)}")
+    event_ms = EVENT.timestamp() * 1000
+    early = sorted(
+        x["id"] or "?"
+        for xs in spots.values()
+        for x in xs
+        if x["status"] != "pending" and x["_ms"] < event_ms
+    )
+    if early:  # EPA has said every water result it has posted is post-detonation
+        warn(f"water results before the blast, check WATER_CLOCK: {', '.join(early)}")
+    if len(units) > 1:
+        raise ValueError(f"the water layer mixes units: {sorted(units)}")
+    unit = (units.pop() if units else "ug/L").replace("ug/", "µg/")
+    out: list[dict[str, Any]] = [
+        {
+            "lat": lat,
+            "lon": lon,
+            "kind": "water",
+            "instruments": ["water"],
+            "readings": {"water": water_summary(samples, unit)},
+        }
+        for (lat, lon), samples in spots.items()
+        if miles_from_plant(lat, lon) <= MAX_MILES
+    ]
+    # each spot is named by EPA's sample numbers there, where they name it alone (the map's
+    # list of sites and its details use the name); others by where they are, as soil
+    names = [
+        ", ".join(dict.fromkeys(x["id"] for x in s["readings"]["water"]["samples"] if x["id"]))
+        for s in out
+    ]
+    for s, name in zip(out, names, strict=True):
+        if name and names.count(name) == 1:
+            s["id"] = name
+    first = lambda s: s["readings"]["water"].get("first") or "9999"  # noqa: E731 - pending last
+    return sorted(out, key=lambda s: (first(s), s["lat"], s["lon"]))
+
+
+def posted_text(
+    air: list[dict[str, Any]],
+    water: list[dict[str, Any]],
+    soil: list[dict[str, Any]] | None = None,
+) -> str:
+    """Return which sites have posted results, for the note: "the four continuous ..."."""
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+    lead = sum(s["kind"] == "lead" for s in air)
+    which = (
+        [f"the {words.get(lead, lead)} continuous lead monitor{'s' * (lead != 1)}"] if lead else []
+    )
+    filters = sum(bool(s["readings"].get("cassette")) for s in air)
+    if filters:
+        which.append(f"the air cassettes at {filters} air site{'s' * (filters != 1)}")
+    done = [s for s in water if s["readings"]["water"]["posted"] + s["readings"]["water"]["before"]]
+    if done:
+        which.append(f"{len(done)} water sampling spot{'s' * (len(done) != 1)}")
+    ground = sum(bool((s["readings"].get("soil") or {}).get("untimed")) for s in soil or [])
+    if ground:
+        which.append(f"{ground} soil sampling spot{'s' * (ground != 1)}")
+    if not which:
+        return "None of the sites on EPA's map have posted results."
+    listed = which[0] if len(which) == 1 else f"{', '.join(which[:-1])} and {which[-1]}"
+    return f"Of the sites on EPA's map, only {listed} have posted results."
+
+
+#: An air cassette result is shown at the air site nearest it if that site is within this
+#: many meters; a result farther from every air site stops the refresh, to be placed by
+#: hand. EPA's points for AS-5 and AS-8 (Nov. 29) are 690 and 1,108 m from those stations,
+#: and no other station is within 1.4 km of either; the rest are within 7 m.
+CASSETTE_MATCH_M = 1500.0
+#: A result more than this far from its site says so in the site's details.
+CASSETTE_NOTE_M = 100.0
+#: Where a cassette result's time would be: EPA's layer gives none, and names its field
+#: During_Event_Sample_Result.
+CASSETTE_WHEN = "\u201cduring event,\u201d no time given"
+
+
+def meters_between(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Return the distance between two nearby points, in meters (as miles_from_plant)."""
+    dy = (lat1 - lat2) * 111_195.0
+    dx = (lon1 - lon2) * 111_195.0 * math.cos(math.radians((lat1 + lat2) / 2))
+    return math.hypot(dx, dy)
+
+
+def _station_number(sid: str) -> str:
+    """Return the number in a station ID: "AS-1", "AS-01" and "AS01" are all "1"."""
+    digits = "".join(c for c in sid if c.isdigit())
+    return digits.lstrip("0") or digits
+
+
+def cassette_record(ft: dict[str, Any]) -> tuple[str, float, float, str]:
+    """Return one air cassette record's name, latitude, longitude and result text.
+
+    A record without a location, or with a result other than "NON DETECT" (EPA's layer has
+    no unit or time to show a number with), stops the refresh.
+    """
+    a, g = ft["attributes"], ft.get("geometry") or {}
+    name = (a.get("Sample_Location") or "").strip()
+    lat, lon = a.get("Lat", g.get("y")), a.get("Long", g.get("x"))
+    if lat is None or lon is None:
+        msg = f"air cassette result {name!r} has no location"
+        raise ValueError(msg)
+    text = (a.get("During_Event_Sample_Result") or "").strip()
+    if text.upper() not in NON_DETECT:
+        msg = f"unknown air cassette result {text!r}: decide how the map shows it"
+        raise ValueError(msg)
+    return name, float(lat), float(lon), text
+
+
+def add_cassettes(air: list[dict[str, Any]], features: list[dict[str, Any]]) -> None:
+    """Put EPA's air cassette results into the air sites' ``readings["cassette"]``."""
+    for sid, samples in cassette_results(features, air).items():
+        site = next(s for s in air if s["id"] == sid)
+        if "cassette" not in site["instruments"]:
+            msg = f"an air cassette result is nearest {sid}, which EPA doesn't list a cassette at"
+            raise ValueError(msg)
+        site["readings"]["cassette"] = cassette_summary(samples)
+
+
+def cassette_results(
+    features: list[dict[str, Any]], air: list[dict[str, Any]]
+) -> dict[str, list[dict[str, Any]]]:
+    """Return EPA's air cassette results by the ID of the air site each is shown at.
+
+    Each result goes to the air site nearest its own point (by coordinates, not by name),
+    if one is within CASSETTE_MATCH_M; a result farther from every site stops the refresh.
+    A result whose name differs from its site's is reported, not stopped.
+    """
+    out: dict[str, list[dict[str, Any]]] = {}
+    for ft in features:
+        name, lat, lon, text = cassette_record(ft)
+        d, k = min((meters_between(lat, lon, s["lat"], s["lon"]), k) for k, s in enumerate(air))
+        near = air[k]
+        if d > CASSETTE_MATCH_M:
+            msg = (
+                f"air cassette result {name!r} is {d:.0f} m from the nearest air site "
+                f"({near['id']}): decide where the map shows it"
+            )
+            raise ValueError(msg)
+        if _station_number(name) != _station_number(near["id"]):
+            warn(f"air cassette result {name} is nearest air site {near['id']} ({d:.0f} m)")
+        sample: dict[str, Any] = {
+            "id": name,
+            "t": None,
+            "when": CASSETTE_WHEN,
+            "result": text,
+            "status": "nd",
+        }
+        if d > CASSETTE_NOTE_M:
+            sample["note"] = f"EPA\u2019s map puts this result {d / 1609.344:.1f} mi from the site"
+        out.setdefault(near["id"], []).append(sample)
+    return out
+
+
+def cassette_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize one air site's cassette results like a water spot's, with no times.
+
+    EPA labels each "during event", so each counts as posted since the blast (``during``
+    says how many have no time); none is a number, so there is no highest or latest.
+    """
+    samples = sorted(samples, key=lambda x: x["id"])
+    n = len(samples)
+    return {
+        "unit": "",
+        "posted": n,
+        "during": n,
+        "zero": 0,
+        "before": 0,
+        "nondetect": sum(x["status"] == "nd" for x in samples),
+        "pending": 0,
+        "max": None,
+        "maxBefore": None,
+        "last": None,
+        "samples": samples,
+    }
+
+
+def water_text(water: list[dict[str, Any]]) -> str:
+    """Return what EPA's water results are so far, in words, from the saved spots."""
+    rs = [s["readings"]["water"] for s in water]
+    seen = {x["status"] for r in rs for x in r["samples"]}
+    if not seen:
+        return ""
+    unit = next(r["unit"] for r in rs)
+    kinds = [
+        w
+        for st, w in (
+            ("nd", "\u201cNON DETECT\u201d"),
+            ("value", "a number"),
+            ("pending", "a sample still to come"),
+        )
+        if st in seen
+    ]
+    named = {"µg/L": "micrograms per liter (µg/L)"}.get(unit, unit)
+    return f" Results are in {named}; so far each is {' or '.join(kinds)}."
+
+
+#: EPA's soil results (Non_Structures_Soils_Locations, "Lead Non-Structure Soil Sampling
+#: Locations" on its v4 web map c4907d58346248a6803ca1f4a2ea1249, posted Nov. 30, read
+#: Dec. 1): fields Location_ID, Latitude, Longitude, Result_Available ("Yes"/"No") and
+#: Below_Background ("Yes"/"Pending"). EPA's map pops up "Yes" as "Within or below
+#: background." and "Pending" as "Result is pending."; it gives no value, unit, time,
+#: background level, method or detection limit. Any other value stops the refresh: a "No"
+#: would mean above background, which the map must not show until its wording is decided.
+SOIL_RESULT = {
+    "YES": ("background", "Within or below background"),
+    "PENDING": ("pending", "Pending"),
+}
+#: A soil result goes to the soil spot nearest it if one is within this many meters, else
+#: it is a spot of its own. On Dec. 1, 55 of 61 were within 10 m of a listed spot. Four
+#: (SS-D-1-T1 to SS-D-4-T1) sit on points EPA's soil location layer lists without a start
+#: time, which sample_spots() leaves out, and two (SS-D-1-03, SS-D-1-T5) are 7.5 and 17.8 km
+#: from any point it lists: six spots of their own.
+SOIL_MATCH_M = 50.0
+#: Where a soil result's time would be: EPA's layer gives none.
+SOIL_WHEN = "no time given"
+#: What EPA's Nov. 30 release adds (EPA Press Office 2026d in works_cited, read in full
+#: Dec. 1): "lab results from 114 pre- and post-detonation samples from 57 locations of soil
+#: from non-structures, all of which have come back within or below background lead levels
+#: for the area", "four additional locations that have pre-detonation results, with
+#: post-detonation results pending", and "background amounts of lead in soil in Iowa range
+#: between 8.4 to 38.2 mg/kg" (from the U.S. Geological Survey). Neither the release nor the
+#: map says which results, or how many, are from after the blast.
+SOIL_RESULTS_TEXT = (
+    " EPA's soil results map (Nov. 30) gives each location's result only as \u201cwithin or "
+    "below background\u201d or pending, without a sampling time. EPA says the results are from "
+    "114 samples taken before and after the blast at 57 locations, and that four more "
+    "locations have results from before the blast, with those from after it pending (EPA, "
+    "Nov. 30). It gives Iowa's background as 8.4 to 38.2 mg/kg, from the U.S. Geological "
+    "Survey. EPA hasn't published the amounts of lead, the method or a detection limit, and "
+    "its map doesn't say which results are from samples taken after the blast, so a result "
+    "doesn't show how much lead is there or whether any came from the blast."
+)
+
+
+def soil_sample(ft: dict[str, Any]) -> tuple[float, float, dict[str, Any]]:
+    """Return one soil result's latitude, longitude and sample, as the map lists it.
+
+    A record without a location, or with a result the map doesn't know, stops the refresh.
+    """
+    a, g = ft["attributes"], ft.get("geometry") or {}
+    name = (a.get("Location_ID") or "").strip()
+    lat, lon = a.get("Latitude", g.get("y")), a.get("Longitude", g.get("x"))
+    if lat is None or lon is None:
+        msg = f"soil result {name!r} has no location"
+        raise ValueError(msg)
+    flag = (a.get("Below_Background") or "").strip().upper()
+    if flag not in SOIL_RESULT:
+        msg = f"unknown soil result {a.get('Below_Background')!r} at {name}: decide how to show it"
+        raise ValueError(msg)
+    status, text = SOIL_RESULT[flag]
+    if (status == "pending") != ((a.get("Result_Available") or "").strip().upper() == "NO"):
+        msg = f"soil result {name}: Result_Available and Below_Background disagree"
+        raise ValueError(msg)
+    sample = {"id": name, "t": None, "when": SOIL_WHEN, "result": text, "status": status}
+    return float(lat), float(lon), sample
+
+
+def soil_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize one spot's soil results, with no times: none counts as since the blast.
+
+    ``untimed`` counts the results posted without a time, ``background`` those within or
+    below background; none is a number, so there is no highest or latest.
+    """
+    samples = sorted(samples, key=lambda x: x["id"])
+    done = [x for x in samples if x["status"] != "pending"]
+    return {
+        "unit": "",
+        "posted": 0,
+        "untimed": len(done),
+        "zero": 0,
+        "before": 0,
+        "background": sum(x["status"] == "background" for x in done),
+        "pending": len(samples) - len(done),
+        "max": None,
+        "maxBefore": None,
+        "last": None,
+        "samples": samples,
+    }
+
+
+def add_soil_results(
+    spots: list[dict[str, Any]], features: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Return the soil spots with EPA's soil results in ``readings["soil"]``.
+
+    Each result goes to the spot nearest it (by coordinates) within SOIL_MATCH_M, or to a
+    spot of its own; results beyond MAX_MILES are left out. A spot with results is named by
+    EPA's location IDs there.
+    """
+    found: dict[int, list[dict[str, Any]]] = {}
+    out = [copy.deepcopy(s) for s in spots]
+    for ft in features:
+        lat, lon, sample = soil_sample(ft)
+        # the nearest spot, counting the ones made for earlier results: results within
+        # SOIL_MATCH_M of each other share one spot, as at the listed ones
+        d, k = min(
+            ((meters_between(lat, lon, s["lat"], s["lon"]), k) for k, s in enumerate(out)),
+            default=(math.inf, -1),
+        )
+        if d <= SOIL_MATCH_M:
+            found.setdefault(k, []).append(sample)
+        elif miles_from_plant(lat, lon) <= MAX_MILES:
+            found[len(out)] = [sample]
+            out.append(
+                {
+                    "lat": round(lat, 5),
+                    "lon": round(lon, 5),
+                    "kind": "soil",
+                    "instruments": ["soil"],
+                    "readings": {},
+                }
+            )
+        else:
+            warn(f"left out soil result {sample['id']}, more than {MAX_MILES:.0f} miles away")
+    for k, samples in found.items():
+        out[k]["readings"]["soil"] = soil_summary(samples)
+        out[k]["id"] = ", ".join(x["id"] for x in out[k]["readings"]["soil"]["samples"])
+    return out
+
+
+def soil_texts(spots: list[dict[str, Any]]) -> tuple[str, str]:
+    """Return what to add to the soil kind's label and its description, from the spots.
+
+    Every soil start time EPA lists so far is before the blast. Until EPA posts soil
+    results, say the samples are from before it; once it posts results that give no time,
+    say that instead (the start times are still before the blast, but the results may not
+    be from those samples). A later start time drops both.
+    """
+    event = EVENT.strftime("%Y-%m-%dT%H:%MZ")
+    starts = [t for s in spots for t in s.get("starts", [])]
+    early = bool(starts) and all(t < event for t in starts)
+    if any(s["readings"].get("soil") for s in spots):
+        lead = " Every start time EPA lists for its soil sampling is before the blast." * early
+        return "", lead + SOIL_RESULTS_TEXT
+    if early:
+        return " (before the blast)", (
+            " Every soil sample EPA lists here was started before the blast; EPA hasn't "
+            "posted locations or results for its soil samples taken after it."
+        )
+    return "", ""
+
+
+def summarize(
+    sites: list[dict[str, Any]],
+    recs: list[dict[str, Any]],
+    soil: list[dict[str, Any]],
+    retrieved: dt.datetime,
+    water: list[dict[str, Any]] | None = None,
+    cassette: list[dict[str, Any]] | None = None,
+    soil_results: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Return the map's ``--reference-sites`` data from the six layers' features.
+
+    ``water`` is EPA's water results layer (``IAAAP_Water_Sampling_Locations``), ``cassette``
+    its air cassette results (``Air_Cassette_Sample_Results``), ``soil_results`` its soil
+    results (``Non_Structures_Soils_Locations``).
+    """
+    by_station: dict[str, list[dict[str, Any]]] = {}
+    units = set()
+    for r in recs:
+        by_station.setdefault(station(r["Air_Station_ID"]), []).append(r)
+        units.add(r["Mon_Units"])
+    if len(units) > 1:
+        raise ValueError(f"the lead layer mixes units: {sorted(units)}")
+    unit = (units.pop() if units else "µg/m3").replace("m3", "m³")
+    out_sites = []
+    ids = [station(ft["attributes"]["Station_ID"]) for ft in sites]
+    if len(ids) != len(set(ids)):
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        msg = f"the site list repeats station IDs: {dup}"
+        raise ValueError(msg)
+    for ft in sites:
+        a, g = ft["attributes"], ft["geometry"]
+        sid = station(a["Station_ID"])
+        keys = instrument_keys(a["Instrument_Type"] or "")
+        site: dict[str, Any] = {"id": sid, "lat": round(g["y"], 5), "lon": round(g["x"], 5)}
+        if sid in by_station:
+            site |= {"kind": "lead", "instruments": ["xact", *keys]}
+        else:
+            site |= {
+                "kind": "realtime" if {"dusttrak", "arearae"} & set(keys) else "filter",
+                "instruments": keys,
+            }
+        # one entry per instrument there: its results, or null until EPA posts some
+        site["readings"] = dict.fromkeys(site["instruments"])
+        if sid in by_station:
+            recs_here = by_station.pop(sid)
+            site["readings"]["xact"] = summarize_readings(recs_here, unit) | {
+                "url": viewer_link(recs_here[0]["Air_Station_ID"])
+            }
+        out_sites.append(site)
+    if by_station:
+        raise ValueError(f"readings for stations not in the site list: {sorted(by_station)}")
+    out_sites.sort(key=lambda s: s["id"])
+    add_cassettes(out_sites, cassette or [])
+    soil_out = add_soil_results(sample_spots(soil, "soil"), soil_results or [])
+    water_out = water_sites(water or [])
+    kinds, instruments = copy.deepcopy(KINDS), copy.deepcopy(INSTRUMENTS)
+    instruments["water"]["text"] += water_text(water_out)
+    # what the soil spots can and can't say about when (water results carry their own times)
+    label, text = soil_texts(soil_out)
+    kinds["soil"]["label"] += label
+    instruments["soil"]["text"] += text
+    when = retrieved.astimezone(dt.timezone(dt.timedelta(hours=-6)))
+    when_text = f"{when:%b. %-d, %Y, %-I:%M} {'a.m.' if when.hour < 12 else 'p.m.'} CST"
+    return {
+        "name": "EPA sampling sites",
+        "note": NOTE.format(
+            when=when_text, which=posted_text(out_sites, water_out, soil_out), totals=EPA_TOTALS
+        ),
+        "links": [
+            {"text": "EPA's response data viewer", "url": VIEWER},
+            {"text": "the monitor-placement analysis", "url": BRIEF_URL},
+        ],
+        "retrieved": retrieved.astimezone(UTC).strftime("%Y-%m-%dT%H:%MZ"),
+        "event": EVENT.strftime("%Y-%m-%dT%H:%MZ"),
+        "kinds": kinds,
+        "instruments": instruments,
+        "sites": out_sites + soil_out + water_out,
+    }
+
+
+#: EPA's IAAAP feature services (the names in their URLs): the six this reads, and the ones
+#: it leaves out on purpose. Any other is new, and download() warns about it.
+READ = {
+    "Air_Sampling_and_Monitoring_Location",
+    "IAAAP_Xact_Data_Public_Viewer",
+    "IAAAP_Soil_Sampling_Location",
+    "IAAAP_Water_Sampling_Locations",
+    # one result per air site, "Lead Air Cassette Sampling Locations" on EPA's v3 web map
+    # (13b2a59d0dc741a6a158d0131c21d0e9), posted Nov. 29
+    "Air_Cassette_Sample_Results",
+    # whether each location is below background, "Lead Non-Structure Soil Sampling
+    # Locations" on EPA's v4 web map (c4907d58346248a6803ca1f4a2ea1249), posted Nov. 30
+    "Non_Structures_Soils_Locations",
+}
+SKIPPED = {
+    # water locations and start times only, replaced on EPA's map (its v2 web map,
+    # c1e0b1616cf14059aca2647ed1d587bd) by IAAAP_Water_Sampling_Locations, with results
+    "IAAAP_Water_Sampling_Location",
+    # one empty point per layer (dust or wipe, tap water), off Africa: placeholders for
+    # results to come. download() warns once they hold more.
+    "IAAAP_Dust_and_Tap_Water_Placeholders",
+}
+#: The ArcGIS search for EPA Region 7's items about the plant.
+SEARCH = "https://www.arcgis.com/sharing/rest/search?" + urllib.parse.urlencode(
+    {
+        "q": 'owner:Region7.Start_EPAEXT AND (IAAAP OR "Iowa Army Ammunition")',
+        "num": "100",
+        "f": "json",
+    }
+)
+
+
+def unread_layers(items: list[dict[str, Any]]) -> list[str]:
+    """Return EPA's IAAAP feature services, from an ArcGIS search, that this doesn't know."""
+    names = set()
+    for it in items:
+        url = it.get("url") or ""
+        if it.get("type") == "Feature Service" and "/services/" in url:
+            names.add(url.split("/services/", 1)[1].split("/", 1)[0])
+    return sorted(names - READ - SKIPPED)
+
+
+def warn(text: str) -> None:
+    """Report something to look at, without stopping: GitHub shows it as a warning."""
+    sys.stderr.write(f"warning: {text}\n")
+
+
+def check_layers(epa_fetch: Any) -> None:  # noqa: ANN401 - the brief's module
+    """Warn about EPA layers this doesn't read: new services, or placeholders with data."""
+    with urllib.request.urlopen(SEARCH, timeout=60) as r:
+        items = json.load(r).get("results", [])
+    new = unread_layers(items)
+    if new:
+        warn(f"EPA has IAAAP layers this doesn't read: {', '.join(new)} (see READ, SKIPPED)")
+    base = f"{epa_fetch.SERVICES}/IAAAP_Dust_and_Tap_Water_Placeholders/FeatureServer"
+    for layer, what in ((0, "dust and wipe"), (1, "tap water")):
+        n = len(epa_fetch.query(f"{base}/{layer}/query", returnGeometry="false"))
+        if n > 1:
+            warn(f"EPA's {what} placeholder layer now has {n} records: read it")
+        elif n == 0:
+            warn(f"EPA's {what} placeholder layer is empty or gone: look for its replacement")
+
+
+def check_layers_safely(epa_fetch: Any) -> None:  # noqa: ANN401 - the brief's module
+    """Run check_layers; any failure in it is only a warning, and the refresh goes on."""
+    try:
+        check_layers(epa_fetch)
+    except Exception as e:  # noqa: BLE001 - advisory: the lead readings must still refresh
+        warn(f"couldn't check EPA's list of layers: {e!r}")
+
+
+def require_records(layers: dict[str, list[Any]]) -> None:
+    """Stop if a layer came back with no records.
+
+    A layer EPA renamed or removed answers with an error, which reads as no records; saving
+    that would take its sites off the map as if EPA had withdrawn them.
+    """
+    empty = [name for name, got in layers.items() if not got]
+    if empty:
+        msg = f"EPA's {', '.join(empty)} layer came back empty: check it still exists (READ)"
+        raise SystemExit(msg)
+
+
+def download() -> dict[str, Any]:
+    """Download the six layers now and return the summary."""
+    sys.path.insert(0, str(BRIEF))
+    import epa_fetch  # noqa: PLC0415 - the brief's module, found through the path above
+
+    check_viewer()
+    check_layers_safely(epa_fetch)
+    now = dt.datetime.now(UTC)
+    sites = epa_fetch.query(epa_fetch.SITES, orderByFields="Station_ID")
+    recs = [
+        ft["attributes"]
+        for ft in epa_fetch.query(epa_fetch.XACT, orderByFields="objectid", returnGeometry="false")
+    ]
+    soil = epa_fetch.query(
+        f"{epa_fetch.SERVICES}/IAAAP_Soil_Sampling_Location/FeatureServer/0/query",
+        orderByFields="OBJECTID_1",
+    )
+    water = epa_fetch.query(
+        f"{epa_fetch.SERVICES}/IAAAP_Water_Sampling_Locations/FeatureServer/0/query",
+        orderByFields="RN",
+    )
+    cassette = epa_fetch.query(
+        f"{epa_fetch.SERVICES}/Air_Cassette_Sample_Results/FeatureServer/0/query",
+        orderByFields="OBJECTID",
+    )
+    soil_results = epa_fetch.query(
+        f"{epa_fetch.SERVICES}/Non_Structures_Soils_Locations/FeatureServer/0/query",
+        orderByFields="OBJECTID",
+    )
+    far = [
+        ft
+        for ft in soil
+        if ft.get("geometry")
+        and miles_from_plant(ft["geometry"]["y"], ft["geometry"]["x"]) > MAX_MILES
+    ] + [
+        ft
+        for ft in water
+        if ft["attributes"].get("Latitude") is not None
+        and miles_from_plant(ft["attributes"]["Latitude"], ft["attributes"]["Longitude"])
+        > MAX_MILES
+    ]
+    if far:
+        sys.stdout.write(
+            f"left out {len(far)} sample records more than {MAX_MILES:.0f} miles away\n"
+        )
+    require_records(
+        {
+            "air sampling sites": sites,
+            "Xact readings": recs,
+            "soil sampling": soil,
+            "water results": water,
+            "air cassette results": cassette,
+            "soil results": soil_results,
+        }
+    )
+    return summarize(sites, recs, soil, now, water, cassette, soil_results)
+
+
+def dumps(data: dict[str, Any]) -> str:
+    """Return the file's text: sorted keys, one site per line, so a refresh diffs well."""
+    head = {k: v for k, v in data.items() if k != "sites"}
+    body = json.dumps(head, ensure_ascii=False, indent=1, sort_keys=True)
+    rows = ",\n".join(
+        "  " + json.dumps(s, ensure_ascii=False, sort_keys=True) for s in data["sites"]
+    )
+    return body[:-2] + ',\n "sites": [\n' + rows + "\n ]\n}\n"
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Download and write (or, with --check, compare) the file."""
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", action="store_true", help="print what was found; write nothing")
+    ap.add_argument("-o", "--out", type=Path, default=OUT, help=f"default: {OUT.relative_to(ROOT)}")
+    a = ap.parse_args(argv)
+    data = download()
+    lead = [s for s in data["sites"] if s["kind"] == "lead"]
+    n = sum(s["readings"]["xact"]["posted"] for s in lead)
+    sys.stdout.write(
+        f"{data['retrieved']}: {len(data['sites'])} air sites and soil and water spots, "
+        f"{len(lead)} lead monitors, {n} readings since the blast\n"
+    )
+    for s in lead:
+        r = s["readings"]["xact"]
+        top = f"highest {r['max']['v']} at {r['max']['t']}" if r["max"] else "none since the blast"
+        sys.stdout.write(f"  {s['id']}: {top}, last {r['last']['t']}\n")
+    if a.check:
+        return
+    a.out.write_text(dumps(data), encoding="utf-8")
+    sys.stdout.write(f"wrote {a.out}\n")
+
+
+if __name__ == "__main__":
+    main()

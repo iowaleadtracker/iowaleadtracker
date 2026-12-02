@@ -19,68 +19,56 @@
 <meta name="twitter:description" content="$description">
 <script type="application/ld+json">$json_ld</script>
 <style>
-  html, body { margin: 0; font: 14px system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #1f2933; }
+$base_css
   header { position: sticky; top: 0; z-index: 2; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-           padding: 8px 16px; background: #1f2933; color: #f5f7fa; }
-  header .title { display: flex; flex-direction: column; }
   header h1 { margin: 0; font-size: 16px; }
-  header .title p { margin: 0; font-size: 13px; color: #cbd2d9; }
   .mapbox { display: flex; height: calc(100vh - var(--hh, 120px)); height: calc(100dvh - var(--hh, 120px)); min-height: 360px; }
-  .doc { max-width: 46rem; margin: 0 auto; padding: 24px 16px 48px; line-height: 1.55; }
   .doc h2 { font-size: 20px; margin: 0 0 8px; }
-  .doc h3 { font-size: 16px; margin: 20px 0 6px; }
-  .doc p { margin: 0 0 10px; }
-  .doc .caveat { background: #fde8c8; padding: 8px 12px; border-radius: 6px; }
-  .doc a { color: #0b5cad; overflow-wrap: anywhere; } /* long source URLs wrap on phones */
-  .tablewrap { overflow-x: auto; }
-  .doc table { border-collapse: collapse; margin: 6px 0 10px; font-size: 13.5px; }
-  .doc th, .doc td { border-bottom: 1px solid #cbd2d9; padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
+  .doc .caveat { background: var(--peach); padding: 8px 12px; border-radius: 6px; }
   #faq { margin-top: 28px; }
+  .doc ul, dialog ul.timeline { margin: 0 0 10px; padding-left: 1.4em; }
+  .doc li, dialog ul.timeline li { margin: 0 0 5px; }
   #summary, #faq, .doc h3 { scroll-margin-top: calc(var(--hh, 120px) + 8px); }
-  .mapnote { margin: 0; padding: 4px 16px; font-size: 12px; color: #52606d; background: #eef1f4; }
+  .mapnote { margin: 0; padding: 4px 16px; font-size: 12px; color: var(--gray); background: var(--mist); }
   .bottomnav { display: none; }
   @media (max-width: 820px) {
     /* one page scroll: the header scrolls away, the map frame grows to its content, and a
        bar at the bottom jumps between sections */
     header { position: static; }
     .mapbox { height: auto; min-height: 0; }
-    iframe { height: var(--frameh, 1200px); flex: none; }
+    iframe { height: var(--frameh, 1200px); }
     #summary, #faq, .doc h3 { scroll-margin-top: 12px; }
     body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
     .bottomnav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
-      background: #1f2933; border-top: 1px solid #52606d;
+      background: var(--ink); border-top: 1px solid var(--gray);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
     }
     .bottomnav button {
       flex: 1; min-height: 44px; margin: 0 4px; border: 0; border-radius: 8px; background: transparent;
-      color: #cbd2d9; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      color: var(--silver); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .bottomnav button[aria-current="true"] { background: #f5f7fa; color: #1f2933; }
+    .bottomnav button[aria-current="true"] { background: var(--paper); color: var(--ink); }
   }
   @media (max-width: 600px) {
-    header { gap: 6px 10px; padding: 6px 12px; }
     header .title p, header .warn .long { display: none; }
     header button, header select { min-height: 32px; }
-    header .warn button { min-height: 32px; padding: 4px 2px; }
+    header .warn button { min-height: 32px; }
     header #prev, header #next { padding: 4px 10px; }
   }
   label { display: flex; align-items: center; gap: 8px; }
   select { font: inherit; padding: 4px 8px; border-radius: 6px; }
-  header .warn { margin: 0; flex-basis: 100%; color: #fde8c8; font-size: 12.5px; line-height: 1.4; }
-  header .warn b { color: #fff; }
-  header .fema { margin: 0; flex-basis: 100%; color: #f5f7fa; font-size: 12.5px; line-height: 1.4; }
+  header .fema { margin: 0; flex-basis: 100%; color: var(--paper); font-size: 12.5px; line-height: 1.4; }
   header .fema b { color: #fff; }
-  header .fema a { color: #9fd3ff; }
-  header .warn button { font: inherit; color: #9fd3ff; background: none; border: 0; padding: 0;
+  header .fema a { color: var(--sky); }
+  header .warn button { font: inherit; color: var(--sky); background: none; border: 0; padding: 0;
                          text-decoration: underline; cursor: pointer; }
-  .sys { display: inline-flex; border: 1px solid #52606d; border-radius: 6px; overflow: hidden; }
-  .sys button { font: inherit; border: 0; padding: 3px 10px; background: transparent; color: #cbd2d9; cursor: pointer; }
-  .sys button[aria-pressed="true"] { background: #f5f7fa; color: #1f2933; }
+  .sys { display: inline-flex; border: 1px solid var(--gray); border-radius: 6px; overflow: hidden; }
+  .sys button { font: inherit; border: 0; padding: 3px 10px; background: transparent; color: var(--silver); cursor: pointer; }
+  .sys button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
   iframe { flex: 1; width: 100%; border: 0; }
   dialog { max-width: 40rem; width: calc(100% - 32px); box-sizing: border-box; padding: 20px 24px;
-           border: 0; border-radius: 10px; background: #fff; color: #1f2933; line-height: 1.5;
+           border: 0; border-radius: 10px; background: #fff; color: var(--ink); line-height: 1.5;
            max-height: calc(100% - 32px); overflow-y: auto; }
   dialog.wide { max-width: 54rem; }
   dialog h3 { margin: 18px 0 6px; font-size: 15px; }
@@ -88,20 +76,22 @@
   dialog ul.refs li { margin: 0 0 7px; padding-left: 2em; text-indent: -2em; }
   dialog ul.changes { margin: 0 0 10px; padding-left: 1.2em; }
   dialog ul.changes li { margin: 0 0 5px; }
-  dialog a { color: #0b5cad; overflow-wrap: anywhere; }
+  dialog ul.mentions { margin: 0 0 10px; padding-left: 1.2em; }
+  dialog ul.mentions li { margin: 0 0 5px; }
+  dialog a { color: var(--blue); overflow-wrap: anywhere; }
   dialog table { border-collapse: collapse; font-size: 13px; }
-  dialog th, dialog td { border-bottom: 1px solid #cbd2d9; padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
+  dialog th, dialog td { border-bottom: 1px solid var(--silver); padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
   dialog tbody th { white-space: nowrap; }
   dialog::backdrop { background: rgba(0, 0, 0, .55); }
   dialog h2 { margin: 0 0 8px; font-size: 18px; }
   dialog h2:focus { outline: none; }
   dialog p { margin: 0 0 10px; }
-  dialog .meta { color: #52606d; font-size: 12.5px; }
+  dialog .meta { color: var(--gray); font-size: 12.5px; }
   dialog form { margin: 14px 0 0; text-align: right; }
   dialog form button { font: inherit; padding: 6px 16px; border-radius: 6px; border: 0;
-                        background: #1f2933; color: #fff; cursor: pointer; }
-  header label[hidden], .daynote[hidden] { display: none; }
-  .daynote { margin: 4px 0 0; padding: 4px 8px; border-radius: 4px; background: #fde8c8;
+                        background: var(--ink); color: #fff; cursor: pointer; }
+  header label[hidden] { display: none; }
+  .daynote { margin: 4px 0 0; padding: 4px 8px; border-radius: 4px; background: var(--peach);
              color: #1d1d1b; font-size: 13px; }
 </style></head><body>
 <header>
@@ -109,10 +99,12 @@
     <p>$header_lead, $header_days</p></div>
   <label for="d"$day_hidden>Day
     <select id="d">$day_options</select></label>
-  <label for="t">Blast time (CST)
+  <label for="t"$time_hidden>Blast time (CST)
     <select id="t">$time_options</select></label>
-  <button id="prev" type="button">&lsaquo; Earlier</button>
-  <button id="next" type="button">Later &rsaquo;</button>
+  <button id="prev" type="button"$time_hidden>&lsaquo; Earlier</button>
+  <button id="next" type="button"$time_hidden>Later &rsaquo;</button>
+  <label for="w"$source_hidden>Weather
+    <select id="w">$source_options</select></label>
   <label for="c">Lead in the air
     <select id="c">$case_options</select></label>
   <span class="sys" id="sys" role="group" aria-label="Units">
@@ -120,39 +112,40 @@
     <button type="button" data-v="metric" aria-pressed="false">Metric</button></span>
   <p class="warn" role="note"><b>This is an unofficial estimate, not from the Army or any government
     agency. Don't use it to decide if you're safe.</b>
-    <span class="long">Follow official instructions. Weather forecast from $got_txt.</span>
-    <button id="about" type="button">About this map</button> &middot;
-    <button id="tosummary" type="button">What the forecast shows</button> &middot;
+    <span class="long">Follow official instructions. $weather_line</span>
+    <button id="about" type="button" aria-haspopup="dialog">About this map</button> &middot;
+    <button id="tosummary" type="button">What the maps show</button> &middot;
     <button id="cites" type="button" aria-haspopup="dialog">Methodology and References</button></p>
   <p class="fema" role="note">$blast_status</p>
-  <p class="fema" role="note">$fema_header</p>
+  <p class="fema" role="note">$early_air</p>
   <p class="daynote" id="daynote" role="status" hidden></p>
   <p class="daynote" id="pendingnote"$pending_hidden>$pending_note</p>
 </header>
 <dialog id="note" aria-labelledby="note-h">
-  <h2 id="note-h" tabindex="-1" autofocus>About this map</h2>
+  <h2 id="note-h" tabindex="-1">About this map</h2>
   $about_time
-  <p><b>Court case.</b> $court_short</p>
   <p><b>What the map shows.</b> Where lead from <span class="u-us">about 9,700
     pounds</span><span class="u-metric" hidden>about 4,400 kg (9,700 pounds)</span> of lead
-    azide could travel and settle, for four guesses of how much of the lead gets into the air:
+    azide could have traveled and settled, for four guesses of how much of the lead got into the air:
     Low ($pct_low), U.S. Army mitigated ($pct_mid, the Army&rsquo;s own estimate), High
     ($pct_high), and EPA permit ($pct_permit, what EPA requires the Army to assume). No one has
-    measured a blast like this, and different numbers would give a very different map. The
-    winds come from $n_models weather forecasts, current as of $got_txt. If the wind changes,
-    the cloud will go somewhere else. The shaded areas show where the cloud <i>could</i> go,
-    not where it <i>will</i> go.</p>
+    measured a blast like this, and different numbers would give a very different map.
+    $about_weather If the actual
+    winds differed, the cloud went somewhere else. The shaded areas show where the cloud
+    <i>could</i> have gone, not where it <i>did</i> go.</p>
+  <p><b>$analysis_short_head</b> $analysis_short</p>
   <p><b>Don&rsquo;t use this map to decide if you&rsquo;re safe.</b> $not_checked It doesn&rsquo;t
     speak for them, and it can&rsquo;t tell you whether any particular home or place will get
     lead. It comes with no warranty: it may be wrong or out of date. Its maker isn&rsquo;t
     responsible for any loss or harm from using it; you use it at your own risk. A place that looks clear
     may not be. A place that looks affected may get no lead you could measure. For
     instructions, orders to stay inside or leave, and health questions, follow $who.</p>
-  <p><b>Who made it.</b> $about_who The model, the saved weather forecasts, and every assumption
-    are public on <a href="$source_url" rel="noopener">GitHub</a>, free to check, run, and
-    improve. The details behind the four cases, the Army&rsquo;s mitigation, and how the date
-    was set are under Methodology and References.</p>
+  <p><b>Who made it.</b> $about_who The model, saved weather and every assumption are public on
+    <a href="$source_url" rel="noopener">GitHub</a>. The details, the evacuation, the Army&rsquo;s
+    maps, and how the date was set, court case included, are under Methodology and
+    References.</p>
   <p><b>Contact.</b> $contact_html</p>
+  <p><b>License.</b> $license_html</p>
   <p><b>Privacy.</b> The site counts visits with Cloudflare Web Analytics, which uses no cookies.
     Map tiles load from Esri&rsquo;s servers, which see your IP address and the part of the map you
     view. Only your browser keeps your choice of units and map style.</p>
@@ -160,7 +153,7 @@
   <form method="dialog"><button type="submit">OK</button></form>
 </dialog>
 <dialog id="cite" class="wide" aria-labelledby="cite-h">
-  <h2 id="cite-h" tabindex="-1" autofocus>Methodology and References</h2>
+  <h2 id="cite-h" tabindex="-1">Methodology and References</h2>
   <h3>Background</h3>
   <p><b>The four cases.</b> The Army estimates that 26% of the lead gets into the air
     with its mitigation (an emission factor of 0.26, in its
@@ -187,19 +180,17 @@
     <a href="$advisory_nov24_url" rel="noopener">Army public safety advisory, Nov. 24, 2026</a>;
     $briefing_sources_html.</p>
   <h3>Timeline</h3>
-  <p><b>How the date was set.</b> $trump_hold Sources: $trump_source. $why_wednesday Source:
-    $wednesday_source.</p>
-  <p><b>Court case.</b> $court_pause Sources:
-    $court_sources.</p>
-  <p><b>$earlier_head</b> $why_tuesday Sources: $tuesday_sources. $why_monday Source:
-    <a href="$army_url" rel="noopener">$army_cite</a>.</p>
-  <p><b>$mentions_head</b> $mentions_html</p>
+  $methodology_time
+  <p><b>How the date was set, court case included</b> (newest first).$days_modeled</p>
+  $date_timeline
+  <p><b>$mentions_head</b></p>
+  $mentions_html
   $cite_html
   <form method="dialog"><button type="submit">Close</button></form>
 </dialog>
 <main>
   <div class="mapbox">
-    <iframe id="map" title="Map of where lead from the blast could travel and settle"></iframe>
+    <iframe id="map" title="Map of where lead from the blast could have traveled and settled"></iframe>
     <noscript>This map needs JavaScript. A summary of what it shows is below.</noscript>
   </div>
   <p class="mapnote">If the map doesn&rsquo;t load, the summary below has the same numbers.</p>
@@ -219,6 +210,12 @@
 <script>
 const sel = document.getElementById('t'), cas = document.getElementById('c'), frame = document.getElementById('map');
 const day = document.getElementById('d');
+// Weather behind the maps: archived (after the blast) or the forecast (before it). The page
+// opens on OPEN_SOURCE; a link names the other one (#0900-low-forecast).
+const src = document.getElementById('w'), OPEN_SOURCE = $open_source;
+// Every weather source the site can have, built or not, so a link naming one this update
+// lacks isn't read as a day.
+const ALL_SOURCES = $all_sources;
 // Short codes for the days in links (#1200-permit-tue). A link without one means LINK_DAY
 // (the first planned day, as links always have); the page opens on OPEN_DAY.
 const DAY_CODES = $day_codes, LINK_DAY = $link_day, OPEN_DAY = $open_day;
@@ -241,20 +238,43 @@ function mapH() {
   const hh = document.querySelector('header').offsetHeight, nav = 60;
   return Math.max(280, Math.round(vh - hh - nav - 70));    // leaves room for the legend strip
 }
+// One map at a time. Safari (WebKit) can drop a src set while the frame is still loading
+// the last one, leaving a map that doesn't match the menus. So while a map loads, keep the
+// latest choice and load it when the frame is done. The same URL is a no-op; a change after
+// the # only (same file) goes straight through, as it never fires "load"; and a load that
+// never reports back frees the frame after 10 s.
+let frameBusy = 0, frameNext = '';
+const pathOf = (u) => u.split('#')[0];
+function setFrame(url) {
+  const cur = frame.getAttribute('src') || '';
+  if (url === cur) { frameNext = ''; return; }
+  if (pathOf(url) === pathOf(cur)) { frameNext = ''; frame.src = url; return; }
+  if (frameBusy) { frameNext = url; return; }
+  frameBusy = setTimeout(frameDone, 10000);
+  frame.src = url;
+}
+function frameDone() {
+  clearTimeout(frameBusy); frameBusy = 0;
+  if (frameNext) { const u = frameNext; frameNext = ''; setFrame(u); }
+}
+frame.addEventListener('load', frameDone);
 function show() {
   const t = sel.value.replace(':', '');
-  const f = MAP_FILES[day.value + '-' + cas.value + '-' + t];
+  // Forecast maps keep their old keys; another weather source goes in front of the key.
+  const f = MAP_FILES[(src.value === 'forecast' ? '' : src.value + '-') + day.value + '-' + cas.value + '-' + t];
   if (!f) return;
-  frame.src = f + EXT + '#u=' + sys + (narrow.matches ? '&h=' + mapH() : '');
+  setFrame(f + EXT + '#u=' + sys + (narrow.matches ? '&h=' + mapH() : ''));
   history.replaceState(null, '', '#' + t + '-' + cas.value +
-    (day.value === LINK_DAY ? '' : '-' + DAY_CODES[day.value]));
+    (day.value === LINK_DAY ? '' : '-' + DAY_CODES[day.value]) +
+    (src.value === OPEN_SOURCE ? '' : '-' + src.value));
 }
 function step(d) { const i = sel.selectedIndex + d; if (i >= 0 && i < sel.options.length) { sel.selectedIndex = i; show(); } }
 sel.addEventListener('change', show);
 cas.addEventListener('change', show);
+src.addEventListener('change', show);
 day.addEventListener('change', () => { dayNote.hidden = true; show(); });
-document.getElementById('prev').onclick = () => step(-1);
-document.getElementById('next').onclick = () => step(1);
+document.getElementById('prev').addEventListener('click', () => step(-1));
+document.getElementById('next').addEventListener('click', () => step(1));
 const note = document.getElementById('note');
 // the map fills the screen under the header; the summary scrolls below it
 const hdr = document.querySelector('header');
@@ -262,7 +282,7 @@ const setHH = () => document.documentElement.style.setProperty('--hh', hdr.offse
 new ResizeObserver(setHH).observe(hdr); setHH();
 const toSummary = () => document.getElementById('summary').scrollIntoView({
   behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-document.getElementById('tosummary').onclick = toSummary;
+document.getElementById('tosummary').addEventListener('click', toSummary);
 // <dialog> is missing on some older browsers; fall back to the summary instead of failing
 const canModal = typeof note.showModal === 'function';
 // open a dialog at the top of its text, with focus on its heading (not the button at the end)
@@ -271,9 +291,12 @@ const openDialog = (d) => {
   d.showModal(); d.scrollTop = 0;
   const h = d.querySelector('h2'); if (h) h.focus({ preventScroll: true });
 };
-document.getElementById('about').onclick = () => openDialog(note);
+document.getElementById('about').addEventListener('click', () => openDialog(note));
 const cite = document.getElementById('cite');
-document.getElementById('cites').onclick = () => openDialog(cite);
+document.getElementById('cites').addEventListener('click', () => openDialog(cite));
+// #references opens Methodology and References (the map's detection-limit links point here)
+const isRefs = () => location.hash === '#references';
+const openRefs = isRefs();                // read now: show() below rewrites the hash to the map's choice
 cite.addEventListener('click', (e) => {       // a click on the backdrop closes it
   const r = cite.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cite.close();
@@ -289,13 +312,18 @@ function setSys(v, tell) {
   try { const p = prefs(); p.sys = v; localStorage.setItem('puffmap.prefs', JSON.stringify(p)); } catch (e) {}
   if (tell && frame.contentWindow) frame.contentWindow.postMessage({ puffUnits: v }, location.origin);
 }
-document.getElementById('sys').onclick = (e) => { const b = e.target.closest('button'); if (b) setSys(b.dataset.v, true); };
+document.getElementById('sys').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSys(b.dataset.v, true); });
+// Messages from the map frame. Safari (WebKit) gives the height messages, sent from the map's
+// ResizeObserver, this page as their source instead of the frame; turning those away left the
+// frame shorter than the map page on iPhones, so the frame scrolled on its own and a
+// two-finger drag moved it instead of the map. Only this origin's pages can send either.
 window.addEventListener('message', (e) => {
-  if (e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
+  if ((e.source !== frame.contentWindow && e.source !== window) || e.origin !== location.origin || !e.data) return;
   if (typeof e.data.puffHeight === 'number') {             // phones: frame as tall as the map page
     if (narrow.matches) document.documentElement.style.setProperty('--frameh', Math.max(300, e.data.puffHeight) + 'px');
     return;
   }
+  if (e.data.puffOpen === 'references') { openDialog(cite); return; }   // a link in the map
   if (e.data.puffUnits === 'us' || e.data.puffUnits === 'metric') setSys(e.data.puffUnits, false);
 });
 // keep the map height right when the phone turns or the header wraps differently
@@ -326,8 +354,12 @@ frame.addEventListener('load', () => { if (frame.contentWindow) frame.contentWin
 setSys(sys, false);
 // #HHMM-case picks the time and case, on load and when the hash changes
 function applyHash() {
-  const [ht, hc, hd] = location.hash.slice(1).split('-');
+  const [ht, hc, ...rest] = (isRefs() ? '' : location.hash.slice(1)).split('-');   // not a map choice
+  // After the time and case, in any order: a weather source and a day code.
+  const hs = rest.find((x) => [...src.options].some((o) => o.value === x));
+  const hd = rest.find((x) => !ALL_SOURCES.includes(x));
   let changed = false;
+  for (const o of src.options) if (o.value === (hs || OPEN_SOURCE) && !o.selected) { o.selected = true; changed = true; }
   const found = Object.keys(DAY_CODES).find((k) => DAY_CODES[k] === hd);
   // No link: OPEN_DAY. A link without a day: LINK_DAY. A day this update doesn't have:
   // OPEN_DAY, and a note saying so.
@@ -341,12 +373,17 @@ function applyHash() {
   for (const o of cas.options) if (o.value === hc && !o.selected) { o.selected = true; changed = true; }
   return changed;
 }
-window.addEventListener('hashchange', () => { if (applyHash()) show(); });
+window.addEventListener('hashchange', () => { if (isRefs()) openDialog(cite); else if (applyHash()) show(); });
 applyHash();
 show();                                   // load the map before anything that could fail
 const BUILT = $built_json;
 let seen = false;
 try { seen = localStorage.getItem('noteSeen') === BUILT; } catch (e) {}
 note.addEventListener('close', () => { try { localStorage.setItem('noteSeen', BUILT); } catch (e) {} });
-if (!seen && canModal) openDialog(note);
+// A link to the references opens them; on a first visit the note comes first (it says the
+// map is unofficial) and the references open when it's closed.
+if (!seen && canModal) {
+  openDialog(note);
+  if (openRefs) note.addEventListener('close', () => openDialog(cite), { once: true });
+} else if (openRefs) openDialog(cite);
 </script></body></html>

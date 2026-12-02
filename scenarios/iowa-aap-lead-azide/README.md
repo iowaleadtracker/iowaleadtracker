@@ -25,8 +25,13 @@ not official guidance.
 |---|---|
 | `make_map_picker.py` | builds the iowaleadtracker.com site: every map, the picker page, publish and deploy |
 | `mirror.py` | turns the built site into the GitHub Pages mirror |
+| `brief_page.py` | builds the page at `/monitor-placement/` from the README of `postmortem/monitor-placement-brief/` |
 | `index_template.html` | the landing page's HTML, CSS and script, filled in by `make_map_picker.py` |
 | `met_cache/map_met_all.json` | saved Open-Meteo forecasts for Monday at the new site (download times in `__fetched__`; the page shows when) |
+| `met_cache/archived_hrrr.json` | archived weather for the 9 a.m. blast: NOAA's HRRR as Open-Meteo served it at 6:51 p.m. CST on Nov. 25, after the eight modeled hours had passed. The map opens on the maps built from it (see "What the page opens on") |
+| `hysplit-archived/` | NOAA's HYSPLIT model for the same blast on NOAA ARL's archive of HRRR: the run's inputs, its output as fields the maps can read (`overlay_0900.npz`), and the script that made them. The archived-weather maps show it when the "NOAA HYSPLIT" button is chosen |
+| `army-final-maps/` | the zones on the Army's final "Mitigated 0.26" air and ground maps, traced and placed on the ground (`outlines.json`), with the script that made them. The maps for the 9 a.m. blast draw them when the "Army's final forecast" box is ticked |
+| `plant-boundary/` | the plant's boundary from the Department of Defense's MIRTA data set (`boundary.json`, `--site-boundary`), with the script that downloads it. Every map outlines the plant with it, under a "Plant boundary (DoD)" box; for planning only, not a surveyed property line |
 | `sky_grid.py`, `met_cache/sky_grid.json` | the maps' "sky cover & rain" layer: forecast cloud cover and precipitation on a finer grid, display only (see "The weather layer" below) |
 | `make_icons.py` | builds the site icons and profile images |
 | `outputs/site/` | the site. The repo holds only the hand-made files (`og.png`, icons, `brand/`); `make_map_picker.py --build` writes the page and the maps |
@@ -95,9 +100,11 @@ everywhere any model puts lead.
 
 ## The site (iowaleadtracker.com)
 
-The home page has a blast-time dropdown (8:30, 9:00 and 9:30 a.m.; opens on 9 a.m., the
-Army's announced time; 10 a.m. to 1 p.m. were dropped on Nov. 24 for faster updates), a
-"Lead in the air" dropdown (Low, U.S. Army mitigated, High, EPA permit), and a U.S./metric switch. It loads
+The home page has a Weather dropdown (archived weather, or the forecast from before the
+blast; see "What the page opens on"), a "Lead in the air" dropdown (Low, U.S. Army
+mitigated, High, EPA permit), and a U.S./metric switch. Since Nov. 26 it models only the
+9 a.m. blast, so the blast-time dropdown is hidden (8:30 and 9:30 a.m. were dropped then;
+10 a.m. to 1 p.m. on Nov. 24). It loads
 one map at a time, so the first visit stays small. The settings for the model runs (place,
 date, mass, weather models, and since Nov. 24 the turbulence-based cloud spread,
 `--spread turbulence`; see `TURBULENCE.md` in the repository root) are at the top of
@@ -107,12 +114,13 @@ date, mass, weather models, and since Nov. 24 the turbulence-based cloud spread,
 python3 make_map_picker.py --build --publish --deploy
 ```
 
-- `--build` runs the model for the 12 main maps (3 times x 4 cases) and the staged maps. With
+- `--build` runs the model for the 8 main maps (4 cases, on the forecast and on archived
+  weather) and the staged maps. With
   the forecasts saved it runs up to 4 at a time with downloads off, and skips any blast
   time whose forecast isn't saved yet (a time added since the last refresh) until the next
   refresh downloads it, so a deploy never downloads. Without them (a refresh), the first map
-  of each blast hour runs alone and downloads that hour's forecasts (8:30, then 9:00, which
-  9:30 shares), one at a time; the rest then run up to 4 at a time from what those saved.
+  of each blast hour runs alone and downloads that hour's forecasts, one at a time; the rest
+  then run up to 4 at a time from what those saved.
   With `met_cache/map_met_all.json` present, each run gets
   `--as-of` set to when those forecasts were pulled, so a rebuild on any later date or
   machine replays the same weather offline and makes the same maps.
@@ -163,6 +171,7 @@ What `outputs/site/` holds:
 | `maps/{case}-{HHMM}.html` | the same maps at stable addresses, for old links; opened on their own they show an "unofficial estimate" banner linking home |
 | `_headers` | response headers (read by Cloudflare, not served): CSP, frame-ancestors, HSTS, nosniff, referrer and permissions policies, `noindex` on maps, long caching on `m/`, and a UTF-8 charset for `llms.txt` |
 | `robots.txt`, `sitemap.xml`, `llms.txt`, `og.png` | crawler, AI-reader and link-preview files |
+| `monitor-placement/` | the preliminary analysis of where EPA's real-time monitors sat: `index.html` and its map. The text is the brief's README; to change the page, edit that README (`brief_page.py` stops the build on Markdown it can't show) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | site icons from `make_icons.py`: "Pb" (lead's chemical symbol) in amber on the header slate; the 180 px home-screen icon adds the atomic number 82 so it reads as a periodic-table cell. Rerun the script only to change the design |
 | `brand/profile.svg`, `brand/profile-{400,1024,2048}.png` | profile images for social media and GitHub, also from `make_icons.py`; the mark is shrunk to fit a circular crop |
 
@@ -182,6 +191,66 @@ Third parties: map tiles load from Esri, and Cloudflare Web Analytics (cookieles
 injected by Cloudflare. Both are named in the page's privacy note and allowed in the CSP.
 Settings in the Cloudflare dashboard, not in this repo: **Always Use HTTPS**, and a
 redirect from `www` to the bare domain.
+
+### What the page opens on
+
+Since Nov. 26, after the blast, the page opens on a 9 a.m. blast, the **low** case, and
+**archived weather** (maintainer's choice). Before the blast it opened on the EPA permit
+case, the most conservative one, and showed only the forecast.
+
+- **Weather menu** (`SOURCES` in `make_map_picker.py`). "Archived weather (after the
+  blast)" is first and is what the page opens on. "Forecast (before the blast)" is the set
+  of maps the site showed before the blast; those maps are unchanged and keep their file
+  names, so old links to `maps/permit-0900.html` still open them.
+- **Archived weather** is one source: NOAA's HRRR model as Open-Meteo served it at
+  6:51 p.m. CST on Nov. 25, when every modeled hour had passed. It is saved in `met_cache/archived_hrrr.json` and replayed with
+  `--as-of 2026-11-26T00:51:31+00:00`. A build never downloads it. These maps keep the two
+  deposition schemes but have no weather-model spread, and the sky cover and rain layer is
+  left off (`--no-sky-layer`), because the map labels that layer a forecast. Their weather
+  line reads "archived NOAA HRRR" (`--weather-label`).
+- **Release point.** The archived-weather maps start the cloud midway between the two
+  magazines the blasts were in (`ARCHIVED_LAT`, `ARCHIVED_LON`: 40.8096, −91.2692), from a
+  reader's tip checked against published imagery and video; no official source confirms it.
+  The forecast maps keep the point for the whole plant (`LAT`, `LON`), about 1.1 miles
+  north, so they stay as they were shown. The archived weather was saved for a grid
+  centered on the plant point; `--weather-at` lets the run reuse it from the new point.
+- **HYSPLIT view.** The archived-weather maps carry NOAA's HYSPLIT result for the same
+  blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`). Under the map, a button
+  switches between "Iowa Lead Tracker" (the default) and "NOAA HYSPLIT". The HYSPLIT view
+  uses the four colors of HYSPLIT's own plots, between the same lowest and highest levels
+  as the site's map. It has the hourly mean and deposition only.
+  The build reads the saved file; it doesn't run HYSPLIT. See `hysplit-archived/README.md`.
+- **Army's final forecast.** The maps for the 9 a.m. blast, on either weather, carry the zones
+  of the Army's final maps (`army-final-maps/outlines.json`, `--reference-outlines`). A
+  box under the map, off by default, shades them green over either model's result: the 0.18 µg/m³
+  path and its time marks on the air views, the 5 and 100 µg/ft² zones on the deposition
+  view. They are the Army's forecast for 26% of the lead airborne, whichever case is
+  shown. See `army-final-maps/README.md`.
+- **Deposition minimum.** The deposition view opens showing 5 µg/ft² or more
+  (`--dep-scale-min 5ug/ft2`), in both models' views, the way the air views open at
+  0.15 µg/m³. 5 µg/ft² is EPA's lowest dust-lead action level, for indoor floors
+  (40 CFR 745.227), which the page already uses as a rough comparison. Labs in EPA's lead
+  accreditation program must be able to measure a dust wipe at 80% of the lowest action
+  level for the surface sampled, so 4 µg/ft² for a floor wipe, and need not go lower
+  ([EPA NLLAP, Laboratory Quality Standards for Recognition 4.0, 2024](https://www.epa.gov/system/files/documents/2024-10/final-lqsr-4.0_document_10.10.2024.pdf)).
+  Before, the view's colors ran four powers of ten below the map's highest value: in the
+  Low case, down to 0.012 µg/ft², over about 4,000 square miles, of which about 26 are at
+  5 µg/ft² or more. The "show only" box under the map brings the lower values back. They
+  are hidden, not zero, and the level is a display choice, not a line between safe and
+  unsafe.
+- **Blast time.** Only 9:00 a.m. is built (`TIMES`), so the time menu and its Earlier and
+  Later buttons are hidden. The 8:30 and 9:30 maps are gone; an old link to one opens
+  9:00.
+- **Links.** `#0900-low` is archived weather; `#0900-low-forecast` is the forecast. A
+  link without a weather name opens archived weather.
+- **Text.** The summary, the questions, and `llms.txt` first say what the page opens on and
+  what the archived-weather maps show, then describe the forecast maps under "What the
+  forecast showed before the blast". Wherever the text says the page opens on the low
+  case (About box, summary, questions, `llms.txt`, change log), it also says this is not a
+  finding that little lead got out (`forecast_summary.default_view` and `about_weather`;
+  `tests/test_site.py` checks).
+- Archived weather is a weather model's account of the day, not a measurement. The page
+  says so in the About box and the summary.
 
 ### Search and AI-readable text
 
@@ -216,7 +285,8 @@ instructions, since answer engines quote sentences out of context. The towns lis
 Everything the public reads (page header, About box, summary, FAQ, References, map labels,
 `llms.txt`) follows these rules. The copy lives in `make_map_picker.py` (header, About box),
 `forecast_summary.py` (`ABOUT_WHO`, `CAVEAT`, `WHY_MONDAY`, `time_note`, summary, FAQ,
-`llms.txt`), `works_cited.py` (References), and `../../template.html` (map UI).
+`llms.txt`), `works_cited.py` (References), `../../template.html` (map UI), and
+`postmortem/monitor-placement-brief/README.md` (the page at `/monitor-placement/`).
 
 **Language**
 - American English spelling and usage: center, color, labeled, traveled; "a.m." and "p.m.";
@@ -373,7 +443,7 @@ time costs a few hundred.
   the winds over that run, so every start hour is a separate request of about 85 (25
   points x 3.3, for 33 variables counted per 10; about 65 before 1000 and 975 hPa were
   added on Nov. 25) per weather model and day; times within the same hour share it.
-  With 8:30, 9:00 and 9:30 a.m. (2 start hours; 9:30 shares 9:00's), the main refresh costs
+  With 8:30, 9:00 and 9:30 a.m. (2 start hours; 9:30 shares 9:00's), as built until Nov. 26, the main refresh cost
   about 400-550 per run; with hourly times from 9 a.m. to 1 p.m. it was about 1,000-1,300
   (Wednesday only, 3-4 models, 5 hours; about 800 with the earlier 11 a.m.-12:30 p.m.
   window and Thursday)
@@ -451,6 +521,12 @@ from" and type it again as `branch`. It checks out that branch, refreshes and te
 and pushes the new forecasts onto it as one commit, with no separate pull request. It uses
 the repository's Open-Meteo key, so it avoids the free limit a shared address can hit.
 `main` is refused: it only changes through a reviewed pull request.
+
+EPA's sampling sites and lead readings (`epa_sites.json`, from `tools/refresh_epa.py`)
+work the same way: `.github/workflows/refresh-epa.yml` pulls them every 6 hours and
+pushes them to the `epa-refresh` branch with a pull request, only when what EPA posted
+has changed (not just the download time). Run it by hand (Actions → "Refresh EPA data")
+with `branch` to refresh an unmerged branch instead; `main` is refused.
 
 ### More than one day
 

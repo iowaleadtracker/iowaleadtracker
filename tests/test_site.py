@@ -8,21 +8,28 @@ and check that every place the text is generated still carries them.
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import html
+import itertools
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
 
+import brief_page
 import forecast_summary as fs
 import make_map_picker as site
+import numpy as np
 import pytest
+import site_style
 import staged
 import works_cited
 
 from dispersal import met
 from dispersal.output import load_template, write_html
+from tools import compare_site
 
 from .conftest import run_puff
 
@@ -114,6 +121,202 @@ def test_llms_txt_leads_with_the_warning(rendered: tuple[str, list, str]) -> Non
 
 
 @pytest.mark.slow
+def test_analysis_after_the_blast_is_reported_with_its_caveat(
+    rendered: tuple[str, list, str],
+) -> None:
+    """The summary, the questions and llms.txt report the monitor-placement analysis.
+
+    Each says what it found in the same words, that it is preliminary and unofficial, and
+    where to read it. None of them says anything about a place being safe.
+    """
+    summary, faq, llms = rendered
+    assert "not measurements" in fs.ANALYSIS
+    assert "preliminary, unofficial analysis" in fs.ANALYSIS
+    assert "safe" not in fs.ANALYSIS.lower()
+    shown = html.escape(fs.ANALYSIS, quote=False)
+    assert f"<h3>{fs.ANALYSIS_QUESTION}</h3>\n  <p>{shown}" in summary
+    assert f'<a href="{works_cited.ANALYSIS_PATH}">Read the preliminary analysis</a>' in summary
+    assert summary.index(fs.ANALYSIS_QUESTION) < summary.index("How sure is this?")
+    answer = dict(faq)[fs.ANALYSIS_QUESTION]
+    assert answer.startswith(fs.ANALYSIS)
+    assert works_cited.ANALYSIS_URL in answer
+    assert answer.endswith(fs.CAVEAT)
+    assert f"(preliminary analysis): {fs.ANALYSIS}" in llms
+    assert f"- [Preliminary analysis]({works_cited.ANALYSIS_URL})" in llms
+
+
+@pytest.mark.slow
+def test_summary_explains_noaa_and_hysplit_and_compares_the_models(
+    facts_ctx: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """The section under the Army comparison: what NOAA and HYSPLIT are, then the numbers.
+
+    It appears only when the archived maps carry a HYSPLIT result, says this site ran the
+    model, and ends by saying that agreement doesn't show either model is right.
+    """
+    facts, ctx = facts_ctx
+    plain = fs.render(facts, {**ctx, "archived": facts})
+    assert fs.HYSPLIT_HEAD not in plain[0]  # these maps carry no HYSPLIT result
+    assert fs.HYSPLIT_QUESTION not in dict(plain[1])
+    with_hy = copy.deepcopy(facts)
+    for c in with_hy["cases"].values():
+        c["hy_dep"] = {k: v[0] * 0.8 for k, v in c["dep"].items()}  # HYSPLIT: four-fifths as far
+        c["dep_bearing"], c["hy_bearing"] = 218.0, 221.0
+    summary, faq, llms = fs.render(facts, {**ctx, "archived": with_hy})
+    army, noaa = summary.index("How this compares with the Army"), summary.index(fs.HYSPLIT_HEAD)
+    assert army < noaa < summary.index(fs.ANALYSIS_QUESTION)  # right under the Army comparison
+    section = summary[noaa : summary.index(fs.ANALYSIS_QUESTION)]
+    for text in (fs.NOAA_WHAT, fs.HYSPLIT_HOW, fs.HYSPLIT_LIMIT):
+        assert text in section
+    assert "National Oceanic and Atmospheric Administration" in fs.NOAA_WHAT
+    assert "National Weather Service" in fs.NOAA_WHAT
+    assert "It is not a measurement, and it is not a forecast from NOAA." in fs.HYSPLIT_HOW
+    assert f'<a href="{fs.HYSPLIT_URL}" rel="noopener">{fs.HYSPLIT_CITE}</a>' in section
+    assert "nearly the same line" in section
+    assert "218\u00b0 for this site\u2019s model and 221\u00b0 for HYSPLIT" in section
+    assert "This site\u2019s model reaches farther in every case." in section
+    assert section.count("<tr>") == 1 + len(with_hy["cases"])  # a row for each case
+    answer = dict(faq)[fs.HYSPLIT_QUESTION]
+    assert answer.startswith(fs.NOAA_WHAT)
+    assert answer.endswith(fs.CAVEAT)
+    assert "- NOAA HYSPLIT comparison: " in llms
+    assert "safe" not in (section + answer).lower().replace("follow official instructions", "")
+    refs = [r for r in works_cited.REFERENCES if isinstance(r, str)]
+    assert any(r.startswith("NOAA Air Resources Laboratory, 2026:") for r in refs)
+
+
+@pytest.mark.slow
+def test_summary_questions_and_llms_describe_the_default_view(
+    facts_ctx: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """With archived maps built, the text leads with what the map opens on.
+
+    The same maps stand in for the archived ones here. The archived section comes before
+    the forecast sections, which are labeled as the forecast from before the blast, and
+    every list of towns keeps its caveat.
+    """
+    facts, ctx = facts_ctx
+    summary, faq, llms = fs.render(facts, {**ctx, "archived": facts})
+    view = fs.default_view(ctx["pct"]["mid"])
+    assert f"<h3>{fs.DEFAULT_VIEW_HEAD}</h3>\n  <p>{view}</p>" in summary
+    order = [
+        fs.DEFAULT_VIEW_HEAD,
+        fs.ARCHIVED_HEAD,
+        fs.FORECAST_HEAD,
+        "Where the cloud goes",
+        "How sure is this?",
+    ]
+    spots = [summary.index(f"<h3>{h}") for h in order]
+    assert spots == sorted(spots)
+    assert summary.index("When was the detonation?") < spots[0]
+    assert "In the archived weather, winds near the ground at blast time were from the" in summary
+    assert summary.count(fs.TOWN_CAVEAT) == 2  # the archived towns and the forecast towns
+    assert "(the map\u2019s default)" not in summary  # the permit case no longer is
+    answers = dict(faq)
+    opens = answers[fs.DEFAULT_VIEW_QUESTION]
+    assert opens.startswith(fs.default_view(ctx["pct"]["mid"]))
+    assert fs.TOWN_CAVEAT in opens
+    assert opens.endswith(fs.CAVEAT)
+    assert answers["Where could the lead go?"].startswith(fs.FORECAST_PREFIX)
+    assert answers["How far could lead on the ground reach?"].startswith(fs.FORECAST_PREFIX)
+    assert "- Default view and archived weather: " + fs.default_view(ctx["pct"]["mid"]) in llms
+    # llms.txt labels its forecast lines too: an answer engine quotes single lines
+    for line in llms.splitlines():
+        if line.startswith("- ") and ("yellow area" in line or "were forecast" in line):
+            assert line.startswith("- " + fs.FORECAST_PREFIX) or "archived weather" in line, line
+    assert "blast-time menu" not in summary
+    assert "each case and blast time" not in summary
+    # without archived maps the text is as before
+    plain_summary, plain_faq, plain_llms = fs.render(facts, ctx)
+    assert fs.DEFAULT_VIEW_HEAD not in plain_summary
+    assert fs.DEFAULT_VIEW_QUESTION not in dict(plain_faq)
+    assert "Default view and archived weather" not in plain_llms
+    assert not dict(plain_faq)["Where could the lead go?"].startswith(fs.FORECAST_PREFIX)
+
+
+def test_header_and_about_box_name_the_weather() -> None:
+    page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
+    assert "Follow official instructions. $weather_line</span>" in page
+    assert "$about_weather If the actual" in " ".join(page.split())
+    line = fs.weather_line("X", archived=True)
+    assert (
+        line
+        == "Weather: archived (NOAA HRRR, saved Nov. 25, 6:51 p.m. CST), or the forecast from X."
+    )
+    assert fs.weather_line("X", archived=False) == "Weather forecast from X."
+    about = fs.about_weather("four", "X", archived=True)
+    assert about.startswith(
+        "The map opens on the U.S. Army mitigated case, the Army\u2019s own estimate, and on "
+        "archived weather: NOAA\u2019s HRRR weather model"
+    )
+    assert "from four weather forecasts, current as of X" in about
+    assert "not a measurement" in about
+    assert fs.about_weather("four", "X", archived=False) == (
+        "The winds come from four weather forecasts, current as of X."
+    )
+    nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
+    # the newest entry is what EPA's Nov. 30 release says of its soil results; then Al
+    # Jazeera's mention and EPA's soil results on the map (all Dec. 1); then Nov. 30's, among
+    # them its cassettes
+    assert [when for when, _ in works_cited.CHANGES[:4]] == [
+        "Dec. 1",
+        "Dec. 1",
+        "Dec. 1",
+        "Nov. 30",
+    ]
+    assert "114 samples taken before and after the blast" in works_cited.CHANGES[0][1]
+    assert "EPA Press Office 2026d" in works_cited.CHANGES[0][1]
+    assert "Al Jazeera" in works_cited.CHANGES[1][1]
+    (soil,) = [w for d, w in works_cited.CHANGES if d == "Dec. 1" and "posted Nov. 30 for 61" in w]
+    assert "within or below background" in soil
+    (cassettes,) = [
+        w
+        for d, w in works_cited.CHANGES
+        if d == "Nov. 30" and "air cassette" in w and "EPA sampling sites" in w
+    ]
+    assert "EPA Press Office 2026c" in cassettes
+    assert any(d == "Nov. 30" and "Blue Shirt Justice League" in w for d, w in works_cited.CHANGES)
+    assert any("opens on a 9 a.m. blast, the low case, and archived weather" in w for w in nov26)
+    assert any(
+        "Opening on the low case is not a finding that little lead got out." in w for w in nov26
+    )
+
+
+def test_analysis_in_the_header_about_box_and_methodology() -> None:
+    page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
+    about = " ".join(dialog(page, "note").split())
+    assert "<p><b>$analysis_short_head</b> $analysis_short</p>" in about
+    assert about.index("What the map shows.") < about.index("$analysis_short_head")
+    assert about.index("$analysis_short_head") < about.index("decide if you&rsquo;re safe")
+    assert works_cited.ANALYSIS_PATH in fs.EARLY_AIR_HTML
+    assert "unofficial model estimates, not measurements" in fs.EARLY_AIR_HTML
+    assert works_cited.ANALYSIS_PATH in fs.analysis_short_html()
+    assert "preliminary, unofficial analysis of model estimates, not measurements" in (
+        fs.ANALYSIS_SHORT
+    )
+    assert "still needed" in fs.ANALYSIS_SHORT
+    ctx: dict[str, Any] = {
+        "pct": {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"},
+        "n_models": "two",
+        "got_txt": "now",
+        "shown_model": "GFS",
+        "models": [],
+    }
+    body = works_cited.render(ctx, "https://example.org/", "now")
+    method = f"<p><b>{works_cited.ANALYSIS_HEAD}</b> {works_cited.ANALYSIS_METHOD}</p>"
+    assert body.index(works_cited.METHOD_HEAD) < body.index(method)
+    assert body.index(method) < body.index(f"<h3>{works_cited.CHANGES_HEAD}</h3>")
+    assert "no official source confirms that location" in works_cited.ANALYSIS_METHOD
+    assert works_cited.ANALYSIS_FOLDER_URL in works_cited.ANALYSIS_METHOD
+    what = next(w for d, w in works_cited.CHANGES if d == "Nov. 26" and "analysis" in w)
+    assert works_cited.ANALYSIS_PATH in what
+    assert "The maps did not change." in what
+    # the two papers the method names are in the reference list
+    assert any(r.startswith("Dowell, D. C.") for r in works_cited.REFERENCES if isinstance(r, str))
+    assert any(r.startswith("Stein, A. F.") for r in works_cited.REFERENCES if isinstance(r, str))
+
+
+@pytest.mark.slow
 def test_no_private_citizen_in_warnings(rendered: tuple[str, list, str]) -> None:
     summary, faq, llms = rendered
     for text in (summary, llms, *(a for _, a in faq)):
@@ -137,6 +340,8 @@ def test_town_caveat_wording() -> None:
 def test_security_headers() -> None:
     assert "frame-ancestors 'self'" in site.CSP
     assert "default-src 'none'" in site.CSP
+    assert "data:" not in site.CSP  # no page loads data: or blob: images
+    assert "blob:" not in site.CSP
     assert "geolocation=()" in site.PERMISSIONS
     assert "Strict-Transport-Security" in site.HEADERS
 
@@ -153,10 +358,284 @@ def test_pulled_label_for_the_legend() -> None:
     assert site.pulled_label(morning) == "Nov. 21, 8:08 a.m. CST"
 
 
-def test_default_case_is_the_conservative_one() -> None:
-    """Showing the EPA permit case first avoids a false sense of security."""
-    assert site.DEFAULT_CASE == "permit"
-    assert {c: r for c, r, _ in site.CASES}["permit"] == "permit-100"
+def test_page_opens_on_the_army_case() -> None:
+    """Since Nov. 27 the page opens on the U.S. Army mitigated case (maintainer's choice).
+
+    It is the Army's own estimate, and its latest deposition maps still use it. Before the
+    blast the page opened on the EPA permit case; from Nov. 26, on the low case. The other
+    cases stay in the menu, and the page says no one has published how much got out.
+    """
+    assert site.DEFAULT_CASE == "mid"
+    assert {c: r for c, r, _ in site.CASES}["mid"] == "army-26"
+    assert [c for c, _, _ in site.CASES] == ["low", "mid", "high", "permit"]
+    view = fs.default_view("26%")
+    assert "the U.S. Army mitigated case (26% of the lead in the air" in view
+    assert "the Army\u2019s own estimate" in view
+    assert "No one has published how much lead actually got out." in view
+    assert "the EPA permit case, which assumes all of the lead got into the air" in view
+    assert "not a measurement of where the cloud went" in view
+    assert "safe" not in view.lower()
+
+
+def test_weather_menu_opens_on_archived_weather(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Archived weather first, the pre-blast forecast second; forecast maps keep their names."""
+    assert [s for s, _ in site.SOURCES] == ["archived", "forecast"]
+    assert site.ARCHIVED_CACHE.exists()  # saved in the repository: a build never downloads it
+    assert site.map_name("low", "09:00") == "low-0900.html"
+    assert site.map_name("low", "09:00", site.DATE, "archived") == "archived-low-0900.html"
+    assert site.map_key(site.DATE, "low", "09:00") == f"{site.DATE}-low-0900"
+    assert site.map_key(site.DATE, "low", "09:00", "archived") == f"archived-{site.DATE}-low-0900"
+    page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
+    assert '<label for="w"$source_hidden>Weather' in page
+    assert '<select id="w">$source_options</select>' in page
+    assert '<label for="t"$time_hidden>' in page  # one blast time: the time menu is hidden
+    assert "(src.value === OPEN_SOURCE ? '' : '-' + src.value)" in page
+    # with only the forecast maps built, the page opens on them and hides the menu
+    monkeypatch.setattr(site, "MAPS", tmp_path)
+    for c, _, _ in site.CASES:
+        (tmp_path / site.map_name(c, "09:00")).write_text("x", encoding="utf-8")
+    only = site.source_values(
+        site.Maps([], {}, ["09:00"], "09:00", sources=site.sources_built(["09:00"]))
+    )
+    assert only["open_source"] == '"forecast"'
+    assert only["source_hidden"] == " hidden"
+    assert only["time_hidden"] == " hidden"
+    for c, _, _ in site.CASES:
+        (tmp_path / site.map_name(c, "09:00", site.DATE, "archived")).write_text(
+            "x", encoding="utf-8"
+        )
+    both = site.source_values(
+        site.Maps([], {}, ["09:00"], "09:00", sources=site.sources_built(["09:00"]))
+    )
+    assert both["open_source"] == '"archived"'
+    assert both["source_hidden"] == ""
+    assert both["source_options"].index("Archived weather") < both["source_options"].index(
+        "Forecast"
+    )
+    assert '<option value="archived" selected>' in both["source_options"]
+
+
+def test_archived_map_runs_offline_from_the_new_release_point(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The archived weather, saved around the plant point, serves a run from the magazines.
+
+    A quick, coarse run with the site's own archived settings and downloads off. Without
+    --weather-at the same run would need weather centered on the new point, which isn't
+    saved, so it stops instead of downloading.
+    """
+    monkeypatch.setenv(site.CACHE_ONLY_ENV, "1")
+    cmd = site.archived_runs("python")[0].cmd
+    argv = cmd[2 : cmd.index("-o")]  # the options, without the interpreter and the output
+    for flag, value in (("--grid", "60"), ("--dt", "300")):
+        argv[argv.index(flag) + 1] = value
+    _, out = run_puff(argv)
+    meta = out["meta"]
+    assert (meta["lat"], meta["lon"]) == (site.ARCHIVED_LAT, site.ARCHIVED_LON)
+    assert meta["weather"] == site.ARCHIVED_LABEL  # not "Open-Meteo forecast"
+    assert "sky" not in out["hours"][0]
+    spread = meta["ensemble"]
+    assert not spread["models"]  # one weather source: the template's deposition-only wording
+    assert not spread["spread"]
+    assert len(spread["deposition"]) == 2
+    assert out["hours"][0]["ws"] > 0
+    # the saved HYSPLIT run rides along, on the map's grid and scaled to this case
+    grid = out["grid"]
+    assert {"hy_conc", "hy_dep"} <= set(grid)
+    note = meta["hysplitOverlay"]
+    assert note["file"] == site.HYSPLIT_OVERLAY.name
+    assert note["note"] == site.HYSPLIT_NOTE
+    assert note["scaledBy"] == pytest.approx(meta["explosionOpts"]["airborneFraction"], rel=1e-4)
+    assert len(note["airMax"]) == len(note["depMax"]) == len(out["hours"])  # HYSPLIT's peaks
+    # the Army's final maps ride along as outlines for the box under the map
+    assert meta["outlines"]["name"] == "Army\u2019s final forecast"
+    assert len(meta["outlines"]["dep"]["zones"]) == 2
+    # the deposition view's minimum, 5 ug/ft2 in the page's kg/m2
+    assert meta["depScaleMin"] == pytest.approx(5e-9 / 0.09290304)
+    # two models, one release: their highest hourly means agree within a factor of 3
+    assert 1 / 3 < grid["hy_conc"]["max"] / grid["conc"]["max"] < 3
+    i = argv.index("--weather-at")
+    with pytest.raises(met.NotSaved):
+        run_puff(argv[:i] + argv[i + 2 :])
+
+
+def test_hashed_names_cover_both_weather_sets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Archived maps get their own keys and hashed files; the comparison tool reads past both."""
+    monkeypatch.setattr(site, "MAPS", tmp_path / "maps")
+    monkeypatch.setattr(site, "HASHED", tmp_path / "m")
+    site.MAPS.mkdir()
+    for source in ("forecast", "archived"):
+        for c, _, _ in site.CASES:
+            name = site.map_name(c, "09:00", site.DATE, source)
+            (site.MAPS / name).write_text(f"<html><head></head>{name}</html>", encoding="utf-8")
+    files = site.write_hashed_maps({site.DATE: ["09:00"]}, ["archived", "forecast"])
+    assert sorted(files) == sorted(
+        site.map_key(site.DATE, c, "09:00", s)
+        for s in ("forecast", "archived")
+        for c, _, _ in site.CASES
+    )
+    assert re.fullmatch(
+        r"m/archived-low-0900-[0-9a-f]{10}", files[f"archived-{site.DATE}-low-0900"]
+    )
+    assert re.fullmatch(r"m/low-0900-[0-9a-f]{10}", files[f"{site.DATE}-low-0900"])
+    page = 'rel="canonical"' in (site.MAPS / "archived-low-0900.html").read_text(encoding="utf-8")
+    assert page  # a map opened on its own points search engines at the home page
+    (tmp_path / "index.html").write_text(json.dumps(files), encoding="utf-8")
+    cleaned = compare_site.normalized_index(tmp_path)
+    assert not re.search(r"-[0-9a-f]{10}", cleaned)  # no hash left to differ between builds
+    assert '"archived-low-0900"' in cleaned  # the tool keeps the name and drops "m/" and the hash
+    assert '"low-0900"' in cleaned
+
+
+def test_hysplit_view_is_offered_and_described() -> None:
+    """The archived maps' HYSPLIT button: off by default, labeled, explained as an estimate."""
+    assert site.HYSPLIT_OVERLAY.exists()  # saved in the repository: the build never runs HYSPLIT
+    # The button's behavior (off by default, offered only with a saved run, other views
+    # disabled, "Not a NOAA forecast." in the legend) is checked in the browser:
+    # tests/frontend/map.spec.js. The four fixed contour colors of HYSPLIT's own plots,
+    # lowest to highest:
+    assert "HY_BANDS = [[0, 255, 255], [0, 255, 0], [0, 0, 255], [255, 255, 0]]" in load_template()
+    for text in (fs.HYSPLIT_BOX, works_cited.HYSPLIT_METHOD):
+        assert "not a measurement" in text
+        assert "not a forecast from NOAA" in text
+        assert "safe" not in text.lower()
+    assert "\u201cNOAA HYSPLIT\u201d button under the map" in fs.HYSPLIT_BOX
+    assert "Stein et al. 2015" in works_cited.HYSPLIT_METHOD
+    when, what = next(c for c in works_cited.CHANGES if "new button under the map" in c[1])
+    assert when == "Nov. 27"
+    assert "HYSPLIT" in what
+    assert "numbers did not change" in what
+    readme = (site.HYSPLIT_OVERLAY.parent / "README.md").read_text(encoding="utf-8")
+    flat = " ".join(readme.split())
+    assert "don't use it to decide if you're safe; follow official instructions" in flat
+
+
+def test_deposition_view_opens_at_epas_lowest_action_level() -> None:
+    """Deposition has a minimum like air's, with a box that brings the lower values back."""
+    args = site.MODEL_ARGS
+    assert args[args.index("--dep-scale-min") + 1] == "5ug/ft2"
+    assert fs.DEP_LEVELS[0] == ("yellow", 5)  # the level the page already compares against
+    # the box on the map, on by default and following the view: tests/frontend/map.spec.js
+    what = next(w for _, w in works_cited.CHANGES if "deposition view" in w)
+    assert "hidden, not zero" in what
+    assert "not a line between safe and unsafe" in what
+
+
+def test_armys_final_maps_are_offered_for_the_blast_they_were_made_for() -> None:
+    """The box: off by default, on the 9 a.m. maps only, and described as the Army's forecast."""
+    assert site.army_outlines(site.DATE, "09:00")[:2] == [
+        "--reference-outlines",
+        str(site.ARMY_OUTLINES),
+    ]
+    assert site.army_outlines(site.DATE, "09:30") == []  # another blast time: not its maps
+    assert site.army_outlines("2026-11-27", "09:00") == []
+    for run in site.archived_runs("python"):
+        assert "--reference-outlines" in run.cmd
+    # the box: off until ticked, offered only with outlines: tests/frontend/map.spec.js
+    log = next(w for _, w in works_cited.CHANGES if "final forecast&rdquo;" in w)
+    for text in (fs.ARMY_BOX, works_cited.ARMY_BOX_METHOD, log):
+        assert "26% of the lead airborne" in text
+        assert "0.6 mile" in text  # how well the pictures could be placed
+        assert "safe" not in text.lower()
+    readme = (site.ARMY_OUTLINES.parent / "README.md").read_text(encoding="utf-8")
+    flat = " ".join(readme.split())
+    assert "don't use this to decide if you're safe; follow official instructions" in flat
+
+
+def test_every_map_outlines_the_plant_from_dods_boundary() -> None:
+    """DoD's MIRTA boundary goes on every map, holds the plant point, and says what it is."""
+    assert site.plant_boundary() == ["--site-boundary", str(site.PLANT_BOUNDARY)]
+    for run in site.archived_runs("python"):
+        assert "--site-boundary" in run.cmd
+    data = json.loads(site.PLANT_BOUNDARY.read_text(encoding="utf-8"))
+    assert data["site"] == "Iowa Army Ammunition Plant"
+    assert "not a surveyed property line" in data["note"]
+    assert "safe" not in data["note"].lower()
+    assert all(link["url"].startswith("https://") for link in data["links"])
+    assert all(ring[0] == ring[-1] for ring in data["lines"])
+    for lat, lon in ((site.LAT, site.LON), (site.ARCHIVED_LAT, site.ARCHIVED_LON)):
+        crossings = sum(  # even-odd over every ring, so holes and other parts count
+            (a[0] > lat) != (b[0] > lat)
+            and lon < a[1] + (lat - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+            for ring in data["lines"]
+            for a, b in itertools.pairwise(ring)
+        )
+        assert crossings % 2 == 1  # the blast point is on the plant
+    assert 15_000 < data["acres"] < 25_000
+    assert "Military Installations, Ranges, and Training Areas" in " ".join(works_cited.REFERENCES)
+    # the box: on from the start, and hides the outline: tests/frontend/map.spec.js
+
+
+def test_armys_outlines_are_southwest_of_the_plant() -> None:
+    """The traced file: an air path with four time marks, two ground zones, all near the plant."""
+    data = json.loads(site.ARMY_OUTLINES.read_text(encoding="utf-8"))
+    assert data["name"] == "Army\u2019s final forecast"
+    assert "Traced and placed by this site" in data["note"]
+    # how far the Army's marker hides its zones: measured, and said the same way everywhere
+    miles = data["hiddenMiles"]
+    starts = [
+        min(math.hypot((la - 40.8096) * 69.09, (lo + 91.2692) * 69.09 * 0.757) for la, lo in ln)
+        for kind in ("air", "dep")
+        for z in data[kind]["zones"]
+        for ln in z["lines"]
+    ]
+    assert miles - 1 < min(starts) < max(starts) < miles + 1
+    assert f"first {miles} miles" in data["note"]
+    assert f"first {miles} miles" in fs.ARMY_BOX
+    assert f"first {miles} miles" in works_cited.ARMY_BOX_METHOD
+    # where the Army posted the two maps, linked from the legend, the summary and the references
+    assert [ln["url"] for ln in data["links"]] == [fs.ARMY_AIR_MAP_URL, fs.ARMY_GROUND_MAP_URL]
+    assert fs.ARMY_AIR_MAP_URL.endswith("/image/10118629/deposition-map-2-800-am-cst")
+    assert fs.ARMY_GROUND_MAP_URL.endswith("/image/10118630/deposition-map-1-800-am-cst")
+    assert fs.ARMY_AIR_MAP_URL in fs.ARMY_BOX_LINKS_HTML
+    assert fs.ARMY_GROUND_MAP_URL in fs.ARMY_BOX_LINKS
+    refs = [r for r in works_cited.REFERENCES if isinstance(r, str)]
+    assert any(r.startswith("McFate, L., 2026e:") and fs.ARMY_GROUND_MAP_URL in r for r in refs)
+    assert any(r.startswith("McFate, L., 2026f:") and fs.ARMY_AIR_MAP_URL in r for r in refs)
+    assert [m["label"] for m in data["air"]["marks"]] == ["T+0.5 h", "T+2 h", "T+3 h", "T+5 h"]
+    assert [z["label"].split()[0] for z in data["dep"]["zones"]] == ["5", "100"]
+    for kind in ("air", "dep"):
+        for zone in data[kind]["zones"]:
+            pts = [pt for line in zone["lines"] for pt in line]
+            assert len(pts) > 20
+            # the Army's forecast went southwest: nothing north or east of the plant point
+            assert all(39.5 < lat < site.LAT and -93.0 < lon < site.LON for lat, lon in pts)
+
+
+def test_staged_page_keeps_the_permit_case_first() -> None:
+    """The Wednesday-to-Friday forecasts from before the blast open as they did then."""
+    assert staged.DEFAULT_CASE == "permit"
+    assert site.DEFAULT_CASE == "mid"
+
+
+def test_archived_runs_use_only_the_saved_weather() -> None:
+    runs = site.archived_runs("python")
+    assert [r.which for r in runs] == [f"archived {c} 09:00" for c, _, _ in site.CASES]
+    for r in runs:
+        cmd = r.cmd
+        assert cmd[cmd.index("--weather-model") + 1] == site.ARCHIVED_MODEL
+        assert cmd[cmd.index("--met-cache") + 1] == str(site.ARCHIVED_CACHE)
+        assert cmd[cmd.index("--as-of") + 1] == site.ARCHIVED_AS_OF
+        assert "--sky-grid" not in cmd  # the sky grid is a forecast
+        assert "--no-sky-layer" in cmd  # and so is the map's own sky layer, by its label
+        # NOAA's HYSPLIT result for the same blast, for the "NOAA HYSPLIT" button
+        assert cmd[cmd.index("--hysplit-overlay") + 1] == str(site.HYSPLIT_OVERLAY)
+        assert cmd[cmd.index("--hysplit-overlay-note") + 1] == site.HYSPLIT_NOTE
+        assert cmd[cmd.index("--home-name") + 1] == "Iowa Lead Tracker"  # the other button
+        assert cmd[cmd.index("--weather-label") + 1].startswith("archived NOAA HRRR")
+        # from midway between the two magazines, on the weather saved around the plant point
+        assert cmd[cmd.index("--lat") + 1] == "40.8096"
+        assert cmd[cmd.index("--lon") + 1] == "-91.2692"
+        assert cmd[cmd.index("--weather-at") + 1] == f"{site.LAT},{site.LON}"
+        assert (
+            "archived weather (NOAA HRRR, saved Nov. 25, 6:51 p.m. CST)"
+            in cmd[cmd.index("--legend-note") + 1]
+        )
+        assert r.out.name.startswith("archived-")
 
 
 def test_references_are_alphabetical() -> None:
@@ -188,20 +667,23 @@ def dialog(page: str, dialog_id: str) -> str:
 
 
 def test_court_pause_note_in_about_dialog() -> None:
-    """About gives the Eighth Circuit ruling in one linked sentence; Methodology the full case."""
+    """The court case is in Methodology and References; the About box points there."""
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     about, cite = dialog(page, "note"), dialog(page, "cite")
-    assert "<b>Court case.</b> $court_short" in about
+    assert "Court case." not in about
+    assert "how the date was set, court case included, are under Methodology" in " ".join(
+        about.split()
+    )
     assert f'href="{fs.RULING_URL}"' in fs.COURT_SHORT_HTML
-    assert "$court_pause" not in about
-    assert "<b>Court case.</b> $court_pause" in cite
-    assert "$court_sources" in cite
-    assert f'href="{fs.COURT_URL}"' in fs.COURT_SOURCES_HTML
-    assert f'href="{fs.RULING_URL}"' in fs.COURT_SOURCES_HTML
+    assert "$date_timeline" not in about
+    assert "court case included</b> (newest first).$days_modeled</p>\n  $date_timeline" in cite
+    timeline = fs.date_timeline_html()
+    assert f'href="{fs.COURT_URL}"' in timeline
+    assert f'href="{fs.RULING_URL}"' in timeline
     assert fs.RULING_URL.startswith("https://www.kcrg.com/")  # the AP report
-    assert f'href="{fs.SAND_URL}"' in fs.COURT_SOURCES_HTML
+    assert f'href="{fs.SAND_URL}"' in timeline
     assert fs.SAND_URL.startswith("https://www.iowapublicradio.org/")
-    assert f'href="{fs.FILING_URL}"' in fs.COURT_SOURCES_HTML
+    assert f'href="{fs.FILING_URL}"' in timeline
     assert fs.COURT_URL.startswith("https://www.iowapublicradio.org/")
     assert "until it rules on a request" in fs.COURT_PAUSE
     assert fs.COURT_PAUSE.endswith("These maps model Wednesday, Nov. 25.")
@@ -245,6 +727,42 @@ def test_contact_in_about_citation_and_llms(rendered: tuple[str, list, str]) -> 
     assert publisher["sameAs"] == [insta]
 
 
+@pytest.mark.slow
+def test_license_in_about_citation_llms_and_json_ld(rendered: tuple[str, list, str]) -> None:
+    """The licenses (CC BY 4.0 content, MIT code) match the README and show on the site.
+
+    They are in the About box, the citation, llms.txt and the structured data, so anyone
+    reusing a map can see what they may do with it.
+    """
+    cc, mit = works_cited.CONTENT_LICENSE_URL, works_cited.CODE_LICENSE_URL
+    assert cc == "https://creativecommons.org/licenses/by/4.0/"
+    assert mit == "https://opensource.org/licenses/MIT"
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    licenses = readme[readme.index("## License") :]
+    assert f"Maps, text, and images: CC BY 4.0 ({cc})" in licenses
+    assert "Code: MIT" in licenses
+    for text in (works_cited.LICENSE_HTML, works_cited.LICENSE_TEXT):
+        assert cc in text
+        assert mit in text
+    about = dialog(site.PAGE_TEMPLATE.read_text(encoding="utf-8"), "note")
+    assert "<b>License.</b> $license_html" in about
+    ctx = {
+        "pct": {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"},
+        "n_models": "seven",
+        "got_txt": "November 21, 2026, at 5:54 p.m. CST",
+        "shown_model": "RRFS",
+        "models": [],
+    }
+    cite = works_cited.render(ctx, works_cited.SOURCE_URL, "now")
+    assert works_cited.LICENSE_HTML in cite[cite.index("Citing this map") :]
+    llms = rendered[2]
+    assert works_cited.LICENSE_TEXT in llms[llms.index("## About") : llms.index("## Key facts")]
+    ld = json.loads(site.json_ld([], dt.datetime(2026, 11, 21, 18, 0, tzinfo=site.TZ)))
+    page = ld["@graph"][0]
+    assert page["license"] == cc
+    assert page["isBasedOn"]["license"] == mit
+
+
 def test_faq_links_are_live() -> None:
     """Web addresses in FAQ answers become links; punctuation stays outside."""
     out = site.faq_html(
@@ -262,26 +780,89 @@ def test_faq_links_are_live() -> None:
     )
 
 
+def test_faq_answers_render_lists_and_tables() -> None:
+    """Answers' blocks become paragraphs, lists and tables; the structured data stays text."""
+    answer = (
+        "Intro, see https://example.org/a.\n\n"
+        "- **Nov. 25:** first & <second>\n- plain item\n\n"
+        "| Case | Yellow | Red\n| Low (7%) | 1 mile | 2 miles, up to 3 miles\n\n"
+        f"{fs.CAVEAT}"
+    )
+    out = site.faq_answer_html(answer)
+    assert out.startswith('<p>Intro, see <a href="https://example.org/a" rel="noopener">')
+    assert "<ul><li><b>Nov. 25:</b> first &amp; &lt;second&gt;</li><li>plain item</li></ul>" in out
+    assert '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>' in out
+    assert '<th scope="col">Case</th><th scope="col">Yellow</th>' in out
+    assert (
+        '<tr><th scope="row">Low (7%)</th><td>1 mile</td>'
+        "<td>2 miles<br><small>up to 3 miles</small></td></tr>"
+    ) in out
+    assert out.endswith(f"<p>{html.escape(fs.CAVEAT, quote=False)}</p>".replace("'", "&#x27;"))
+    plain = site.faq_plain(answer)
+    assert "**" not in plain
+    assert "<" not in plain.replace("<second>", "")
+    assert "- Nov. 25: first & <second>\n- plain item" in plain
+    assert "- Low (7%) \u2014 Yellow: 1 mile; Red: 2 miles, up to 3 miles" in plain
+    assert plain.endswith(fs.CAVEAT)
+    ld = json.loads(site.json_ld([("Q?", answer)], dt.datetime(2026, 11, 29, tzinfo=site.TZ)))
+    assert ld["@graph"][1]["mainEntity"][0]["acceptedAnswer"]["text"] == plain
+
+
+@pytest.mark.slow
+def test_faq_tables_have_a_row_per_case(
+    facts_ctx: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """The ground-lead and town answers list every case, each with the town caveat."""
+    facts, ctx = facts_ctx
+    _, faq, _ = fs.render(facts, {**ctx, "archived": facts})
+    answers = dict(faq)
+    n = len(facts["cases"])
+    for q in (fs.DEFAULT_VIEW_QUESTION, "How far could lead on the ground reach?"):
+        rows = [x for x in answers[q].split("\n") if x.startswith("| ")]
+        assert len(rows) == 1 + n, q  # the header and a row per case
+        assert rows[0] == "| " + " | ".join(fs.DEP_TABLE_COLS)
+    for q in (fs.DEFAULT_VIEW_QUESTION, "Where could the lead go?"):
+        items = [x for x in answers[q].split("\n") if x.startswith("- **")]
+        assert len(items) == n, q
+        assert fs.TOWN_CAVEAT in answers[q]
+
+
 @pytest.mark.slow
 def test_key_facts_lead_the_summary_and_faq(rendered: tuple[str, list, str]) -> None:
     """The time and official advice come first; how the date was set comes after."""
     summary, faq, llms = rendered
     assert summary.index("When was the detonation?") < summary.index("Where the cloud")
     assert summary.index("Where the cloud") < summary.index("How the date was set")
-    assert summary.index("How the date was set") < summary.index("Court case")
+    assert summary.index("How the date was set") < summary.index('<ul class="timeline">')
     assert fs.COURT_URL in summary
     when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
-    assert when.startswith("As of this update (")
-    assert when.index("about 9 a.m. CST Wednesday") < when.index(fs.TRUMP_HOLD)
-    assert fs.ADVISORY_NOV24_URL in when
-    assert (
-        "The Army had "
-        "planned Monday, Nov. 23. On Nov. 22, the government told the court, which had put "
-        "the permit on hold, that the Army had postponed it to Tuesday, Nov. 24."
-    ) in when
-    assert fs.WHY_WEDNESDAY in when
-    assert fs.ARMY_WED_URL in when
-    assert fs.COURT_PAUSE in when
+    assert when.startswith("The Army carried out the controlled detonation at 9:00 a.m.")
+    assert when.index(fs.BLAST_TIME_SENTENCE) < when.index("How the date was set")
+    assert "had planned it for about 9 a.m." not in when  # said once, in the first sentence
+    assert f"({fs.ADVISORY_NOV24_CITE})" in when  # linked on the page by its name
+    assert f"({fs.ADVISORY_NOV24_CITE}, {fs.ADVISORY_NOV24_URL})" in site.faq_plain(when)
+    # the reports since the blast, then what is still pending, each once
+    for _, text in fs.AFTER_BLAST_ITEMS:
+        assert when.count(text) == 1, text
+    assert when.count(fs.STILL_PENDING) == 1
+    assert "still to come" not in when  # STILL_PENDING says it
+    # how the date was set: each event once, newest first, with its sources
+    spots = [when.index(f"**{label}:** {text} (Source") for label, text, _ in fs.DATE_TIMELINE]
+    assert spots == sorted(spots)
+    assert when.count("cleared the way") == 1
+    for url in (
+        fs.SECARMY_URL,
+        fs.RULING_URL,
+        fs.SAND_URL,
+        fs.TRUMP_URL,
+        fs.ARMY_WED_URL,
+        fs.RESPONSE_URL,
+        fs.FILING_URL,
+        fs.COURT_URL,
+        fs.KCCI_URL,
+        fs.ARMY_URL,
+    ):
+        assert url in when, url  # every source the paragraphs cite
     # the court lifted its hold on Nov. 23: nothing may say the permit is still on hold
     assert "on hold by court order" not in llms
     assert "the court lifted its hold on the permit on Nov. 23" in llms
@@ -418,7 +999,7 @@ def test_page_has_a_day_menu() -> None:
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     assert '<select id="d">$day_options</select>' in page
     assert "$header_days" in page
-    assert "MAP_FILES[day.value + '-' + cas.value + '-' + t]" in page
+    assert "day.value + '-' + cas.value + '-' + t]" in page
 
 
 @pytest.mark.slow
@@ -426,7 +1007,7 @@ def test_second_day_in_summary_faq_and_llms(rendered_two_days: tuple[str, list, 
     summary, faq, llms = rendered_two_days
     assert "<h3>If the blasts are on Thursday, Nov. 26</h3>" in summary
     assert summary.index("If the blasts are on Thursday") > summary.index("Lead in the air")
-    assert "For noon Thursday the forecast has surface winds" in summary
+    assert "For noon Thursday the forecast had surface winds" in summary
     assert "from two weather models" in summary  # its own model count
     assert summary.count(fs.TOWN_CAVEAT) >= 2  # the caveat after every list of towns
     answers = dict(faq)
@@ -467,9 +1048,9 @@ def test_court_paragraph_names_the_days_modeled() -> None:
     # the filings are the primary sources, newest first; KCCI is the news report
     assert fs.FILING_URL.startswith("https://s3.documentcloud.org/documents/28930203/")
     assert fs.RESPONSE_URL.endswith("/gov.uscourts.ca8.116088.805661522.0.pdf")
-    src = fs.TUESDAY_SOURCES_HTML
+    src = fs.TUESDAY_SOURCES_TEXT
     assert src.index(fs.RESPONSE_URL) < src.index(fs.FILING_URL) < src.index(fs.KCCI_URL)
-    assert f'href="{fs.RESPONSE_URL}"' in fs.COURT_SOURCES_HTML
+    assert f'href="{fs.RESPONSE_URL}"' in fs.date_timeline_html()
     assert any("805661522" in r and "opposition" in r for r in works_cited.REFERENCES)
     assert any("No. 26-3374" in r and "documentcloud" in r for r in works_cited.REFERENCES)
     assert any("kcci.com" in r for r in works_cited.REFERENCES)
@@ -480,7 +1061,8 @@ def test_two_days_court_paragraph(rendered_two_days: tuple[str, list, str]) -> N
     summary, faq, llms = rendered_two_days
     both = "These maps model Wednesday, Nov. 25, and Thursday, Nov. 26."
     assert both in summary
-    assert both in dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    assert "They also model Thursday, Nov. 26." in when  # said once, up top
     assert both in llms
 
 
@@ -494,22 +1076,21 @@ def test_about_box_leads_with_when() -> None:
     about = " ".join(dialog(page, "note").split())
     cite = " ".join(dialog(page, "cite").split())
     first = about.index("About this map</h2>") + len("About this map</h2>")
-    assert about[first:].startswith(" $about_time <p><b>Court case.</b>")
+    assert about[first:].startswith(" $about_time <p><b>What the map shows.</b>")
     lead = fs.about_time_html("X")
-    assert lead.startswith(f"<p><b>{fs.TIME_HEAD}</b> As of this update (X)")
+    assert lead.startswith(f"<p><b>{fs.TIME_HEAD}</b> The Army carried out the controlled")
+    assert "9:00 a.m. CST" in lead
+    assert fs.ARMY_3PM_URL in lead
+    assert fs.CBS2_RESUME_URL in lead
+    assert "Follow official instructions." in lead
+    assert "(Updated X.)" in lead
+    assert len(lead.split()) < 110  # short: the details are in Methodology
+    moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):
-        assert part in lead
-    assert lead.index("1-800-621-3362") < lead.index("army.mil/asc")  # help before maps
-
-    # the same sentences as the FAQ's and llms.txt's time paragraph, only split up
-    def plain(html_text: str) -> str:
-        return " ".join(re.sub(r"<[^>]+>|<p>|</p>", " ", html_text).split())
-
-    about_text = plain(re.sub(r"<b>[^<]*</b>", "", lead))
-    for sentence in plain(fs.time_note_html("X")).split(". "):
-        assert sentence in about_text
+        assert part in moved
+    assert "$methodology_time" in cite
+    assert "$methodology_time" not in about
     heads = [
-        "<b>Court case.</b>",
         "<b>What the map shows.</b>",
         "<b>Don&rsquo;t use this map to decide if you&rsquo;re safe.</b>",
         "<b>Who made it.</b> $about_who",
@@ -517,51 +1098,145 @@ def test_about_box_leads_with_when() -> None:
         "<b>Privacy.</b>",
     ]
     assert [about.index(h) for h in heads] == sorted(about.index(h) for h in heads)
-    history = (
-        "<b>How the date was set.</b> $trump_hold Sources: $trump_source. $why_wednesday "
-        "Source: $wednesday_source.</p>"
-    )
-    for moved in (history, "$why_tuesday", "$precedent", "$misting", "$release_point"):
+    for moved in ("$date_timeline", "$precedent", "$misting", "$release_point"):
         assert moved not in about
         assert moved in cite
-    assert cite.index(history) < cite.index("<b>Court case.</b> $court_pause")
-    assert "<b>$earlier_head</b> $why_tuesday Sources: $tuesday_sources. $why_monday" in cite
-    assert cite.index("$why_monday") < cite.index("$cite_html")
+    assert cite.index("$methodology_time") < cite.index("$date_timeline")
+    assert cite.index("$date_timeline") < cite.index("$cite_html")
     assert fs.TIME_HEAD == "When."
-    assert fs.time_note("X").startswith(
-        "As of this update (X), news outlets report that the Army carried out the controlled "
-        "detonation on Wednesday morning, Nov. 25 (New York Times, Nov. 25). The Army said it "
-        "would detonate at 9 a.m. CST and update the public on the status of the operation no "
-        "later than 11 a.m. CST (Army update, Nov. 25). Wait for the Army\u2019s official "
-        "confirmation of the results, and follow official instructions. "
-        "The Army had planned it for about 9 a.m. CST Wednesday, Nov. 25 (Army public safety "
-        "advisory, Nov. 24)."
+    note = fs.time_note("X")
+    # in reading order: the blast and the advice before it, what officials reported since,
+    # then the Army's maps and where to get help
+    assert note.startswith(
+        "The Army carried out the controlled detonation at 9:00 a.m. CST on Wednesday, Nov. 25 "
+        "(Army maps, Nov. 25, 3 p.m.). Before the blast, FEMA supported relocating residents"
     )
+    order = [
+        "Before the blast",
+        "At 3 p.m. CST that day",
+        fs.EARLY_AIR,
+        "That evening",
+        "latest maps",
+        "1-800-621-3362",
+        "(As of X.)",
+    ]
+    assert [note.index(o) for o in order] == sorted(note.index(o) for o in order)
+    assert "Follow official instructions." not in note  # said in the header, caveat and FAQ
+    assert "As of this update" not in note
+    paras = fs.time_note_paragraphs_html("X")
+    assert len(paras) == 3
+    assert paras[1].startswith("At 3 p.m. CST that day")
 
 
 def test_blast_status_says_to_wait_for_the_army() -> None:
     """The reported blast is attributed, linked, and points readers to the Army's results."""
+    plain = fs.BLAST_DONE
+    assert "confirmed normal activities could resume" in plain  # attributed, not ours
+    assert "Middletown" in plain
+    assert "city clerk" in plain
+    assert fs.CBS2_RESUME_URL in fs.about_time_html("X")
+    page = " ".join(site.PAGE_TEMPLATE.read_text(encoding="utf-8").split())
+    header = page[page.index("<header>") : page.index("</header>")]
+    assert header.count('<p class="fema"') == 2  # the official word, then the analysis
+    assert header.index("$blast_status") < header.index("$early_air")
+    assert "$fema_header" not in page  # the Nov. 24 evacuation is in Methodology
+    assert f'href="{fs.ARMY_MAPS_URL}"' in fs.BLAST_STATUS_HTML
+    assert f'href="{fs.EPA_VIEWER_URL}"' in fs.BLAST_STATUS_HTML
+    assert fs.BLAST_STATUS_HTML.startswith("<b>Official:</b>")
+    # The deference to official instructions is in the header, the About box's When, the
+    # summary's opening caveat and the questions' last answer; the When section itself
+    # reads as facts (Nov. 27).
+    assert "<b>Follow official instructions.</b>" in fs.BLAST_STATUS_HTML
+    assert fs.ABOUT_WHEN.endswith("Follow official instructions.")
+    assert fs.CAVEAT.endswith("Follow official instructions.")
+    assert "Follow instructions from the Army" in fs.SAFETY_ANSWER
     for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        assert "official confirmation of the results" in text
-        assert "follow official instructions" in text
+        assert "no lead detection at this time" in text
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert fs.NYT_BLAST_URL in fs.BLAST_STATUS_HTML
-    assert fs.NYT_BLAST_URL in fs.time_note_html("X")
     for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        assert "no later than 11 a.m. CST" in text
-    assert fs.ARMY_NOV25_URL in fs.BLAST_STATUS_HTML
-    assert fs.ARMY_NOV25_URL in fs.time_note_html("X")
+        assert "9:00 a.m. CST" in text  # the time from the Army's 3 p.m. maps
+    assert fs.ARMY_3PM_URL in fs.BLAST_STATUS_HTML
+    assert fs.ARMY_3PM_URL in fs.time_note_html("X")
+    assert any(r.startswith("McFate, L., 2026d:") for r in works_cited.REFERENCES)
+    assert fs.CBS2_RESUME_URL in fs.time_note_html("X")
+    assert any(r.startswith("Iowa&rsquo;s News Now, 2026:") for r in works_cited.REFERENCES)
+    assert "FEMA evacuation (Nov. 24):" in fs.FEMA_HEADER_HTML  # dated, not current advice
+    assert "Before the blast, FEMA supported relocating" in fs.time_note("X")
+    assert "191 square miles" in fs.time_note("X")  # the Army's latest maps, not Nov. 24's
     assert any(r.startswith("McFate, L., 2026c:") for r in works_cited.REFERENCES)
+
+
+def test_observed_weather_at_blast_time() -> None:
+    """Airport weather at 9 a.m. is given beside the model's, attributed and linked."""
+    assert "northeast at about 9 mph and clear skies" in fs.OBSERVED_WX
+    assert fs.IEM_CITE in fs.OBSERVED_WX
+    assert "12,000 feet" in fs.OBSERVED_SKY
+    assert (fs.IEM_CITE, fs.IEM_URL) in fs.NAMED_SOURCES
+    assert any(r.startswith("Iowa Environmental Mesonet, 2026:") for r in works_cited.REFERENCES)
+
+
+def test_early_air_readings_say_lab_results_are_pending() -> None:
+    """Early EPA readings are attributed, linked, and say more sampling is still needed."""
+    for text in (fs.EARLY_AIR, fs.EARLY_AIR_HTML):
+        assert "early readings only" in text.lower()
+        assert "still pending and are needed" in text.replace("</b>", "")
+        assert "safe" not in text.lower()  # no verdicts about anyone's safety
+    # some soil results are out (EPA, Nov. 30), so what is pending is "more" of it
+    assert "more soil sampling, and from dust and tap-water sampling" in fs.EARLY_AIR
+    # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
+    assert "no lead in the 38 water samples" in fs.EPA_WATER
+    assert "safe" not in fs.EPA_WATER.lower()
+    assert fs.EPA_WATER in fs.AFTER_BLAST
+    assert fs.EPA_WATER_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
+    assert fs.EPA_WATER_URL in fs.about_time_html("X")
+    assert any(
+        r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
+        for r in works_cited.REFERENCES
+    )
+    assert "surface wipes along that path are still pending" in fs.EARLY_AIR_HTML
+    # EPA's Nov. 29 air cassette results: what it said, and that it gave no detection limit
+    assert "air-sample cassettes" not in fs.STILL_PENDING  # no longer pending
+    for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
+        assert "non-detect for lead" in text
+        assert "detection limit" in text
+    assert fs.EPA_CASSETTE_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
+    assert ("Nov. 29", fs.EPA_CASSETTE_FOUND) in fs.AFTER_BLAST_ITEMS
+    assert any(
+        r.startswith("EPA Press Office, 2026c:") and fs.EPA_CASSETTE_URL in r
+        for r in works_cited.REFERENCES
+    )
+    # EPA's Nov. 30 soil release: its counts, what it leaves out, and no verdict on any place
+    assert ("Nov. 30", fs.EPA_SOIL_FOUND) in fs.AFTER_BLAST_ITEMS
+    assert "114 samples taken before and after the blast at 57 locations" in fs.EPA_SOIL_FOUND
+    assert "hasn't published the amounts of lead" in fs.EPA_SOIL_FOUND
+    assert "safe" not in fs.EPA_SOIL_FOUND.lower()
+    assert fs.EPA_SOIL_FOUND in fs.EPA_WATER
+    assert (fs.EPA_SOIL_CITE, fs.EPA_SOIL_URL) in fs.NAMED_SOURCES
+    assert any(
+        r.startswith("EPA Press Office, 2026d:") and fs.EPA_SOIL_URL in r
+        for r in works_cited.REFERENCES
+    )
+    assert fs.EARLY_AIR in fs.time_note("X")
+    assert fs.EPA_VIEWER_URL in fs.time_note_html("X")
+    assert any(r.startswith("EPA Region 7, 2026:") for r in works_cited.REFERENCES)
     assert any(r.startswith("New York Times, 2026:") for r in works_cited.REFERENCES)
 
 
 def test_window_words_match_the_blast_times() -> None:
-    """The page's blast-time words match the times both sites build."""
-    for times in (site.TIMES, staged.TIMES):
-        assert [site.label(t) for t in (times[0], times[-1])] == ["8:30 a.m.", "9:30 a.m."]
-        assert fs.WINDOW == "8:30 to 9:30 a.m."
-        assert fs.WINDOW_HOURLY == "at 8:30, 9:00 and 9:30 a.m."
-        assert times == ["08:30", "09:00", "09:30"]
+    """The page's blast-time words match the times each site builds.
+
+    The main site models 9 a.m. only since Nov. 26; the staged page keeps its window.
+    """
+    assert site.TIMES == ["09:00"]
+    assert fs.BLAST_TIME == "9 a.m."
+    assert f"a blast at {fs.BLAST_TIME}, the time the Army set." in fs.time_note("X")
+    assert [site.label(t) for t in (staged.TIMES[0], staged.TIMES[-1])] == [
+        "8:30 a.m.",
+        "9:30 a.m.",
+    ]
+    assert fs.WINDOW == "8:30 to 9:30 a.m."
+    assert fs.WINDOW_HOURLY == "at 8:30, 9:00 and 9:30 a.m."
+    assert staged.TIMES == ["08:30", "09:00", "09:30"]
     assert site.DEFAULT in site.TIMES
     assert staged.DEFAULT_TIME in staged.TIMES
 
@@ -570,12 +1245,11 @@ def test_window_words_match_the_blast_times() -> None:
 def test_summary_why_section_cites_both(rendered: tuple[str, list, str]) -> None:
     summary, faq, llms = rendered
     assert "<h3>When was the detonation?</h3>" in summary
-    assert fs.WHY_TUESDAY in summary
-    assert fs.TUESDAY_SOURCES_HTML in summary
-    assert (
-        fs.WHY_TUESDAY
-        in dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
-    )
+    assert "postponed the controlled detonation again, to Tuesday, Nov. 24, and intends" in summary
+    assert f'<a href="{fs.RESPONSE_URL}" rel="noopener">{fs.RESPONSE_CITE}</a>' in summary
+    when = dict(faq)["When was the lead azide blast at the Iowa Army Ammunition Plant?"]
+    assert "postponed the controlled detonation again, to Tuesday, Nov. 24, and intends" in when
+    assert f"{fs.RESPONSE_CITE}, {fs.RESPONSE_URL}" in when
     assert f"- Earlier date, Tuesday: {fs.WHY_TUESDAY} Sources: {fs.TUESDAY_SOURCES_TEXT}" in llms
 
 
@@ -594,7 +1268,7 @@ def test_two_days_label_monday_and_keep_notes(rendered_two_days: tuple[str, list
     thu = summary[summary.index("If the blasts are on Thursday") :]
     assert fs.REACH_NOTE in thu
     assert fs.SAME_WINDOW in thu
-    assert "change before the blasts" in summary
+    assert "actual\n    winds may have differed from the forecast" in summary
     assert "before Wednesday" not in summary
     answers = dict(faq)
     assert answers["Where could the lead go?"].startswith("For Wednesday, Nov. 25: ")
@@ -670,7 +1344,9 @@ def test_link_to_a_day_not_in_this_update_says_so() -> None:
 def test_long_links_wrap_on_phones() -> None:
     """Source URLs shown as link text (the court filing) mustn't push the page sideways."""
     css = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
-    assert re.search(r"\.doc a \{[^}]*overflow-wrap: anywhere", css)
+    assert re.search(r"\.doc a \{[^}]*overflow-wrap: anywhere", site_style.BASE_CSS)
+    assert "<style>\n$base_css\n" in css  # the landing page gets the shared rules
+    assert "<style>\n$base_css\n" in brief_page.PAGE.template  # and so does the brief
     assert re.search(r"dialog a \{[^}]*overflow-wrap: anywhere", css)
 
 
@@ -741,23 +1417,30 @@ def test_wednesday_leads(rendered_wednesday_lead: tuple[str, list, str]) -> None
         assert f"<h3>{d}, an earlier planned date</h3>" in summary
     assert summary.index("Wednesday, Nov. 25</h3>") < summary.index("Monday, Nov. 23, an")
     assert "These maps model Monday, Nov. 23, Tuesday, Nov. 24, and Wednesday, Nov. 25." in summary
-    assert fs.WHY_WEDNESDAY in summary
-    assert fs.WEDNESDAY_SOURCE_HTML in summary
-    assert "Late on Nov. 22, the Army said the blasts are now scheduled for Wednesday" in summary
+    assert fs.date_timeline_html() in summary
+    assert "is now scheduled on Wednesday, November 25, 2026" in summary
+    assert f'href="{html.escape(fs.ARMY_WED_URL)}"' in summary
     # newest first: the Nov. 23 ruling, then Wednesday, Tuesday and Monday
     assert fs.COURT_HOLD.startswith(
         "On Monday, Nov. 23, 2026, the 8th U.S. Circuit Court of Appeals cleared the way"
     )
     assert fs.COURT_HOLD.index("cleared the way") < fs.COURT_HOLD.index("Late on Nov. 22")
     assert fs.COURT_HOLD.index("Tuesday, Nov. 24") < fs.COURT_HOLD.index("Late on Nov. 19")
-    # newest first: the Army Secretary's post that evening, then the ruling
-    assert fs.COURT_SOURCES_HTML.startswith(f'<a href="{fs.SECARMY_URL}"')
-    assert fs.COURT_SOURCES_HTML.index(fs.SECARMY_URL) < fs.COURT_SOURCES_HTML.index(fs.RULING_URL)
+    # newest first: the Army Secretary's post that evening, the ruling, then Wednesday,
+    # Tuesday and Monday; each event once
+    timeline = fs.date_timeline_html()
+    assert timeline.index(fs.SECARMY_URL) < timeline.index(fs.RULING_URL)
+    order = [
+        timeline.index(u) for u in (html.escape(fs.ARMY_WED_URL), fs.RESPONSE_URL, fs.ARMY_URL)
+    ]
+    assert order == sorted(order)
+    assert timeline.count("cleared the way") == 1
+    # the Army's silence on "the president's post" comes with the post, not before it
+    post = timeline.index("President Trump said")
+    assert post < timeline.index("no immediate comment on the ruling or the president")
     assert "Sand" not in fs.COURT_HOLD
     assert "cleared the way for the detonation (see Court case)" in fs.TRUMP_HOLD
-    assert f'href="{fs.SAND_URL}"' in fs.COURT_SOURCES_HTML
-    when = summary[summary.index("When was the detonation?") :]
-    assert when.index(fs.WHY_WEDNESDAY) < when.index(fs.WHY_TUESDAY) < when.index(fs.WHY_MONDAY)
+    assert f'href="{fs.SAND_URL}"' in timeline
     why = [
         llms.index(k)
         for k in (
@@ -768,7 +1451,7 @@ def test_wednesday_leads(rendered_wednesday_lead: tuple[str, list, str]) -> None
         )
     ]
     assert why == sorted(why)  # the key facts first, then how the date was set
-    assert "<p><b>Earlier dates.</b> " in summary
+    assert "Court case" not in summary  # TRUMP_HOLD's pointer stays in llms.txt only
     assert "on Monday, Nov. 23, Tuesday, Nov. 24, Wednesday, Nov. 25." in llms
     assert "What would the map show for Tuesday, Nov. 24, an earlier planned date?" in dict(faq)
 
@@ -841,7 +1524,8 @@ def test_one_model_order_per_day(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         stdout = stderr = ""
 
     def fake_run(cmd: list[str], **_: object) -> Done:
-        orders.add(cmd[cmd.index("--weather-model") + 1])
+        if "archived" not in cmd[cmd.index("-o") + 1]:  # the forecast maps
+            orders.add(cmd[cmd.index("--weather-model") + 1])
         return Done()
 
     monkeypatch.setattr(site.subprocess, "run", fake_run)
@@ -868,7 +1552,11 @@ def test_mentions_in_methodology() -> None:
     """News mentions sit in Methodology and References (not About) and link the outlet."""
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     assert "$mentions_html" not in dialog(page, "note")
-    assert "<p><b>$mentions_head</b> $mentions_html</p>" in dialog(page, "cite")
+    assert "<p><b>$mentions_head</b></p>\n  $mentions_html\n" in dialog(page, "cite")
+    html = works_cited.MENTIONS_HTML
+    assert html.startswith('<ul class="mentions">')
+    assert html.endswith("</ul>")
+    assert html.count("<li>") == len(works_cited.MENTIONS)
     assert works_cited.MENTIONS_HEAD == "Mentions of the Iowa Lead Tracker."
     for outlet, date, url in works_cited.MENTIONS:
         assert f'<a href="{url}" rel="noopener">{outlet}</a>, {date}' in works_cited.MENTIONS_HTML
@@ -878,7 +1566,7 @@ def test_mentions_in_methodology() -> None:
 def test_methodology_and_references_dialog() -> None:
     """The dialog is "Methodology and References" and opens with a short note on the method."""
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
-    assert '<h2 id="cite-h" tabindex="-1" autofocus>Methodology and References</h2>' in page
+    assert '<h2 id="cite-h" tabindex="-1">Methodology and References</h2>' in page
     assert 'aria-haspopup="dialog">Methodology and References</button>' in page
     pct = {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"}
     ctx = {
@@ -913,7 +1601,10 @@ def test_change_log_follows_the_method_note() -> None:
     head = f"<h3>{works_cited.CHANGES_HEAD}</h3>"
     assert body.index(works_cited.method_intro(pct)) < body.index(head)
     assert body.index(head) < body.index("<h3>References</h3>")
-    days = [int(when.split()[-1]) for when, _ in works_cited.CHANGES]
+    # AP-style months; the log began in Nov. 2026, so January to October come after December
+    ap = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct."]
+    months = {"Nov.": 11, "Dec.": 12} | {m: 13 + i for i, m in enumerate(ap)}
+    days = [(months[when.split()[0]], int(when.split()[-1])) for when, _ in works_cited.CHANGES]
     assert days == sorted(days, reverse=True)
     assert any(
         "turbulence" in what and works_cited.TURBULENCE_URL in what
@@ -1182,3 +1873,39 @@ def test_about_safety_paragraph_says_no_warranty_and_no_verdicts() -> None:
         "follow $who",
     ):
         assert part in para
+
+
+def test_farthest_reach_ignores_stray_cells_past_the_edge() -> None:
+    """HYSPLIT's grainy edge: only the area joined to the peak counts toward its reach."""
+    a = np.zeros((6, 8))
+    a[1, 1], a[1, 2], a[2, 2] = 9.0, 6.0, 5.0  # the main area, joined edge to edge
+    a[3, 3] = 7.0  # touches it only at a corner
+    a[4, 6] = 8.0  # a stray cell far away
+    kept = fs.joined_to_peak(a, 5.0)
+    assert kept[1, 1] == 9.0
+    assert kept[2, 2] == 5.0
+    assert kept[3, 3] == 0.0
+    assert kept[4, 6] == 0.0
+    assert not fs.joined_to_peak(a, 10.0).any()  # nothing reaches the level
+
+
+def test_epas_sites_are_offered_on_the_blasts_maps() -> None:
+    """EPA's sampling sites go with the 9 a.m. maps, forecast and archived, and no others."""
+    assert site.army_outlines(site.DATE, "09:00")[2:] == ["--reference-sites", str(site.EPA_SITES)]
+    assert "--reference-sites" not in site.army_outlines(site.DATE, "09:30")
+    for run in site.archived_runs("python"):
+        assert "--reference-sites" in run.cmd
+
+
+def test_references_open_from_a_link() -> None:
+    """#references opens Methodology and References: from a link, or the map's limit link."""
+    page = (site.HERE / "index_template.html").read_text(encoding="utf-8")
+    assert "const openRefs = isRefs();" in page  # read before show() rewrites the hash
+    # on a first visit the note (it says the map is unofficial) comes first, then the references
+    assert "if (openRefs) note.addEventListener('close', () => openDialog(cite)" in page
+    assert "e.data.puffOpen === 'references'" in page  # the map, inside the page
+    assert "(isRefs() ? '' : location.hash.slice(1))" in page  # not read as a map choice
+    data = json.loads(site.EPA_SITES.read_text(encoding="utf-8"))
+    # a path on the site, so the mirror and local builds open their own references
+    assert data["instruments"]["xact"]["limit"]["url"] == "/#references"
+    # the browser paths: tests/frontend/site.spec.js ("references" tests)

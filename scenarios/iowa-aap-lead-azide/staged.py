@@ -41,7 +41,10 @@ CACHE = HERE / "met_cache" / "staged_forecasts.json"
 TZ = ZoneInfo("America/Chicago")
 #: Wednesday (the Army's announced date, Nov. 22) through Friday.
 DAYS = ["2026-11-25", "2026-11-26", "2026-11-27"]
-TIMES = ["08:30", "09:00", "09:30"]  # site.TIMES; every day has these
+TIMES = ["08:30", "09:00", "09:30"]  # every day has these (the main site kept 9:00 only)
+#: The case this page opens on: the most conservative, as before the blast. The main site
+#: opens on the low case since Nov. 26; these forecasts from before the blast don't.
+DEFAULT_CASE = "permit"
 #: Later blast times for some days only. Wednesday's in case the blast is pushed back from
 #: 9 a.m. (maintainer's choice, Nov. 25). Each start hour costs its own forecast download.
 EXTRA_TIMES = {"2026-11-25": ["10:00", "11:00", "12:00"]}
@@ -57,17 +60,17 @@ NOT_SAFE = "Don't use it to decide if you're safe."
 #: When the blasts could happen: the government's Nov. 22 court filing ({url}), then the
 #: Army's announcement later that day ({army}).
 WHEN_HTML = (
-    "The Army planned the detonation for Monday, Nov. 23. In a "
+    "The Army carried out the detonation on Wednesday morning, Nov. 25; the Thursday and "
+    "Friday runs are kept for reference only. The Army had planned it for Monday, Nov. 23. In a "
     '<a href="{url}">court filing on Nov. 22</a>, the government said the Army postponed it '
-    'to Tuesday, Nov. 24; later that day, <a href="{army}">the Army said</a> it is now '
+    'to Tuesday, Nov. 24; later that day, <a href="{army}">the Army said</a> it was now '
     "scheduled for Wednesday, Nov. 25. On Monday, Nov. 23, "
     '<a href="{trump}">President Trump said</a> he has ordered the military not to proceed '
     "until the Eighth Circuit agrees and Governor-elect Rob Sand agrees to the operation. "
     'Later that day, <a href="{ruling}">the 8th Circuit cleared the way</a> for the '
     'detonation. That evening, <a href="{secarmy}">the Acting Secretary of the Army said</a> '
-    "the detonation will be Wednesday morning, as previously scheduled. On Nov. 24, a FEMA "
-    "emergency alert set it for 9 a.m. Wednesday. Thursday and Friday haven&rsquo;t been "
-    "announced."
+    "the detonation would be Wednesday morning, as previously scheduled. On Nov. 24, a FEMA "
+    "emergency alert set it for 9 a.m. Wednesday."
 )
 
 
@@ -160,6 +163,7 @@ def build() -> None:
             *as_of,
             *sky,
             *("--home-url", site.SITE_URL),
+            *site.plant_boundary(),
             *("--legend-note", note),
             *("-o", str(out)),
         ]
@@ -249,7 +253,7 @@ def page_html(built_txt: str, got_txt: str, days: dict[str, list[str]]) -> str:
         for t in days[first_day]
     )
     case_opts = "".join(
-        f'<option value="{c}"{" selected" if c == site.DEFAULT_CASE else ""}>{n}</option>'
+        f'<option value="{c}"{" selected" if c == DEFAULT_CASE else ""}>{n}</option>'
         for c, _, n in site.CASES
     )
     labels = [day_label(d) for d in days]
@@ -262,7 +266,7 @@ def page_html(built_txt: str, got_txt: str, days: dict[str, list[str]]) -> str:
         secarmy=html.escape(fs.SECARMY_URL),
     )
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -288,7 +292,7 @@ def page_html(built_txt: str, got_txt: str, days: dict[str, list[str]]) -> str:
     <label>Lead in the air <select id="c">{case_opts}</select></label>
   </div>
 </header>
-<iframe id="map" title="Map of where lead from the blast could travel and settle"></iframe>
+<iframe id="map" title="Map of where lead from the blast could have traveled and settled"></iframe>
 <script>
 const FILES = {json.dumps(files)};
 const TIMES_BY_DAY = {json.dumps(times_by_day)};
@@ -304,18 +308,34 @@ function fillTimes() {{
   }});
   s.selectedIndex = pick;
 }}
+// One map at a time: Safari can drop a src set while the frame still loads the last one.
+// While a map loads, keep the latest choice and load it when the frame is done (or after
+// 10 s if it never reports back); the same URL is a no-op.
+let frameBusy = 0, frameNext = "";
+function setFrame(url) {{
+  const frame = $("map");
+  if (url === frame.getAttribute("src")) {{ frameNext = ""; return; }}
+  if (frameBusy) {{ frameNext = url; return; }}
+  frameBusy = setTimeout(frameDone, 10000);
+  frame.src = url;
+}}
+function frameDone() {{
+  clearTimeout(frameBusy); frameBusy = 0;
+  if (frameNext) {{ const u = frameNext; frameNext = ""; setFrame(u); }}
+}}
+$("map").addEventListener("load", frameDone);
 function show() {{
   const key = $("d").value + "-" + $("c").value + "-" + $("t").value.replace(":", "");
-  if (FILES[key]) $("map").src = FILES[key];
+  if (FILES[key]) setFrame(FILES[key]);
 }}
 function step(k) {{
   const s = $("t"); const i = s.selectedIndex + k;
   if (i >= 0 && i < s.options.length) {{ s.selectedIndex = i; show(); }}
 }}
-$("d").onchange = () => {{ fillTimes(); show(); }};
-for (const id of ["t", "c"]) $(id).onchange = show;
-$("prev").onclick = () => step(-1);
-$("next").onclick = () => step(1);
+$("d").addEventListener("change", () => {{ fillTimes(); show(); }});
+for (const id of ["t", "c"]) $(id).addEventListener("change", show);
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
 fillTimes();  // the browser may restore another day on reload
 show();
 </script>

@@ -19,6 +19,42 @@ pytest                 # everything, including full model runs (about 10 s)
 | `test_output.py` | packed fields and safe embedding in the HTML |
 | `test_cli.py` | `--help` and option checks |
 | `test_site.py` | the site's safety wording, headers and defaults |
+| `test_brief_page.py` | the monitor-placement page: warnings, no outside files, all of the README shown, written into the site and the mirror |
+| `test_map_fixtures.py` | the browser tests' saved map data still has every key the model writes |
+
+## Browser tests of the map page
+
+```bash
+pnpm install && pnpm test:map   # Node from .nvmrc; every engine, desktop and phone
+pnpm test:map --project=chromium-desktop   # one engine: chromium-, firefox-, webkit-
+```
+
+`frontend/map.spec.js` (Playwright) runs in Chromium (Chrome, Edge), Firefox and WebKit
+(Safari's engine) on desktop, and on a phone in Chromium and WebKit. It opens
+`template.html` with saved map data put in the way `dispersal/output.py` does it, served
+from memory with every outside request blocked: no build, no server, no Python. It checks that the page loads and every control works
+without errors, the units and peak values, the HYSPLIT and Army-zone boxes, escaping of
+text from the data, the basemap credit, dark mode, saved choices, and the phone layout.
+
+The data, `frontend/fixtures/forecast.json` and `archived.json`, is two real maps (the
+Army mitigated case at 9:00, forecast and archived weather) on a coarse grid. When the
+model starts writing a new key the page reads, `test_map_fixtures.py` fails; remake them
+with `python3 tools/refresh_map_fixtures.py` (about 20 s, from the saved forecasts).
+
+## Browser tests of the built site
+
+```bash
+python3 scenarios/iowa-aap-lead-azide/make_map_picker.py --build   # once
+pnpm test:site                                                      # skips without a build
+```
+
+`frontend/site.spec.js` serves `outputs/site` with the headers from its `_headers` file, as
+Cloudflare does, so the Content-Security-Policy is in force and anything it blocks fails a
+test. It checks the landing page (About on first visit, the dialogs' focus, every case,
+weather and time loading a map, the U.S./metric switch reaching the map, the phone layout),
+the staged page's menus, the monitor-placement brief, the 404 page, a map opened on its own
+(with the HYSPLIT file download), and runs an axe accessibility scan (WCAG 2.1 A and AA) on
+each page; the map tests scan the map page. CI runs it on the build job's site.
 
 ## Rules
 

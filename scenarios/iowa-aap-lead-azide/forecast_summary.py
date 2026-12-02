@@ -21,7 +21,15 @@ from typing import Any, TypeAlias
 
 import numpy as np
 import numpy.typing as npt
-from works_cited import CONTACT_TEXT, INSTAGRAM_HANDLE, INSTAGRAM_URL, SOURCE_URL
+from works_cited import (
+    ANALYSIS_PATH,
+    ANALYSIS_URL,
+    CONTACT_TEXT,
+    INSTAGRAM_HANDLE,
+    INSTAGRAM_URL,
+    LICENSE_TEXT,
+    SOURCE_URL,
+)
 
 Facts: TypeAlias = dict[str, Any]
 FloatArray: TypeAlias = npt.NDArray[np.float64]
@@ -143,7 +151,6 @@ WHY_WEDNESDAY = (
     "Wednesday, November 25, 2026 to allow for optimal weather conditions and all mitigation "
     "measures to be emplaced.\u201d"
 )
-WEDNESDAY_SOURCE_HTML = f'<a href="{html.escape(ARMY_WED_URL)}" rel="noopener">{ARMY_WED_CITE}</a>'
 WEDNESDAY_SOURCE_TEXT = f"{ARMY_WED_CITE}, {ARMY_WED_URL}"
 # President Trump's Truth Social post of Monday, Nov. 23, 2026, as quoted by KCRG (published
 # 12:29 p.m. CST, updated 12:36 p.m.; read in full on the page Nov. 23, 2026). KCRG: "The Army
@@ -194,7 +201,6 @@ NOT_CHECKED = (
     "The U.S. Army, the Iowa Army Ammunition Plant, and government agencies didn\u2019t make "
     "this map, and none of them have checked it."
 )
-ADVISORY_URL = "https://d34w7g4gy10iej.cloudfront.net/pubs/pdf_78366.pdf"
 # The Eighth Circuit's order, as reported by Iowa Public Radio (Nov. 20, 2026, 11:45 a.m. CST).
 COURT_URL = (
     "https://www.iowapublicradio.org/ipr-news/2026-11-20/"
@@ -211,8 +217,8 @@ RULING_URL = (
     "federal-appeals-court-clears-way-us-army-detonate-degraded-bomb-making-material-iowa/"
 )
 RULING_CITE = "Associated Press on KCRG, Nov. 23, 2026"
-#: The court case in one sentence, for the About box (the full timeline, COURT_HOLD, is in
-#: the Methodology and References dialog). From the AP report above.
+#: The court case in one sentence (the full timeline, DATE_TIMELINE, is in the Methodology
+#: and References dialog). From the AP report above.
 COURT_SHORT_HTML = (
     "On Monday, Nov. 23, the 8th U.S. Circuit Court of Appeals cleared the way for the Army "
     f'to detonate the lead azide (<a href="{RULING_URL}" rel="noopener">{RULING_CITE}</a>). '
@@ -238,7 +244,7 @@ COURT_HOLD = (
     "the EPA\u2019s emergency permit, finding that the Iowa Environmental Council and the "
     "Sierra Club\u2019s Iowa chapter hadn\u2019t proven that the EPA and the Army had not "
     "adequately considered other options, Iowa Public Radio reported. That evening, the "
-    "Acting Secretary of the Army said the detonation will be Wednesday morning, as "
+    "Acting Secretary of the Army said the detonation would be Wednesday morning, as "
     "previously scheduled. "
     "Late on Nov. 22, the Army said the blasts are now scheduled for Wednesday, "
     "Nov. 25. Earlier that day, the government asked the 8th U.S. Circuit Court of Appeals "
@@ -261,6 +267,10 @@ PLANNED_DAY = "Wednesday, Nov. 25"
 #: staged.TIMES (tests/test_site.py checks).
 WINDOW = "8:30 to 9:30 a.m."
 WINDOW_HOURLY = "at 8:30, 9:00 and 9:30 a.m."
+#: The blast time the site's own maps model since Nov. 26, in words; must match
+#: make_map_picker.TIMES (tests/test_site.py checks). WINDOW and WINDOW_HOURLY above are
+#: still the staged Wednesday-to-Friday page's times.
+BLAST_TIME = "9 a.m."
 HHS_DAY = "Monday, Nov. 23"
 
 
@@ -283,11 +293,19 @@ def window_note(day: str) -> str:
 SAME_WINDOW = window_note("Thursday, Nov. 26")
 
 
+def _modeled_days(more_days: list[str], first: str) -> list[str]:
+    """Return ``first`` and ``more_days``, without repeats, in date order."""
+    return sorted({first, *more_days}, key=day_num)
+
+
+def _name_days(days: list[str]) -> str:
+    """Name days in a sentence: "Wednesday, Nov. 25, and Thursday, Nov. 26"."""
+    return days[0] if len(days) == 1 else ", ".join(days[:-1]) + ", and " + days[-1]
+
+
 def court_pause(more_days: list[str] | None = None, first: str = PLANNED_DAY) -> str:
     """Return the court-hold paragraph, ending with the days the maps model, in date order."""
-    days = sorted({first, *(more_days or [])}, key=day_num)
-    named = days[0] if len(days) == 1 else ", ".join(days[:-1]) + ", and " + days[-1]
-    return f"{COURT_HOLD} These maps model {named}."
+    return f"{COURT_HOLD} These maps model {_name_days(_modeled_days(more_days or [], first))}."
 
 
 COURT_PAUSE = court_pause()
@@ -307,14 +325,7 @@ RESPONSE_URL = (
 RESPONSE_CITE = "Government response, 8th Cir. No. 26-3374, Nov. 22, 2026"
 KCCI_URL = "https://www.kcci.com/article/lead-azide-bomb-detonation-iowa-tuesday/74499570"
 KCCI_CITE = "KCCI, Nov. 22, 2026"
-# The president's post (KCRG) and Sand's reply (Iowa Public Radio).
 # The president's post (KCRG), the ruling and the Army's silence (AP), Sand's reply (IPR).
-TRUMP_SOURCE_HTML = (
-    f'<a href="{TRUMP_URL}" rel="noopener">{TRUMP_CITE}</a>; '
-    f'<a href="{RULING_URL}" rel="noopener">{RULING_CITE}</a>; '
-    f'<a href="{SAND_URL}" rel="noopener">{SAND_CITE}</a>; '
-    f'<a href="{SECARMY_URL}" rel="noopener">{SECARMY_CITE}</a>'
-)
 TRUMP_SOURCE_TEXT = (
     f"{TRUMP_CITE}, {TRUMP_URL}; {RULING_CITE}, {RULING_URL}; {SAND_CITE}, {SAND_URL}; "
     f"{SECARMY_CITE}, {SECARMY_URL}"
@@ -325,15 +336,6 @@ COURT_SOURCES_TEXT = (
     f"{WEDNESDAY_SOURCE_TEXT}; "
     f"{RESPONSE_CITE}, {RESPONSE_URL}; "
     f"{FILING_CITE}, {FILING_URL}; {COURT_CITE}, {COURT_URL}"
-)
-COURT_SOURCES_HTML = (
-    f'<a href="{SECARMY_URL}" rel="noopener">{SECARMY_CITE}</a>; '
-    f'<a href="{RULING_URL}" rel="noopener">{RULING_CITE}</a>; '
-    f'<a href="{SAND_URL}" rel="noopener">{SAND_CITE}</a>; '
-    f"{WEDNESDAY_SOURCE_HTML}; "
-    f'<a href="{RESPONSE_URL}" rel="noopener">{RESPONSE_CITE}</a>; '
-    f'<a href="{FILING_URL}" rel="noopener">{FILING_CITE}</a>; '
-    f'<a href="{COURT_URL}" rel="noopener">{COURT_CITE}</a>'
 )
 TUESDAY_SOURCES_TEXT = (
     f"{RESPONSE_CITE}, {RESPONSE_URL}; {FILING_CITE}, {FILING_URL}; {KCCI_CITE}, {KCCI_URL}"
@@ -352,11 +354,132 @@ CITED_SOURCES = (
     (KCCI_CITE, KCCI_URL),
     (ARMY_CITE, ARMY_URL),
 )
-TUESDAY_SOURCES_HTML = (
-    f'<a href="{RESPONSE_URL}" rel="noopener">{RESPONSE_CITE}</a>; '
-    f'<a href="{FILING_URL}" rel="noopener">{FILING_CITE}</a>; '
-    f'<a href="{KCCI_URL}" rel="noopener">{KCCI_CITE}</a>'
+#: How the date was set, one dated line each, newest first, with its sources as (citation,
+#: address): the summary, the Methodology dialog and the Questions list it
+#: (date_timeline_html, _when_answer). The same facts and sources as TRUMP_HOLD,
+#: COURT_HOLD, WHY_WEDNESDAY, WHY_TUESDAY and WHY_MONDAY, which llms.txt tells as
+#: paragraphs; these say each once. Keep the two in step.
+DATE_TIMELINE = (
+    (
+        "Nov. 23, evening",
+        (
+            "The Acting Secretary of the Army said the Army will proceed with \u201can "
+            "extensively mitigated, carefully controlled detonation, which will occur this "
+            "Wednesday morning, as previously scheduled, based on forecast wind "
+            "conditions.\u201d"
+        ),
+        ((SECARMY_CITE, SECARMY_URL),),
+    ),
+    (
+        "Nov. 23",
+        (
+            "The 8th U.S. Circuit Court of Appeals cleared the way for the Army to detonate "
+            "the lead azide, the Associated Press reported. It lifted its hold on the "
+            "EPA\u2019s emergency permit, finding that the Iowa Environmental Council and the "
+            "Sierra Club\u2019s Iowa chapter hadn\u2019t proven that the EPA and the Army had "
+            "not adequately considered other options, Iowa Public Radio reported."
+        ),
+        (
+            (RULING_CITE, RULING_URL),
+            (SAND_CITE, SAND_URL),
+        ),
+    ),
+    (
+        "Nov. 23",
+        (
+            "Before the ruling, President Trump said on Truth Social that he has \u201cordered "
+            "the Military not to do so until such time as the Eighth Circuit agrees that we "
+            "can go forward,\u201d and that the decision is \u201cfully subject to the "
+            "incoming Governor Elect, Rob Sand, agreeing to the operation.\u201d Sand "
+            "didn\u2019t directly say whether he approved, Iowa Public Radio reported; he "
+            "said \u201cthe Administration should make this decision based on the information "
+            "they have from the people they brought in to do the job months ago and have been "
+            "on the ground in Middletown for weeks.\u201d The Army had no immediate comment "
+            "on the ruling or the president\u2019s post, the Associated Press reported."
+        ),
+        (
+            (TRUMP_CITE, TRUMP_URL),
+            (SAND_CITE, SAND_URL),
+            (RULING_CITE, RULING_URL),
+        ),
+    ),
+    (
+        "Nov. 22, late",
+        (
+            "The Army said the controlled detonation \u201cis now scheduled on Wednesday, "
+            "November 25, 2026 to allow for optimal weather conditions and all mitigation "
+            "measures to be emplaced.\u201d"
+        ),
+        ((ARMY_WED_CITE, ARMY_WED_URL),),
+    ),
+    (
+        "Nov. 22",
+        (
+            "In a court filing, the government said the Army postponed the controlled "
+            "detonation again, to Tuesday, Nov. 24, and intends to act that day, and asked "
+            "the court to lift its hold on the permit. (Its Nov. 21 filing had said "
+            "\u201cby\u201d Nov. 24.)"
+        ),
+        (
+            (RESPONSE_CITE, RESPONSE_URL),
+            (FILING_CITE, FILING_URL),
+            (KCCI_CITE, KCCI_URL),
+        ),
+    ),
+    (
+        "Nov. 21",
+        (
+            "In a court filing, the government said the Army intends to use an emergency "
+            "exclusion in EPA\u2019s rules to detonate the lead azide without the permit, "
+            "while following the permit\u2019s terms and its measures to limit lead dust."
+        ),
+        ((FILING_CITE, FILING_URL),),
+    ),
+    (
+        "Nov. 19, late",
+        (
+            "The court put the permit on hold until it rules on a request by the Iowa "
+            "Environmental Council and the Sierra Club\u2019s Iowa chapter to block the "
+            "blasts, Iowa Public Radio reported."
+        ),
+        ((COURT_CITE, COURT_URL),),
+    ),
+    (
+        "Nov. 19",
+        (
+            "The Army postponed the controlled detonation from Friday, Nov. 20, to Monday, "
+            "Nov. 23. The Acting Secretary of the Army moved it \u201cuntil the latest "
+            "possible moment prior to a forecasted temperature drop,\u201d which \u201cwould "
+            "risk further destabilization of the material.\u201d"
+        ),
+        ((ARMY_CITE, ARMY_URL),),
+    ),
 )
+
+
+def _sources_word(sources: tuple[tuple[str, str], ...]) -> str:
+    return "Sources" if len(sources) > 1 else "Source"
+
+
+def date_timeline_html() -> str:
+    """Return DATE_TIMELINE as a list, each line with its sources linked on their names."""
+    items = "".join(
+        f"<li><b>{label}:</b> {_esc(text)} ({_sources_word(src)}: "
+        + "; ".join(f'<a href="{html.escape(u)}" rel="noopener">{_esc(c)}</a>' for c, u in src)
+        + ".)</li>"
+        for label, text, src in DATE_TIMELINE
+    )
+    return f'<ul class="timeline">{items}</ul>'
+
+
+def days_modeled(days: list[str], first: str = PLANNED_DAY) -> str:
+    """Name the days the maps model, in date order: "These maps model ...", or "" for one."""
+    days = _modeled_days(days, first)
+    if len(days) == 1:
+        return ""
+    return f"These maps model {_name_days(days)}."
+
+
 # Army mitigation, from the Nov. 24, 2026 public safety advisory (ADVISORY_NOV24_URL): "physical
 # barriers full of sand that are approximately two stories high, a 'water wall' and gel blocks
 # to contain particle dispersion, precise deployment of aqueous foam barriers ... Before and
@@ -388,7 +511,7 @@ BRIEFING_SOURCES_HTML = (
 )
 BRIEFING_SOURCES_TEXT = f"{BRIEFING_CITE}, {BRIEFING_URL}; {KCCI_BRIEF_CITE}, {KCCI_BRIEF_URL}"
 MISTING = (
-    "The Army says the blasts will be inside earth-covered concrete magazines, with sand "
+    "The Army said the blasts would be inside earth-covered concrete magazines, with sand "
     "barriers about two stories high, a \u201cwater wall\u201d and gel blocks, aqueous foam "
     "barriers, and the soil around the magazines soaked by misters before and during the "
     "blast. At a Nov. 24 news conference, the Army also described a vent in the barriers "
@@ -413,8 +536,12 @@ PRECEDENT = (
 )
 # README "Release point: sensitivity check" (tools/release_point_sensitivity.py).
 RELEASE_POINT = (
-    "The map starts the cloud at one point for the plant; the Army hasn\u2019t said exactly "
-    "where the blasts will be, and it plans to vent them across part of the plant. Moving "
+    "The archived-weather maps start the cloud midway between the two magazines the blasts "
+    "were in (40.8096, \u221291.2692). That place comes from a reader\u2019s tip checked "
+    "against published imagery and video; no official source confirms it. The forecast maps "
+    "start the cloud where they did before the blast, at one point for the plant about 1.1 "
+    "miles to the north: the Army hadn\u2019t said exactly where the blasts would be, and "
+    "it planned to vent them across part of the plant. Moving "
     "that point 2 or 3 miles changes how far the lead reaches only a little, but it can "
     "change which towns are inside the lines."
 )
@@ -450,25 +577,208 @@ NYT_BLAST_CITE = "New York Times, Nov. 25"
 # Army will update the public on the status of the operation no later than 11:00 a.m. CST."
 ARMY_NOV25_URL = "https://www.army.mil/article/297089"
 ARMY_NOV25_CITE = "Army update, Nov. 25"
-BLAST_DONE = (
-    "News outlets report that the Army carried out the controlled detonation on Wednesday "
-    f"morning, Nov. 25 ({NYT_BLAST_CITE}). The Army said it would detonate at 9 a.m. CST and "
-    "update the public on the status of the operation no later than 11 a.m. CST "
-    f"({ARMY_NOV25_CITE}). Wait for the Army\u2019s official confirmation of the results, and "
-    "follow official instructions."
+# The Army's 3 p.m. update, "Deposition Maps as of 3:00 PM (CST) - Lead Azide" (army.mil
+# article 297109, Nov. 25, 2026), two map slides stamped "a/o 251500NOV26", read from the
+# images on api.army.mil. Air slide: "Sensors report no lead detection at this time", with a
+# legend giving "0.18 ug/m3 - Lead Air Sampling Method Detection Limit". Ground slide: "Post
+# detonation sampling underway. Results will be published when available." Its modeled
+# "Mitigated 0.26" deposition areas: 27 sq mi above 100 ug/ft2, 191 sq mi above 5 ug/ft2.
+# Both slides: "AWAIT US ARMY TO ANNOUNCE ALL-CLEAR DETERMINATION."
+ARMY_3PM_URL = "https://www.army.mil/article/297109"
+# CBS2 Iowa (Iowa's News Now), "Middletown officials say normal activities can resume
+# following lead azide detonation," published Nov. 25, 2026, 7:28 p.m. CST; read in full on
+# Nov. 25. Middletown City Clerk Brieanna Beck, in a Facebook post, said EPA air monitoring
+# had detected no lead in surrounding areas and that the Army, CDC, EPA and FEMA had confirmed
+# it was safe to resume normal activities. No Army all-clear statement had been posted on
+# army.mil/asc when this was written, so the page attributes this to the city.
+CBS2_RESUME_URL = (
+    "https://cbs2iowa.com/news/local/"
+    "middletown-officials-say-normal-activities-can-resume-following-lead-azide-detonation"
 )
+CBS2_RESUME_CITE = "CBS2 Iowa, Nov. 25"
+# EPA's news release of Nov. 28, 2026, "EPA Releases Initial Water Source Lab Results ...",
+# read in full Nov. 28 (EPA Press Office 2026a in works_cited.py): no lead found in the 38
+# water samples taken after the detonation at public water supplies (finished treated
+# drinking water and untreated water at the intake); results for tap water, soil, dust and
+# air samples still to come at epa.gov/IowaData. It also says the Xact monitors used total
+# suspended particulate (TSP) inlets and reported 0.0 ug/m3 ("zero detect or non-detect")
+# for 30 hours after the blast.
+EPA_WATER_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled"
+)
+EPA_WATER_CITE = "EPA, Nov. 28"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_WATER_FOUND = (
+    "EPA said its first lab results found no lead in the 38 water samples it took after the "
+    "blast at public water supplies, both treated drinking water and untreated water at the "
+    f"intakes ({EPA_WATER_CITE})."
+)
+# EPA's news release of Nov. 29, 2026, "NEW LAB RESULTS: EPA Provides Update on Latest Sample
+# Results Received Regarding Army's Controlled Detonation in Iowa", read in full Nov. 30 (EPA
+# Press Office 2026c in works_cited.py): "61 lab results from all air cassettes which were
+# placed at 39 locations", taken "prior to, during and up to eight hours after the
+# controlled detonation"; "All air cassette samples came back as non-detect for lead". It
+# gives no method or detection limit, and is still to release post-detonation data on tap
+# water, soil, dust "and other air samples".
+EPA_CASSETTE_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys"
+)
+EPA_CASSETTE_CITE = "EPA, Nov. 29"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_CASSETTE_FOUND = (
+    "EPA said all 61 of its air cassette (filter) samples, from 39 locations, taken before, "
+    "during and up to eight hours after the blast, were non-detect for lead; it hasn't "
+    f"published their detection limit ({EPA_CASSETTE_CITE})."
+)
+# EPA's news release of Nov. 30, 2026, "NEW LAB RESULTS: EPA Provides First Soil Update on
+# Latest Sample Results Received Regarding Army's Controlled Detonation in Iowa", read in
+# full Dec. 1 (EPA Press Office 2026d in works_cited.py): "lab results from 114 pre- and
+# post-detonation samples from 57 locations of soil from non-structures, all of which have
+# come back within or below background lead levels for the area"; "four additional locations
+# that have pre-detonation results, with post-detonation results pending"; it "is awaiting
+# further soil sample results in the geographic areas immediately around IAAAP". It gives
+# Iowa's background as "8.4 to 38.2 mg/kg" (from the U.S. Geological Survey) and says the
+# results are below its 200 mg/kg screening level. It gives no amounts, no method or
+# detection limit for lead, and doesn't say how many of the 114 samples are from after the
+# blast. Still to come: "water from taps, soil from structures and non-structures, and dust
+# both inside and on the exterior of structures, and air samples".
+EPA_SOIL_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-lab-results-epa-provides-first-soil-update-latest-sample-results-received"
+)
+EPA_SOIL_CITE = "EPA, Nov. 30"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_SOIL_FOUND = (
+    "EPA said its first soil results, from 114 samples taken before and after the blast at 57 "
+    "locations away from structures, were all within or below background lead levels for "
+    "the area; it hasn't published the amounts of lead or said how many of the samples were "
+    "taken after the blast, and it is awaiting soil results from next to the plant "
+    f"({EPA_SOIL_CITE})."
+)
+EPA_WATER = (
+    f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
+    f"{EPA_SOIL_FOUND} Results for tap water, more soil, dust and other air samples are "
+    "still to come."
+)
+# Airport observations at blast time (OBSERVED_WX).
+IEM_URL = "https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS"
+IEM_CITE = "Iowa Environmental Mesonet, Nov. 25"
+ARMY_3PM_CITE = "Army maps, Nov. 25, 3 p.m."
+# EPA Region 7's public "Iowa Army Ammunition Plant Response Data Viewer" (ArcGIS), read on
+# Nov. 25, 2026 at 4 p.m. CST from its public feature layers: four real-time (Xact) lead
+# monitors, AS01-AS04, about 7 to 40 km southwest of the plant, reported 322 readings from
+# 7:00 a.m. to 4:00 p.m. CST; the highest was 0.0102 ug/m3 (AS04, 10:00 a.m.), all below the
+# Army's 0.18 ug/m3 detection limit (ARMY_3PM_URL). Its other 36 air stations (AS-05 to
+# AS-40) collect samples for lab analysis, none posted yet.
+EPA_VIEWER_URL = "https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6"
+EPA_VIEWER_CITE = "EPA response data viewer, Nov. 25"
+# What this site's analysis after the blast found (the page at ANALYSIS_PATH, built by
+# brief_page.py from the brief's README; the numbers are in that brief's tables). Every
+# place that reports it uses these words, with the caveat that it is unofficial.
+ANALYSIS_HEAD = "EPA\u2019s monitors and the cloud\u2019s path."
+ANALYSIS_QUESTION = "Were EPA\u2019s continuous lead monitors on the cloud\u2019s path?"
+ANALYSIS = (
+    "After the blast, this site checked where EPA\u2019s four continuous lead monitors sat "
+    "(Xact analyzers at stations AS01\u2013AS04, which measure lead directly as air passes "
+    "through; not the air-sample cassettes at its other stations, such as AS-06 and AS-12, "
+    "whose lead results need lab analysis). "
+    "The forecasts, including the Army\u2019s, pointed the cloud to the southwest (toward "
+    "about 230\u00b0), and the four monitors lined up along that path. Models rerun on "
+    "NOAA\u2019s analysis of that morning\u2019s weather put the cloud farther south (toward "
+    "about 215\u00b0). On that path, three of the monitors were outside the modeled cloud and "
+    "the nearest was on its edge. So the near-zero readings can\u2019t show, by themselves, "
+    "whether little lead got out or a cloud passed just south of the monitors. Lab results "
+    "from EPA\u2019s air-sample cassettes on the more southerly path, and from wipes of surfaces "
+    "along it, can; soil samples probably can\u2019t, because the modeled amounts are far "
+    "less than soil already holds. "
+    "This is a preliminary, unofficial analysis of model estimates, not measurements, and no "
+    "one outside the project has reviewed it."
+)
+ANALYSIS_TEXT = f"{ANALYSIS} The analysis: {ANALYSIS_URL}"
+ANALYSIS_HTML = (
+    html.escape(ANALYSIS, quote=False)
+    + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
+)
+# Where readers find the agencies' own information: a line in the header of the landing
+# page and of the analysis page.
+OFFICIAL_HTML = (
+    f'<b>Official information:</b> <a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling '
+    "and Monitoring Map</a> &middot; "
+    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army updates and maps</a> (army.mil/asc).'
+)
+EARLY_AIR_READINGS = (
+    "Every reading from EPA\u2019s four continuous lead monitors (Xact, stations "
+    "AS01\u2013AS04) southwest of the plant, "
+    "through 4 p.m. CST, was below the 0.18 micrograms per cubic meter detection limit the "
+    f"Army cites ({EPA_VIEWER_CITE}). These are early readings only."
+)
+# EPA's first soil results (Nov. 30, Non_Structures_Soils_Locations) say only "within or
+# below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 30 release
+# (EPA Press Office 2026d) lists soil at structures and elsewhere, and soil next to the
+# plant, as still to come. So soil stays on this list, as "more soil sampling".
+STILL_PENDING = (
+    "Lab results from more soil sampling, and from dust and tap-water sampling, are still "
+    "pending and are needed before anyone knows where lead settled."
+)
+EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
+# When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the
+# detonation's date-time group, "DTG: 25NOV2026 0900 CST". Consistent with Iowa Public Radio
+# ("at approximately 9 a.m. Wednesday", read in full Nov. 25), the Army's post quoted by news
+# live blogs ("At 9:00am CT, @USArmy Sustainment Command executed the controlled mitigated
+# detonation"; not read first-hand), and Newsweek's report of two bangs at about 9:01 a.m.
+# on a livestream about 5 miles away (sound takes about 25 seconds to travel that far).
+BLAST_TIME_SENTENCE = (
+    "The Army carried out the controlled detonation at 9:00 a.m. CST on Wednesday, Nov. 25 "
+    f"({ARMY_3PM_CITE})."
+)
+#: What officials reported after the blast, in order.
+ARMY_3PM_SAID = (
+    "the Army said air sensors report no lead detection at this time, and that sampling of the "
+    f"ground is underway, with results to be published when available ({ARMY_3PM_CITE})."
+)
+CLERK_SAID = (
+    "Middletown\u2019s city clerk said the Army, CDC, EPA and FEMA had confirmed normal "
+    f"activities could resume ({CBS2_RESUME_CITE})."
+)
+AFTER_BLAST = (
+    f"At 3 p.m. CST that day, {ARMY_3PM_SAID} {EARLY_AIR} That evening, {CLERK_SAID} {EPA_WATER}"
+)
+#: The same reports as AFTER_BLAST, one per line, for the Questions (_when_answer), which
+#: follow them with STILL_PENDING; so the water line leaves out EPA's "still to come".
+AFTER_BLAST_ITEMS = (
+    ("Nov. 25, 3 p.m.", ARMY_3PM_SAID[0].upper() + ARMY_3PM_SAID[1:]),
+    ("Nov. 25", EARLY_AIR_READINGS),
+    ("Nov. 25, evening", CLERK_SAID),
+    ("Nov. 28", EPA_WATER_FOUND),
+    ("Nov. 29", EPA_CASSETTE_FOUND),
+    ("Nov. 30", EPA_SOIL_FOUND),
+)
+BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 BLAST_STATUS_HTML = (
-    "<b>Blast reported done:</b> news outlets report that the Army carried out the detonation "
-    f'Wednesday morning, Nov. 25 (<a href="{NYT_BLAST_URL}" rel="noopener">{NYT_BLAST_CITE}</a>). '
-    "The Army said it will update the public on the operation no later than 11 a.m. CST "
-    f'(<a href="{ARMY_NOV25_URL}" rel="noopener">{ARMY_NOV25_CITE}</a>). '
-    "Wait for the Army&rsquo;s official confirmation of the results, and follow official "
-    "instructions."
+    "<b>Official:</b> the Army carried out the detonation at 9:00 a.m. CST Wednesday, "
+    "Nov. 25. At 3 p.m. it said air sensors report no lead detection at this time and ground "
+    "sampling is underway, with results to be published when available "
+    f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). Updates: '
+    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
+    f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
+    "<b>Follow official instructions.</b>"
+)
+EARLY_AIR_HTML = (
+    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors "
+    "(Xact, stations AS01&ndash;AS04; not the lab-analyzed samplers such as AS-06 and AS-12) read "
+    "below detection, but models rerun on NOAA&rsquo;s weather analysis put the cloud south of "
+    f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). The readings are early '
+    "readings only, and the paths are unofficial model estimates, not measurements. EPA says "
+    "its air-sample cassettes were all non-detect for lead but hasn&rsquo;t published their "
+    "detection limit, and <b>lab results from surface wipes along that path are still pending "
+    "and are needed</b> before anyone knows where lead settled."
 )
 # FEMA and the Army's advice, for the page header (Army public safety advisory, Nov. 24).
 FEMA_HEADER_HTML = (
-    "<b>FEMA evacuation:</b> Middletown and a 5-mile cone southwest of the plant; outside it, "
-    "the Army advises sheltering in place with windows and doors closed. FEMA Helpline "
+    "<b>FEMA evacuation (Nov. 24):</b> Middletown and a 5-mile cone southwest of the plant; "
+    "outside it, the Army advised sheltering in place with windows and doors closed. FEMA Helpline "
     '<a href="tel:+18006213362">1-800-621-3362</a> (24/7) &middot; '
     '<a href="https://www.disasterassistance.gov/" rel="noopener">DisasterAssistance.gov</a>'
     f' &middot; <a href="{ADVISORY_NOV24_URL}" rel="noopener">Army advisory, Nov. 24</a>'
@@ -484,6 +794,13 @@ HHS_LINK = f'<a href="{HHS_URL}" rel="noopener">Iowa HHS fact sheet</a>'
 NAMED_SOURCES = (
     (NYT_BLAST_CITE, NYT_BLAST_URL),
     (ARMY_NOV25_CITE, ARMY_NOV25_URL),
+    (EPA_VIEWER_CITE, EPA_VIEWER_URL),
+    (ARMY_3PM_CITE, ARMY_3PM_URL),
+    (CBS2_RESUME_CITE, CBS2_RESUME_URL),
+    (EPA_WATER_CITE, EPA_WATER_URL),
+    (EPA_CASSETTE_CITE, EPA_CASSETTE_URL),
+    (EPA_SOIL_CITE, EPA_SOIL_URL),
+    (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
     ("Acting Secretary of the Army on X", SECARMY_URL),
     ("Iowa HHS fact sheet", HHS_URL),
@@ -501,17 +818,66 @@ CAVEAT = (
     "This is an unofficial estimate, not from the Army or any "
     "government agency. Follow official instructions."
 )
-ARMY_COMPARE = (
+#: ARMY_COMPARE in its three parts, which the Questions list one per line.
+ARMY_COMPARE_PERMIT = (
     "EPA\u2019s emergency permit requires the Army\u2019s official plume maps to assume that all "
     "of the lead gets into the air (an emission factor of 1.00). EPA calls this conservative "
     "and notes the Army expects the real release to be less. The \u201cEPA permit\u201d option "
-    "here uses the same 100%. The Army\u2019s Nov. 24 \u201cMitigated 0.26\u201d maps use an "
+    "here uses the same 100%."
+)
+ARMY_COMPARE_MITIGATED = (
+    "The Army\u2019s Nov. 24 \u201cMitigated 0.26\u201d maps use an "
     "emission factor of 0.26 for the blast with its barriers, foam and misters, and show 27 "
     "sq mi above 100 \u00b5g/ft\u00b2 and 148 sq mi above 5; the \u201cU.S. Army "
-    "mitigated\u201d option here uses the same 26%. The permit also "
+    "mitigated\u201d option here uses the same 26%."
+)
+ARMY_COMPARE_LEVELS = (
+    "The permit also "
     "sets the Army\u2019s ground-lead map lines at 5 and 100 \u00b5g/ft\u00b2: inside 5, people "
     "are told to stay indoors; inside 100, also to wet-clean surfaces children touch. Those "
     "are the yellow and red levels here."
+)
+ARMY_COMPARE = f"{ARMY_COMPARE_PERMIT} {ARMY_COMPARE_MITIGATED} {ARMY_COMPARE_LEVELS}"
+#: What NOAA and its HYSPLIT model are, for a reader who has heard of neither. The
+#: description of HYSPLIT follows NOAA Air Resources Laboratory's own page (HYSPLIT_URL, read
+#: Nov. 26, 2026): "one of the most extensively used atmospheric transport and dispersion
+#: models", used for "radioactive material, wildfire smoke, windblown dust ... and volcanic
+#: ash", and "used operationally by NOAA Weather Forecast Offices to plan for and respond to
+#: emergency situations" (its About page).
+HYSPLIT_URL = "https://www.arl.noaa.gov/hysplit/"
+HYSPLIT_CITE = "NOAA Air Resources Laboratory"
+HYSPLIT_HEAD = "How this compares with the NOAA HYSPLIT model"
+HYSPLIT_QUESTION = "How does this compare with NOAA\u2019s HYSPLIT model?"
+NOAA_WHAT = (
+    "NOAA is the National Oceanic and Atmospheric Administration, the U.S. government\u2019s "
+    "weather and ocean science agency. The National Weather Service is part of it."
+)
+HYSPLIT_WHAT = (
+    "HYSPLIT is a computer model from NOAA\u2019s Air Resources Laboratory. It is told what "
+    "was released, where, and when, and is given the winds from a weather model. It then "
+    "works out where the air carries the material and how much comes down to the ground, by "
+    "following a great many imaginary particles as the wind moves and spreads them. NOAA "
+    "calls it one of the most widely used models of its kind. It is used to track wildfire "
+    "smoke, volcanic ash, windblown dust, and releases of radioactive material, and "
+    f"NOAA\u2019s weather offices use it in emergencies ({HYSPLIT_CITE})."
+)
+HYSPLIT_HOW = (
+    "NOAA did not run it for this blast. This site ran NOAA\u2019s public copy of HYSPLIT "
+    "itself, for the same assumed release, on NOAA\u2019s own archive of that morning\u2019s "
+    "weather. The \u201cNOAA HYSPLIT\u201d button under the map shows the result. It is a second "
+    "estimate, from a different kind of model than this site\u2019s. It is not a measurement, "
+    "and it is not a forecast from NOAA."
+)
+HYSPLIT_LIMIT = (
+    "HYSPLIT\u2019s result has a grainy edge, because it follows particles, so its distances "
+    "here are good to a mile or two; stray specks past the main area are left out. Two models "
+    "agreeing does not show that either is right. Both were given the same guess about how "
+    "much lead got into the air, and both ran on the same NOAA weather model."
+)
+HYSPLIT_TABLE_HEAD = (
+    '<thead><tr><th scope="col">Case (share of lead airborne)</th>'
+    '<th scope="col">This site\u2019s model</th>'
+    '<th scope="col">NOAA HYSPLIT, run by this site</th></tr></thead>'
 )
 CASE_WORD = {"permit": "EPA permit", "high": "high", "mid": "U.S. Army mitigated", "low": "low"}
 SAFETY_ANSWER = (
@@ -602,6 +968,42 @@ def zone_stats(d: dict[str, Any], arr2d: FloatArray, threshold: float) -> tuple[
     return float(np.hypot(dx, dy).max()), len(js) * (g["dx"] / 1000) ** 2
 
 
+def joined_to_peak(arr2d: FloatArray, threshold: float) -> FloatArray:
+    """Return ``arr2d`` with zeros outside the area at or above ``threshold`` around its peak.
+
+    Keeps the cells joined edge to edge to the highest cell. A model that follows particles
+    (HYSPLIT) leaves stray cells past the edge of its result; measuring a farthest distance
+    on them would follow the grain, not the cloud.
+    """
+    at = arr2d >= threshold
+    keep = np.zeros(at.shape, dtype=bool)
+    start = np.unravel_index(int(np.argmax(arr2d)), arr2d.shape)
+    if not at[start]:
+        return np.zeros_like(arr2d)
+    stack = [(int(start[0]), int(start[1]))]
+    keep[start] = True
+    while stack:
+        j, i = stack.pop()
+        for y, x in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)):
+            if 0 <= y < at.shape[0] and 0 <= x < at.shape[1] and at[y, x] and not keep[y, x]:
+                keep[y, x] = True
+                stack.append((y, x))
+    return np.where(keep, arr2d, 0.0)
+
+
+def center_bearing(d: dict[str, Any], arr2d: FloatArray) -> float | None:
+    """Return the bearing from the source to the middle (center of mass) of a field."""
+    g, m = d["grid"], d["meta"]
+    total = float(arr2d.sum())
+    if total <= 0:
+        return None
+    lat = g["north"] - (np.arange(g["ny"]) + 0.5) / g["ny"] * (g["north"] - g["south"])
+    lon = g["west"] + (np.arange(g["nx"]) + 0.5) / g["nx"] * (g["east"] - g["west"])
+    la = float((arr2d.sum(axis=1) * lat).sum()) / total
+    lo = float((arr2d.sum(axis=0) * lon).sum()) / total
+    return dist_bearing(m["lat"], m["lon"], la, lo)[1]
+
+
 def towns_at_or_above(d: dict[str, Any], arr2d: FloatArray, threshold: float) -> list[str]:
     """Return the listed towns whose grid cell is at or above threshold."""
     out = []
@@ -641,6 +1043,10 @@ def _new_case(label: str) -> dict[str, Any]:
         "pac1_env_km": 0.0,
         "lead_lb": None,
         "share": None,
+        # where the lead on the ground lies, and NOAA HYSPLIT's result where the map has one
+        "dep_bearing": None,
+        "hy_dep": None,
+        "hy_bearing": None,
     }
 
 
@@ -657,6 +1063,14 @@ def _add_map_to_case(c: dict[str, Any], d: dict[str, Any], out: Facts) -> None:
         c["dep"][k][0] = max(c["dep"][k][0], km)
         c["dep"][k][1] = max(c["dep"][k][1], area)
         c["towns"][k].update(towns_at_or_above(d, dep_end, ugft2 * KG_M2_PER_UG_FT2))
+    c["dep_bearing"] = center_bearing(d, dep_end)
+    if "hy_dep" in d["grid"]:  # the saved NOAA HYSPLIT run, on this map's grid and case
+        hy_end = field(d, "hy_dep")[-1]
+        c["hy_dep"] = {}
+        for k, ugft2 in DEP_LEVELS:  # without the stray cells past its grainy edge
+            level = ugft2 * KG_M2_PER_UG_FT2
+            c["hy_dep"][k] = zone_stats(d, joined_to_peak(hy_end, level), level)[0]
+        c["hy_bearing"] = center_bearing(d, hy_end)
     if "env_dep" in d["grid"]:
         env_end = field(d, "env_dep")[-1]
         for k, ugft2 in DEP_LEVELS:
@@ -748,47 +1162,58 @@ def facts(
 
 
 TIME_HEAD = "When."
-# Subheading for the dates the Army planned before the current one, newest first.
-EARLIER_HEAD = "Earlier dates."
 
 
 def _time_parts(built_txt: str) -> dict[str, str]:
-    """Return the time paragraph's sentences by topic: when, evacuation, alert, maps, window."""
+    """Return the When section's sentences by topic, in reading order (TIME_PARAGRAPHS)."""
     return {
-        "when": (
-            f"As of this update ({built_txt}), {BLAST_DONE[0].lower()}{BLAST_DONE[1:]} The Army "
-            "had planned it for about 9 a.m. CST Wednesday, Nov. 25 (Army public safety "
-            "advisory, Nov. 24)."
-        ),
+        "when": BLAST_TIME_SENTENCE,
         "evacuation": (
-            "FEMA supports relocating all residents of Middletown and the immediate surrounding "
-            "areas, starting Nov. 24; the evacuation zone is a 5-mile cone extending southwest "
-            "of the plant, reaching one mile beyond the Army\u2019s modeled dispersion path. "
-            "The Army encourages people outside the zone to shelter in place, closing all "
-            "windows and doors. Questions about the evacuation area or help: FEMA Helpline "
-            "1-800-621-3362 (24/7) or DisasterAssistance.gov."
+            "Before the blast, FEMA supported relocating residents of Middletown and the "
+            "immediate surrounding areas, starting Nov. 24, within a 5-mile cone extending "
+            "southwest of the plant, and the Army encouraged people outside that zone to "
+            "shelter in place, closing all windows and doors (Army public safety advisory, "
+            "Nov. 24)."
         ),
-        "alert": (
-            "A FEMA emergency alert sent to phones near the plant gave the same 9 a.m. time "
-            "(FEMA emergency alert, Nov. 24)."
-        ),
+        "after": AFTER_BLAST,
         "maps": (
-            "The Army\u2019s latest maps estimate where lead may be in the air and on the "
-            f"ground for the mitigated blast, using an emission factor of 0.26 ({ARMY_MAPS_CITE}). "
-            f"The Army\u2019s maps and updates are at {ARMY_MAPS_URL}."
+            "The Army\u2019s latest maps still show its model estimate for the mitigated "
+            "blast, using an emission factor of 0.26: lead on surfaces above 100 \u00b5g/ft\u00b2 "
+            "over 27 square miles and above 5 \u00b5g/ft\u00b2 over 191 square miles; ground "
+            f"sampling is underway to check it ({ARMY_3PM_CITE}). Its earlier maps used the "
+            f"same 0.26 ({ARMY_MAPS_CITE}). The Army\u2019s maps and updates are at "
+            f"{ARMY_MAPS_URL}."
         ),
-        "window": (f"These maps model blasts {WINDOW_HOURLY}, around the planned time."),
+        "help": (
+            "For questions or help, FEMA\u2019s helpline is 1-800-621-3362 (24/7), and "
+            "DisasterAssistance.gov has more."
+        ),
+        "window": (
+            f"This site\u2019s maps model a blast at {BLAST_TIME}, the time the Army set. "
+            f"(As of {built_txt}.)"
+        ),
     }
 
 
-def time_note(built_txt: str) -> str:
-    """Give the key facts first: the time, the official evacuation and shelter advice, the maps.
+#: The When section's paragraphs: the blast and the advice before it, what officials have
+#: reported since, then the Army's maps and where to get help.
+TIME_PARAGRAPHS = (("when", "evacuation"), ("after",), ("maps", "help", "window"))
 
-    The timeline that led here (court case, presidential hold, earlier dates) comes after it
-    on the page, under its own headings.
+
+def time_note(built_txt: str) -> str:
+    """Give the key facts first: the blast, the official advice and reports, the Army's maps.
+
+    How the date was set (DATE_TIMELINE: court case, presidential hold, earlier dates) comes
+    after it on the page, as one dated list.
     """
     p = _time_parts(built_txt)
-    return " ".join(p[k] for k in ("when", "evacuation", "alert", "maps", "window"))
+    return " ".join(p[k] for para in TIME_PARAGRAPHS for k in para)
+
+
+def time_note_paragraphs_html(built_txt: str) -> list[str]:
+    """Return the When section as linked paragraphs, for the summary."""
+    p = _time_parts(built_txt)
+    return [_link_sources(" ".join(p[k] for k in para)) for para in TIME_PARAGRAPHS]
 
 
 def _link_sources(text: str) -> str:
@@ -810,20 +1235,56 @@ def time_note_html(built_txt: str) -> str:
 
 
 #: The About box's first three headings (its short form of the time paragraph).
-EVACUATION_HEAD = "Evacuation and help."
+EVACUATION_HEAD = "Evacuation and help (Nov. 24)."
 ARMY_MAPS_HEAD = "The Army\u2019s maps."
 
 
-def about_time_html(built_txt: str) -> str:
-    """Return time_note()'s sentences as three short About-box paragraphs, linked.
+#: The About box's short form of the time paragraph: the official word only. The 4 p.m.
+#: readings, the evacuation and the Army's maps are in time_note (summary, questions,
+#: llms.txt) and under Methodology and References (methodology_time_html).
+ABOUT_WHEN = (
+    "The Army carried out the controlled detonation at 9:00 a.m. CST on Wednesday, Nov. 25. "
+    "At 3 p.m. CST it said air sensors report no lead detection at this time and ground "
+    f"sampling is underway, with results to be published when available ({ARMY_3PM_CITE}). "
+    "That evening, Middletown\u2019s city clerk said the Army, CDC, EPA and FEMA had confirmed "
+    f"normal activities could resume ({CBS2_RESUME_CITE}). On Nov. 28, EPA said it found no "
+    f"lead in 38 water samples from public water supplies taken after the blast "
+    f"({EPA_WATER_CITE}). Follow official instructions."
+)
+ANALYSIS_SHORT_HEAD = "Preliminary analysis."
+ANALYSIS_SHORT = (
+    "The forecasts, including the Army\u2019s, pointed the cloud southwest, along EPA\u2019s "
+    "four continuous lead monitors (Xact analyzers at stations AS01\u2013AS04, which measure "
+    "lead directly as air passes through; not the air-sample cassettes at its other stations, "
+    "such as AS-06 and AS-12, whose lead results need lab analysis). Models rerun on "
+    "NOAA\u2019s analysis of that morning\u2019s "
+    "weather put it farther south, where three of the monitors were outside the modeled cloud. "
+    "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
+    "EPA says its air-sample cassettes were all non-detect for lead, but it hasn\u2019t "
+    "published their detection limit; lab results from surface wipes on that path are still "
+    "needed. This is a preliminary, unofficial analysis of model estimates, not measurements, "
+    "and no one outside the project has reviewed it."
+)
 
-    When (with the FEMA alert and the times modeled), then the evacuation zone and helpline,
-    then the Army's own maps, so a reader on a phone finds the official help at a glance.
-    """
+
+def about_time_html(built_txt: str) -> str:
+    """Return the About box's When paragraph: the official word, briefly, linked."""
+    return f"<p><b>{TIME_HEAD}</b> {_link_sources(ABOUT_WHEN)} (Updated {built_txt}.)</p>"
+
+
+def analysis_short_html() -> str:
+    """Return the About box's short form of the analysis, linked to the full one."""
+    return (
+        f"{html.escape(ANALYSIS_SHORT, quote=False)} "
+        f'<a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
+    )
+
+
+def methodology_time_html(built_txt: str) -> str:
+    """Return the evacuation and the Army's maps, for Methodology and References."""
     p = {k: _link_sources(v) for k, v in _time_parts(built_txt).items()}
     return (
-        f"<p><b>{TIME_HEAD}</b> {p['when']} {p['alert']} {p['window']}</p>\n"
-        f"  <p><b>{EVACUATION_HEAD}</b> {p['evacuation']}</p>\n"
+        f"<p><b>{EVACUATION_HEAD}</b> {p['evacuation']} {p['help']}</p>\n"
         f"  <p><b>{ARMY_MAPS_HEAD}</b> {p['maps']}</p>"
     )
 
@@ -880,7 +1341,9 @@ def path_sentence(f: Facts, *, html: bool = True) -> str:
     via = f", passing near {join(names)}" if names else ""
     first_dir = WORDS[first["dir"]]
     return (
-        dot(f"For a {f['blast']} blast, the center of the cloud moves {first_dir}{via}")
+        dot(
+            f"For a {f['blast']} blast, the center of the model\u2019s cloud moves {first_dir}{via}"
+        )
         + f" By {first['clock']} it is about {both(first['km'], html=html)} {first_dir} of the "
         f"plant, and by {end['clock']} about {both(end['km'], html=html)} {WORDS[end['dir']]}."
     )
@@ -892,8 +1355,8 @@ def wind_sentence(f: Facts) -> str:
         return ""
     ws, wd = f["winds"]
     return (
-        f"Winds near the ground at blast time are forecast from the {WORDS[compass(wd)]} at "
-        f"about {ws * MPH_PER_M_S:.0f} mph ({ws:.1f} m/s), so the cloud heads "
+        f"Winds near the ground at blast time were forecast from the {WORDS[compass(wd)]} at "
+        f"about {ws * MPH_PER_M_S:.0f} mph ({ws:.1f} m/s), which carries the model\u2019s cloud "
         f"{WORDS[compass((wd + 180) % 360)]}."
     )
 
@@ -938,10 +1401,10 @@ def _order(f: Facts) -> list[str]:
 def _town_text(f: Facts) -> str:
     """Say which listed towns fall in the yellow area, case by case."""
     c = f["cases"]
-    # Lead with the most conservative case (the map's default), then the smaller ones.
+    # Lead with the most conservative case, then the smaller ones.
     lead = "permit" if "permit" in c else "high"
     first = c[lead]["towns"]["yellow"]
-    opening = f"In the {CASE_WORD[lead]} case (the map\u2019s default), "
+    opening = f"In the {CASE_WORD[lead]} case (the largest of the four), "
     town_txt = dot(
         opening + f"the model\u2019s yellow area reaches {join(first)}"
         if first
@@ -997,11 +1460,278 @@ def _permit_weather_text(f: Facts) -> str:
     return (
         "The permit bars the blast with surface winds under 1 or over 15 mph, winds over 30 mph "
         "at 1,000 to 3,000 feet, rain, thunderstorms, fog, a low overcast, or an inversion. "
-        f"For {f['blast']} {f.get('day', PLANNED_DAY).split(',')[0]} the forecast has surface "
+        f"For {f['blast']} {f.get('day', PLANNED_DAY).split(',')[0]} the forecast had surface "
         f"winds of about {w['sfc_mph']:.0f} mph"
         + aloft
         + f", {w['cloud']:.0f}% cloud cover, and {'no rain' if not w['precip'] else 'rain'}, "
         + ("which is inside those limits." if ok else "which is outside at least one of them.")
+        + (
+            f" {OBSERVED_SKY}"
+            if f["blast"].startswith("9:00") and f.get("day", PLANNED_DAY) == PLANNED_DAY
+            else ""
+        )
+    )
+
+
+#: Where the archived weather comes from, for every place that names it.
+ARCHIVED_SOURCE = (
+    "NOAA\u2019s HRRR weather model as Open-Meteo served it at 6:51 p.m. CST on Nov. 25, "
+    "after the eight hours the maps cover had passed"
+)
+DEFAULT_VIEW_HEAD = "What the map opens on"
+DEFAULT_VIEW_QUESTION = "What does the map show when it opens?"
+ARCHIVED_HEAD = "With archived weather"
+#: The button under the archived-weather maps that switches to NOAA's HYSPLIT result.
+HYSPLIT_BOX = (
+    "On these maps, the \u201cNOAA HYSPLIT\u201d button under the map switches to a second "
+    "opinion: the result of NOAA\u2019s HYSPLIT model for the same assumed release, run on "
+    "NOAA\u2019s own archive of the same weather model. It is drawn in the four colors of "
+    "HYSPLIT\u2019s own plots, between the same lowest and highest levels as this "
+    "site\u2019s map. It is another model\u2019s estimate, not a measurement, and not a "
+    "forecast from NOAA."
+)
+#: The box under the blast's maps that draws the zones of the Army's own final maps.
+ARMY_BOX = (
+    "Under the map, the \u201cArmy\u2019s final forecast\u201d box draws the zones from the "
+    "Army\u2019s own final maps over either model\u2019s result: where the Army\u2019s "
+    "forecast put lead in air at 0.18 micrograms per cubic meter or more, with the times it "
+    "marked along the path, and lead on the ground at 5 and 100 micrograms per square foot "
+    "or more. The Army\u2019s maps are a forecast for 26% of the lead airborne, whichever "
+    "case this map shows. This site traced the zones from the Army\u2019s pictures and placed "
+    "them by their county lines, to about 0.6 mile (1 km); the Army\u2019s plant marker hides "
+    "about their first 8 miles (13 km)."
+)
+#: Where the Army posted its final maps (DVIDS, Nov. 25, 2026; the pages were read Nov. 26).
+ARMY_AIR_MAP_URL = "https://www.dvidshub.net/image/10118629/deposition-map-2-800-am-cst"
+ARMY_GROUND_MAP_URL = "https://www.dvidshub.net/image/10118630/deposition-map-1-800-am-cst"
+ARMY_BOX_LINKS = f"The Army\u2019s maps: air, {ARMY_AIR_MAP_URL}; ground, {ARMY_GROUND_MAP_URL}."
+ARMY_BOX_LINKS_HTML = (
+    f'The Army&rsquo;s maps: <a href="{ARMY_AIR_MAP_URL}" rel="noopener">air</a> and '
+    f'<a href="{ARMY_GROUND_MAP_URL}" rel="noopener">ground</a> (DVIDS).'
+)
+FORECAST_HEAD = "What the forecast showed before the blast"
+FORECAST_NOTE = (
+    "The sections below on where the cloud goes, how far lead on the ground could reach, lead "
+    "in the air, and the Army\u2019s maps describe the forecast maps: choose "
+    "\u201cForecast (before the blast)\u201d in the Weather menu to see them."
+)
+#: Starts the two answers that describe the forecast maps once the page opens on archived
+#: weather.
+FORECAST_PREFIX = "With the forecast from before the blast: "
+
+
+def default_view(pct_mid: str) -> str:
+    """Say what the page shows when it opens, and that this is not a finding."""
+    return (
+        f"The map opens on a blast at {BLAST_TIME}, the U.S. Army mitigated case ({pct_mid} of "
+        "the lead in the air, the Army\u2019s own estimate, which its latest deposition maps "
+        f"still use), and archived weather: {ARCHIVED_SOURCE}. The Weather menu also has the "
+        "forecast the site showed before the blast, and the \u201cLead in the air\u201d menu "
+        "has the other three cases, from low to the EPA permit case, which assumes all of the "
+        "lead got into the air. No one has published how much lead actually got out. "
+        "Archived weather is a weather model\u2019s account of the day, not a measurement of "
+        "where the cloud went."
+    )
+
+
+def about_weather(n_models: str, got_txt: str, *, archived: bool) -> str:
+    """Say in the About box which weather the maps use."""
+    forecast = f"{n_models} weather forecasts, current as of {got_txt}"
+    if not archived:
+        return f"The winds come from {forecast}."
+    return (
+        "The map opens on the U.S. Army mitigated case, the Army\u2019s own estimate, and on "
+        f"archived weather: {ARCHIVED_SOURCE}. The Weather menu also has "
+        f"the forecast shown before the blast, from {forecast}. Archived weather is a weather "
+        "model\u2019s account of the day, not a measurement."
+    )
+
+
+def weather_line(got_txt: str, *, archived: bool) -> str:
+    """Say in the header which weather the maps use."""
+    if not archived:
+        return f"Weather forecast from {got_txt}."
+    return (
+        "Weather: archived (NOAA HRRR, saved Nov. 25, 6:51 p.m. CST), or the forecast from "
+        f"{got_txt}."
+    )
+
+
+# Airport weather at blast time, from the Iowa Environmental Mesonet's ASOS archive (read
+# Nov. 26, 2026 for 8:30-10:30 a.m. CST Nov. 25): Burlington (BRL, about 8 miles
+# east-southeast of the plant) 8:53 a.m., wind 50 deg at 8 kt, clear; Fort Madison (FSW,
+# about 12 miles south-southwest) 8:55 and 9:15 a.m., 10 deg at 8-10 kt, clear; Mount
+# Pleasant (MPZ, about 15 miles west-northwest) 8:55 and 9:15 a.m., 40-50 deg at 6-7 kt,
+# clear. ASOS ceilometers report clouds only up to 12,000 feet.
+OBSERVED_WX = (
+    "Weather observed at blast time: Burlington\u2019s airport, about 8 miles east-southeast "
+    "of the plant, reported wind from the northeast at about 9 mph and clear skies at "
+    "8:53 a.m., and the Fort Madison and Mount Pleasant airports reported north to northeast "
+    f"winds of about 7 to 12 mph and clear skies ({IEM_CITE}). The archived and forecast "
+    "winds are close to that."
+)
+OBSERVED_SKY = (
+    "Airports near the plant reported clear skies at blast time, though their sensors see "
+    f"clouds only up to 12,000 feet ({IEM_CITE})."
+)
+
+
+def archived_wind_sentence(f: Facts) -> str:
+    """Describe the surface wind at blast time in the archived weather."""
+    if not f["winds"]:
+        return ""
+    ws, wd = f["winds"]
+    return (
+        f"In the archived weather, winds near the ground at blast time were from the "
+        f"{WORDS[compass(wd)]} at about {ws * MPH_PER_M_S:.0f} mph ({ws:.1f} m/s), which carries "
+        f"the model\u2019s cloud {WORDS[compass((wd + 180) % 360)]}."
+    )
+
+
+def _archived_rows(f: Facts, pct: dict[str, str]) -> tuple[list[str], list[str]]:
+    """Return the archived-weather ground-lead rows as HTML and as text lines.
+
+    These maps have one weather source, so the smaller number is the farther of the two
+    dry-deposition schemes, not the farthest forecast.
+    """
+    c = f["cases"]
+    rows_html, rows_txt = [], []
+    for case in _order(f):
+        x = c[case]
+        more = {k: x["dep_env"][k] > x["dep"][k][0] * SPREAD_SHOWN for k in DEP_COLORS}
+        cells = [
+            both(x["dep"][k][0])
+            + (
+                f"<br><small>up to {both(x['dep_env'][k])} with the other deposition scheme</small>"
+                if more[k]
+                else ""
+            )
+            for k in DEP_COLORS
+        ]
+        rows_html.append(
+            f'<tr><th scope="row">{x["label"]} ({pct[case]}, about '
+            f"{lb(x['lead_lb'])} lb of lead)</th>"
+            + "".join(f"<td>{v}</td>" for v in cells)
+            + "</tr>"
+        )
+        rows_txt.append(
+            f"- {x['label']} ({pct[case]} of the lead airborne, about {lb(x['lead_lb'])} lb): "
+            + ", ".join(
+                f"{k} up to {both(x['dep'][k][0], html=False)}"
+                + (
+                    f" ({both(x['dep_env'][k], html=False)} with the other deposition scheme)"
+                    if more[k]
+                    else ""
+                )
+                for k in DEP_COLORS
+            )
+            + "."
+        )
+    return rows_html, rows_txt
+
+
+def _archived_html(fa: Facts | None, pct: dict[str, str]) -> str:
+    """Return the summary's sections on the default view and the archived-weather maps."""
+    if not fa:
+        return ""
+    rows, _ = _archived_rows(fa, pct)
+    return f"""<h3>{DEFAULT_VIEW_HEAD}</h3>
+  <p>{default_view(pct["mid"])}</p>
+  <h3>{ARCHIVED_HEAD}</h3>
+  <p>{archived_wind_sentence(fa)} {path_sentence(fa)} {OBSERVED_WX}</p>
+  <p>{HYSPLIT_BOX}</p>
+  <p>{ARMY_BOX} {ARMY_BOX_LINKS_HTML}</p>
+  <p>Farthest distance from the plant where lead on the ground reaches each EPA dust-lead
+    action level by the end of the 8-hour run, for a blast at {BLAST_TIME} The smaller
+    number, where there is one, is the farther of the two dry-deposition schemes.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
+    {DEP_TABLE_HEAD}
+    <tbody>{"".join(rows)}</tbody></table></div>
+  <p>{_town_text(fa)} Town checks use approximate town centers. {TOWN_CAVEAT}</p>
+  <h3>{FORECAST_HEAD}</h3>
+  <p>{FORECAST_NOTE}</p>
+  """
+
+
+def _archived_plain(fa: Facts, pct: dict[str, str]) -> str:
+    """Return the default view and the archived-weather facts as one plain paragraph."""
+    _, rows = _archived_rows(fa, pct)
+    return (
+        f"{default_view(pct['mid'])} {archived_wind_sentence(fa)} "
+        f"{path_sentence(fa, html=False)} {OBSERVED_WX} {_town_text(fa)} {TOWN_CAVEAT} "
+        "Farthest reach of ground lead with archived weather: "
+        + " ".join(r[2:] for r in rows)
+        + f" {HYSPLIT_BOX} {ARMY_BOX} {ARMY_BOX_LINKS}"
+    )
+
+
+SAME_LINE_DEG = 10  # bearings this close are "nearly the same line"
+
+
+def _hysplit_result(fa: Facts, pct: dict[str, str], *, html: bool) -> tuple[str, list[str], str]:
+    """Return the comparison sentences, a row for each case, and which model reaches farther."""
+    c = fa["cases"]
+    first = c[_order(fa)[0]]
+    ours, theirs = first["dep_bearing"], first["hy_bearing"]
+    same = abs(ours - theirs) <= SAME_LINE_DEG
+    along = "nearly the same line" if same else "different lines"
+    line = (
+        f"Both models put the lead on the ground along {along} from the plant, toward the "
+        f"{WORDS[compass(ours)]}: {ours:.0f}\u00b0 for this site\u2019s model and "
+        f"{theirs:.0f}\u00b0 for HYSPLIT, measured to the middle of the lead on the ground. "
+        "They differ more on how far it reaches. Farthest distance from the plant where lead "
+        "on the ground reaches 5 \u00b5g/ft\u00b2 by the end of the 8 hours:"
+    )
+    rows = []
+    for case in _order(fa):
+        x = c[case]
+        mine = both(x["dep"]["yellow"][0], html=html)
+        noaa = both(x["hy_dep"]["yellow"], html=html)
+        if html:
+            rows.append(
+                f'<tr><th scope="row">{x["label"]} ({pct[case]})</th>'
+                f"<td>{mine}</td><td>{noaa}</td></tr>"
+            )
+        else:
+            rows.append(f"{x['label']} ({pct[case]}): {mine} here, {noaa} in HYSPLIT")
+    ahead = [c[k]["dep"]["yellow"][0] > c[k]["hy_dep"]["yellow"] for k in _order(fa)]
+    farther = (
+        "This site\u2019s model reaches farther in every case."
+        if all(ahead)
+        else "HYSPLIT reaches farther in every case."
+        if not any(ahead)
+        else "Neither model reaches farther in every case."
+    )
+    return line, rows, farther
+
+
+def hysplit_compare_html(fa: Facts | None, pct: dict[str, str]) -> str:
+    """Return the section on NOAA, HYSPLIT and how its result compares; empty without one."""
+    if not fa or not all(x.get("hy_dep") for x in fa["cases"].values()):
+        return ""
+    line, rows, farther = _hysplit_result(fa, pct, html=True)
+    what = HYSPLIT_WHAT.replace(
+        f"({HYSPLIT_CITE})", f'(<a href="{HYSPLIT_URL}" rel="noopener">{HYSPLIT_CITE}</a>)'
+    )
+    return f"""
+  <h3>{HYSPLIT_HEAD}</h3>
+  <p>{NOAA_WHAT} {what}</p>
+  <p>{HYSPLIT_HOW}</p>
+  <p>{line}</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
+    {HYSPLIT_TABLE_HEAD}
+    <tbody>{"".join(rows)}</tbody></table></div>
+  <p>{farther} {HYSPLIT_LIMIT}</p>"""
+
+
+def hysplit_compare_plain(fa: Facts | None, pct: dict[str, str]) -> str:
+    """Return the same comparison as one plain paragraph; empty without a HYSPLIT result."""
+    if not fa or not all(x.get("hy_dep") for x in fa["cases"].values()):
+        return ""
+    line, rows, farther = _hysplit_result(fa, pct, html=False)
+    return (
+        f"{NOAA_WHAT} {HYSPLIT_WHAT} {HYSPLIT_HOW} {line} {'; '.join(rows)}. "
+        f"{farther} {HYSPLIT_LIMIT} NOAA\u2019s page on HYSPLIT: {HYSPLIT_URL}."
     )
 
 
@@ -1067,7 +1797,7 @@ def _day_html(f: Facts, ctx: dict[str, Any], lead: str = PLANNED_DAY) -> str:
   <h3>{_other_title(f["day"], lead)}</h3>
   <p>The map also models {f["day"]}; choose it under &ldquo;Day&rdquo; above the map. \
 {note + " " if note else ""}{wind_sentence(f)} {path_sentence(f)} {t.forecast_line}</p>
-  <div class="tablewrap"><table>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
     {DEP_TABLE_HEAD}
     <tbody>{"".join(t.rows_html)}</tbody></table></div>
   <p>{t.town} Town checks use approximate town centers. {TOWN_CAVEAT}</p>
@@ -1095,24 +1825,29 @@ def _day_plain(f: Facts, ctx: dict[str, Any]) -> list[str]:
     ]
 
 
+def _esc(s: str) -> str:
+    """Return plain text for HTML (escape ``&`` and ``<``)."""
+    return html.escape(s, quote=False)
+
+
 def _summary_html(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
     built = ctx["built_txt"]
     lead = f.get("day", PLANNED_DAY)
     on = f" on {lead}" if more else ""  # label the lead day's parts when there are more
     note = window_note(lead)
-    no_time = time_note_html(built)
+    no_time = "</p>\n  <p>".join(time_note_paragraphs_html(built))
+    pending = _esc(ctx.get("pending_note") or "")
     return f"""<section id="summary" aria-labelledby="summary-h">
-  <h2 id="summary-h">What the forecast shows</h2>
+  <h2 id="summary-h">What the maps show</h2>
   <p class="caveat"><b>{CAVEAT}</b></p>
   <h3>When was the detonation?</h3>
   <p>{no_time}</p>
-  {f'<p class="caveat">{ctx["pending_note"]}</p>' if ctx.get("pending_note") else ""}
-  <h3>Where the cloud goes{on}</h3>
-  <p>{note + " " if note else ""}{wind_sentence(f)} {path_sentence(f)} The path can shift with \
-the blast time; use the blast-time menu to compare. {t.forecast_line}</p>
+  {f'<p class="caveat">{pending}</p>' if pending else ""}
+  {_archived_html(ctx.get("archived"), ctx["pct"])}<h3>Where the cloud goes{on}</h3>
+  <p>{note + " " if note else ""}{wind_sentence(f)} {path_sentence(f)} {t.forecast_line}</p>
   <h3>How far lead on the ground could reach{on}</h3>
   <p>Farthest distance from the plant where lead on the ground reaches each EPA dust-lead action
-    level by the end of the 8-hour run, for any blast time from {WINDOW} The
+    level by the end of the 8-hour run, for a blast at {BLAST_TIME} The
     levels are 5 \u00b5g/ft\u00b2 (floors), 40 \u00b5g/ft\u00b2 (window sills), and \
 100 \u00b5g/ft\u00b2
     (window troughs). They are for indoor dust, so outdoor lead is only a rough comparison. The
@@ -1121,7 +1856,7 @@ below it is
     the farthest any of the {ctx["n_models"]} weather forecasts reaches, with either of two
     dry-deposition schemes (Zhang et al. 2001 and its revision by Emerson et al. 2020), which is
     what the map shows with &ldquo;weather-model spread&rdquo; turned on.</p>
-  <div class="tablewrap"><table>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
     {DEP_TABLE_HEAD}
     <tbody>{"".join(t.rows_html)}</tbody></table></div>
   <p>{t.town} Town checks use approximate town centers. {TOWN_CAVEAT}</p>
@@ -1131,22 +1866,197 @@ below it is
   <h3>How this compares with the Army\u2019s maps</h3>
   <p>{ARMY_COMPARE} Sources: <a href="{PERMIT_URL}" rel="noopener">{PERMIT_CITE}</a>; \
 <a href="{ARMY_MAPS_PDF}" rel="noopener">{ARMY_MAPS_CITE}</a>.</p>
-  <p>{t.weather}</p>{"".join(_day_html(m, ctx, lead) for m in more)}
+  <p>{t.weather}</p>{hysplit_compare_html(ctx.get("archived"), ctx["pct"])}\
+{"".join(_day_html(m, ctx, lead) for m in more)}
+  <h3>{ANALYSIS_QUESTION}</h3>
+  <p>{ANALYSIS_HTML}</p>
   <h3>How sure is this?</h3>
   <p>Not very. The Army estimates that 26% of the lead gets into the air with its mitigation
-    (an emission factor of 0.26), but no one has measured a blast like this, and the wind
-    forecast will change before the blasts. The four cases show the range. Use the map
-    above to see each case and blast time. Last updated {built}.</p>
-  <p>{PRECEDENT} Sources: {BRIEFING_SOURCES_HTML}.</p>
-  <p>{RELEASE_POINT}</p>
+    (an emission factor of 0.26), but no one has measured a blast like this, and the actual
+    winds may have differed from the forecast. The four cases show the range. Use the map
+    above to see each case. Last updated {built}.</p>
+  <p>{_esc(PRECEDENT)} Sources: {BRIEFING_SOURCES_HTML}.</p>
+  <p>{_esc(RELEASE_POINT)}</p>
   <h3>How the date was set</h3>
-  <p>{TRUMP_HOLD} Sources: {TRUMP_SOURCE_HTML}.</p>
-  <p>{WHY_WEDNESDAY} Source: {WEDNESDAY_SOURCE_HTML}.</p>
-  <p><b>Court case.</b> {court_pause([m["day"] for m in more], lead)} Sources: \
-{COURT_SOURCES_HTML}.</p>
-  <p><b>{EARLIER_HEAD}</b> {WHY_TUESDAY} Sources: {TUESDAY_SOURCES_HTML}.
-    {WHY_MONDAY} Source: <a href="{ARMY_URL}" rel="noopener">{ARMY_CITE}</a>.</p>
+  <p>Newest first.{" " + days_modeled([m["day"] for m in more], lead) if more else ""}</p>
+  {date_timeline_html()}
 </section>"""
+
+
+# ---------------------------------------------------------------------------
+# The Questions section. Each answer is plain text in blocks separated by a blank line: a
+# paragraph, a list (every line starts "- "), or a table (every line starts "| ", the
+# first line its header, cells split by " | "). "**...**" marks a bold label. The page
+# renders the blocks (make_map_picker.faq_html); its structured data reads them as plain
+# text (make_map_picker.faq_plain).
+
+
+def _blocks(*parts: str) -> str:
+    """Join an answer's blocks, leaving out empty ones."""
+    return "\n\n".join(p for p in parts if p)
+
+
+def _bullets(items: list[str]) -> str:
+    return "\n".join(f"- {x}" for x in items)
+
+
+def _labeled(items: list[tuple[str, str]]) -> str:
+    """Return a list whose items start with a bold label: "**Nov. 25:** The Army said ..."."""
+    return _bullets([f"**{label}:** {text}" for label, text in items])
+
+
+def _table(head: list[str], rows: list[list[str]]) -> str:
+    return "\n".join("| " + " | ".join(r) for r in [head, *rows])
+
+
+#: The ground-lead table's header, as text (DEP_TABLE_HEAD is the summary's).
+DEP_TABLE_COLS = [
+    "Case (share of lead airborne)",
+    *(f"{k.capitalize()} ({v} \u00b5g/ft\u00b2)" for k, v in DEP_LEVELS),
+]
+
+
+def _reach_table(f: Facts, pct: dict[str, str]) -> str:
+    """Return the farthest reach of each ground-lead level, a row for each case.
+
+    Where the second number (f's spread over forecasts, or over the two deposition
+    schemes for the archived maps) adds over 5%, the cell gives it after the first.
+    """
+    rows = []
+    for case in _order(f):
+        x = f["cases"][case]
+        cells = [
+            both(x["dep"][k][0], html=False)
+            + (
+                f", up to {both(x['dep_env'][k], html=False)}"
+                if x["dep_env"][k] > x["dep"][k][0] * SPREAD_SHOWN
+                else ""
+            )
+            for k in DEP_COLORS
+        ]
+        rows.append([f"{x['label']} ({pct[case]}, about {lb(x['lead_lb'])} lb)", *cells])
+    return _table(DEP_TABLE_COLS, rows)
+
+
+def _town_blocks(f: Facts, pct: dict[str, str]) -> list[str]:
+    """Return the listed towns in each case's yellow area, largest case first, and the caveat."""
+    c = f["cases"]
+    items = [
+        (
+            f"{c[k]['label']} ({pct[k]})",
+            dot(join(c[k]["towns"]["yellow"])) if c[k]["towns"]["yellow"] else "none.",
+        )
+        for k in ("permit", "high", "mid", "low")
+        if k in c
+    ]
+    return [
+        "Listed towns inside the model\u2019s yellow area (5 \u00b5g/ft\u00b2), by case:",
+        _labeled(items),
+        f"Town checks use approximate town centers. {TOWN_CAVEAT}",
+    ]
+
+
+def _forecast_reach_intro(f: Facts, ctx: dict[str, Any]) -> str:
+    t = _text(f, ctx)
+    n = f.get("n_models") or ctx["n_models"]
+    return (
+        "Farthest distance from the plant where lead on the ground reaches each EPA dust-lead "
+        f"action level by the end of the 8-hour run. The first number uses the "
+        f"{t.model or 'main'} forecast shown on the map; the second, where there is one, is "
+        f"the farthest any of the {n} weather forecasts reaches, with either of two "
+        "dry-deposition schemes."
+    )
+
+
+def _when_answer(built_txt: str, days: list[str], lead: str) -> str:
+    """Return the blast and the advice before it, the reports since, the maps and the dates."""
+    p = _time_parts(built_txt)
+    others = [d for d in sorted(set(days), key=day_num) if d != lead]
+    modeled = f"This site\u2019s maps model a blast at {BLAST_TIME}, the time the Army set." + (
+        f" They also model {join(others)}." if others else ""
+    )
+    dates = [
+        (label, f"{text} ({_sources_word(src)}: " + "; ".join(f"{c}, {u}" for c, u in src) + ".)")
+        for label, text, src in DATE_TIMELINE
+    ]
+    return _blocks(
+        f"{BLAST_TIME_SENTENCE} {modeled}",
+        p["evacuation"],
+        f"What officials have reported since (as of {built_txt}):",
+        _labeled(list(AFTER_BLAST_ITEMS)),
+        STILL_PENDING,
+        f"{p['maps']} {p['help']}",
+        "How the date was set, newest first:",
+        _labeled(dates),
+    )
+
+
+def _opens_answer(fa: Facts, pct: dict[str, str]) -> str:
+    """Return what the map opens on, and the archived-weather maps it shows."""
+    return _blocks(
+        default_view(pct["mid"]),
+        f"{archived_wind_sentence(fa)} {path_sentence(fa, html=False)}",
+        OBSERVED_WX,
+        "Farthest distance from the plant where lead on the ground reaches each EPA dust-lead "
+        "action level by the end of the 8-hour run, with archived weather. The second number, "
+        "where there is one, is with the other dry-deposition scheme.",
+        _reach_table(fa, pct),
+        *_town_blocks(fa, pct),
+        HYSPLIT_BOX,
+        f"{ARMY_BOX} {ARMY_BOX_LINKS}",
+        CAVEAT,
+    )
+
+
+#: Where each case's share of airborne lead comes from (the Questions' list of cases).
+CASE_BASIS = {
+    "low": "based on EPA AP-42 blasting-cap tests.",
+    "mid": (
+        "the Army\u2019s estimate for its mitigated blast, the emission factor of 0.26 in its "
+        "Nov. 24 \u201cmitigated\u201d plume maps."
+    ),
+    "high": "a rule from the same handbook for explosions.",
+    "permit": "the emission factor EPA requires for the Army\u2019s official plume maps.",
+}
+
+
+def _amount_answer(f: Facts, t: _Text, pct: dict[str, str]) -> str:
+    c = f["cases"]
+    return _blocks(
+        f"{t.amount[0].upper() + t.amount[1:]}, per an Army Sustainment Command spokesperson "
+        "quoted by ABC News on Nov. 19, 2026 (EPA's permit lists 68 drums).",
+        "No one has measured a blast like this, so the map shows four cases for how much of "
+        "the lead gets into the air:",
+        _labeled([(f"{c[k]['label']}, {pct[k]}", CASE_BASIS[k]) for k in _order(f)]),
+        f"{PRECEDENT.removesuffix('.')} ({BRIEFING_CITE}).",
+        RELEASE_POINT,
+    )
+
+
+def _hysplit_answer(fa: Facts, pct: dict[str, str]) -> str:
+    """NOAA and HYSPLIT, then how far each model's ground lead reaches, as a table."""
+    line, _, farther = _hysplit_result(fa, pct, html=False)
+    rows = [
+        [
+            f"{fa['cases'][k]['label']} ({pct[k]})",
+            both(fa["cases"][k]["dep"]["yellow"][0], html=False),
+            both(fa["cases"][k]["hy_dep"]["yellow"], html=False),
+        ]
+        for k in _order(fa)
+    ]
+    head = [
+        "Case (share of lead airborne)",
+        "This site\u2019s model",
+        "NOAA HYSPLIT, run by this site",
+    ]
+    return _blocks(
+        f"{NOAA_WHAT} {HYSPLIT_WHAT}",
+        HYSPLIT_HOW,
+        line,
+        _table(head, rows),
+        f"{farther} {HYSPLIT_LIMIT} NOAA\u2019s page on HYSPLIT: {HYSPLIT_URL}.",
+        CAVEAT,
+    )
 
 
 def _faq(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> list[tuple[str, str]]:
@@ -1156,24 +2066,29 @@ def _faq(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> list[tup
     days = [
         (
             _other_title(m["day"], lead, question=True),
-            f"The map also models {m['day']}. "
-            + (window_note(m["day"]) + " " if window_note(m["day"]) else "")
-            + f"{wind_sentence(m)} "
-            f"{path_sentence(m, html=False)} {_text(m, ctx).town} {TOWN_CAVEAT} "
-            "Farthest reach of ground lead: "
-            + " ".join(r[2:] for r in _text(m, ctx).rows_txt)
-            + " "
-            + REACH_NOTE
-            + " "
-            + CAVEAT,
+            _blocks(
+                f"The map also models {m['day']}. "
+                + (window_note(m["day"]) + " " if window_note(m["day"]) else "")
+                + f"{wind_sentence(m)} {path_sentence(m, html=False)}",
+                *_town_blocks(m, pct),
+                _forecast_reach_intro(m, ctx),
+                _reach_table(m, pct),
+                REACH_NOTE,
+                CAVEAT,
+            ),
         )
         for m in more
     ]
+    fa = ctx.get("archived")
+    before = FORECAST_PREFIX if fa else ""
+    opens = [(DEFAULT_VIEW_QUESTION, _opens_answer(fa, pct))] if fa else []
+    noaa = bool(hysplit_compare_plain(fa, pct))
     return [
         (
             "Is the Iowa Lead Tracker official?",
-            "No. " + CAVEAT + " For instructions and health questions, follow the Army, your "
-            "county emergency management office, and state health officials.",
+            "No. " + CAVEAT.removesuffix(" Follow official instructions.") + " For instructions "
+            "and health questions, follow the Army, your county emergency management office, "
+            "and state health officials.",
         ),
         (
             "Who made the Iowa Lead Tracker, and why?",
@@ -1182,53 +2097,43 @@ def _faq(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> list[tup
         ),
         (
             "When was the lead azide blast at the Iowa Army Ammunition Plant?",
-            time_note(ctx["built_txt"])
-            + f" (Source: {ADVISORY_NOV24_CITE}, {ADVISORY_NOV24_URL}.) How the date was set: "
-            f"{TRUMP_HOLD} (Sources: {TRUMP_SOURCE_TEXT}.) The Army had "
-            "planned Monday, Nov. 23. On Nov. 22, the government told the court, which had put "
-            "the permit on hold, that the Army had postponed it to Tuesday, Nov. 24. "
-            f"{court_pause([m['day'] for m in more], lead)} (Sources: {COURT_SOURCES_TEXT}.) "
-            f"{WHY_WEDNESDAY} (Source: {WEDNESDAY_SOURCE_TEXT}.)"
-            + f" Earlier dates: {WHY_TUESDAY} (Sources: {TUESDAY_SOURCES_TEXT}.) "
-            f"{WHY_MONDAY} (Source: {ARMY_CITE}, {ARMY_URL}.)",
+            _when_answer(ctx["built_txt"], [m["day"] for m in more], lead),
         ),
+        *opens,
         (
             "Where could the lead go?",
-            (
-                f"{mon}{wind_sentence(f)} {path_sentence(f, html=False)} {t.town} "
-                f"{TOWN_CAVEAT} {CAVEAT}"
+            _blocks(
+                f"{before}{mon}{wind_sentence(f)} {path_sentence(f, html=False)}",
+                *_town_blocks(f, pct),
+                CAVEAT,
             ),
         ),
         (
             "How far could lead on the ground reach?",
-            f"{mon}Farthest distance where ground lead reaches EPA dust-lead action levels "
-            "(yellow 5, orange 40, red 100 \u00b5g/ft\u00b2) by the end of an 8-hour run: "
-            + " ".join(r[2:] for r in t.rows_txt)
-            + " "
-            + REACH_NOTE
-            + " "
-            + CAVEAT,
-        ),
-        *days,
-        (
-            "How much lead does the map assume?",
-            (
-                f"{t.amount[0].upper() + t.amount[1:]}, per an Army Sustainment Command "
-                "spokesperson quoted by ABC News on Nov. 19, 2026 (EPA's permit lists 68 drums). "
-                "The Army estimates an emission factor of 0.26 (26% of the lead airborne) for "
-                "its mitigated blast. No one has measured a blast like this, so the map shows "
-                "four cases: low "
-                f"{pct['low']} (based on "
-                f"EPA AP-42 blasting-cap tests), U.S. Army mitigated "
-                f"{pct['mid']} (the emission factor of 0.26 in the Army's Nov. 24 "
-                "\u201cmitigated\u201d plume maps), high "
-                f"{pct['high']} (a rule from the same handbook for explosions), and EPA permit "
-                f"{pct.get('permit', '100%')} (the emission factor EPA requires for the Army's "
-                f"official plume maps). {PRECEDENT.removesuffix('.')} ({BRIEFING_CITE}). "
-                f"{RELEASE_POINT}"
+            _blocks(
+                f"{before}{mon}{_forecast_reach_intro(f, ctx)}",
+                _reach_table(f, pct),
+                REACH_NOTE,
+                CAVEAT,
             ),
         ),
-        ("How does this compare with the Army's official maps?", ARMY_COMPARE + " " + t.weather),
+        *days,
+        ("How much lead does the map assume?", _amount_answer(f, t, pct)),
+        (
+            "How does this compare with the Army's official maps?",
+            _blocks(
+                _labeled(
+                    [
+                        ("EPA permit case", ARMY_COMPARE_PERMIT),
+                        ("U.S. Army mitigated case", ARMY_COMPARE_MITIGATED),
+                        ("Yellow and red levels", ARMY_COMPARE_LEVELS),
+                    ]
+                ),
+                t.weather,
+            ),
+        ),
+        *([(HYSPLIT_QUESTION, _hysplit_answer(fa, pct))] if fa and noaa else []),
+        (ANALYSIS_QUESTION, _blocks(ANALYSIS_TEXT, CAVEAT)),
         ("What should I do?", SAFETY_ANSWER),
     ]
 
@@ -1236,6 +2141,8 @@ def _faq(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> list[tup
 def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
     lead = f.get("day", PLANNED_DAY)
     mon = f"{lead}: " if more else ""  # the lead day's lines say so
+    fa = ctx.get("archived")
+    before = FORECAST_PREFIX if fa else ""  # the lines that describe the forecast maps
     modeled = sorted({lead, *(m["day"] for m in more)}, key=day_num)
     return "\n".join(
         [
@@ -1251,6 +2158,8 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
             "",
             CONTACT_TEXT,
             "",
+            LICENSE_TEXT,
+            "",
             "## Key facts",
             "",
             (
@@ -1264,7 +2173,7 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
                 "Monday, Nov. 23 and Tuesday, Nov. 24 (Nov. 22 court filing); the court lifted its "
                 "hold on the permit on Nov. 23 (see Court case), Iowa Army Ammunition "
                 f"Plant, Middletown, Iowa ({ctx['lat']:.4f}, {ctx['lon']:.4f}). Blast times "
-                f"modeled: {WINDOW_HOURLY} CST, on " + ", ".join(modeled) + "."
+                f"modeled: {BLAST_TIME} CST, on " + ", ".join(modeled) + "."
             ),
             (
                 f"- Time and official advice: {time_note(ctx['built_txt'])} Sources: "
@@ -1291,19 +2200,33 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
                 "all in breathable sizes."
             ),
             f"- Army comparison: {ARMY_COMPARE}",
-            f"- {mon}{t.weather}",
-            f"- {mon}{t.forecast_line}",
-            f"- {mon}"
+            *(
+                [f"- NOAA HYSPLIT comparison: {hysplit_compare_plain(fa, ctx['pct'])}"]
+                if hysplit_compare_plain(fa, ctx["pct"])
+                else []
+            ),
+            *(
+                [f"- Default view and archived weather: {_archived_plain(fa, ctx['pct'])}"]
+                if fa
+                else []
+            ),
+            (
+                "- EPA\u2019s monitors and the cloud\u2019s path (preliminary analysis): "
+                f"{ANALYSIS_TEXT}"
+            ),
+            f"- {before}{mon}{t.weather}",
+            f"- {before}{mon}{t.forecast_line}",
+            f"- {before}{mon}"
             + (window_note(lead) + " " if window_note(lead) else "")
             + f"{wind_sentence(f)} {path_sentence(f, html=False)}",
-            f"- {mon}{t.town} {TOWN_CAVEAT}",
+            f"- {before}{mon}{t.town} {TOWN_CAVEAT}",
             (
-                f"- {mon}Farthest reach of ground lead at EPA dust-lead action levels (yellow 5, "
-                "orange 40, red 100 \u00b5g/ft\u00b2), any blast time:"
+                f"- {before}{mon}Farthest reach of ground lead at EPA dust-lead action levels "
+                f"(yellow 5, orange 40, red 100 \u00b5g/ft\u00b2), for a blast at {BLAST_TIME}:"
             ),
             *[f"  {r}" for r in t.rows_txt],
             f"  {REACH_NOTE}",
-            f"- {mon}{t.air_plain}",
+            f"- {before}{mon}{t.air_plain}",
             *[line for m in more for line in _day_plain(m, ctx)],
             f"- Last updated {ctx['built_txt']}.",
             "",
@@ -1313,7 +2236,12 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
             "",
             "## Pages",
             "",
-            f"- [Map]({ctx['site_url']}): interactive map by blast time and case",
+            f"- [Map]({ctx['site_url']}): interactive map by weather and case",
+            (
+                f"- [Preliminary analysis]({ANALYSIS_URL}): where EPA\u2019s four continuous "
+                "lead monitors (Xact, AS01\u2013AS04) sat, compared with the forecast and "
+                "analyzed-weather paths"
+            ),
             f"- [Source code]({SOURCE_URL}): the model, saved forecasts, assumptions and tests",
             f"- [Instagram @{INSTAGRAM_HANDLE}]({INSTAGRAM_URL}): updates",
             "",

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,21 +8,22 @@
 :root {
   --bg: #f6f5f2; --surface: #ffffff; --ink: #1d1d1b; --ink-2: #55544f; --ink-3: #6b6a64;
   --line: #e3e1db; --accent: #2a78d6; --map-bg: #e9e7e1; --chip: #f0efec;
-  --c-air: #eb6834; --c-dry: #8b5f31; --c-wet: #1baf7a;
+  --c-air: #eb6834; --c-dry: #8b5f31; --c-wet: #1baf7a; --c-bnd: #6a3fb5;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161615; --surface: #1f1f1d; --ink: #f0efea; --ink-2: #b9b8b1; --ink-3: #9a9993;
     --line: #34332f; --accent: #3987e5; --map-bg: #262624; --chip: #2a2a27;
-    --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70;
+    --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --surface: #1f1f1d; --ink: #f0efea; --ink-2: #b9b8b1; --ink-3: #9a9993;
   --line: #34332f; --accent: #3987e5; --map-bg: #262624; --chip: #2a2a27;
-  --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70;
+  --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2;
 }
 * { box-sizing: border-box; }
+/* eslint-disable-next-line css/no-important -- hidden must win over any display rule */
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
@@ -42,7 +43,6 @@ aside {
   border-left: 1px solid var(--line); padding: 14px 16px 24px;
 }
 aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
-aside h2:first-child { margin-top: 0; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
 dt { color: var(--ink-2); }
 dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
@@ -55,19 +55,20 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .legend {
   position: absolute; right: 12px; bottom: 26px; background: var(--surface); border: 1px solid var(--line);
   border-radius: 10px; padding: 8px 10px 6px; min-width: 210px; box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  max-height: calc(100% - 38px); overflow-y: auto;   /* a site's details can make it tall */
 }
 .legend .lt { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
 .legend canvas { display: block; width: 100%; height: 12px; border-radius: 3px; }
 .legend .ticks { position: relative; height: 16px; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .legend .ticks span { position: absolute; transform: translateX(-50%); top: 2px; white-space: nowrap; }
 .attrib { position: absolute; right: 0; bottom: 0; font-size: 10.5px; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink-2); padding: 1px 6px; border-top-left-radius: 6px; }
-.attrib a { color: inherit; }
+.attrib a, .legend a { color: inherit; }
 #nodata {
   position: absolute; top: 12px; left: 56px; right: 12px; max-width: 520px; background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-left: 4px solid #fab219; border-radius: 8px; padding: 8px 12px; font-size: 13px;
   box-shadow: 0 1px 4px rgba(0,0,0,.12);
 }
-#tip {
+#tip { z-index: 2;
   position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.18); display: none; white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -82,7 +83,9 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .seg { display: inline-flex; background: var(--chip); border-radius: 8px; padding: 2px; }
 .seg button { border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.seg button:disabled { opacity: .4; cursor: default; }
 .opt { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
+.opt.off { opacity: .4; }
 .opt select, .opt input[type=range] { font: inherit; accent-color: var(--accent); }
 .opt select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
 .budget { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--chip); margin: 6px 0 8px; gap: 2px; }
@@ -96,10 +99,11 @@ table.zones { width: 100%; border-collapse: collapse; font-size: 13px; font-vari
 table.zones th { text-align: left; color: var(--ink-3); font-weight: 500; font-size: 12px; padding: 2px 0; }
 table.zones td { padding: 3px 0; border-top: 1px solid var(--line); }
 table.zones td.n, table.zones th.n { text-align: right; white-space: nowrap; padding-left: 8px; vertical-align: top; }
-aside section > h2:first-child { margin-top: 18px; }
 .zsw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
 .legnote { width: 0; min-width: 100%; font-size: 11.5px; color: var(--ink-3); margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--line); white-space: normal; }
 #legsky .legnote { margin-top: 2px; }
+.sitenote > summary { cursor: pointer; }
+.sitenote[open] > summary { margin-bottom: 2px; }
 #legskycloud { border: 1px solid var(--line); }
 .sky-rainbar { height: 9px; border-radius: 2px; margin-top: 2px; }
 .legend .sky-ticks { height: 14px; }
@@ -138,10 +142,40 @@ body.embedded > header { display: none; }
 #mapwrap.coop { touch-action: pan-x pan-y; }
 /* narrow screens: the legend sits in a strip under the map instead of on top of it */
 .legend.below {
-  position: static; order: 1; min-width: 0; margin: 0; border-radius: 0; box-shadow: none;
+  position: static; order: 1; min-width: 0; margin: 0; border-radius: 0; box-shadow: none; max-height: none; overflow: visible;   /* below the map it never scrolls; a scroll box here can bounce a ResizeObserver loop in WebKit */
   border-width: 0 0 1px; padding: 8px 16px 6px;
 }
 .legend.below .lz { font-size: 12.5px; }
+/* measurement sites from another source (--reference-sites): the key, and the tapped site */
+.ssw { flex: none; display: block; }
+/* the key's explanations wrap to the width its symbol rows set, instead of widening it */
+#legsites .lz.muted { display: block; width: 0; min-width: 100%; }
+#sitepick { max-width: 190px; font: inherit; font-size: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 4px; }
+#legsite { width: 0; min-width: max(270px, 100%); font-size: 12px; }   /* the legend's width, at least 270px */
+.legend.below #legsite { width: auto; min-width: 0; }
+#legsite .insthead { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; color: var(--ink); }
+#legsite .insthead + dl, #legsite .insthead + .inst { margin-top: 0; }
+#legsite .inst + dl { margin-top: 5px; }
+#legsite .sitehead { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+#legsite .sitehead span { flex: 1; }
+#legsite .sitehead button { border: 0; background: var(--chip); color: var(--ink); border-radius: 6px; width: 24px; height: 24px; cursor: pointer; font-size: 15px; line-height: 1; flex: none; }
+/* touch screens: a target a finger can hit (44px, the usual guidance for phones) */
+@media (pointer: coarse) { #legsite .sitehead button { width: 44px; height: 44px; font-size: 20px; } }
+/* touch screens: the links in a site's results get a 44px-tall row, so a finger can hit
+   one without the next (their rows grow; the text stays the same size) */
+@media (pointer: coarse) {
+  #legsite a.srclink, #legsite a.reflink { display: inline-block; padding: 15px 0; }
+  #legsite a.srclink .via { display: block; }       /* "on EPA's map ↗" on its own line, */
+  #legsite a.srclink .dot { display: none; }        /* so the count beside it doesn't wrap */
+}
+#legsite dd { overflow-wrap: normal; }
+#legsite dd .nowrap { white-space: nowrap; }
+#legsite .sitesub { color: var(--ink-2); margin: 1px 0 4px; }
+#legsite dl { font-size: 12px; gap: 2px 10px; align-items: baseline; }   /* a label and its value on one line, even beside a padded link */
+#legsite dd .muted { font-size: 11px; }
+#legsite .inst { margin: 5px 0 0; padding: 0; list-style: none; color: var(--ink-2); }
+#legsite .inst b { color: var(--ink); font-weight: 600; }
+#map.onsite { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -155,9 +189,9 @@ body.embedded > header { display: none; }
     <canvas id="map" role="img" aria-label="Map of the dispersal cloud. The same numbers are in the side panel."></canvas>
     <div id="loading">Decoding model output…</div>
     <div class="zoom">
-      <button class="mapbtn" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
-      <button class="mapbtn" id="zout" title="Zoom out" aria-label="Zoom out">−</button>
-      <button class="mapbtn" id="zfit" title="Fit plume" aria-label="Fit plume" style="font-size:14px">⤢</button>
+      <button type="button" class="mapbtn" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" class="mapbtn" id="zout" title="Zoom out" aria-label="Zoom out">−</button>
+      <button type="button" class="mapbtn" id="zfit" title="Fit plume" aria-label="Fit plume" style="font-size:14px">⤢</button>
     </div>
     <div class="legend">
       <div class="lt" id="legtitle"></div>
@@ -165,7 +199,12 @@ body.embedded > header { display: none; }
       <div class="ticks" id="legticks"></div>
       <div id="legzones" hidden></div>
       <div class="lz" id="legenv" hidden></div>
-      <div class="lz lpath" style="margin-top:4px"><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Path of the cloud's center, labeled with the local time it passes</div>
+      <div id="legref" hidden></div>
+      <div id="legbnd" hidden></div>
+      <div id="legsites" hidden></div>
+      <div id="legsite" hidden></div>
+      <div id="leghy" hidden><div id="leghybands"></div><div class="legnote" id="leghytext" style="border-top:0;padding-top:0;margin-top:3px"></div></div>
+      <div class="lz lpath" id="legpath" style="margin-top:4px"><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Path of the cloud's center, labeled with the local time it passes</div>
       <div id="legsky" hidden>
         <div class="lz"><span class="zsw" id="legskycloud"></span>Forecast cloud cover (more solid = more overcast)</div>
         <div class="lz"><span>Forecast rain or snow as radar reflectivity (dBZ)</span></div>
@@ -183,12 +222,15 @@ body.embedded > header { display: none; }
     <div class="attrib" id="attrib"></div>
   </div>
   <aside>
+    <div class="note" id="hynote" style="margin-top:0" hidden></div>
     <h2>At the source this hour</h2>
     <dl id="met"></dl>
+    <section id="budgetsec">
     <h2>Mass budget</h2>
     <div class="budget" id="budgetbar"></div>
     <dl id="budget"></dl>
-    <h2>Peak on map</h2>
+    </section>
+    <h2 id="peakhead">Peak on map</h2>
     <dl id="peak"></dl>
     <section id="skysec" hidden>
       <h2>Weather layer</h2>
@@ -197,7 +239,7 @@ body.embedded > header { display: none; }
     <section id="zonesec" hidden>
       <h2>Levels of concern, release to end of this hour</h2>
       <div class="zonectl">
-        <label for="zmetric" class="muted">Metric</label>
+        <label for="zmetric">Metric</label>
         <select id="zmetric">
           <option value="m60">max 60-min average (AEGL/PAC style)</option>
           <option value="peak">max short-term peak</option>
@@ -228,20 +270,24 @@ body.embedded > header { display: none; }
 </main>
 <div class="controls">
   <div class="timebox">
-    <button id="play" aria-label="Play">▶</button>
+    <button type="button" id="play" aria-label="Play">▶</button>
     <input id="hour" type="range" min="1" max="24" value="1" aria-label="Hour">
     <div id="timelabel"></div>
   </div>
+  <div class="seg" id="modelseg" role="group" aria-label="Model" hidden>
+    <button type="button" data-v="own" aria-pressed="true" id="ownbtn">This model</button>
+    <button type="button" data-v="hysplit" aria-pressed="false">NOAA HYSPLIT</button>
+  </div>
   <div class="seg" id="fieldseg" role="group" aria-label="What to show">
-    <button data-v="conc" aria-pressed="true">Hourly mean</button>
-    <button data-v="peak" aria-pressed="false">Peak</button>
-    <button data-v="snap" aria-pressed="false">Snapshot</button>
-    <button data-v="dep" aria-pressed="false">Deposition</button>
-    <button data-v="zones" aria-pressed="false">Levels of concern</button>
+    <button type="button" data-v="conc" aria-pressed="true">Hourly mean</button>
+    <button type="button" data-v="peak" aria-pressed="false">Peak</button>
+    <button type="button" data-v="snap" aria-pressed="false">Snapshot</button>
+    <button type="button" data-v="dep" aria-pressed="false">Deposition</button>
+    <button type="button" data-v="zones" aria-pressed="false">Levels of concern</button>
   </div>
   <div class="seg" id="sysseg" role="group" aria-label="Unit system">
-    <button data-v="us" aria-pressed="false">U.S.</button>
-    <button data-v="metric" aria-pressed="true">Metric</button>
+    <button type="button" data-v="us" aria-pressed="false">U.S.</button>
+    <button type="button" data-v="metric" aria-pressed="true">Metric</button>
   </div>
   <label class="opt">Units
     <select id="units"><option value="mass">mass /m³</option><option value="ugm3">µg/m³</option><option value="ugft2">µg/m³ · µg/ft²</option><option value="cm3">µg/cm³</option><option value="count">particles</option></select>
@@ -249,6 +295,9 @@ body.embedded > header { display: none; }
   <label class="opt" id="fixtopwrap" hidden><input type="checkbox" id="fixtop" checked> <span id="fixtoplabel"></span></label>
   <label class="opt" id="rangewrap">Color scale <input id="decades" type="range" min="2" max="8" value="5" aria-label="Color scale range"> <span id="decout"></span></label>
   <label class="opt" id="envwrap" hidden><input type="checkbox" id="showEnv"> <span id="envlabel"></span></label>
+  <label class="opt" id="bndwrap" hidden><input type="checkbox" id="showBnd" checked autocomplete="off"> <span id="bndlabel"></span></label>
+  <label class="opt" id="refwrap" hidden><input type="checkbox" id="showRef"> <span id="reflabel"></span></label>
+  <label class="opt" id="siteswrap" hidden><input type="checkbox" id="showSites" checked autocomplete="off"> <span id="siteslabel"></span></label>
   <label class="opt"><input type="checkbox" id="showPuffs" checked> puffs</label>
   <label class="opt"><input type="checkbox" id="showWind" checked> wind</label>
   <label class="opt" id="skywrap"><input type="checkbox" id="showSky"> sky cover &amp; rain</label>
@@ -288,18 +337,18 @@ if (M.homeUrl || M.legendNote) {
   ln.hidden = false;
 }
 // On narrow screens move the legend out of the map into a strip right below it.
+const narrowMQ = matchMedia("(max-width: 820px)"), coarseMQ = matchMedia("(pointer: coarse)");
 {
-  const legend = document.querySelector(".legend"), mq = matchMedia("(max-width: 820px)");
+  const legend = document.querySelector(".legend"), mq = narrowMQ;
   const placeLegend = () => {
     if (mq.matches) $("mapwrap").after(legend); else $("mapwrap").appendChild(legend);
     legend.classList.toggle("below", mq.matches);
   };
   placeLegend();
-  (mq.addEventListener ? mq.addEventListener("change", placeLegend) : mq.addListener(placeLegend));
+  mq.addEventListener("change", placeLegend);
 }
 // Phones and small tablets: fold the technical panel sections, and on touch screens let one
 // finger scroll the page while two fingers move the map (like embedded Google Maps).
-const narrowMQ = matchMedia("(max-width: 820px)"), coarseMQ = matchMedia("(pointer: coarse)");
 const coop = () => narrowMQ.matches && coarseMQ.matches;
 $("techdetails").open = !narrowMQ.matches;
 $("mapwrap").classList.toggle("coop", coop());
@@ -348,7 +397,9 @@ function fmt(v, digits = 2) {
 // "metric" or "us" (U.S. customary). Shared with the picker page through localStorage.
 // Default: U.S. when the map was built with µg/ft² deposition (--units ugft2), else metric.
 let SYS = M.units === "ugft2" ? "us" : "metric";
-try { const p = Object(JSON.parse(localStorage.getItem("puffmap.prefs") || "{}")); if (p.sys === "us" || p.sys === "metric") SYS = p.sys; } catch (e) {}
+// Saved choices (basemap, unit system), read once.
+const PREFS = (() => { try { return Object(JSON.parse(localStorage.getItem("puffmap.prefs") || "{}")); } catch (e) { return {}; } })();
+if (PREFS.sys === "us" || PREFS.sys === "metric") SYS = PREFS.sys;
 if (hu) SYS = hu[1];
 const US = () => SYS === "us";
 function fmtMass(kg) {
@@ -481,10 +532,11 @@ const qToLog = (F, q) => F.lo + (q - 1) / 254 * (F.hi - F.lo);
 
 // ---------- static text ----------
 $("title").textContent = M.title;
-document.title = "Puff Dispersal Map";
 const BINS = M.bins, EX = M.explosion;
 const ENS = M.ensemble;
-const ENS_TEXT = !ENS ? "" : ENS.models
+// One weather source and no wind turning: the spread is only the dry-deposition schemes.
+const ENS_DEP_ONLY = !!ENS && !ENS.models && !ENS.spread && !!ENS.deposition;
+const ENS_TEXT = !ENS ? "" : ENS_DEP_ONLY ? `${ENS.deposition.length} dry-deposition schemes` : ENS.models
   ? `${ENS.models.length} weather models (${esc(ENS.models.join(", "))}; shown: ${esc(ENS.shown)})` +
     (ENS.rotations ? `, each turned up to ±${ENS.spread}°` : `, each allowed ±${ENS.spread}° of direction error`)
   : `${ENS.n} runs with the wind turned up to ±${ENS.spread}°`;
@@ -508,10 +560,10 @@ if (EX) {
     ["Specific energy", energyTxt(EX.specificEnergy)],
     ["Energy released", US() ? `${fmt(EX.energyJ / 1.05505585e9, 3)} MMBtu` : `${fmt(EX.energyJ / 1e9, 3)} GJ`],
     ["TNT equivalent", fmtMass(EX.tntKg)],
-    ["Charges", (EX.shots || 1) > 1 ? `${EX.shots} × ${fmtMass(EX.mass / EX.shots)}` : "1"],
+    ["Charges", (EX.shots || 1) > 1 ? `${esc(EX.shots)} × ${fmtMass(EX.mass / EX.shots)}` : "1"],
     ["Confinement", esc(EX.confinement || "open")],
-    ["Cloud top (Church)", fmtLen(EX.cloudTop) + (EX.churchFactor && EX.churchFactor !== 1 ? ` (× ${EX.churchFactor})` : "")],
-    ["Initial cloud", `${o.layers} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}`],
+    ["Cloud top (Church)", fmtLen(EX.cloudTop) + (EX.churchFactor && EX.churchFactor !== 1 ? ` (× ${esc(EX.churchFactor)})` : "")],
+    ["Initial cloud", `${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}`],
   ].concat(TN ? [[`${esc(Cap(TN))} in the material`, `${fmt(M.trackedFraction * 100, 3)}%`]] : [],
     [[`Share of ${esc(TN || "material")} lofted`, `${fmt(o.airborneFraction * 100, 3)}%`]]));
 }
@@ -520,7 +572,7 @@ $("release").innerHTML = rows([
   ["Ground elevation", M.elevation != null ? fmtLen(M.elevation) : "–"],
   ["Height", EX ? `0–${fmtLen(EX.cloudTop)}` : fmtLen(M.releaseHeight)],
   [TN ? `${esc(Cap(TN))} lofted` : "Particulate mass", fmtMass(M.releaseMass)],
-  ["Duration", M.releaseDuration > 0 ? `${M.releaseDuration} h` : "instantaneous"],
+  ["Duration", M.releaseDuration > 0 ? `${esc(M.releaseDuration)} h` : "instantaneous"],
   ["Particle count", fmt(totalCount, 3)],
   ["Density", fmtDens(M.density)],
 ]);
@@ -555,14 +607,13 @@ renderStatic();
 
 // ---------- state ----------
 const S = {
-  hour: 1, field: "conc", units: "mass", decades: 5, puffs: true, wind: true, sky: false, base: "auto", playing: false,
+  hour: 1, field: "conc", units: M.units || "mass", puffs: true, wind: true, sky: false, hy: false, ref: false, bnd: false, sites: false, base: "auto", playing: false,
   lat: M.lat, lon: M.lon, z: 8,
   zoneMetric: M.zoneMetric || "m60", locs: M.loc.map((l) => l.value), track: true, env: false,
   dlocs: M.depLoc ? M.depLoc.map((l) => l.value) : [1e-6, 1e-5, 1e-4],
-  fixTop: !!M.scaleMax, fixMin: !!M.scaleMin, decades: M.decades || 5,
+  fixTop: !!M.scaleMax, fixMin: !!M.scaleMin, fixDepMin: !!M.depScaleMin, decades: M.decades || 5,
 };
-S.units = M.units || "mass";
-try { const s = Object(JSON.parse(localStorage.getItem("puffmap.prefs") || "{}")); if (["auto", "light", "dark", "topo", "imagery", "none"].includes(s.base)) S.base = s.base; } catch (e) {}
+if (["auto", "light", "dark", "topo", "imagery", "none"].includes(PREFS.base)) S.base = PREFS.base;
 
 // ---------- color ramps (one hue, sequential) ----------
 const RAMPS = {
@@ -575,10 +626,11 @@ const RAMPS = {
 };
 RAMPS.peak = RAMPS.conc; RAMPS.snap = RAMPS.conc;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const isDark = () => {
   const t = document.documentElement.getAttribute("data-theme");
   if (t) return t === "dark";
-  return matchMedia("(prefers-color-scheme: dark)").matches;
+  return darkMQ.matches;
 };
 function rampLUT(field) {
   const stops = RAMPS[field][isDark() ? "dark" : "light"].map(hex), lut = new Uint8ClampedArray(256 * 4);
@@ -594,9 +646,7 @@ function rampLUT(field) {
 function unitInfo() {
   const F = FIELDS[S.field], area = S.field === "dep" ? "m²" : "m³";
   if (S.units === "count") return { factor: 1, label: `particles/${area}` };
-  if (S.units === "cm3") return S.field === "dep" ? { factor: 1e5, label: "µg/cm²" } : { factor: 1e3, label: "µg/cm³" };
-  if (S.units === "ugm3") return S.field === "dep" ? { factor: 1e9, label: "µg/m²" } : { factor: 1e9, label: "µg/m³" };
-  if (S.units === "ugft2") return S.field === "dep" ? { factor: UGFT2, label: "µg/ft²" } : { factor: 1e9, label: "µg/m³" };
+  if (UNITS[S.units]) { const [factor, label] = UNITS[S.units][S.field === "dep" ? "dep" : "air"]; return { factor, label }; }
   const maxv = S.field !== "dep" && S.fixTop && M.scaleMax ? Math.max(F.max, M.scaleMax) : F.max;
   const u = [["g", 1e3], ["mg", 1e6], ["µg", 1e9], ["ng", 1e12], ["pg", 1e15], ["fg", 1e18]];
   let pick = u[u.length - 1];
@@ -605,20 +655,29 @@ function unitInfo() {
 }
 
 const UGFT2 = 1e9 * 0.09290304;          // kg/m2 -> µg/ft2
+// The fixed units of the Units menu: [factor from kg/m3 (air) or kg/m2 (deposition), label].
+// "mass" (no entry) picks g, mg, µg ... by the size of the values; where a fixed unit is
+// needed for it (or for "count"), mg is used: FIXED_MASS.
+const UNITS = {
+  ugm3: { air: [1e9, "µg/m³"], dep: [1e9, "µg/m²"] },
+  ugft2: { air: [1e9, "µg/m³"], dep: [UGFT2, "µg/ft²"] },
+  cm3: { air: [1e3, "µg/cm³"], dep: [1e5, "µg/cm²"] },
+};
+const FIXED_MASS = { air: [1e6, "mg/m³"], dep: [1e6, "mg/m²"] };
+const fixedUnit = (kind) => (UNITS[S.units] || FIXED_MASS)[kind];   // kind: "air" or "dep"
+const unitText = (v, [factor, label]) => `${fmt(v * factor, 3)} ${label}`;
 // With the uncertainty view on, use the field holding the highest value of any ensemble member.
 const eKey = (f) => (S.env && FIELDS["env_" + f] ? "env_" + f : f);
 const fkey = (f) => (S.units === "count" && FIELDS[f + "_n"] ? f + "_n" : eKey(f));
-// value in kg/m3 (air) or kg/m2 (deposition) -> text in the selected units
-function fmtVal(v, field, vCount) {
+// value in kg/m3 (air) or kg/m2 (deposition) -> text in the selected units (or in `units`)
+function fmtVal(v, field, vCount, units = S.units) {
   const area = field === "dep" ? "m²" : "m³";
-  if (S.units === "count") return `${fmt(vCount, 3)} particles/${area}`;
-  if (S.units === "cm3") return field === "dep" ? `${fmt(v * 1e5, 3)} µg/cm²` : `${fmt(v * 1e3, 3)} µg/cm³`;
-  if (S.units === "ugm3") return field === "dep" ? `${fmt(v * 1e9, 3)} µg/m²` : `${fmt(v * 1e9, 3)} µg/m³`;
-  if (S.units === "ugft2") return field === "dep" ? `${fmt(v * UGFT2, 3)} µg/ft²` : `${fmt(v * 1e9, 3)} µg/m³`;
+  if (units === "count") return `${fmt(vCount, 3)} particles/${area}`;
+  if (UNITS[units]) return unitText(v, UNITS[units][field === "dep" ? "dep" : "air"]);
   return `${fmtMass(v)}/${area}`;
 }
-const locText = (v) => (S.units === "cm3" ? `${fmt(v * 1e3, 3)} µg/cm³` : S.units === "ugm3" || S.units === "ugft2" ? `${fmt(v * 1e9, 3)} µg/m³` : `${fmt(v * 1e6, 3)} mg/m³`);
-const depText = (v) => (S.units === "ugft2" ? `${fmt(v * UGFT2, 3)} µg/ft²` : S.units === "cm3" ? `${fmt(v * 1e5, 3)} µg/cm²` : S.units === "ugm3" ? `${fmt(v * 1e9, 3)} µg/m²` : `${fmt(v * 1e6, 3)} mg/m²`);
+const locText = (v) => unitText(v, fixedUnit("air"));
+const depText = (v) => unitText(v, fixedUnit("dep"));
 
 // ---------- overlay image ----------
 // The model grid is evenly spaced in latitude; re-sample its rows onto an evenly
@@ -675,26 +734,426 @@ function buildZones() {
     `<div class="lz"><span class="zsw" style="background:rgb(${ZONE_COLORS[k]})"></span><b>${ZONE_NAMES[k]}</b>≥ ${txt(levels[k])}</div>`).join("");
   return px;
 }
+// ---------- NOAA HYSPLIT view (--hysplit-overlay) ----------
+// A saved HYSPLIT run for the same release, on the map's grid: hy_conc is its hourly mean in
+// the lowest 10 m of air, hy_dep its deposition since the release. The "NOAA HYSPLIT" button
+// shows it in place of this model's result, between the same lowest and highest levels, so the
+// two can be compared by switching. It is drawn the way HYSPLIT's own plots are: four bands,
+// cyan, green, blue and yellow from lowest to highest (the fixed contour colors in HYSPLIT's
+// CLRTBL.CFG), with a line where one band meets the next. The saved file holds hourly means and
+// deposition, so the peak, end-of-hour and levels-of-concern views are off while it shows,
+// and so is everything that belongs to this model: puffs, path, wind, and the spread of runs.
+const HY_BANDS = [[0, 255, 255], [0, 255, 0], [0, 0, 255], [255, 255, 0]], HY_ALPHA = 0.6;
+const OWN = M.homeName || "This model";   // the button beside "NOAA HYSPLIT" (--home-name)
+const hyName = () => (S.field === "dep" ? "hy_dep" : "hy_conc");
+const hyPeak = (kind) => ((M.hysplitOverlay || {})[kind === "dep" ? "depMax" : "airMax"] || [])[S.hour - 1] || 0;
+let hyBand = null, hyEdges = { key: null, segs: [] };
+function buildHysplit(floor, top, minV) {
+  const F = FIELDS[hyName()], n = HY_BANDS.length, step = (top - floor) / n;
+  const px = new Uint8ClampedArray(NCELL * 4), base = (S.hour - 1) * NCELL;
+  hyBand = new Uint8Array(NCELL);
+  let shown = 0;
+  for (let i = 0; i < NCELL; i++) {
+    const q = F.q[base + i];
+    if (!q) continue;
+    const lv = qToLog(F, q);
+    if (lv < floor) continue;
+    const b = Math.min(n - 1, Math.floor((lv - floor) / step));
+    hyBand[i] = b + 1; shown++;
+    px[i * 4] = HY_BANDS[b][0]; px[i * 4 + 1] = HY_BANDS[b][1]; px[i * 4 + 2] = HY_BANDS[b][2]; px[i * 4 + 3] = 255 * HY_ALPHA;
+  }
+  putWarped(px);
+  // legend: one row for each band, highest first, as on a HYSPLIT plot
+  const kind = S.field === "dep" ? "dep" : "conc", U = unitInfo(), shift = Math.log10(U.factor), O = M.hysplitOverlay || {};
+  const at = (k) => fmt(10 ** (floor + k * step + shift), 2);
+  $("legtitle").textContent = "NOAA HYSPLIT: " + (kind === "dep" ? `${DEPN}, cumulative` : `${AIR}, hourly mean`) + ` (${U.label})`;
+  $("leghybands").innerHTML = HY_BANDS.map((c, k) =>
+    `<div class="lz"><span class="zsw" style="background:rgb(${c});margin-right:0"></span>${k === n - 1 ? `${at(k)} or more` : `${at(k)} – ${at(k + 1)}`}</div>`).reverse().join("");
+  $("leghytext").textContent = `NOAA’s HYSPLIT model${O.note ? " " + O.note : ""}, run for this map. Not a NOAA forecast.`;
+  rangeLabel(floor + shift, top + shift, U.label);
+  const nd = $("nodata");
+  nd.hidden = !(minV && shown === 0);
+  if (!nd.hidden) {
+    const vmax = hyPeak(kind);
+    nd.innerHTML = `<b>HYSPLIT has nothing at the ${fmtVal(minV, kind)} minimum this hour.</b> ` +
+      (vmax > 0 ? `Its highest ${kind === "dep" ? "amount on the ground" : "hourly mean"}: ${fmtVal(vmax, kind, 0)} (${fmt(vmax / minV * 100, 2)}% of the minimum).`
+        : kind === "dep" ? "It has nothing on the ground on the map." : "It has no airborne material on the map.");
+  }
+}
+// Cell edges where HYSPLIT's band changes, as corner indexes [i1, j1, i2, j2] of the grid.
+function hysplitEdges() {
+  if (hyEdges.key === overlayKey) return hyEdges.segs;
+  const segs = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const b = hyBand[j * NX + i];
+    if (i + 1 < NX && hyBand[j * NX + i + 1] !== b) segs.push(i + 1, j, i + 1, j + 1);
+    if (j + 1 < NY && hyBand[(j + 1) * NX + i] !== b) segs.push(i, j + 1, i + 1, j + 1);
+  }
+  hyEdges = { key: overlayKey, segs };
+  return segs;
+}
+function drawHysplitEdges() {
+  if (!S.hy || !hyBand) return;
+  const segs = hysplitEdges(), xs = new Float64Array(NX + 1), ys = new Float64Array(NY + 1);
+  for (let i = 0; i <= NX; i++) xs[i] = toScreen(GR.north, GR.west + i * (GR.east - GR.west) / NX)[0];
+  for (let j = 0; j <= NY; j++) ys[j] = toScreen(GR.north - j * (GR.north - GR.south) / NY, GR.west)[1];
+  ctx.strokeStyle = "rgba(20,20,18,0.6)"; ctx.lineWidth = 0.8; ctx.beginPath();
+  for (let k = 0; k < segs.length; k += 4) { ctx.moveTo(xs[segs[k]], ys[segs[k + 1]]); ctx.lineTo(xs[segs[k + 2]], ys[segs[k + 3]]); }
+  ctx.stroke();
+}
+// The lowest value the map shows, when one is set and its box is ticked: --scale-min for the
+// air views, --dep-scale-min for deposition (kg/m3 or kg/m2). Lower values are hidden, not zero.
+const shownMin = () => (S.units === "count" || S.field === "zones" ? 0
+  : S.field === "dep" ? (S.fixDepMin && M.depScaleMin) || 0 : (S.fixMin && M.scaleMin) || 0);
+// ---------- zones from another source (--reference-outlines) ----------
+// Zones traced from someone else's published map, for example an agency's, as lines of
+// [latitude, longitude]: M.outlines.air goes with the air views, .dep with deposition. A box
+// under the map shades them green over either model's result, each zone a little darker
+// than the one it sits in, with its edge drawn; "marks" are short labeled lines (times
+// along a path). A zone's line may stop short of closing (where the source map hides it):
+// the shading closes straight across the gap, and no edge is drawn there.
+const REF_RGB = "0,184,148", REF_COLOR = `rgb(${REF_RGB})`, REF_INK = "#00735a";
+const refKind = () => (S.field === "dep" || (S.field === "zones" && S.zoneMetric === "dep") ? "dep" : "air");
+const refLayer = () => (S.ref && M.outlines && M.outlines[refKind()]) || null;
+const refAlpha = (k) => (k ? 0.35 : 0.25);
+const refLinks = () => ((M.outlines.links || []).length ? " Source: " + M.outlines.links.map((l) =>
+  /^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>` : esc(l.text)).join(", ") + "." : "");
+let refLegendKey = "";
+function drawReference() {
+  const L = refLayer(), key = L ? refKind() : "";
+  if (key !== refLegendKey) {
+    refLegendKey = key;
+    $("legref").hidden = !L;
+    if (L) $("legref").innerHTML = L.zones.map((z, k) =>
+      `<div class="lz"><span class="zsw" style="background:rgba(${REF_RGB},${k ? 0.6 : 0.3});border:1.5px solid ${REF_COLOR};margin-right:0;box-sizing:border-box"></span>${esc(M.outlines.name)}: ${esc(z.label)}</div>`).join("") +
+      (M.outlines.note || refLinks() ? `<div class="legnote" style="border-top:0;padding-top:0;margin-top:3px">${esc(M.outlines.note || "")}${refLinks()}</div>` : "");
+  }
+  if (!L) return;
+  const trace = (line) => { ctx.beginPath(); line.forEach(([la, lo], i) => { const [x, y] = toScreen(la, lo); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); };
+  L.zones.forEach((z, k) => { ctx.fillStyle = `rgba(${REF_RGB},${refAlpha(k)})`; for (const line of z.lines) { trace(line); ctx.closePath(); ctx.fill(); } });
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const [color, width] of [["rgba(255,255,255,0.85)", 4], [REF_COLOR, 2]]) {   // white under the color, to show on any map
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    for (const z of L.zones) for (const line of z.lines) { trace(line); ctx.stroke(); }
+    for (const m of L.marks || []) { trace(m.line); ctx.stroke(); }
+  }
+  ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+  ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "right";
+  for (const m of L.marks || []) {                // label each mark beyond its western end
+    const end = m.line[0][1] < m.line[1][1] ? m.line[0] : m.line[1], [x, y] = toScreen(end[0], end[1]);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.strokeText(m.label, x - 7, y - 2);
+    ctx.fillStyle = REF_INK; ctx.fillText(m.label, x - 7, y - 2);
+  }
+  ctx.textAlign = "left";
+}
+// ---------- the release site's grounds (--site-boundary) ----------
+// An outline of the plant from another source (for example the Department of Defense's), as
+// closed lines of [latitude, longitude]: drawn as a thin purple line with a halo, on from the
+// start, with a box to hide it. Context for where the grounds end, not a property line.
+const BOUNDARY = M.boundary || null;
+// The line's colors follow the basemap under it (a light map can sit under a dark page).
+const bndOnDark = () => { const b = baseStyle(); return b === "dark" || b === "imagery" || (b === "none" && isDark()); };
+function drawBoundary() {
+  if (!S.bnd || !BOUNDARY) return;
+  const dark = bndOnDark();
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const [color, width] of [[dark ? "rgba(22,22,21,0.8)" : "rgba(255,255,255,0.85)", 4], [dark ? "#b99cf2" : "#6a3fb5", 1.75]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    for (const line of BOUNDARY.lines) {
+      ctx.beginPath();
+      line.forEach(([la, lo], i) => { const [x, y] = toScreen(la, lo); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.closePath(); ctx.stroke();
+    }
+  }
+  ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+}
+function boundaryLegend() {
+  $("legbnd").hidden = !S.bnd;
+  if (!S.bnd) return;
+  const links = (BOUNDARY.links || []).filter((l) => /^https:\/\//i.test(l.url))
+    .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join(", ");
+  $("legbnd").innerHTML = `<div class="lz"><svg width="26" height="10" aria-hidden="true"><rect x="2" y="1.5" width="22" height="7" rx="1" fill="none" style="stroke:var(--c-bnd)" stroke-width="1.75"/></svg>${esc(BOUNDARY.name)}</div>` +
+    (BOUNDARY.note || links ? `<div class="legnote" style="border-top:0;padding-top:0;margin-top:1px">${esc(BOUNDARY.note || "")}${links ? " Source: " + links + "." : ""}</div>` : "");
+}
+// ---------- measurement sites from another source (--reference-sites) ----------
+// For example an agency's sampling sites: a symbol for each kind of site (M.sites.kinds),
+// labels with the highest reading where a site posts readings, and a tap or click on one
+// opens its details in the legend. Measurements as the source posted them, not this model's.
+const SITES = M.sites || null;
+if (SITES) SITES.sites.forEach((s, k) => { s.key = s.id || `${s.kind}-${k}`; });
+let siteSel = null;                               // the site whose details are open
+const SITE_ORDER = ["diamond", "square-dot", "square", "triangle", "circle"];   // drawn last on top
+const siteShape = (s) => SITES.kinds[s.kind].shape;
+const labelUnits = () => [...new Set(SITES.sites.map((s) => headline(s)).filter((r) => r && r.max).map((r) => r.unit || ""))];
+const kindsInOrder = () => Object.entries(SITES.kinds).sort((a, b) => SITE_ORDER.indexOf(a[1].shape) - SITE_ORDER.indexOf(b[1].shape));
+const siteR = (shape) => ({ diamond: 7, triangle: 5.5, circle: 4.5 }[shape] || 5);
+// One path per shape, centered on (x, y), for the map (a canvas context) and the key (SVG).
+function shapePath(c, shape, x, y, r) {
+  c.beginPath();
+  if (shape === "diamond") { c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); }
+  else if (shape === "triangle") { c.moveTo(x, y - r); c.lineTo(x + r * 0.95, y + r * 0.7); c.lineTo(x - r * 0.95, y + r * 0.7); c.closePath(); }
+  else if (shape === "circle") c.arc(x, y, r, 0, 7);
+  else c.rect(x - r, y - r, 2 * r, 2 * r);
+}
+// A site's symbol is filled, in its kind's color (EPA's), only once results have been posted
+// from it since the blast; until then it is outlined. A kind with breaks (lead: EPA colors
+// each reading by 32 µg/m³) takes the color of the first break its highest result is below.
+const sinceBlast = (r) => !!(r && r.posted > 0);
+function siteFill(s) {
+  const F = SITES.kinds[s.kind].fill, rs = Object.values(s.readings || {}).filter(sinceBlast);
+  if (!F || !rs.length) return null;
+  if (!F.breaks) return F.color;
+  const r = sinceBlast(headline(s)) ? headline(s) : rs[0], v = r.max ? r.max.v : 0;
+  return (F.breaks.find((b) => b.below != null && v < b.below) || F.breaks[F.breaks.length - 1]).color;
+}
+// A site with a result still pending (EPA's "Pending"; a water sample not yet collected) is
+// outlined with dots, on the map, beside its name and in the key, whatever its fill.
+const sitePending = (s) => Object.values(s.readings || {}).some((r) => !!(r && r.pending > 0));
+const PENDING_DASH = [2, 2];
+function shapeSvg(shape, fill = "#fff", dotted = false) {
+  const r = siteR(shape), d = { diamond: `M7 ${7 - r}L${7 + r} 7L7 ${7 + r}L${7 - r} 7Z`,
+    triangle: `M7 ${7 - r}L${7 + r * 0.95} ${7 + r * 0.7}L${7 - r * 0.95} ${7 + r * 0.7}Z`,
+    circle: `M${7 - r} 7a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z` }[shape] || `M${7 - r} ${7 - r}h${2 * r}v${2 * r}h${-2 * r}Z`;
+  return `<svg class="ssw" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="${d}" fill="${esc(fill)}" stroke="#1d1d1b" stroke-width="${shape === "diamond" ? 1.8 : 1.4}"${dotted ? ` stroke-dasharray="${PENDING_DASH.join(" ")}"` : ""}/>` +
+    (shape === "square-dot" ? '<circle cx="7" cy="7" r="1.8" fill="#1d1d1b"/>' : "") + "</svg>";
+}
+// Readings as posted, in the source's unit: three decimals, as EPA's feed and the brief show them.
+const fmtReading = (v) => (!Number.isFinite(v) ? "–" : v === 0 ? "0" : v >= 0.001 ? v.toFixed(3) : v.toPrecision(1));
+const MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+function fmtWhen(iso) {                           // "Nov. 25, 9:10 a.m." in the map's local time
+  const d = new Date(new Date(iso).getTime() + (M.tzOffsetMin || 0) * 60000), h = d.getUTCHours();
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${h % 12 || 12}:${pad(d.getUTCMinutes())} ${h < 12 ? "a.m." : "p.m."}`;
+}
+const hoursBetween = (a, b) => (new Date(b) - new Date(a)) / 3.6e6;
+function fromSourceKm(s) {                        // distance (km) and bearing from this map's source
+  const dy = (s.lat - M.lat) * 111.195, dx = (s.lon - M.lon) * 111.195 * Math.cos(M.lat * Math.PI / 180);
+  return [Math.hypot(dx, dy), (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360];
+}
+function fromSource(s) {
+  const [km, brg] = fromSourceKm(s);
+  return `${fmtDist(km)} ${compass(brg)} (${Math.round(brg)}°) of the map's source`;
+}
+const whereShort = (s) => { const [km, brg] = fromSourceKm(s); return `${fmtDist(km)} ${compass(brg)}`; };
+// EPA's note about its data (when it was saved, which sites have results, EPA's totals, what a
+// near-zero reading can't show) and its sources: closed under a line that says what it is.
+const siteNote = (extra = "", style = "") => `<details class="legnote sitenote"${style}><summary>About EPA&rsquo;s data: preliminary, as posted</summary>${esc(SITES.note || "")}${siteLinks()}${extra}</details>`;
+const siteLinks = () => ((SITES.links || []).length ? " Source: " + SITES.links.map((l) =>
+  /^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>` : esc(l.text)).join(", ") + "." : "");
+// A site's results, by instrument: s.readings[instrument] is a summary, or null until some are
+// posted. The kind's own instrument (the sample that says something about lead) is described
+// in full and its highest result labels the site; the others are named.
+const mainInst = (s) => { const K = SITES.kinds[s.kind], ids = s.instruments || []; return K.instrument && ids.includes(K.instrument) ? K.instrument : ids[0]; };
+const resultOf = (s, id) => (s.readings && s.readings[id]) || null;
+const headline = (s) => resultOf(s, mainInst(s));
+// Lab results posted one per sample (EPA's water, air cassette and soil layers): counts, then each
+// sample as posted, with its text result ("NON DETECT") as EPA wrote it. No detection limit is
+// published for them. Air cassette results come without a time ("during" counts them): each
+// says what EPA labels it instead.
+function labResultsDl(r) {
+  const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
+  // soil results come with no time and no word on which were taken before or after the blast ("untimed")
+  const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
+    (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
+    : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet")
+    : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
+  return `<dl><dt>Results posted</dt><dd>${counts}</dd>` +
+    (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
+    (r.background ? `<dt>Posted as &ldquo;within or below background&rdquo;</dt><dd>${esc(r.background)} of ${esc(done.length)}</dd>` : "") +
+    (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
+    // soil: the sample was taken and its result is pending; water: the sample is still to come
+    (r.pending ? (r.untimed != null ? `<dt>Results pending</dt><dd>${esc(r.pending)}</dd>` : `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>`) : "") +
+    (r.background ? "<dt>Background level</dt><dd>not published by EPA</dd>" : "") +
+    "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
+    `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>`;
+}
+function resultsDl(r, inst) {
+  if (Array.isArray(r.samples)) return labResultsDl(r);
+  const L = inst && inst.limit;                   // a detection limit for this kind of result, if one is published
+  const u = esc(r.unit || ""), when = (p) => (p ? `${fmtReading(p.v)} ${u}<br><span class="muted">${fmtWhen(p.t)}</span>` : "none posted");
+  const age = SITES.retrieved && r.last ? hoursBetween(r.last.t, SITES.retrieved) : 0;
+  return `<dl><dt>Highest since the blast</dt><dd>${when(r.max)}</dd>` +
+    `<dt>Highest before it</dt><dd>${when(r.maxBefore)}</dd>` +
+    `<dt>Latest</dt><dd>${when(r.last)}${age >= 2 ? `<br><span class="muted">${Math.round(age)} h before this copy was saved</span>` : ""}</dd>` +
+    // where they are posted: EPA's map, filtered to this site's results (a new tab)
+    `<dt>${r.url && /^https:\/\//i.test(r.url) ? `<a class="srclink" href="${esc(r.url)}" target="_blank" rel="noopener" title="Open EPA's map with this layer filtered to this site's results">Measurements collected<span class="via"><span class="dot"> ·</span> on EPA's map<span aria-hidden="true"> ↗</span></span></a>` : "Measurements collected"}</dt><dd>${esc(r.posted)} since the blast, <span class="nowrap">${esc(r.zero)} posted as 0</span></dd>` +
+    // the number links to where its source is listed; whose limit it is shows on hover
+    (L ? `<dt>Army's published detection limit</dt><dd>${L.url && /^(https:\/\/|\/(?!\/))/i.test(L.url)
+      ? `<a class="reflink" href="${esc(L.url)}" target="_blank" rel="noopener"${L.label ? ` title="${esc("Source: " + L.label)}"` : ""}>${esc(L.v)} ${esc(L.unit)}</a>`
+      : `${esc(L.v)} ${esc(L.unit)}`}</dd>` : "") + "</dl>";
+}
+// The key's lines for filled symbols: only for kinds with a site filled, each color shown.
+function fillKey() {
+  const filled = kindsInOrder().filter(([k]) => SITES.sites.some((s) => s.kind === k && siteFill(s)));
+  if (!filled.length) return '<div class="lz muted" style="font-size:11.5px">Outlined: no results posted since the blast.</div>';
+  return '<div class="lz muted" style="font-size:11.5px">Filled: results posted since the blast, in the colors EPA&rsquo;s map uses, except gray where EPA uses green. Outlined: none yet.</div>' +
+    filled.map(([, v]) => (v.fill.breaks
+      ? v.fill.breaks.map((b) => `<div class="lz">${shapeSvg(v.shape, b.color)}<span>${esc(v.label)}, highest result ${esc(b.label || "")}</span></div>`).join("")
+      : `<div class="lz">${shapeSvg(v.shape, v.fill.color)}<span>${esc(v.label)}, results posted</span></div>`)).join("");
+}
+// The key's line for dotted outlines: only when a site has a result pending, with the
+// symbols of the kinds that do and how many sites.
+function pendingKey() {
+  const sites = SITES.sites.filter(sitePending);
+  if (!sites.length) return "";
+  const shapes = kindsInOrder().filter(([k]) => sites.some((s) => s.kind === k)).map(([, v]) => shapeSvg(v.shape, "#fff", true)).join("");
+  return `<div class="lz">${shapes}<span>Dotted outline: a result still pending (${sites.length} site${sites.length > 1 ? "s" : ""})</span></div>`;
+}
+function siteLegend() {
+  $("legsites").hidden = !S.sites || !!siteSel;
+  $("legsite").hidden = !S.sites || !siteSel;
+  if (!S.sites) return;
+  if (!siteSel) {
+    const n = {}; for (const s of SITES.sites) n[s.kind] = (n[s.kind] || 0) + 1;
+    $("legsites").innerHTML = kindsInOrder().filter(([k]) => n[k]).map(([k, v]) =>
+      `<div class="lz">${shapeSvg(v.shape)}<span>${esc(v.label)} (${n[k]})</span></div>`).join("") +
+      fillKey() + pendingKey() +
+      (labelUnits().length ? `<div class="lz muted" style="font-size:11.5px">Labels: highest result since the blast${labelUnits().length === 1 ? ", " + esc(labelUnits()[0]) : ""}. Tap a site for details.</div>`
+        : '<div class="lz muted" style="font-size:11.5px">Tap a site for details.</div>') +
+      // the same details without a pointer: pick a site by name, and the map centers on it
+      `<label class="lz">Details for <select id="sitepick"><option value="">a site…</option>${kindsInOrder().map(([k, v]) => {
+        // every site, named or not: a spot without an id by when sampling started and where
+        const all = SITES.sites.filter((x) => x.kind === k);
+        return all.length ? `<optgroup label="${esc(v.label)}">${all.map((x) => `<option value="${esc(x.key)}">${esc(x.id || `${x.start ? fmtWhen(x.start) + ", " : ""}${whereShort(x)}`)}</option>`).join("")}</optgroup>` : "";
+      }).join("")}</select></label>` +
+      siteNote("", ' style="border-top:0;padding-top:0;margin-top:3px"');
+    $("sitepick").addEventListener("change", (e) => {
+      const pick = SITES.sites.find((x) => x.key === e.target.value);
+      // open first, then center: the details make the legend wider than the key
+      if (pick) { selectSite(pick); centerOnSite(pick); schedule(); $("siteclose").focus(); }
+    });
+    return;
+  }
+  const s = siteSel, K = SITES.kinds[s.kind], ids = s.instruments || [], mainId = mainInst(s);
+  const main = SITES.instruments[mainId], r = resultOf(s, mainId);
+  const named = (i) => `<span title="${esc(SITES.instruments[i].text)}">${esc(SITES.instruments[i].name)}</span>`;
+  // its symbol beside its results: filled, as on the map, for the site's own instrument
+  const icon = (i) => (SITES.instruments[i].shape ? shapeSvg(SITES.instruments[i].shape, i === mainInst(s) && sinceBlast(resultOf(s, i)) ? siteFill(s) : "#fff") : "");
+  const others = ids.filter((i) => i !== mainId && SITES.instruments[i]);
+  const withResults = others.filter((i) => resultOf(s, i)), without = others.filter((i) => !resultOf(s, i));
+  const first = [r, ...withResults.map((i) => resultOf(s, i))].find((x) => x && x.last);
+  $("legsite").innerHTML =
+    `<div class="sitehead">${shapeSvg(K.shape, siteFill(s) || "#fff", sitePending(s))}<span>${esc(s.id || K.label)}</span><button type="button" id="siteclose" aria-label="Close the site's details">×</button></div>` +
+    `<div class="sitesub">${s.id ? esc(K.label) + " · " : ""}${fromSource(s)}</div>` +
+    (s.start ? `<dl><dt>${(s.starts || []).length > 1 ? `${s.starts.length} samples, started` : "Sampling started"}</dt><dd>${(s.starts && s.starts.length ? s.starts : [s.start]).map(fmtWhen).join("<br>")}</dd></dl>` : "") +
+    // the kind's own instrument: described, then its results
+    (main ? `<div class="insthead">${icon(mainId)}<b>${esc(main.name)}</b></div><p class="inst">${esc(main.text)}</p>` + (r ? resultsDl(r, main) : '<p class="inst muted">No results posted.</p>') : "") +
+    // the others: their results under their names; the ones without results only named
+    withResults.map((i) => `<div class="insthead">${icon(i)}<b>${named(i)}</b></div>${resultsDl(resultOf(s, i), SITES.instruments[i])}`).join("") +
+    (without.length ? `<p class="inst">Also here, no results posted: ${without.map(named).join(", ")}.</p>` : "") +
+    siteNote(M.tzOffsetMin ? ` Times are local (${fmtTime(s.start || (first && first.last.t) || SITES.retrieved, M.tzOffsetMin).replace(/^.*\(|\)$/g, "")}).` : "");
+  $("siteclose").addEventListener("click", closeSite);
+}
+// Inside the site, a link to its own references opens that dialog on the page around the map
+// instead of a new tab.
+$("legsite").addEventListener("click", (e) => {
+  const a = e.target.closest("a.reflink");
+  if (!a || window.top === window || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // a new tab or window, as asked
+  const u = new URL(a.href);
+  if (u.origin !== location.origin || u.hash !== "#references") return;
+  e.preventDefault();
+  window.parent.postMessage({ puffOpen: "references" }, location.origin);
+});
+// Center the map on a site in the part of the map the legend doesn't cover: on wide screens
+// the legend sits over the map's right side, so the site goes midway across the rest.
+function siteSpot() {
+  const lg = document.querySelector(".legend");
+  if (lg.classList.contains("below")) return [W / 2, H / 2];
+  const left = lg.getBoundingClientRect().left - cv.getBoundingClientRect().left;
+  return [left > 80 && left < W ? left / 2 : W / 2, H / 2];
+}
+function centerOnSite(s) {
+  const [x, y] = siteSpot();
+  S.lon = xlon(wx(s.lon, S.z) + (W / 2 - x), S.z); S.lat = ylat(wy(s.lat, S.z) + (H / 2 - y), S.z);
+  cv.dataset.siteSpot = `${Math.round(x)},${Math.round(y)}`;   // where the site is now, for the browser tests
+}
+function selectSite(s) { siteSel = s; siteLegend(); schedule(); }
+// Closing the details (the × or Escape): the key comes back, focus goes to its "Details for"
+// list (the × is gone, and the next site is picked there), and on narrow screens, where the
+// legend sits under the map and shrinks, the page scrolls only if the key would be out of view.
+function closeSite() {
+  selectSite(null);
+  $("sitepick").focus({ preventScroll: true });
+  if (narrowMQ.matches) $("legsites").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && siteSel && !document.querySelector("dialog[open]")) { e.preventDefault(); closeSite(); } });
+function drawSites() {
+  if (!S.sites) return;
+  const dark = isDark(), ink = "#1d1d1b", halo = "rgba(255,255,255,0.92)";
+  const pts = SITES.sites.map((s) => ({ s, shape: siteShape(s), p: toScreen(s.lat, s.lon) }))
+    .filter(({ p: [x, y] }) => x > -20 && y > -20 && x < W + 20 && y < H + 20)
+    .sort((a, b) => SITE_ORDER.indexOf(b.shape) - SITE_ORDER.indexOf(a.shape));
+  for (const { s, shape, p: [x, y] } of pts) {
+    const r = siteR(shape);
+    if (siteSel === s) { ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--accent"); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke(); }
+    shapePath(ctx, shape, x, y, r);
+    ctx.fillStyle = siteFill(s) || "#fff"; ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = shape === "diamond" ? 2 : 1.4;
+    if (sitePending(s)) ctx.setLineDash(PENDING_DASH);
+    ctx.stroke(); ctx.setLineDash([]);
+    if (shape === "square-dot") { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill(); }
+  }
+  // Labels: the highest result where there is one, and the open site's name. Other sites are
+  // named on hover (desktop) and in their details (a tap or click): their names crowded the map
+  // once zoomed in, and they say nothing about lead. Where sites crowd, labels go in order (the
+  // open site, then the highest results),
+  // each right of its symbol or else left of it, and one that would overlap a label already
+  // placed is left out; zooming in spreads the sites and brings them back.
+  ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  const cands = [];
+  for (const { s, shape, p: [x, y] } of pts) {
+    const r = headline(s), v = r && r.max ? r.max.v : null;
+    const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && s === siteSel ? s.id : "";
+    // results in air (µg/m³) first, then other units (water, µg/L): values in different units
+    // can't be ranked against each other
+    const air = v != null && ((r && r.unit) || "").endsWith("/m³");
+    if (text) cands.push({ s, x, y, text, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : v != null ? (air ? 1e9 : 1e6) + v : 0 });
+  }
+  cands.sort((a, b) => b.rank - a.rank);
+  const placed = [], hits = (q) => placed.some((o) => q.x < o.x + o.w && o.x < q.x + q.w && q.y < o.y + o.h && o.y < q.y + q.h);
+  for (const c of cands) {
+    const w = ctx.measureText(c.text).width + 4, h = 15;
+    const box = [{ x: c.x + c.gap - 2, y: c.y - h / 2, w, h }, { x: c.x - c.gap - w + 2, y: c.y - h / 2, w, h }].find((q) => !hits(q));
+    if (!box) continue;
+    placed.push(box);
+    const tx = box.x + 2;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = dark ? "rgba(31,31,29,0.92)" : halo; ctx.strokeText(c.text, tx, c.y);
+    ctx.fillStyle = dark ? "#f0efea" : ink; ctx.fillText(c.text, tx, c.y);
+  }
+  cv.dataset.siteLabels = `${placed.length}/${cands.length}`;   // labels shown/wanted, for the browser tests
+}
+function siteAt(x, y) {                           // the nearest site within reach of a finger or pointer
+  if (!S.sites) return null;
+  const reach = coarseMQ.matches ? 20 : 11;
+  let best = null, bd = reach;
+  for (const s of SITES.sites) {
+    const [sx, sy] = toScreen(s.lat, s.lon), d = Math.hypot(sx - x, sy - y) - (siteShape(s) === "diamond" ? 2 : 0);
+    if (d < bd) { bd = d; best = s; }
+  }
+  return best;
+}
+
 function buildOverlay() {
-  const key = [S.hour, S.field, S.units, S.decades, isDark(), S.zoneMetric, S.locs.join(","), S.dlocs.join(","), S.fixTop, S.fixMin, S.env].join("|");
+  const key = [S.hour, S.field, S.units, S.decades, isDark(), S.zoneMetric, S.locs.join(","), S.dlocs.join(","), S.fixTop, S.fixMin, S.fixDepMin, S.env, S.hy].join("|");
   if (key === overlayKey) return;
   overlayKey = key;
   const zones = S.field === "zones";
-  const envOn = S.env && !!FIELDS["env_" + (zones ? S.zoneMetric : S.field)] && (zones || S.units !== "count");
+  const envOn = !S.hy && S.env && !!FIELDS["env_" + (zones ? S.zoneMetric : S.field)] && (zones || S.units !== "count");
   $("legenv").hidden = !envOn;
-  if (envOn) $("legenv").textContent = ENS.models ? `Highest value across ${ENS.models.length} weather models; other paths dashed` : `Highest value of ${ENS.n} runs with the wind turned up to ±${ENS.spread}°`;
-  $("legbar").style.display = zones ? "none" : ""; $("legticks").style.display = zones ? "none" : "";
+  if (envOn) $("legenv").textContent = ENS_DEP_ONLY ? `Highest value with any of ${ENS.deposition.length} deposition schemes` : ENS.models ? `Highest value across ${ENS.models.length} weather models; other paths dashed` : `Highest value of ${ENS.n} runs with the wind turned up to ±${ENS.spread}°`;
+  $("legbar").style.display = zones || S.hy ? "none" : ""; $("legticks").style.display = zones || S.hy ? "none" : "";
+  $("leghy").hidden = !S.hy;
   if (zones) $("nodata").hidden = true;
   $("rangewrap").hidden = zones;                 // threat zones use fixed levels
   $("legzones").hidden = !zones;
   if (zones) { putWarped(buildZones()); return; }
-  const F = FIELDS[fkey(S.field)], lut = rampLUT(S.field);
+  const F = FIELDS[S.hy ? S.field : fkey(S.field)], lut = rampLUT(S.field);
   const px = new Uint8ClampedArray(NCELL * 4);
   const air = S.field !== "dep" && S.units !== "count";
-  const useMin = air && S.fixMin && M.scaleMin, fixed = air && !useMin && S.fixTop && M.scaleMax;
+  const minV = shownMin(), useMin = !!minV, fixed = air && !useMin && S.fixTop && M.scaleMax;
   const base = (S.hour - 1) * NCELL;
   let top = fixed ? Math.max(F.hi, Math.log10(M.scaleMax)) : F.hi, floor = top - S.decades;
-  if (useMin) { floor = Math.log10(M.scaleMin); top = floor + S.decades; }
+  if (useMin) { floor = Math.log10(minV); top = floor + S.decades; }
+  if (S.hy) { buildHysplit(floor, top, minV); return; }   // HYSPLIT's result between the same two levels
   let shown = 0, frameMax = -Infinity;
   for (let i = 0; i < NCELL; i++) {
     const q = F.q[base + i];
@@ -712,9 +1171,10 @@ function buildOverlay() {
   nd.hidden = !(useMin && shown === 0);
   if (!nd.hidden) {
     const h = HRS[S.hour - 1];
-    const [what, vmax] = { peak: ["short-term peak", h.pmax], snap: ["end-of-hour value", h.smax] }[S.field] || ["hourly mean", h.cmax];   // exact, not color-quantized
-    nd.innerHTML = `<b>Nothing reaches the ${fmtVal(M.scaleMin, "conc")} minimum this hour.</b> ` +
-      (vmax > 0 ? `Highest ${what}: ${fmtVal(vmax, "conc")} (${fmt(vmax / M.scaleMin * 100, 2)}% of the minimum).` : "No airborne material on the map.");
+    const kind = S.field === "dep" ? "dep" : "conc";
+    const [what, vmax] = { peak: ["short-term peak", h.pmax], snap: ["end-of-hour value", h.smax], dep: ["amount on the ground", h.dmax] }[S.field] || ["hourly mean", h.cmax];   // exact, not color-quantized
+    nd.innerHTML = `<b>Nothing reaches the ${fmtVal(minV, kind)} minimum this hour.</b> ` +
+      (vmax > 0 ? `Highest ${what}: ${fmtVal(vmax, kind)} (${fmt(vmax / minV * 100, 2)}% of the minimum).` : kind === "dep" ? "Nothing on the ground on the map." : "No airborne material on the map.");
   }
 }
 function putWarped(px) {
@@ -735,13 +1195,16 @@ function drawLegend(lut, floor, top) {
   for (let e = Math.ceil(lo); e <= Math.floor(hi); e += step) ticks.push(e);
   let html = ticks.filter((e) => hi - e > 0.45 || e === Math.floor(hi) && hi - e < 0.05).map((e) =>
     `<span style="left:${((e - lo) / (hi - lo) * 100).toFixed(1)}%">${fmt(10 ** e, 1)}</span>`).join("");
-  if (S.fixMin && M.scaleMin && S.field !== "dep" && S.units !== "count" && Math.ceil(lo) - lo >= 0.05)   // label the minimum
+  if (shownMin() && Math.ceil(lo) - lo >= 0.05)   // label the minimum
     html = `<span style="left:0;transform:none;font-weight:600;color:var(--ink)">${fmt(10 ** lo, 2)}</span>` + html;
   if (!ticks.length || hi - ticks[ticks.length - 1] >= 0.05)   // label the top of the scale
     html += `<span style="left:100%;transform:translateX(-100%);font-weight:600;color:var(--ink)">${fmt(10 ** hi, 2)}</span>`;
   $("legticks").innerHTML = html;
-  // the slider's label shows the range it sets, in the units on screen
-  const rangeTxt = `${plainNum(10 ** lo)} – ${plainNum(10 ** hi)} ${U.label}`;
+  rangeLabel(lo, hi, U.label);
+}
+// the slider's label shows the range it sets, in the units on screen
+function rangeLabel(lo, hi, unit) {
+  const rangeTxt = `${plainNum(10 ** lo)} – ${plainNum(10 ** hi)} ${unit}`;
   $("decout").textContent = rangeTxt;
   $("decades").setAttribute("aria-valuetext", rangeTxt);
 }
@@ -798,16 +1261,17 @@ function tileImg(url) {
   let t = tiles.get(url);
   if (!t) {
     t = new Image();
-    t.onload = () => schedule(); t.onerror = () => { t.failed = true; };
+    t.addEventListener("load", () => schedule()); t.addEventListener("error", () => { t.failed = true; });
     t.src = url;
     tiles.set(url, t);
     if (tiles.size > 800) tiles.delete(tiles.keys().next().value);
   }
   return t;
 }
+let attribFor = null;
 function drawTiles() {
-  const bm = BASEMAPS[baseStyle()];
-  $("attrib").innerHTML = (bm ? bm.attr + " · " : "") + "Weather: Open-Meteo";
+  const style = baseStyle(), bm = BASEMAPS[style];
+  if (style !== attribFor) { attribFor = style; $("attrib").innerHTML = (bm ? bm.attr + " · " : "") + "Weather: Open-Meteo"; }
   if (!bm) return;
   const tz = Math.max(0, Math.min(bm.max, Math.round(S.z))), sc = 2 ** (S.z - tz), n = 2 ** tz;
   const cx = wx(S.lon, tz), cy = wy(S.lat, tz), size = TS * sc;
@@ -1011,6 +1475,13 @@ function draw() {
   const h = HRS[S.hour - 1];
   if (S.sky) drawSky(h);
   drawOverlay();
+  drawHysplitEdges();
+  drawReference();
+  drawBoundary();
+  if (S.hy) drawSource(); else drawOwn(h);       // HYSPLIT: the source alone, without this model's wind, path and puffs
+  drawSites();
+}
+function drawOwn(h) {
   const ink = isDark() ? "rgba(240,239,234," : "rgba(29,29,27,";
   if (S.wind) for (const [la, lo, u, v] of h.wind) {
     const [x, y] = toScreen(la, lo);
@@ -1030,7 +1501,7 @@ function draw() {
   if (S.track) stroke(track.slice(done.length - 1), "0.28");
   if (S.env && M.ensemble) for (const tr of M.ensemble.tracks)   // other wind directions
     stroke([{ p: toScreen(M.lat, M.lon) }].concat(tr.filter(Boolean).map((c) => ({ p: toScreen(...c) }))), "0.2");
-  let pts = done.map((t) => t.p);
+  const pts = done.map((t) => t.p);
   if (S.puffs) {
     for (const [la, lo, sy, f] of h.puffs) {
       const [x, y] = toScreen(la, lo), r = sy / mPerPx(la);
@@ -1042,19 +1513,25 @@ function draw() {
   }
   const last = pts[pts.length - 1];
   if (pts.length > 1) { ctx.fillStyle = isDark() ? "#f0efea" : "#1d1d1b"; ctx.strokeStyle = isDark() ? "#1f1f1d" : "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(last[0], last[1], 5, 0, 7); ctx.fill(); ctx.stroke(); }
+  drawSource();                                  // on top of the path's first point
+  if (S.track) drawTrackLabels(track, ink);
+}
+function drawSource() {
   const [sx, sy] = toScreen(M.lat, M.lon);
   ctx.lineWidth = 2; ctx.strokeStyle = isDark() ? "#1f1f1d" : "#fff"; ctx.fillStyle = "#e34948";
   ctx.beginPath(); ctx.arc(sx, sy, 7, 0, 7); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, sy, 2.4, 0, 7); ctx.fill();
-  if (S.track) drawTrackLabels(track, ink);
 }
 // Hour labels along the center path: local clock time when the cloud's center is there.
 const clock = (iso) => fmtTime(iso, M.tzOffsetMin).slice(11, 16);
+const labelAvoid = [document.querySelector(".legend"), document.querySelector(".zoom")];
+let surfaceFor = null, surfaceColor = "";
 function drawTrackLabels(track, ink) {
-  const surface = getComputedStyle(document.body).getPropertyValue("--surface").trim() || "#fff";
+  if (surfaceFor !== isDark()) { surfaceFor = isDark(); surfaceColor = getComputedStyle(document.body).getPropertyValue("--surface").trim() || "#fff"; }
+  const surface = surfaceColor;
   // keep labels off the legend and the zoom buttons
   const cr = cv.getBoundingClientRect();
-  const placed = [document.querySelector(".legend"), document.querySelector(".zoom")].map((el) => {
+  const placed = labelAvoid.map((el) => {
     const r = el.getBoundingClientRect();
     return { x0: r.left - cr.left, y0: r.top - cr.top, x1: r.right - cr.left, y1: r.bottom - cr.top };
   });
@@ -1108,7 +1585,7 @@ function updatePanel() {
     [`Wind (${fmtLen(10)})`, `${fmtSpeed(h.ws)} from ${compass(h.wd)} (${h.wd}°)`],
     [`Wind (${fmtLen(M.zUp)})`, `${fmtSpeed(h.wsUp)} from ${compass(h.wdUp)} (${h.wdUp}°)`],
     ...(h.prof || []).filter((q) => q[0] <= 2000).map((q) => [`Wind (${fmtLen(q[0])})`, `${fmtSpeed(q[1])} from ${compass(q[2])} (${q[2]}°)`]),
-    ["Stability", `${h.stab} · ${stabName}`],
+    ["Stability", `${esc(h.stab)} · ${stabName}`],
     ["Mixing height", fmtLen(h.blh)],
     ["Cloud / sun", `${h.cloud}% · ${h.sw} W/m²`],
     ["Precipitation", fmtRate(h.precip)],
@@ -1125,24 +1602,39 @@ function updatePanel() {
     const d = Math.hypot(dx, dy) / 1000, b = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
     dist = `${fmtDist(d)} ${compass(b)}`;
   }
-  $("peak").innerHTML = [
+  $("hynote").hidden = !S.hy; $("budgetsec").hidden = S.hy;
+  $("peak").innerHTML = (S.hy ? [
+    ["Air, hourly mean", show(hyPeak("conc"), 0, "conc")],
+    ["Deposition", show(hyPeak("dep"), 0, "dep")],
+  ] : [
     ["Air, hourly mean", show(h.cmax, h.cmaxN, "conc")],
     ["Air, peak in hour", show(h.pmax, h.pmaxN, "peak")],
     ...(h.smax !== undefined ? [["Air, end of hour", show(h.smax, h.smaxN, "snap")]] : []),
     ["Deposition", show(h.dmax, h.dmaxN, "dep")],
     ["Airborne center", dist],
     ["Active puffs", h.puffs.length],
-  ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+  ]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
 }
 
-function render() { updatePanel(); draw(); }
+// The "show only ≥" box belongs to the view on screen: the air minimum on the air views,
+// the deposition minimum on the deposition view, and nothing where neither applies.
+function syncMinBox() {
+  if (!M.scaleMin && !M.depScaleMin) return;
+  const dep = S.field === "dep", v = S.field === "zones" || S.units === "count" ? 0 : dep ? M.depScaleMin : M.scaleMin;
+  $("fixtopwrap").hidden = !v;
+  if (!v) return;
+  $("fixtop").checked = dep ? S.fixDepMin : S.fixMin;
+  const U = unitInfo();   // the legend's unit, so the cutoff reads against the scale beside it
+  $("fixtoplabel").textContent = "show only ≥ " + unitText(v, [U.factor, U.label]);
+}
+function render() { syncMinBox(); updatePanel(); draw(); }
 
 // ---------- interaction ----------
 const pointers = new Map();
-let pinch = null, dragMoved = false;
+let pinch = null;
 cv.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "touch" && coop()) return;   // touch handled below: 1 finger scrolls, 2 move the map
-  cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.offsetX, e.offsetY]); dragMoved = false;
+  cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: S.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
   cv.classList.add("dragging");
 });
@@ -1162,11 +1654,42 @@ cv.addEventListener("pointermove", (e) => {
   }
 
   const dx = e.offsetX - px, dy = e.offsetY - py;
-  if (Math.abs(dx) + Math.abs(dy) > 0) dragMoved = true;
   S.lon = xlon(wx(S.lon, S.z) - dx, S.z); S.lat = ylat(wy(S.lat, S.z) - dy, S.z);
   $("tip").style.display = "none";
   schedule();
 });
+// A tap or click that didn't move the map opens the site under it (or closes the details).
+let downXY = null;
+let downInDetails = false;                        // read before the press takes focus off the ×
+cv.addEventListener("pointerdown", (e) => { downXY = [e.offsetX, e.offsetY]; downInDetails = $("legsite").contains(document.activeElement); }, true);
+// A second tap on the site just opened, within a double tap's time, keeps it open (a double
+// tap zooms the map); later, a tap on the open site closes it.
+let openedAt = 0;
+cv.addEventListener("click", (e) => {
+  if (!S.sites || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
+  const s = siteAt(e.offsetX, e.offsetY);
+  if (s && s === siteSel && e.timeStamp - openedAt < 350) return;
+  if (!s && !siteSel) return;
+  // focus in the details (on the × after a pick from the list) stays somewhere useful:
+  // in the key when they close, on the new site's × when another opens
+  const hadFocus = downInDetails || $("legsite").contains(document.activeElement);
+  if (!s || s === siteSel) { if (hadFocus) closeSite(); else selectSite(null); return; }
+  selectSite(s);
+  if (hadFocus) $("siteclose").focus({ preventScroll: true });
+  openedAt = e.timeStamp; showSiteDetails();
+});
+// On narrow screens the details sit under the map: after a tap, scroll just enough that
+// their heading and first lines are on screen. Inside the site, the page around the map
+// scrolls (the frame is as tall as the map page).
+function showSiteDetails() {
+  if (!narrowMQ.matches) return;
+  try {
+    const embedded = window.top !== window, win = embedded ? window.parent : window;
+    const top = $("legsite").getBoundingClientRect().top + (embedded ? window.frameElement.getBoundingClientRect().top : 0);
+    const want = win.innerHeight * 0.55;          // the heading no lower than this
+    if (top > want) win.scrollBy({ top: top - want, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  } catch (err) { /* another origin's page around the map: leave the scroll alone */ }
+}
 const up = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) cv.classList.remove("dragging"); };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
@@ -1203,7 +1726,7 @@ function showGestureHint() {
   hintTimer = setTimeout(() => g.classList.remove("show"), 1400);
 }
 const onMQ = () => { $("mapwrap").classList.toggle("coop", coop()); };
-for (const q of [narrowMQ, coarseMQ]) (q.addEventListener ? q.addEventListener("change", onMQ) : q.addListener(onMQ));
+for (const q of [narrowMQ, coarseMQ]) q.addEventListener("change", onMQ);
 function zoomAt(x, y, dz) {
   const nz = Math.max(2, Math.min(18, S.z + dz)); if (nz === S.z) return;
   const [la, lo] = toLatLon(x, y);
@@ -1214,24 +1737,42 @@ function zoomAt(x, y, dz) {
 }
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
 cv.addEventListener("dblclick", (e) => zoomAt(e.offsetX, e.offsetY, 1));
-$("zin").onclick = () => zoomAt(W / 2, H / 2, 1);
-$("zout").onclick = () => zoomAt(W / 2, H / 2, -1);
-$("zfit").onclick = () => { fit(plumeBounds()); schedule(); };
+$("zin").addEventListener("click", () => zoomAt(W / 2, H / 2, 1));
+$("zout").addEventListener("click", () => zoomAt(W / 2, H / 2, -1));
+$("zfit").addEventListener("click", () => { fit(plumeBounds()); schedule(); });
 
 function hover(x, y) {
   const tip = $("tip");
+  const site = siteAt(x, y);
+  cv.classList.toggle("onsite", !!site);
+  if (site) {                                     // a measurement site: what it is, its highest reading
+    const K = SITES.kinds[site.kind], r = headline(site), m = r && r.max;
+    tip.innerHTML = `<b>${esc(site.id || K.label)}</b>${site.id ? " · " + esc(K.label) : ""}` +
+      (m ? `<br>Highest since the blast: <b>${fmtReading(m.v)} ${esc(r.unit || "")}</b>` : "") +
+      '<br><span class="muted">Click for details</span>';
+    tip.style.display = "block";
+    tip.style.left = Math.min(W - tip.offsetWidth - 6, x + 14) + "px";
+    tip.style.top = Math.max(6, y - tip.offsetHeight - 10) + "px";
+    return;
+  }
   const [la, lo] = toLatLon(x, y);
   const i = Math.floor((lo - GR.west) / (GR.east - GR.west) * NX), j = Math.floor((GR.north - la) / (GR.north - GR.south) * NY);
   if (i < 0 || j < 0 || i >= NX || j >= NY) { tip.style.display = "none"; return; }
   const lines = [], BELOW = "below map range (not zero)";
   if (S.field === "zones") {
     const zn = eKey(S.zoneMetric), F = FIELDS[zn], q = cumulativeQ(zn, S.hour)[j * NX + i];
-    const zu = S.units === "count" ? "mass" : S.units, keep = S.units;
-    S.units = zu;
-    lines.push(`${{ m60: "Max 60-min avg", peak: "Max peak", dep: "Deposited" }[S.zoneMetric]} so far: <b>${q ? fmtVal(10 ** qToLog(F, q), S.zoneMetric === "dep" ? "dep" : "conc") : BELOW}</b>`);
-    S.units = keep;
+    const zu = S.units === "count" ? "mass" : S.units;   // the zones are mass, never counts
+    lines.push(`${{ m60: "Max 60-min avg", peak: "Max peak", dep: "Deposited" }[S.zoneMetric]} so far: <b>${q ? fmtVal(10 ** qToLog(F, q), S.zoneMetric === "dep" ? "dep" : "conc", 0, zu) : BELOW}</b>`);
   }
-  for (const f of (S.field === "snap" ? ["snap", "conc", "peak", "dep"] : ["conc", "peak", "dep"])) {
+  const here = (name) => { const F = FIELDS[name], q = F.q[(S.hour - 1) * NCELL + j * NX + i]; return q ? 10 ** qToLog(F, q) : 0; };
+  if (S.hy) {
+    // HYSPLIT's two values first, then this model's for the same cell
+    const none = "below its lowest stored value", own = { conc: here("conc"), dep: here("dep") };
+    const hv = { conc: here("hy_conc"), dep: here("hy_dep") };
+    for (const f of ["conc", "dep"]) lines.push(`HYSPLIT, ${f === "dep" ? "deposited" : "air, hourly mean"}: <b>${hv[f] ? fmtVal(hv[f], f, 0) : none}</b>`);
+    for (const f of ["conc", "dep"]) lines.push(`<span class="muted">${esc(OWN)}, ${f === "dep" ? "deposited" : "air, hourly mean"}: ${own[f] ? fmtVal(own[f], f, 0) : BELOW}</span>`);
+  }
+  for (const f of (S.hy ? [] : S.field === "snap" ? ["snap", "conc", "peak", "dep"] : ["conc", "peak", "dep"])) {
     const F = FIELDS[fkey(f)], q = F.q[(S.hour - 1) * NCELL + j * NX + i];
     const v = q ? 10 ** qToLog(F, q) : 0;
     const val = !q ? BELOW : fmtVal(v, f, v);
@@ -1248,15 +1789,16 @@ function hover(x, y) {
       const q = S.field === "zones" ? cumulativeQ(name, S.hour)[j * NX + i] : F.q[(S.hour - 1) * NCELL + j * NX + i];
       return q ? 10 ** qToLog(F, q) : 0;
     };
-    const main = cell(pf), top = cell("env_" + pf);
+    const main = cell(S.hy ? hyName() : pf), top = S.hy ? null : cell("env_" + pf);
     const nf = ENS && (ENS.models ? ENS.models.length : ENS.n);
-    if (top) lines.push(`Up to <b>${fmtVal(top, kind, top)}</b> in any of ${nf} weather forecasts`);
+    if (top) lines.push(`Up to <b>${fmtVal(top, kind, top)}</b> ` +
+      (ENS_DEP_ONLY ? `with any of ${ENS.deposition.length} deposition schemes` : `in any of ${nf} weather forecasts`));
     const cr = M.caseRange, af = M.explosionOpts && M.explosionOpts.airborneFraction;
     if (main && cr && af) {
-      let lo = fmtVal(main * cr[0] / af, kind, 0);
+      let low = fmtVal(main * cr[0] / af, kind, 0);
       const hi = fmtVal(main * cr[1] / af, kind, 0), unit = hi.slice(hi.lastIndexOf(" "));
-      if (lo.endsWith(unit)) lo = lo.slice(0, -unit.length);          // "0.7 – 10 µg/ft²"
-      lines.push(`Across release cases (${fmt(cr[0] * 100, 3)}\u2013${fmt(cr[1] * 100, 3)}% airborne): <b>${lo} \u2013 ${hi}</b>`);
+      if (low.endsWith(unit)) low = low.slice(0, -unit.length);          // "0.7 – 10 µg/ft²"
+      lines.push(`${S.hy ? "HYSPLIT, across" : "Across"} release cases (${fmt(cr[0] * 100, 3)}\u2013${fmt(cr[1] * 100, 3)}% airborne): <b>${low} \u2013 ${hi}</b>`);
     }
   }
   // The model works on grid cells, so say so and don't show street-level coordinates.
@@ -1269,23 +1811,42 @@ function hover(x, y) {
 }
 
 $("hour").addEventListener("input", (e) => { S.hour = +e.target.value; render(); });
-$("fieldseg").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  S.field = b.dataset.v;
-  for (const x of $("fieldseg").children) x.setAttribute("aria-pressed", x === b);
+function setField(v) {
+  S.field = v;
+  for (const x of $("fieldseg").children) x.setAttribute("aria-pressed", x.dataset.v === v);
   $("zonesec").hidden = S.field !== "zones";
+}
+$("fieldseg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  setField(b.dataset.v);
   render();
 });
-$("units").onchange = (e) => { S.units = e.target.value; overlayKey = ""; syncLocInputs(); render(); };
-$("decades").oninput = (e) => { S.decades = +e.target.value; render(); };
-$("showPuffs").onchange = (e) => { S.puffs = e.target.checked; schedule(); };
-$("showWind").onchange = (e) => { S.wind = e.target.checked; schedule(); };
-$("showSky").onchange = (e) => { S.sky = e.target.checked; $("legsky").hidden = $("skysec").hidden = !S.sky; schedule(); };
+// This model or NOAA HYSPLIT. The saved HYSPLIT file holds hourly means and deposition, so the
+// other views, the particle count and this model's own layers are off while it shows.
+function setModel(hy) {
+  S.hy = hy && !!FIELDS.hy_conc;
+  for (const x of $("modelseg").children) x.setAttribute("aria-pressed", (x.dataset.v === "hysplit") === S.hy);
+  for (const x of $("fieldseg").children) x.disabled = S.hy && !["conc", "dep"].includes(x.dataset.v);
+  if (S.hy && !["conc", "dep"].includes(S.field)) setField("conc");
+  $("units").querySelector('option[value="count"]').disabled = S.hy;
+  if (S.hy && S.units === "count") { S.units = "mass"; $("units").value = S.units; syncLocInputs(); }
+  // this model's own layers: dimmed and switched off, not hidden, so the map doesn't shift
+  for (const id of ["showPuffs", "showWind", "showTrack", "showEnv"]) { $(id).disabled = S.hy; $(id).parentElement.classList.toggle("off", S.hy); }
+  $("legpath").hidden = S.hy;
+  $("peakhead").textContent = S.hy ? "Peak on map (HYSPLIT)" : "Peak on map";
+  render();
+}
+$("modelseg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setModel(b.dataset.v === "hysplit"); });
+$("units").addEventListener("change", (e) => { S.units = e.target.value; overlayKey = ""; syncLocInputs(); render(); });
+$("decades").addEventListener("input", (e) => { S.decades = +e.target.value; render(); });
+$("showPuffs").addEventListener("change", (e) => { S.puffs = e.target.checked; schedule(); });
+$("showWind").addEventListener("change", (e) => { S.wind = e.target.checked; schedule(); });
+$("showSky").addEventListener("change", (e) => { S.sky = e.target.checked; $("legsky").hidden = $("skysec").hidden = !S.sky; schedule(); });
 if (!HRS.length || (!HRS[0].sky && !HRS[0].skyGrid)) $("skywrap").hidden = true;   // maps built before the weather layer
-$("showTrack").onchange = (e) => { S.track = e.target.checked; schedule(); };
+$("showTrack").addEventListener("change", (e) => { S.track = e.target.checked; schedule(); });
 $("basemap").value = S.base;
 const savePrefs = () => { try { localStorage.setItem("puffmap.prefs", JSON.stringify({ base: S.base, sys: SYS })); } catch (err) {} };
-$("basemap").onchange = (e) => { S.base = e.target.value; savePrefs(); schedule(); };
+$("basemap").addEventListener("change", (e) => { S.base = e.target.value; savePrefs(); schedule(); });
 // U.S. / metric: lengths, speeds, masses and areas everywhere; the air and deposition
 // levels move with it (µg/ft² for deposition in U.S. units) unless set by hand.
 function setSystem(sys, fromParent) {
@@ -1295,6 +1856,7 @@ function setSystem(sys, fromParent) {
   if (SYS === "metric" && S.units === "ugft2") S.units = "ugm3";
   $("units").value = S.units; overlayKey = "";
   savePrefs(); renderStatic(); syncLocInputs(); render();
+  if (SITES) siteLegend();                        // its distances (a site without an id) are in these units too
   if (!fromParent && window.parent !== window) window.parent.postMessage({ puffUnits: SYS }, location.origin);
 }
 $("sysseg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setSystem(b.dataset.v); });
@@ -1304,7 +1866,7 @@ function setPlaying(p) {
   clearInterval(timer);
   if (p) timer = setInterval(() => { S.hour = S.hour % HRS.length + 1; $("hour").value = S.hour; render(); }, 700);
 }
-$("play").onclick = () => setPlaying(!S.playing);
+$("play").addEventListener("click", () => setPlaying(!S.playing));
 document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "SELECT" || (e.target.tagName === "INPUT" && e.target.type !== "range")) return;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -1312,11 +1874,9 @@ document.addEventListener("keydown", (e) => {
     S.hour = Math.max(1, Math.min(HRS.length, S.hour + (e.key === "ArrowRight" ? 1 : -1))); $("hour").value = S.hour; render();
   } else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); setPlaying(!S.playing); }
 });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { overlayKey = ""; schedule(); });
+darkMQ.addEventListener("change", () => { overlayKey = ""; schedule(); });
 // threat-level inputs follow the display units (kg/m3 internally)
-const locUnit = () => (S.zoneMetric === "dep"
-  ? (S.units === "ugft2" ? [UGFT2, "µg/ft²"] : S.units === "ugm3" ? [1e9, "µg/m²"] : S.units === "cm3" ? [1e5, "µg/cm²"] : [1e6, "mg/m²"])
-  : (S.units === "ugm3" || S.units === "ugft2" ? [1e9, "µg/m³"] : S.units === "cm3" ? [1e3, "µg/cm³"] : [1e6, "mg/m³"]));
+const locUnit = () => fixedUnit(S.zoneMetric === "dep" ? "dep" : "air");
 const curLocs = () => (S.zoneMetric === "dep" ? S.dlocs : S.locs);
 function syncLocInputs() {
   const [f, name] = locUnit();
@@ -1331,13 +1891,38 @@ for (let k = 0; k < 3; k++) {
   const el = $("loc" + k);
   el.addEventListener("input", () => { const v = parseFloat(el.value); if (v > 0) { curLocs()[k] = v / locUnit()[0]; render(); } });
 }
-$("zmetric").onchange = (e) => { S.zoneMetric = e.target.value; syncLocInputs(); render(); };
+$("zmetric").addEventListener("change", (e) => { S.zoneMetric = e.target.value; syncLocInputs(); render(); });
 if (!FIELDS.snap) document.querySelector('#fieldseg button[data-v="snap"]').hidden = true;   // older data
+if (M.outlines) {                                 // outlines from another source came with this map
+  $("refwrap").hidden = false;
+  $("reflabel").textContent = M.outlines.name;
+  $("showRef").addEventListener("change", (e) => { S.ref = e.target.checked; render(); });
+}
+if (BOUNDARY) {                                   // the plant's grounds came with this map
+  $("bndwrap").hidden = false;
+  $("bndlabel").textContent = BOUNDARY.name;
+  S.bnd = $("showBnd").checked = true;            // on from the start; the box hides it
+  boundaryLegend();
+  $("showBnd").addEventListener("change", (e) => { S.bnd = e.target.checked; boundaryLegend(); render(); });
+}
+if (SITES) {                                      // measurement sites from another source came with this map
+  $("siteswrap").hidden = false;
+  $("siteslabel").textContent = SITES.name;
+  S.sites = $("showSites").checked = true;        // on from the start (no restored state); the box turns them off
+  siteLegend();
+  $("showSites").addEventListener("change", (e) => { S.sites = e.target.checked; if (!S.sites) siteSel = null; siteLegend(); schedule(); });
+}
+if (FIELDS.hy_conc) {                             // a saved HYSPLIT run came with this map
+  $("modelseg").hidden = false;
+  $("ownbtn").textContent = OWN;
+  $("hynote").textContent = `The map is showing NOAA’s HYSPLIT model. “Peak on map” is HYSPLIT’s. The weather and the model details in this panel are ${M.homeName ? M.homeName + "’s" : "this model’s"}.`;
+}
 if (M.ensemble) {
   $("envwrap").hidden = false;
-  $("envlabel").textContent = (ENS.models ? `weather-model spread (${ENS.models.length} models)` : `wind uncertainty ±${ENS.spread}°`)
-    + (ENS.deposition ? ` and ${ENS.deposition.length} deposition schemes` : "");
-  $("showEnv").onchange = (e) => { S.env = e.target.checked; render(); };
+  $("envlabel").textContent = ENS_DEP_ONLY ? `${ENS.deposition.length} deposition schemes`
+    : (ENS.models ? `weather-model spread (${ENS.models.length} models)` : `wind uncertainty ±${ENS.spread}°`)
+      + (ENS.deposition ? ` and ${ENS.deposition.length} deposition schemes` : "");
+  $("showEnv").addEventListener("change", (e) => { S.env = e.target.checked; render(); });
 }
 if (SYS === "us" && S.units === "ugm3") S.units = "ugft2";
 if (SYS === "metric" && S.units === "ugft2") S.units = "ugm3";
@@ -1346,25 +1931,22 @@ $("units").value = S.units;
 $("zmetric").value = S.zoneMetric;
 syncLocInputs();
 $("decades").value = S.decades;
-if (M.scaleMin) {
-  $("fixtopwrap").hidden = false;
-  $("fixtop").checked = true;
-  $("fixtoplabel").textContent = `show only ≥ ${M.scaleMin >= 1e-6 ? fmt(M.scaleMin * 1e3, 3) + " µg/cm³" : fmt(M.scaleMin * 1e9, 3) + " µg/m³"}`;
-  $("fixtop").onchange = (e) => { S.fixMin = e.target.checked; render(); };
+if (M.scaleMin || M.depScaleMin) {                // the box follows the view: air or deposition (syncMinBox)
+  $("fixtop").addEventListener("change", (e) => { if (S.field === "dep") S.fixDepMin = e.target.checked; else S.fixMin = e.target.checked; render(); });
 } else if (M.scaleMax) {
   $("fixtopwrap").hidden = false;
   $("fixtoplabel").textContent = `scale top ${fmt(M.scaleMax * 1e3, 3)} µg/cm³`;
-  $("fixtop").onchange = (e) => { S.fixTop = e.target.checked; render(); };
+  $("fixtop").addEventListener("change", (e) => { S.fixTop = e.target.checked; render(); });
 }
 for (const [name, text] of Object.entries(M.hysplit || {})) {
   const b = document.createElement("button");
   b.textContent = "⭳ " + name;
-  b.onclick = () => {
+  b.addEventListener("click", () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
+  });
   $("hysplit").appendChild(b);
 }
 new ResizeObserver(resize).observe($("mapwrap"));

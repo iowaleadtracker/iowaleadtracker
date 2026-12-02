@@ -36,8 +36,10 @@ from string import Template
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+import brief_page
 import forecast_summary
 import mirror
+import site_style
 import staged
 import works_cited
 
@@ -50,6 +52,15 @@ SITE = HERE / "outputs" / "site"
 MAPS = SITE / "maps"
 HASHED = SITE / "m"  # content-hashed copies of the maps, cached for a year
 PAGE_TEMPLATE = HERE / "index_template.html"
+#: Landing-page values that are plain text, not HTML: escaped before substitution.
+PLAIN_TEXT_KEYS = (
+    "about_who",
+    "misting",
+    "precedent",
+    "release_point",
+    "days_modeled",
+    "not_checked",
+)
 MET_CACHE = HERE / "met_cache" / "map_met_all.json"
 # The planned blast day (CST, UTC-6): the Army said on Nov. 22 that the blasts are now
 # scheduled for Wednesday. It is always built, its maps have no date in their names, and
@@ -79,7 +90,9 @@ LAT, LON = 40.825518, -91.266502
 # weather model and day (README "Open-Meteo limits"); other minutes within an hour are free
 # (9:30 uses 9:00's). A time whose forecast isn't saved yet is skipped until the next refresh
 # (run_maps), so adding one never makes a deploy download.
-TIMES = ["08:30", "09:00", "09:30"]
+# Since Nov. 26 only 9:00 a.m., when the blast was carried out (maintainer's choice); 8:30
+# and 9:30 were alternatives while the time was uncertain.
+TIMES = ["09:00"]
 DEFAULT = "09:00"  # FEMA's Nov. 24 emergency alert: "Wed, Nov 25 at 9 AM"
 NOON_HOUR = 12
 # (id used in file names and the URL, --release-case, label). See README "Release cases".
@@ -89,7 +102,49 @@ CASES = [
     ("high", "tnt-fine", "High"),
     ("permit", "permit-100", "EPA permit"),
 ]
-DEFAULT_CASE = "permit"  # most conservative by default: better than a false sense of security
+# The page opens on the U.S. Army mitigated case (26%) since Nov. 27 (maintainer's choice):
+# it is the Army's own estimate, and the Army's latest deposition maps (Nov. 25, 3 p.m.)
+# still use it. From Nov. 26 it opened on the low case; before the blast, on the EPA permit
+# case, the most conservative one.
+DEFAULT_CASE = "mid"
+# Weather behind the maps, as (id in file names and links, label in the Weather menu). The
+# page opens on the first one that is built.
+# - archived: NOAA's HRRR as Open-Meteo served it at 6:51 p.m. CST on Nov. 25, after all eight
+#   modeled hours had passed. It is saved in ARCHIVED_CACHE and replayed with
+#   ARCHIVED_AS_OF; nothing is downloaded.
+# - forecast: the forecasts the site showed before the blast (MET_CACHE, four models).
+SOURCES = [
+    ("archived", "Archived weather (after the blast)"),
+    ("forecast", "Forecast (before the blast)"),
+]
+ARCHIVED_CACHE = HERE / "met_cache" / "archived_hrrr.json"
+ARCHIVED_AS_OF = "2026-11-26T00:51:31+00:00"
+ARCHIVED_MODEL = "ncep_hrrr_conus"
+ARCHIVED_NOTE = "archived weather (NOAA HRRR, saved Nov. 25, 6:51 p.m. CST)"
+# How the archived maps name their weather (the model would say "Open-Meteo forecast").
+ARCHIVED_LABEL = "archived NOAA HRRR (ncep_hrrr_conus, served Nov. 25, 6:51 p.m. CST)"
+# Where the archived-weather maps start the cloud: midway between the two magazines the
+# blasts were in, from a reader's tip checked against published imagery and video (the
+# monitor-placement brief, postmortem/monitor-placement-brief/data/source.json). No official
+# source confirms it. The forecast maps keep LAT, LON, the point for the whole plant the
+# site used before the blast, about 1.1 miles north, so they stay as they were shown. The
+# archived weather was saved for a grid centered on LAT, LON; --weather-at reuses it.
+ARCHIVED_LAT, ARCHIVED_LON = 40.8096, -91.2692
+# The zones on the Army's final maps for the 9 a.m. blast, traced and placed on the ground
+# (army-final-maps/README.md). A box under the maps for that blast draws them.
+ARMY_OUTLINES = HERE / "army-final-maps" / "outlines.json"
+# EPA's sampling sites and its continuous lead monitors' readings, saved by
+# tools/refresh_epa.py; on the blast's maps, as a layer readers can switch on.
+EPA_SITES = HERE / "epa_sites.json"
+# The Department of Defense's boundary of the plant (MIRTA), saved by
+# plant-boundary/make_boundary.py; on every map, with a box to hide it.
+PLANT_BOUNDARY = HERE / "plant-boundary" / "boundary.json"
+ARMY_BLAST = (DATE, "09:00")  # the blast the Army's final maps are for
+# NOAA's HYSPLIT model for the same blast on NOAA ARL's archive of HRRR, saved as fields the
+# archived-weather maps can show (hysplit-archived/README.md). A button under the map
+# switches to it. HYSPLIT isn't run by the build; the saved file is read.
+HYSPLIT_OVERLAY = HERE / "hysplit-archived" / "overlay_0900.npz"
+HYSPLIT_NOTE = "on NOAA\u2019s archived weather"
 # The first model with data for the whole run is shown; the rest make up the spread.
 # RRFS first (3 km, gives the mixing height), then GFS (also gives it, reaches farthest),
 # HRRR (when it covers the run) and ECMWF (best global model, but no mixing height, so it
@@ -121,6 +176,10 @@ MODEL_ARGS = [
     *("--dt", "60"),
     *("--grid", "360"),
     *("--scale-min", "0.15ug"),
+    # Deposition below EPA's lowest dust-lead action level (5 ug/ft2, floors) is hidden until
+    # the reader unticks the box. Without a minimum the view ran four powers of ten below its
+    # peak, to amounts no routine test would report (README, "Deposition minimum").
+    *("--dep-scale-min", "5ug/ft2"),
     *("--decades", "4"),
     *("--weather-model", WEATHER),
     *("--met-cache", str(MET_CACHE)),
@@ -161,7 +220,7 @@ SITE_URL = "https://iowaleadtracker.com/"
 SITE_NAME = "Iowa Lead Tracker"
 DESCRIPTION = (
     "Unofficial, open-model map of where lead from the Nov. 25, 2026 blast at the "
-    "Iowa Army Ammunition Plant could travel and settle, with its data, assumptions, and "
+    "Iowa Army Ammunition Plant could have traveled and settled, with its data, assumptions, and "
     "sources published."
 )
 # The same without the date, for an update whose maps don't include the planned day yet.
@@ -170,7 +229,7 @@ DESCRIPTION_NO_DATE = DESCRIPTION.replace("the Nov. 25, 2026 blast", "the blast"
 CSP = (
     "default-src 'none'; "
     "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; "
-    "style-src 'unsafe-inline'; img-src 'self' data: blob: https://server.arcgisonline.com; "
+    "style-src 'unsafe-inline'; img-src 'self' https://server.arcgisonline.com; "
     "connect-src 'self' https://cloudflareinsights.com; frame-src 'self'; "
     "frame-ancestors 'self'; "
     "base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
@@ -282,15 +341,22 @@ def cf_account_id() -> str:
 # Names and times
 
 
-def map_name(case: str, t: str, day: str = DATE) -> str:
-    """Return a map's file name: 'permit-1200.html' (Monday), '2026-11-24-permit-1200.html'."""
+def map_name(case: str, t: str, day: str = DATE, source: str = "forecast") -> str:
+    """Return a map's file name: 'permit-0900.html', or 'archived-permit-0900.html'.
+
+    A forecast map of another day has the day in front ('2026-11-24-permit-1200.html').
+    Forecast maps keep the names they always had, so old links to them still work.
+    """
     base = f"{case}-{t.replace(':', '')}.html"
+    if source != "forecast":
+        return f"{source}-{base}"
     return base if day == DATE else f"{day}-{base}"
 
 
-def map_key(day: str, case: str, t: str) -> str:
-    """Return the page's key for a map: '2026-11-23-permit-1200'."""
-    return f"{day}-{case}-{t.replace(':', '')}"
+def map_key(day: str, case: str, t: str, source: str = "forecast") -> str:
+    """Return the page's key for a map: '2026-11-25-permit-0900', 'archived-2026-11-25-...'."""
+    key = f"{day}-{case}-{t.replace(':', '')}"
+    return key if source == "forecast" else f"{source}-{key}"
 
 
 def day_label(day: str) -> str:
@@ -606,6 +672,69 @@ def _run(
     return missing
 
 
+def archived_runs(py: str) -> list[Run]:
+    """Return the runs for the archived-weather maps: every case and time on DATE.
+
+    Same settings as the forecast maps, with one weather source (ARCHIVED_MODEL as saved in
+    ARCHIVED_CACHE) instead of four forecasts, and without the forecast's sky grid.
+    """
+    args = list(MODEL_ARGS) + temperature_args(ARCHIVED_CACHE)
+    args[args.index("--weather-model") + 1] = ARCHIVED_MODEL
+    args[args.index("--met-cache") + 1] = str(ARCHIVED_CACHE)
+    if HYSPLIT_OVERLAY.exists():
+        args += ["--hysplit-overlay", str(HYSPLIT_OVERLAY), "--hysplit-overlay-note", HYSPLIT_NOTE]
+    runs = []
+    for case, release_case, name in CASES:
+        for t in TIMES:
+            out = MAPS / map_name(case, t, DATE, "archived")
+            cmd = [
+                py,
+                str(TOOL / "puff_dispersal.py"),
+                *("--lat", str(ARCHIVED_LAT)),
+                *("--lon", str(ARCHIVED_LON)),
+                *("--weather-at", f"{LAT},{LON}"),
+                *("--time", f"{DATE}T{t}-06:00"),
+                *("--release-case", release_case),
+                *args,
+                *("--as-of", ARCHIVED_AS_OF),
+                *("--weather-label", ARCHIVED_LABEL),
+                "--no-sky-layer",  # that layer is labeled a forecast
+                *("--home-url", SITE_URL),
+                *("--home-name", SITE_NAME),  # the button beside "NOAA HYSPLIT"
+                *army_outlines(DATE, t),
+                *plant_boundary(),
+                *("--legend-note", f"{name} case, blast {blast_label(t, DATE)}, {ARCHIVED_NOTE}"),
+                *("-o", str(out)),
+            ]
+            runs.append(Run(f"archived {case} {t}", cmd, out))
+    return runs
+
+
+def plant_boundary() -> list[str]:
+    """Return the option that outlines the plant's grounds on a map, if the file is saved."""
+    return ["--site-boundary", str(PLANT_BOUNDARY)] if PLANT_BOUNDARY.exists() else []
+
+
+def army_outlines(day: str, t: str) -> list[str]:
+    """Return the options that add the Army's final maps and EPA's sites, for that blast."""
+    if (day, t) != ARMY_BLAST:
+        return []
+    out = ["--reference-outlines", str(ARMY_OUTLINES)] if ARMY_OUTLINES.exists() else []
+    return out + (["--reference-sites", str(EPA_SITES)] if EPA_SITES.exists() else [])
+
+
+def build_archived(py: str) -> None:
+    """Run the model on the archived weather; it is all saved, so nothing downloads."""
+    if not ARCHIVED_CACHE.exists():
+        print(f"no archived weather in {ARCHIVED_CACHE}; leaving those maps out")
+        for old in MAPS.glob("archived-*.html"):  # none from an earlier build either
+            old.unlink()
+        return
+    skipped = run_maps(archived_runs(py), saved=True)
+    if skipped:
+        raise SystemExit(f"archived weather is missing for: {', '.join(skipped)}")
+
+
 def build() -> None:
     """Run the model for every day, case and time (see run_maps)."""
     MAPS.mkdir(parents=True, exist_ok=True)
@@ -637,6 +766,8 @@ def build() -> None:
                     *as_of,
                     *sky,
                     *("--home-url", SITE_URL),
+                    *army_outlines(day, t),
+                    *plant_boundary(),
                     *("--legend-note", f"{name} case, blast {blast_label(t, day)}{forecast}"),
                     *("-o", str(out)),
                 ]
@@ -646,6 +777,7 @@ def build() -> None:
     if skipped:
         print(f"skipped {len(skipped)} maps without saved forecasts: {', '.join(skipped)}")
         check_skipped(runs, skipped)
+    build_archived(py)
     if staged.CACHE.exists():  # the staged Wednesday-Friday maps, from their own file
         staged.build()
 
@@ -664,11 +796,27 @@ class Maps:
     default: str
     days: dict[str, list[str]] = field(default_factory=dict)  # every built day's times
     pages_by_day: dict[str, list[str]] = field(default_factory=dict)
+    sources: list[str] = field(default_factory=lambda: ["forecast"])  # weather sets built
 
 
-def complete_times(day: str) -> list[str]:
+def complete_times(day: str, source: str = "forecast") -> list[str]:
     """Return the blast times on ``day`` with a map for every case."""
-    return [t for t in TIMES if all((MAPS / map_name(c, t, day)).exists() for c, _, _ in CASES)]
+    return [
+        t for t in TIMES if all((MAPS / map_name(c, t, day, source)).exists() for c, _, _ in CASES)
+    ]
+
+
+def sources_built(times: list[str]) -> list[str]:
+    """Return the weather sets with a map for every case and time, in the menu's order.
+
+    The forecast maps are always there (read_maps stops without them). The archived maps
+    are shown only when they cover every time the forecast maps do, so the Weather menu
+    always has a map for the time chosen.
+    """
+    built = ["forecast"]
+    if complete_times(DATE, "archived") == times:
+        built.append("archived")
+    return [s for s, _ in SOURCES if s in built]
 
 
 def lead_day(maps: Maps) -> str:
@@ -706,6 +854,23 @@ def day_values(maps: Maps, lead: str) -> dict[str, str]:
         + (f" (also modeled: {', '.join(others)})" if others else ""),
         "pending_note": html.escape(note),
         "pending_hidden": "" if note else " hidden",
+    }
+
+
+def source_values(maps: Maps) -> dict[str, str]:
+    """Return the page template's values for the Weather menu and the time controls."""
+    opens = maps.sources[0]
+    labels = dict(SOURCES)
+    return {
+        "source_options": "".join(
+            f'<option value="{s}"{" selected" if s == opens else ""}>{labels[s]}</option>'
+            for s in maps.sources
+        ),
+        "open_source": json.dumps(opens),
+        "all_sources": json.dumps([s for s, _ in SOURCES]),
+        "source_hidden": "" if len(maps.sources) > 1 else " hidden",
+        # one blast time: nothing to choose, so the time menu and its buttons are hidden
+        "time_hidden": "" if len(maps.times) > 1 else " hidden",
     }
 
 
@@ -750,7 +915,13 @@ def read_maps() -> Maps:
     pct = {c: f"{share.get(c, 0) * 100:.0f}%" for c, _, _ in CASES}
     default = DEFAULT if DEFAULT in times else times[0]
     return Maps(
-        pages=pages, pct=pct, times=times, default=default, days=days, pages_by_day=pages_by_day
+        pages=pages,
+        pct=pct,
+        times=times,
+        default=default,
+        days=days,
+        pages_by_day=pages_by_day,
+        sources=sources_built(times),
     )
 
 
@@ -772,6 +943,7 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
         "description": description,
         "inLanguage": "en-US",
         "isAccessibleForFree": True,
+        "license": works_cited.CONTENT_LICENSE_URL,
         "dateModified": now.isoformat(timespec="minutes"),
         "about": {
             "@type": "Place",
@@ -802,14 +974,18 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
             "@type": "SoftwareSourceCode",
             "codeRepository": works_cited.SOURCE_URL,
             "programmingLanguage": "Python",
-            "license": "https://opensource.org/licenses/MIT",
+            "license": works_cited.CODE_LICENSE_URL,
         },
     }
     faq_page = {
         "@type": "FAQPage",
         "url": SITE_URL + "#faq",
         "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {"@type": "Answer", "text": faq_plain(a)},
+            }
             for q, a in faq
         ],
     }
@@ -817,19 +993,28 @@ def json_ld(faq: list[tuple[str, str]], now: dt.datetime, description: str = DES
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
-def write_hashed_maps(days: dict[str, list[str]]) -> dict[str, str]:
-    """Copy each map to m/ under a content-hashed name; return {day-case-HHMM: path}.
+def write_hashed_maps(
+    days: dict[str, list[str]], sources: Iterable[str] = ("forecast",)
+) -> dict[str, str]:
+    """Copy each map to m/ under a content-hashed name; return {map_key: path}.
 
     The plain maps/ files stay for old links. A map opened on its own points search
-    engines at the home page.
+    engines at the home page. Every day has forecast maps; the archived weather covers
+    the blast day (DATE) only.
     """
     shutil.rmtree(HASHED, ignore_errors=True)
     HASHED.mkdir(parents=True)
     map_files = {}
-    for day, times in days.items():
+    wanted = [
+        (source, day, times)
+        for source in sources
+        for day, times in days.items()
+        if source == "forecast" or day == DATE
+    ]
+    for source, day, times in wanted:
         for case, _, _ in CASES:
             for t in times:
-                mp = MAPS / map_name(case, t, day)
+                mp = MAPS / map_name(case, t, day, source)
                 txt = mp.read_text(encoding="utf-8")
                 add = (
                     "" if 'name="robots"' in txt else '\n<meta name="robots" content="noindex">'
@@ -844,7 +1029,7 @@ def write_hashed_maps(days: dict[str, list[str]]) -> dict[str, str]:
                 stem = mp.name.removesuffix(".html")
                 h = hashlib.sha256(txt.encode("utf-8")).hexdigest()[:10]
                 shutil.copyfile(mp, HASHED / f"{stem}-{h}.html")
-                map_files[map_key(day, case, t)] = f"m/{stem}-{h}"
+                map_files[map_key(day, case, t, source)] = f"m/{stem}-{h}"
     return map_files
 
 
@@ -885,9 +1070,85 @@ def linkify(text: str) -> str:
     return _URL.sub(link, html.escape(text))
 
 
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+
+
+def _faq_blocks(answer: str) -> list[tuple[str, list[str]]]:
+    """Split an answer into ("p" | "ul" | "table", lines) blocks (forecast_summary._blocks)."""
+    out = []
+    for block in answer.split("\n\n"):
+        lines = block.split("\n")
+        if all(x.startswith("- ") for x in lines):
+            out.append(("ul", [x[2:] for x in lines]))
+        elif all(x.startswith("| ") for x in lines):
+            out.append(("table", [x[2:] for x in lines]))
+        else:
+            out.append(("p", [" ".join(lines)]))
+    return out
+
+
+def _faq_inline(text: str) -> str:
+    return _BOLD.sub(r"<b>\1</b>", linkify(text))
+
+
+def _faq_cell(text: str) -> str:
+    """Put a table cell's second number ("16 miles, up to 22 miles") on a small line below."""
+    first, sep, rest = text.partition(", up to ")
+    return _faq_inline(first) + (f"<br><small>up to {_faq_inline(rest)}</small>" if sep else "")
+
+
+def faq_answer_html(answer: str) -> str:
+    """Return one answer's paragraphs, lists and tables, with live links."""
+    parts = []
+    for kind, lines in _faq_blocks(answer):
+        if kind == "p":
+            parts.append(f"<p>{_faq_inline(lines[0])}</p>")
+        elif kind == "ul":
+            parts.append("<ul>" + "".join(f"<li>{_faq_inline(x)}</li>" for x in lines) + "</ul>")
+        else:
+            head, *rows = (x.split(" | ") for x in lines)
+            parts.append(
+                '<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>'
+                "<thead><tr>"
+                + "".join(f'<th scope="col">{_faq_inline(h)}</th>' for h in head)
+                + "</tr></thead><tbody>"
+                + "".join(
+                    f'<tr><th scope="row">{_faq_inline(r[0])}</th>'
+                    + "".join(f"<td>{_faq_cell(v)}</td>" for v in r[1:])
+                    + "</tr>"
+                    for r in rows
+                )
+                + "</tbody></table></div>"
+            )
+    return "".join(parts)
+
+
+def faq_plain(answer: str) -> str:
+    """Return an answer as plain text for the structured data: a table row per line.
+
+    A source the page links by its name, as "(Iowa HHS fact sheet)", gets its address.
+    """
+    parts = []
+    for kind, lines in _faq_blocks(answer):
+        if kind == "table":
+            head, *rows = (x.split(" | ") for x in lines)
+            items = [
+                f"{r[0]} \u2014 "
+                + "; ".join(f"{h}: {v}" for h, v in zip(head[1:], r[1:], strict=True))
+                for r in rows
+            ]
+        else:
+            items = lines
+        text = lines[0] if kind == "p" else "\n".join(f"- {x}" for x in items)
+        for name, url in forecast_summary.NAMED_SOURCES:  # the page links these by name
+            text = text.replace(f"({name})", f"({name}, {url})")
+        parts.append(_BOLD.sub(r"\1", text))
+    return "\n\n".join(parts)
+
+
 def faq_html(faq: list[tuple[str, str]]) -> str:
     """Return the visible FAQ: each question as a heading, its answer with live links."""
-    return "".join(f"<h3>{html.escape(q)}</h3><p>{linkify(a)}</p>" for q, a in faq)
+    return "".join(f"<h3>{html.escape(q)}</h3>{faq_answer_html(a)}" for q, a in faq)
 
 
 def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]:
@@ -923,6 +1184,18 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
     # (not the menu-only days, which are only in the Day menu).
     f_facts = by_day[lead]
     n_models = f_facts["n_models"]
+    # The archived-weather maps, when built: what the page opens on.
+    archived = "archived" in maps.sources
+    f_archived = (
+        forecast_summary.facts(
+            {(c, t): MAPS / map_name(c, t, DATE, "archived") for c, _, _ in CASES for t in times},
+            CASES,
+            times,
+            maps.default,
+        )
+        if archived
+        else None
+    )
     more = [f for day, f in by_day.items() if day != lead and day not in MENU_ONLY_DAYS]
     told = [d for d in maps.days if d not in MENU_ONLY_DAYS]  # the days the text names
     summary_html, faq, llms_txt = forecast_summary.render(
@@ -938,6 +1211,7 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
             "pending_note": pending_note(lead),
             "lat": LAT,
             "lon": LON,
+            "archived": f_archived,
         },
         more,
     )
@@ -981,6 +1255,7 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
         or DEFAULT_WHO
     )
     values = {
+        "base_css": site_style.BASE_CSS,
         "site_name": SITE_NAME,
         "site_url": SITE_URL,
         "description": html.escape(description),
@@ -997,8 +1272,10 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
             f"{name}: {pct[c]} of the lead</option>"
             for c, _, name in CASES
         ),
-        "got_txt": got_txt,
-        "n_models": n_models,
+        "weather_line": forecast_summary.weather_line(got_txt, archived=archived),
+        "about_weather": html.escape(
+            forecast_summary.about_weather(n_models, got_txt, archived=archived), quote=False
+        ),
         "built_txt": built_txt,
         "built_json": json.dumps(built_txt),
         "pct_low": pct["low"],
@@ -1008,42 +1285,36 @@ def render_page(maps: Maps, now: dt.datetime, built_txt: str) -> tuple[str, str]
         "about_who": forecast_summary.ABOUT_WHO,
         "source_url": works_cited.SOURCE_URL,
         "contact_html": works_cited.CONTACT_HTML,
+        "license_html": works_cited.LICENSE_HTML,
         "mentions_head": works_cited.MENTIONS_HEAD,
         "mentions_html": works_cited.MENTIONS_HTML,
         "misting": forecast_summary.MISTING,
         "precedent": forecast_summary.PRECEDENT,
         "release_point": forecast_summary.RELEASE_POINT,
         "briefing_sources_html": forecast_summary.BRIEFING_SOURCES_HTML,
-        "advisory_url": forecast_summary.ADVISORY_URL,
         "advisory_nov24_url": forecast_summary.ADVISORY_NOV24_URL,
         "army_maps_pdf": forecast_summary.ARMY_MAPS_PDF,
         "blast_status": forecast_summary.BLAST_STATUS_HTML,
-        "fema_header": forecast_summary.FEMA_HEADER_HTML,
-        "court_pause": forecast_summary.court_pause([day_label(d) for d in told]),
-        "court_url": forecast_summary.COURT_URL,
-        "court_cite": forecast_summary.COURT_CITE,
-        "court_sources": forecast_summary.COURT_SOURCES_HTML,
-        "court_short": forecast_summary.COURT_SHORT_HTML,
-        "time_head": forecast_summary.TIME_HEAD,
-        "earlier_head": forecast_summary.EARLIER_HEAD,
-        "why_monday": forecast_summary.WHY_MONDAY,
-        "why_tuesday": forecast_summary.WHY_TUESDAY,
-        "trump_hold": forecast_summary.TRUMP_HOLD,
-        "trump_source": forecast_summary.TRUMP_SOURCE_HTML,
-        "why_wednesday": forecast_summary.WHY_WEDNESDAY,
-        "wednesday_source": forecast_summary.WEDNESDAY_SOURCE_HTML,
-        "tuesday_sources": forecast_summary.TUESDAY_SOURCES_HTML,
-        "army_url": forecast_summary.ARMY_URL,
-        "army_cite": forecast_summary.ARMY_CITE,
-        "time_note": forecast_summary.time_note_html(built_txt),
+        "early_air": forecast_summary.EARLY_AIR_HTML,
+        "days_modeled": (
+            " " + forecast_summary.days_modeled([day_label(d) for d in told]) if told else ""
+        ),
+        "date_timeline": forecast_summary.date_timeline_html(),
         "about_time": forecast_summary.about_time_html(built_txt),
+        "methodology_time": forecast_summary.methodology_time_html(built_txt),
+        "analysis_short_head": forecast_summary.ANALYSIS_SHORT_HEAD,
+        "analysis_short": forecast_summary.analysis_short_html(),
         "not_checked": forecast_summary.NOT_CHECKED,
         "who": who,
         "cite_html": cite_html,
         "summary_html": summary_html,
         "faq_html": faq_html(faq),
-        "map_files": json.dumps(write_hashed_maps(maps.days), separators=(",", ":")),
+        "map_files": json.dumps(write_hashed_maps(maps.days, maps.sources), separators=(",", ":")),
+        **source_values(maps),
     }
+    # Plain-text values: escape here so a later "&" or "<" in the copy can't break the page.
+    for key in PLAIN_TEXT_KEYS:
+        values[key] = html.escape(values[key], quote=False)
     template = Template(PAGE_TEMPLATE.read_text(encoding="utf-8").removesuffix("\n"))
     return template.substitute(values), llms_txt
 
@@ -1055,7 +1326,7 @@ def not_found_page() -> str:
     type, which iPhone Safari offers to download as a file.
     """
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1088,7 +1359,7 @@ def not_found_page() -> str:
 
 
 def write_site(page: str, llms_txt: str, now: dt.datetime) -> Path:
-    """Write index.html and the small site files; return the index path."""
+    """Write index.html, the brief's page and the small site files; return the index path."""
     (SITE / "_headers").write_text(HEADERS, encoding="utf-8")
     (SITE / "404.html").write_text(not_found_page(), encoding="utf-8")
     (SITE / "llms.txt").write_text(llms_txt, encoding="utf-8")
@@ -1099,9 +1370,12 @@ def write_site(page: str, llms_txt: str, now: dt.datetime) -> Path:
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{SITE_URL}</loc><lastmod>{now.date().isoformat()}</lastmod></url>\n"
+        f"  <url><loc>{brief_page.page_url(SITE_URL)}</loc>"
+        f"<lastmod>{now.date().isoformat()}</lastmod></url>\n"
         "</urlset>\n",
         encoding="utf-8",
     )
+    brief_page.write(SITE, SITE_NAME, SITE_URL, fmt_time(now))
     dest = SITE / "index.html"
     dest.write_text(page, encoding="utf-8")
     return dest
@@ -1117,7 +1391,7 @@ def publish() -> None:
     for name in PUBLISHED_FILES:
         if (SITE / name).exists():
             shutil.copyfile(SITE / name, dest / name)
-    for sub in ("maps", "m", "brand", staged.DIR_NAME):
+    for sub in ("maps", "m", "brand", brief_page.SLUG, staged.DIR_NAME):
         if (SITE / sub).is_dir():
             shutil.rmtree(dest / sub, ignore_errors=True)
             shutil.copytree(SITE / sub, dest / sub)
