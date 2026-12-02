@@ -105,6 +105,44 @@
      ],
      "largest_direction_difference": 9.099860320956566
     }
+   },
+   "by_level": {
+    "10 m": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 3.8614429583699033,
+     "largest_direction_difference": 9.099860320956566,
+     "rms_speed_difference_ms": 0.32224715680261845
+    },
+    "1000 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.756792733192444,
+     "largest_direction_difference": 4.423665625002627,
+     "rms_speed_difference_ms": 0.5406679767127963
+    },
+    "975 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.4458792898980732,
+     "largest_direction_difference": 4.806726905531605,
+     "rms_speed_difference_ms": 0.6220729883251034
+    },
+    "950 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 0.30947406522079113,
+     "largest_direction_difference": 0.9637565320734893,
+     "rms_speed_difference_ms": 0.03968120910824999
+    },
+    "925 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.045684619521713,
+     "largest_direction_difference": 4.491477012331586,
+     "rms_speed_difference_ms": 0.6865216174029773
+    },
+    "900 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.04511341206159,
+     "largest_direction_difference": 5.0923395058275105,
+     "rms_speed_difference_ms": 0.6785065556074431
+    }
    }
   },
   "13Z": {
@@ -212,8 +250,1097 @@
      ],
      "largest_direction_difference": 0.988603195650569
     }
+   },
+   "by_level": {
+    "10 m": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 0.6994172393397283,
+     "largest_direction_difference": 1.177137260328891,
+     "rms_speed_difference_ms": 0.09806308510662233
+    },
+    "1000 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 0.4968000713507763,
+     "largest_direction_difference": 1.16968451374197,
+     "rms_speed_difference_ms": 0.027939597960290306
+    },
+    "975 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 0.3633200144607953,
+     "largest_direction_difference": 0.5391517414834652,
+     "rms_speed_difference_ms": 0.0424001652807146
+    },
+    "950 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.1197826064134926,
+     "largest_direction_difference": 3.742778059333034,
+     "rms_speed_difference_ms": 0.6322227827395895
+    },
+    "925 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 0.3169916697864134,
+     "largest_direction_difference": 0.6325146151384615,
+     "rms_speed_difference_ms": 0.05623157161107953
+    },
+    "900 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 0.34324048072552515,
+     "largest_direction_difference": 0.5745639596943874,
+     "rms_speed_difference_ms": 0.04399594761669173
+    }
+   }
+  },
+  "14Z": {
+   "pairs": 54,
+   "mean_abs_direction_difference": 3.3529376751557782,
+   "largest_direction_difference": 14.529872160801574,
+   "rms_speed_difference_ms": 0.5483636410886659,
+   "by_hour": {
+    "15": {
+     "saved_10m": [
+      42,
+      3.7
+     ],
+     "converted_10m": [
+      27.470127839198426,
+      3.7161808352124095
+     ],
+     "largest_direction_difference": 14.529872160801574
+    },
+    "16": {
+     "saved_10m": [
+      44,
+      4.61
+     ],
+     "converted_10m": [
+      31.058444370729717,
+      4.159326868617084
+     ],
+     "largest_direction_difference": 12.941555629270283
+    },
+    "17": {
+     "saved_10m": [
+      53,
+      5.32
+     ],
+     "converted_10m": [
+      46.93012403884296,
+      5.024937810560446
+     ],
+     "largest_direction_difference": 6.069875961157038
+    },
+    "18": {
+     "saved_10m": [
+      54,
+      5.83
+     ],
+     "converted_10m": [
+      42.50058040347926,
+      5.68506816142076
+     ],
+     "largest_direction_difference": 11.499419596520738
+    },
+    "19": {
+     "saved_10m": [
+      52,
+      6.3
+     ],
+     "converted_10m": [
+      49.64130213391741,
+      5.517245689653489
+     ],
+     "largest_direction_difference": 2.559965171823819
+    },
+    "20": {
+     "saved_10m": [
+      45,
+      5.74
+     ],
+     "converted_10m": [
+      46.74404418124925,
+      5.872818744010409
+     ],
+     "largest_direction_difference": 3.0090869015702424
+    },
+    "21": {
+     "saved_10m": [
+      54,
+      5.83
+     ],
+     "converted_10m": [
+      53.40206394110146,
+      6.23698645180507
+     ],
+     "largest_direction_difference": 1.5706985484665665
+    },
+    "22": {
+     "saved_10m": [
+      43,
+      5.19
+     ],
+     "converted_10m": [
+      43.68182541972516,
+      4.6097722286464435
+     ],
+     "largest_direction_difference": 2.704733577001832
+    },
+    "23": {
+     "saved_10m": [
+      35,
+      4.08
+     ],
+     "converted_10m": [
+      35.024090438020266,
+      3.9115214431215892
+     ],
+     "largest_direction_difference": 2.6592645169673688
+    }
+   },
+   "by_level": {
+    "10 m": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 5.6052574790806045,
+     "largest_direction_difference": 14.529872160801574,
+     "rms_speed_difference_ms": 0.40448422797250894
+    },
+    "1000 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 4.550619376764233,
+     "largest_direction_difference": 11.929322177238305,
+     "rms_speed_difference_ms": 0.3309364510644687
+    },
+    "975 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 3.6073545839435863,
+     "largest_direction_difference": 10.0,
+     "rms_speed_difference_ms": 0.4256910812662273
+    },
+    "950 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.4795533261798,
+     "largest_direction_difference": 5.453709216705988,
+     "rms_speed_difference_ms": 0.9182468404752478
+    },
+    "925 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 2.047895678945079,
+     "largest_direction_difference": 2.809389287793124,
+     "rms_speed_difference_ms": 0.4666999563214482
+    },
+    "900 hPa": {
+     "pairs": 9,
+     "mean_abs_direction_difference": 1.826945606021367,
+     "largest_direction_difference": 3.7005367393174424,
+     "rms_speed_difference_ms": 0.5374855030078729
+    }
    }
   }
  },
- "closest": "13Z"
+ "closest": "13Z",
+ "closest_by_level": {
+  "10 m": "13Z",
+  "1000 hPa": "13Z",
+  "975 hPa": "13Z",
+  "950 hPa": "12Z",
+  "925 hPa": "13Z",
+  "900 hPa": "13Z"
+ },
+ "pulls": {
+  "c9f8e59": {
+   "cycles": {
+    "12Z": {
+     "pairs": 54,
+     "mean_abs_direction_difference": 2.2440645130440857,
+     "largest_direction_difference": 9.099860320956566,
+     "rms_speed_difference_ms": 0.5348516257545909,
+     "by_hour": {
+      "15": {
+       "saved_10m": [
+        42,
+        3.7
+       ],
+       "converted_10m": [
+        42.102750270732884,
+        3.7802116342871597
+       ],
+       "largest_direction_difference": 2.1729153455252685
+      },
+      "16": {
+       "saved_10m": [
+        44,
+        4.61
+       ],
+       "converted_10m": [
+        48.88185975724696,
+        4.525483399593904
+       ],
+       "largest_direction_difference": 4.881859757246957
+      },
+      "17": {
+       "saved_10m": [
+        53,
+        5.32
+       ],
+       "converted_10m": [
+        49.0911339186988,
+        5.445181356024793
+       ],
+       "largest_direction_difference": 4.423665625002627
+      },
+      "18": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        50.74699313370502,
+        6.014149981501958
+       ],
+       "largest_direction_difference": 4.100907546212227
+      },
+      "19": {
+       "saved_10m": [
+        52,
+        6.3
+       ],
+       "converted_10m": [
+        49.94549750157478,
+        6.224146527838173
+       ],
+       "largest_direction_difference": 2.881810296011224
+      },
+      "20": {
+       "saved_10m": [
+        45,
+        5.74
+       ],
+       "converted_10m": [
+        49.635463426902675,
+        5.798275605729689
+       ],
+       "largest_direction_difference": 5.0923395058275105
+      },
+      "21": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        49.1105198663185,
+        5.445181356024793
+       ],
+       "largest_direction_difference": 4.889480133681502
+      },
+      "22": {
+       "saved_10m": [
+        43,
+        5.19
+       ],
+       "converted_10m": [
+        44.92719726978714,
+        4.534313619501853
+       ],
+       "largest_direction_difference": 1.9271972697871433
+      },
+      "23": {
+       "saved_10m": [
+        35,
+        4.08
+       ],
+       "converted_10m": [
+        25.900139679043434,
+        3.5468295701936396
+       ],
+       "largest_direction_difference": 9.099860320956566
+      }
+     },
+     "by_level": {
+      "10 m": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 3.8614429583699033,
+       "largest_direction_difference": 9.099860320956566,
+       "rms_speed_difference_ms": 0.32224715680261845
+      },
+      "1000 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.756792733192444,
+       "largest_direction_difference": 4.423665625002627,
+       "rms_speed_difference_ms": 0.5406679767127963
+      },
+      "975 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.4458792898980732,
+       "largest_direction_difference": 4.806726905531605,
+       "rms_speed_difference_ms": 0.6220729883251034
+      },
+      "950 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.30947406522079113,
+       "largest_direction_difference": 0.9637565320734893,
+       "rms_speed_difference_ms": 0.03968120910824999
+      },
+      "925 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.045684619521713,
+       "largest_direction_difference": 4.491477012331586,
+       "rms_speed_difference_ms": 0.6865216174029773
+      },
+      "900 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.04511341206159,
+       "largest_direction_difference": 5.0923395058275105,
+       "rms_speed_difference_ms": 0.6785065556074431
+      }
+     }
+    },
+    "13Z": {
+     "pairs": 54,
+     "mean_abs_direction_difference": 0.7232586803461218,
+     "largest_direction_difference": 3.742778059333034,
+     "rms_speed_difference_ms": 0.26362790819580545,
+     "by_hour": {
+      "15": {
+       "saved_10m": [
+        42,
+        3.7
+       ],
+       "converted_10m": [
+        42.97021871481439,
+        3.701351104664349
+       ],
+       "largest_direction_difference": 1.304123495590943
+      },
+      "16": {
+       "saved_10m": [
+        44,
+        4.61
+       ],
+       "converted_10m": [
+        45.17037451876979,
+        4.534313619501853
+       ],
+       "largest_direction_difference": 1.9393102046770423
+      },
+      "17": {
+       "saved_10m": [
+        53,
+        5.32
+       ],
+       "converted_10m": [
+        52.44181294279042,
+        5.240229002629561
+       ],
+       "largest_direction_difference": 3.131321066632495
+      },
+      "18": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        53.63278609907775,
+        5.825804665451804
+       ],
+       "largest_direction_difference": 2.922804719869248
+      },
+      "19": {
+       "saved_10m": [
+        52,
+        6.3
+       ],
+       "converted_10m": [
+        51.92716436754432,
+        6.2289646009589745
+       ],
+       "largest_direction_difference": 2.004728857292889
+      },
+      "20": {
+       "saved_10m": [
+        45,
+        5.74
+       ],
+       "converted_10m": [
+        46.17713726032889,
+        5.663920903402518
+       ],
+       "largest_direction_difference": 3.742778059333034
+      },
+      "21": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        53.983701116307316,
+        5.748912940721924
+       ],
+       "largest_direction_difference": 1.4755267514230468
+      },
+      "22": {
+       "saved_10m": [
+        43,
+        5.19
+       ],
+       "converted_10m": [
+        43.97388599021372,
+        4.967896939349688
+       ],
+       "largest_direction_difference": 2.2287574350985437
+      },
+      "23": {
+       "saved_10m": [
+        35,
+        4.08
+       ],
+       "converted_10m": [
+        34.01139680434943,
+        4.167733196834941
+       ],
+       "largest_direction_difference": 0.988603195650569
+      }
+     },
+     "by_level": {
+      "10 m": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.6994172393397283,
+       "largest_direction_difference": 1.177137260328891,
+       "rms_speed_difference_ms": 0.09806308510662233
+      },
+      "1000 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.4968000713507763,
+       "largest_direction_difference": 1.16968451374197,
+       "rms_speed_difference_ms": 0.027939597960290306
+      },
+      "975 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.3633200144607953,
+       "largest_direction_difference": 0.5391517414834652,
+       "rms_speed_difference_ms": 0.0424001652807146
+      },
+      "950 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.1197826064134926,
+       "largest_direction_difference": 3.742778059333034,
+       "rms_speed_difference_ms": 0.6322227827395895
+      },
+      "925 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.3169916697864134,
+       "largest_direction_difference": 0.6325146151384615,
+       "rms_speed_difference_ms": 0.05623157161107953
+      },
+      "900 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.34324048072552515,
+       "largest_direction_difference": 0.5745639596943874,
+       "rms_speed_difference_ms": 0.04399594761669173
+      }
+     }
+    },
+    "14Z": {
+     "pairs": 54,
+     "mean_abs_direction_difference": 3.3529376751557782,
+     "largest_direction_difference": 14.529872160801574,
+     "rms_speed_difference_ms": 0.5483636410886659,
+     "by_hour": {
+      "15": {
+       "saved_10m": [
+        42,
+        3.7
+       ],
+       "converted_10m": [
+        27.470127839198426,
+        3.7161808352124095
+       ],
+       "largest_direction_difference": 14.529872160801574
+      },
+      "16": {
+       "saved_10m": [
+        44,
+        4.61
+       ],
+       "converted_10m": [
+        31.058444370729717,
+        4.159326868617084
+       ],
+       "largest_direction_difference": 12.941555629270283
+      },
+      "17": {
+       "saved_10m": [
+        53,
+        5.32
+       ],
+       "converted_10m": [
+        46.93012403884296,
+        5.024937810560446
+       ],
+       "largest_direction_difference": 6.069875961157038
+      },
+      "18": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        42.50058040347926,
+        5.68506816142076
+       ],
+       "largest_direction_difference": 11.499419596520738
+      },
+      "19": {
+       "saved_10m": [
+        52,
+        6.3
+       ],
+       "converted_10m": [
+        49.64130213391741,
+        5.517245689653489
+       ],
+       "largest_direction_difference": 2.559965171823819
+      },
+      "20": {
+       "saved_10m": [
+        45,
+        5.74
+       ],
+       "converted_10m": [
+        46.74404418124925,
+        5.872818744010409
+       ],
+       "largest_direction_difference": 3.0090869015702424
+      },
+      "21": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        53.40206394110146,
+        6.23698645180507
+       ],
+       "largest_direction_difference": 1.5706985484665665
+      },
+      "22": {
+       "saved_10m": [
+        43,
+        5.19
+       ],
+       "converted_10m": [
+        43.68182541972516,
+        4.6097722286464435
+       ],
+       "largest_direction_difference": 2.704733577001832
+      },
+      "23": {
+       "saved_10m": [
+        35,
+        4.08
+       ],
+       "converted_10m": [
+        35.024090438020266,
+        3.9115214431215892
+       ],
+       "largest_direction_difference": 2.6592645169673688
+      }
+     },
+     "by_level": {
+      "10 m": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 5.6052574790806045,
+       "largest_direction_difference": 14.529872160801574,
+       "rms_speed_difference_ms": 0.40448422797250894
+      },
+      "1000 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 4.550619376764233,
+       "largest_direction_difference": 11.929322177238305,
+       "rms_speed_difference_ms": 0.3309364510644687
+      },
+      "975 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 3.6073545839435863,
+       "largest_direction_difference": 10.0,
+       "rms_speed_difference_ms": 0.4256910812662273
+      },
+      "950 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.4795533261798,
+       "largest_direction_difference": 5.453709216705988,
+       "rms_speed_difference_ms": 0.9182468404752478
+      },
+      "925 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.047895678945079,
+       "largest_direction_difference": 2.809389287793124,
+       "rms_speed_difference_ms": 0.4666999563214482
+      },
+      "900 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 1.826945606021367,
+       "largest_direction_difference": 3.7005367393174424,
+       "rms_speed_difference_ms": 0.5374855030078729
+      }
+     }
+    }
+   },
+   "closest": "13Z",
+   "closest_by_level": {
+    "10 m": "13Z",
+    "1000 hPa": "13Z",
+    "975 hPa": "13Z",
+    "950 hPa": "12Z",
+    "925 hPa": "13Z",
+    "900 hPa": "13Z"
+   }
+  },
+  "182e5e9": {
+   "cycles": {
+    "12Z": {
+     "pairs": 54,
+     "mean_abs_direction_difference": 2.53186197841637,
+     "largest_direction_difference": 9.099860320956566,
+     "rms_speed_difference_ms": 0.6003182799285898,
+     "by_hour": {
+      "15": {
+       "saved_10m": [
+        42,
+        3.7
+       ],
+       "converted_10m": [
+        42.102750270732884,
+        3.7802116342871597
+       ],
+       "largest_direction_difference": 2.1729153455252685
+      },
+      "16": {
+       "saved_10m": [
+        44,
+        4.61
+       ],
+       "converted_10m": [
+        48.88185975724696,
+        4.525483399593904
+       ],
+       "largest_direction_difference": 4.881859757246957
+      },
+      "17": {
+       "saved_10m": [
+        53,
+        5.32
+       ],
+       "converted_10m": [
+        49.0911339186988,
+        5.445181356024793
+       ],
+       "largest_direction_difference": 4.423665625002627
+      },
+      "18": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        50.74699313370502,
+        6.014149981501958
+       ],
+       "largest_direction_difference": 4.100907546212227
+      },
+      "19": {
+       "saved_10m": [
+        52,
+        6.3
+       ],
+       "converted_10m": [
+        49.94549750157478,
+        6.224146527838173
+       ],
+       "largest_direction_difference": 2.881810296011224
+      },
+      "20": {
+       "saved_10m": [
+        45,
+        5.74
+       ],
+       "converted_10m": [
+        49.635463426902675,
+        5.798275605729689
+       ],
+       "largest_direction_difference": 5.0923395058275105
+      },
+      "21": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        49.1105198663185,
+        5.445181356024793
+       ],
+       "largest_direction_difference": 4.889480133681502
+      },
+      "22": {
+       "saved_10m": [
+        43,
+        5.19
+       ],
+       "converted_10m": [
+        44.92719726978714,
+        4.534313619501853
+       ],
+       "largest_direction_difference": 2.2551187030578035
+      },
+      "23": {
+       "saved_10m": [
+        35,
+        4.08
+       ],
+       "converted_10m": [
+        25.900139679043434,
+        3.5468295701936396
+       ],
+       "largest_direction_difference": 9.099860320956566
+      }
+     },
+     "by_level": {
+      "10 m": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 3.8614429583699033,
+       "largest_direction_difference": 9.099860320956566,
+       "rms_speed_difference_ms": 0.32224715680261845
+      },
+      "1000 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.756792733192444,
+       "largest_direction_difference": 4.423665625002627,
+       "rms_speed_difference_ms": 0.5406679767127963
+      },
+      "975 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.4458792898980732,
+       "largest_direction_difference": 4.806726905531605,
+       "rms_speed_difference_ms": 0.6220729883251034
+      },
+      "950 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.0362588574544955,
+       "largest_direction_difference": 4.125016348901795,
+       "rms_speed_difference_ms": 0.6689314256490295
+      },
+      "925 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.045684619521713,
+       "largest_direction_difference": 4.491477012331586,
+       "rms_speed_difference_ms": 0.6865216174029773
+      },
+      "900 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.04511341206159,
+       "largest_direction_difference": 5.0923395058275105,
+       "rms_speed_difference_ms": 0.6785065556074431
+      }
+     }
+    },
+    "13Z": {
+     "pairs": 54,
+     "mean_abs_direction_difference": 0.4045589402024432,
+     "largest_direction_difference": 1.177137260328891,
+     "rms_speed_difference_ms": 0.056422813998566815,
+     "by_hour": {
+      "15": {
+       "saved_10m": [
+        42,
+        3.7
+       ],
+       "converted_10m": [
+        42.97021871481439,
+        3.701351104664349
+       ],
+       "largest_direction_difference": 1.16968451374197
+      },
+      "16": {
+       "saved_10m": [
+        44,
+        4.61
+       ],
+       "converted_10m": [
+        45.17037451876979,
+        4.534313619501853
+       ],
+       "largest_direction_difference": 1.1703745187697905
+      },
+      "17": {
+       "saved_10m": [
+        53,
+        5.32
+       ],
+       "converted_10m": [
+        52.44181294279042,
+        5.240229002629561
+       ],
+       "largest_direction_difference": 0.5581870572095795
+      },
+      "18": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        53.63278609907775,
+        5.825804665451804
+       ],
+       "largest_direction_difference": 0.5560452195834387
+      },
+      "19": {
+       "saved_10m": [
+        52,
+        6.3
+       ],
+       "converted_10m": [
+        51.92716436754432,
+        6.2289646009589745
+       ],
+       "largest_direction_difference": 0.2994632606825576
+      },
+      "20": {
+       "saved_10m": [
+        45,
+        5.74
+       ],
+       "converted_10m": [
+        46.17713726032889,
+        5.663920903402518
+       ],
+       "largest_direction_difference": 1.177137260328891
+      },
+      "21": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        53.983701116307316,
+        5.748912940721924
+       ],
+       "largest_direction_difference": 0.536635758459397
+      },
+      "22": {
+       "saved_10m": [
+        43,
+        5.19
+       ],
+       "converted_10m": [
+        43.97388599021372,
+        4.967896939349688
+       ],
+       "largest_direction_difference": 0.9738859902137165
+      },
+      "23": {
+       "saved_10m": [
+        35,
+        4.08
+       ],
+       "converted_10m": [
+        34.01139680434943,
+        4.167733196834941
+       ],
+       "largest_direction_difference": 0.988603195650569
+      }
+     },
+     "by_level": {
+      "10 m": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.6994172393397283,
+       "largest_direction_difference": 1.177137260328891,
+       "rms_speed_difference_ms": 0.09806308510662233
+      },
+      "1000 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.4968000713507763,
+       "largest_direction_difference": 1.16968451374197,
+       "rms_speed_difference_ms": 0.027939597960290306
+      },
+      "975 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.3633200144607953,
+       "largest_direction_difference": 0.5391517414834652,
+       "rms_speed_difference_ms": 0.0424001652807146
+      },
+      "950 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.20758416555142073,
+       "largest_direction_difference": 0.4755267514230468,
+       "rms_speed_difference_ms": 0.04253006905608464
+      },
+      "925 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.3169916697864134,
+       "largest_direction_difference": 0.6325146151384615,
+       "rms_speed_difference_ms": 0.05623157161107953
+      },
+      "900 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 0.34324048072552515,
+       "largest_direction_difference": 0.5745639596943874,
+       "rms_speed_difference_ms": 0.04399594761669173
+      }
+     }
+    },
+    "14Z": {
+     "pairs": 54,
+     "mean_abs_direction_difference": 3.3004636672276195,
+     "largest_direction_difference": 14.529872160801574,
+     "rms_speed_difference_ms": 0.434545015794166,
+     "by_hour": {
+      "15": {
+       "saved_10m": [
+        42,
+        3.7
+       ],
+       "converted_10m": [
+        27.470127839198426,
+        3.7161808352124095
+       ],
+       "largest_direction_difference": 14.529872160801574
+      },
+      "16": {
+       "saved_10m": [
+        44,
+        4.61
+       ],
+       "converted_10m": [
+        31.058444370729717,
+        4.159326868617084
+       ],
+       "largest_direction_difference": 12.941555629270283
+      },
+      "17": {
+       "saved_10m": [
+        53,
+        5.32
+       ],
+       "converted_10m": [
+        46.93012403884296,
+        5.024937810560446
+       ],
+       "largest_direction_difference": 6.069875961157038
+      },
+      "18": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        42.50058040347926,
+        5.68506816142076
+       ],
+       "largest_direction_difference": 11.499419596520738
+      },
+      "19": {
+       "saved_10m": [
+        52,
+        6.3
+       ],
+       "converted_10m": [
+        49.64130213391741,
+        5.517245689653489
+       ],
+       "largest_direction_difference": 2.559965171823819
+      },
+      "20": {
+       "saved_10m": [
+        45,
+        5.74
+       ],
+       "converted_10m": [
+        46.74404418124925,
+        5.872818744010409
+       ],
+       "largest_direction_difference": 2.0112316128560224
+      },
+      "21": {
+       "saved_10m": [
+        54,
+        5.83
+       ],
+       "converted_10m": [
+        53.40206394110146,
+        6.23698645180507
+       ],
+       "largest_direction_difference": 1.5706985484665665
+      },
+      "22": {
+       "saved_10m": [
+        43,
+        5.19
+       ],
+       "converted_10m": [
+        43.68182541972516,
+        4.6097722286464435
+       ],
+       "largest_direction_difference": 2.4985656759520793
+      },
+      "23": {
+       "saved_10m": [
+        35,
+        4.08
+       ],
+       "converted_10m": [
+        35.024090438020266,
+        3.9115214431215892
+       ],
+       "largest_direction_difference": 2.6592645169673688
+      }
+     },
+     "by_level": {
+      "10 m": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 5.6052574790806045,
+       "largest_direction_difference": 14.529872160801574,
+       "rms_speed_difference_ms": 0.40448422797250894
+      },
+      "1000 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 4.550619376764233,
+       "largest_direction_difference": 11.929322177238305,
+       "rms_speed_difference_ms": 0.3309364510644687
+      },
+      "975 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 3.6073545839435863,
+       "largest_direction_difference": 10.0,
+       "rms_speed_difference_ms": 0.4256910812662273
+      },
+      "950 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.164709278610846,
+       "largest_direction_difference": 7.516728531002343,
+       "rms_speed_difference_ms": 0.41465333393567716
+      },
+      "925 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 2.047895678945079,
+       "largest_direction_difference": 2.809389287793124,
+       "rms_speed_difference_ms": 0.4666999563214482
+      },
+      "900 hPa": {
+       "pairs": 9,
+       "mean_abs_direction_difference": 1.826945606021367,
+       "largest_direction_difference": 3.7005367393174424,
+       "rms_speed_difference_ms": 0.5374855030078729
+      }
+     }
+    }
+   },
+   "closest": "13Z",
+   "closest_by_level": {
+    "10 m": "13Z",
+    "1000 hPa": "13Z",
+    "975 hPa": "13Z",
+    "950 hPa": "13Z",
+    "925 hPa": "13Z",
+    "900 hPa": "13Z"
+   }
+  }
+ }
 }
