@@ -632,9 +632,35 @@ EPA_CASSETTE_FOUND = (
     "during and up to eight hours after the blast, were non-detect for lead; it hasn't "
     f"published their detection limit ({EPA_CASSETTE_CITE})."
 )
+# EPA's news release of Nov. 30, 2026, "NEW LAB RESULTS: EPA Provides First Soil Update on
+# Latest Sample Results Received Regarding Army's Controlled Detonation in Iowa", read in
+# full Dec. 1 (EPA Press Office 2026d in works_cited.py): "lab results from 114 pre- and
+# post-detonation samples from 57 locations of soil from non-structures, all of which have
+# come back within or below background lead levels for the area"; "four additional locations
+# that have pre-detonation results, with post-detonation results pending"; it "is awaiting
+# further soil sample results in the geographic areas immediately around IAAAP". It gives
+# Iowa's background as "8.4 to 38.2 mg/kg" (from the U.S. Geological Survey) and says the
+# results are below its 200 mg/kg screening level. It gives no amounts, no method or
+# detection limit for lead, and doesn't say how many of the 114 samples are from after the
+# blast. Still to come: "water from taps, soil from structures and non-structures, and dust
+# both inside and on the exterior of structures, and air samples".
+EPA_SOIL_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-lab-results-epa-provides-first-soil-update-latest-sample-results-received"
+)
+EPA_SOIL_CITE = "EPA, Nov. 30"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_SOIL_FOUND = (
+    "EPA said its first soil results, from 114 samples taken before and after the blast at 57 "
+    "locations away from structures, were all within or below background lead levels for "
+    "the area; it hasn't published the amounts of lead or said how many of the samples were "
+    "taken after the blast, and it is awaiting soil results from next to the plant "
+    f"({EPA_SOIL_CITE})."
+)
 EPA_WATER = (
-    f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} Results for tap water, "
-    "soil, dust and other air samples are still to come."
+    f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
+    f"{EPA_SOIL_FOUND} Results for tap water, more soil, dust and other air samples are "
+    "still to come."
 )
 # Airport observations at blast time (OBSERVED_WX).
 IEM_URL = "https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS"
@@ -689,12 +715,12 @@ EARLY_AIR_READINGS = (
     f"Army cites ({EPA_VIEWER_CITE}). These are early readings only."
 )
 # EPA's first soil results (Nov. 30, Non_Structures_Soils_Locations) say only "within or
-# below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 29 release
-# (EPA Press Office 2026c) lists soil at structures and elsewhere as still to come. So soil
-# stays on this list.
+# below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 30 release
+# (EPA Press Office 2026d) lists soil at structures and elsewhere, and soil next to the
+# plant, as still to come. So soil stays on this list, as "more soil sampling".
 STILL_PENDING = (
-    "Lab results from soil, dust and tap-water sampling are still pending and are needed "
-    "before anyone knows where lead settled."
+    "Lab results from more soil sampling, and from dust and tap-water sampling, are still "
+    "pending and are needed before anyone knows where lead settled."
 )
 EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
 # When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the
@@ -727,6 +753,7 @@ AFTER_BLAST_ITEMS = (
     ("Nov. 25, evening", CLERK_SAID),
     ("Nov. 28", EPA_WATER_FOUND),
     ("Nov. 29", EPA_CASSETTE_FOUND),
+    ("Nov. 30", EPA_SOIL_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 BLAST_STATUS_HTML = (
@@ -772,6 +799,7 @@ NAMED_SOURCES = (
     (CBS2_RESUME_CITE, CBS2_RESUME_URL),
     (EPA_WATER_CITE, EPA_WATER_URL),
     (EPA_CASSETTE_CITE, EPA_CASSETTE_URL),
+    (EPA_SOIL_CITE, EPA_SOIL_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
     ("Acting Secretary of the Army on X", SECARMY_URL),

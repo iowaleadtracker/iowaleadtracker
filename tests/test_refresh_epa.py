@@ -376,10 +376,10 @@ def test_air_cassette_results_the_map_cant_place_or_show_stop_the_refresh() -> N
 
 
 def test_the_note_gives_epas_totals_and_what_is_still_to_come() -> None:
-    """EPA's own totals (its Nov. 29 release) and the results it hasn't released yet."""
+    """EPA's own totals (its Nov. 30 release) and the results it hasn't released yet."""
     note = epa.summarize(SITES, READINGS, [], NOW)["note"]
     assert "over 3,300 samples" in note
-    assert "1,632 before the detonation and 1,697 after it, as of 5:45 p.m. Nov. 29" in note
+    assert "1,634 before the detonation and 1,707 after it, as of 1:30 p.m. Nov. 30" in note
     for still in ("tap water", "soil from structures", "dust inside and outside", "other air"):
         assert still in note
     assert note.endswith("Measurements, not model estimates.")
@@ -460,8 +460,13 @@ def test_soil_results_change_what_the_soil_details_say() -> None:
     text = out["instruments"]["soil"]["text"]
     assert "Every start time EPA lists for its soil sampling is before the blast." in text
     assert "“within or below background” or pending" in text
-    assert "hasn't published the background level, the amounts of lead" in text
-    assert "doesn't say whether these samples were taken before or after the blast" in text
+    # what EPA's Nov. 30 release says of them, and what it and the map still leave out
+    assert "114 samples taken before and after the blast at 57 locations" in text
+    assert "four more locations have results from before the blast" in text
+    assert "8.4 to 38.2 mg/kg, from the U.S. Geological Survey" in text
+    assert "hasn't published the amounts of lead, the method or a detection limit" in text
+    assert "doesn't say which results are from samples taken after the blast" in text
+    assert "doesn't say whether these samples were taken before or after" not in text
     assert "hasn't posted locations or results" not in text
     assert "2 soil sampling spots have posted results" in out["note"]
     # without results, as before
