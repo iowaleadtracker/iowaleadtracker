@@ -136,6 +136,17 @@ MENTIONS = [
             "independent-team-probes-lead-contamination-after-us-army-iowa-detonations"
         ),
     ),
+    # University of Iowa IIHR, "Lead Azide Detonation Monitoring Results," the preliminary
+    # results of the University of Iowa team (CHEEC and the EHSRC) that monitored air,
+    # soil, dust and surfaces at 14 sites along the plume path; posted Dec. 2, 2026, read
+    # in full Dec. 2. It does not link the site. Its acknowledgements thank "Frederick
+    # Galoso, for updated plume dispersion models" (sic: Fredrick). Its findings, among
+    # them no detectable lead on wipes at six sites, are the team's own.
+    (
+        "University of Iowa IIHR",
+        "Dec. 2, 2026",
+        "https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results",
+    ),
 ]
 #: A bulleted list, one mention per line, in the order of MENTIONS.
 MENTIONS_HTML = (
@@ -848,6 +859,14 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 2",
+        (
+            "A new mention of the Iowa Lead Tracker: the University of Iowa team&rsquo;s "
+            "preliminary monitoring results, posted by IIHR, thank the tracker&rsquo;s author "
+            "for updated plume dispersion models. The maps did not change."
+        ),
+    ),
     (
         "Dec. 1",
         (
