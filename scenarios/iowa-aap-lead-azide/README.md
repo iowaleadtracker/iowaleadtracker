@@ -175,14 +175,20 @@ What `outputs/site/` holds:
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | site icons from `make_icons.py`: "Pb" (lead's chemical symbol) in amber on the header slate; the 180 px home-screen icon adds the atomic number 82 so it reads as a periodic-table cell. Rerun the script only to change the design |
 | `brand/profile.svg`, `brand/profile-{400,1024,2048}.png` | profile images for social media and GitHub, also from `make_icons.py`; the mark is shrunk to fit a circular crop |
 
-On screens under 820 px the page scrolls as one: the header scrolls away, the map frame
-grows to the map page's full height (the map page reports it by `postMessage`), and the map
-is sized from the small viewport height (`100svh`, passed in the frame URL as `#h=`) so the
-browser's address bar never covers it. A bar fixed to the bottom ("Map · What it shows ·
-Questions") jumps between sections. On touch screens one finger scrolls the page and two
-fingers move or zoom the map, with a short hint after a one-finger swipe. The technical
-panel sections fold into "Model details", closed on narrow screens. Desktop keeps the sticky
-header and a full-height map.
+On screens under 820 px the page works like a phone maps app, with two views that a bar
+fixed to the bottom ("Map · What it shows · Questions") switches between. The map view fills
+the screen between a one-line warning bar ("Unofficial estimate ... Don't use it to decide if
+you're safe", with About this map) and the bottom bar; the page doesn't scroll under it, and
+one finger moves the map. The map page puts its time controls, legend, options and technical
+panel in a sheet over the bottom of the map (`#sheet` in `template.html`). It rests at a peek
+(the time slider and the color key), half the screen, or nearly full. Its handle is a
+labeled button: a tap raises it a step, the arrow keys move it, a drag is optional, Escape
+lowers it, and tabbing to a control it hides raises it. Tapping a site raises it to half,
+with the site's details at its top. The page's menus (day, time, weather, lead in the air,
+units) move from the header into a "Lead & weather" sheet that a button over the map opens.
+The other view is the page's text: the header (warnings, the official word, the analysis),
+the summary and the questions. The technical panel sections fold into "Model details",
+closed on narrow screens. Desktop keeps the sticky header and a full-height map.
 
 On the live site, `.html` addresses redirect to the address without it, so the page asks
 for `m/...` without the extension; on a local server or `file://` it adds `.html`.

@@ -32,6 +32,16 @@ async function openMap(page, data, hash = "") {
   return errors;
 }
 
+// Phones: the key and controls are in a sheet over the bottom of the map. Bring it to a
+// height ("peek", "half" or "full") by tapping its handle, as a reader would. No-op on
+// wide screens, where there is no sheet.
+async function sheetTo(page, state) {
+  const sheet = page.locator("#sheet");
+  if (!(await sheet.isVisible())) return;
+  for (let i = 0; i < 3 && (await sheet.getAttribute("data-state")) !== state; i++) await page.locator("#sheethandle").click();
+  await expect(sheet).toHaveAttribute("data-state", state);
+}
+
 const num = (text) => parseFloat(text.replace(/,/g, ""));
 const visible = async (loc) => (await loc.count()) > 0 && loc.isVisible();
 
@@ -40,6 +50,7 @@ for (const name of ["forecast", "archived"]) {
     const data = fixture(name);
     const errors = await openMap(page, data);
     await expect(page.locator("#title")).toHaveText(data.meta.title);
+    await sheetTo(page, "full");
     await page.locator("#hour").fill(String(data.hours.length));
     await page.locator("#hour").fill("2");
     for (const v of ["peak", "snap", "dep", "zones", "conc"]) await page.locator(`#fieldseg button[data-v="${v}"]`).click();
@@ -57,6 +68,7 @@ for (const name of ["forecast", "archived"]) {
     await page.locator("#play").click();
     await page.waitForTimeout(400);
     await page.locator("#play").click();
+    await sheetTo(page, "peek");   // the map and its buttons
     for (const z of ["#zin", "#zout", "#zfit"]) await page.locator(z).click();
     const box = await page.locator("#map").boundingBox();
     const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -134,6 +146,7 @@ test("a map without a boundary offers no box", async ({ page }) => {
 test("EPA's sites are on from the start, with a key, turn off, and open in the legend when tapped", async ({ page, isMobile }) => {
   const data = fixture("forecast"), sites = data.meta.sites;
   const errors = await openMap(page, data);
+  await sheetTo(page, "full");
   await expect(page.locator("#showSites")).toBeChecked();
   await expect(page.locator("#legsites")).toBeVisible();
   await expect(page.locator("#map")).toHaveAttribute("data-site-labels", /^[1-9]/);   // drawn, with labels
@@ -185,7 +198,7 @@ test("EPA's sites are on from the start, with a key, turn off, and open in the l
   // a click or tap on the site (now at the map's center) opens it again; a drag doesn't
   await page.locator("#map").scrollIntoViewIfNeeded();
   const [cx, cy] = await pickedSpot(page);   // where the list put AS01
-  if (isMobile) await page.touchscreen.tap(cx, cy);   // one finger scrolls the page: no drag here
+  if (isMobile) await page.touchscreen.tap(cx, cy);
   else {
     await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 40, cy + 20); await page.mouse.up();
     await expect(detail).toBeHidden();
@@ -427,6 +440,7 @@ async function pickedSpot(page) {
 // Center the map on a site with the list, close its details, put the map at the top of the
 // screen, and return the site's spot, ready to tap.
 async function siteAtCenter(page, id) {
+  await sheetTo(page, "half");
   if (await page.locator("#legsite").isVisible()) await page.locator("#siteclose").click();   // the list is in the key
   await page.selectOption("#sitepick", id);
   await page.locator("#siteclose").click();
@@ -737,14 +751,64 @@ test("bad saved data is ignored, and #u= picks the units", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the page fits the screen, with the legend below the map on narrow screens", async ({ page, isMobile }) => {
+test("the page fits the screen, with the legend in the sheet on narrow screens", async ({ page, isMobile }) => {
   await openMap(page, fixture("forecast"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  const below = await page.evaluate(() => {
-    const legend = document.querySelector(".legend");
-    return { cls: legend.classList.contains("below"), inMap: document.getElementById("mapwrap").contains(legend) };
+  const where = await page.evaluate(() => {
+    const legend = document.querySelector(".legend"), sheet = document.getElementById("sheet");
+    return { cls: legend.classList.contains("below"), inMap: document.getElementById("mapwrap").contains(legend),
+      inSheet: sheet.contains(legend), sheet: !sheet.hidden, controlsInSheet: sheet.contains(document.querySelector(".controls")) };
   });
-  expect(below).toEqual(isMobile ? { cls: true, inMap: false } : { cls: false, inMap: true });
+  expect(where).toEqual(isMobile ? { cls: true, inMap: false, inSheet: true, sheet: true, controlsInSheet: true }
+    : { cls: false, inMap: true, inSheet: false, sheet: false, controlsInSheet: false });
+  if (isMobile) {   // the map fills the screen under the page's title, and the page doesn't scroll
+    const r = await page.evaluate(() => {
+      const m = document.getElementById("map").getBoundingClientRect();
+      return { top: m.top, bottom: m.bottom, under: document.querySelector("header").getBoundingClientRect().bottom,
+        vh: innerHeight, sh: document.documentElement.scrollHeight };
+    });
+    expect(Math.abs(r.top - r.under)).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.bottom - r.vh)).toBeLessThanOrEqual(1);
+    expect(r.sh).toBeLessThanOrEqual(r.vh + 1);
+  }
+});
+
+// Phones: the sheet's handle works by keyboard (arrows, Enter, Escape), and tabbing to a
+// control the sheet hides raises it, so focus is never out of sight.
+test("the sheet works by keyboard, and raises itself for a hidden control", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the sheet is for narrow screens");
+  const errors = await openMap(page, fixture("forecast"));
+  const sheet = page.locator("#sheet"), handle = page.locator("#sheethandle");
+  await handle.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(sheet).toHaveAttribute("data-state", "half");
+  await page.keyboard.press("ArrowUp");
+  await expect(sheet).toHaveAttribute("data-state", "full");
+  await page.keyboard.press("ArrowDown");
+  await expect(sheet).toHaveAttribute("data-state", "half");
+  await page.keyboard.press("Enter");
+  await expect(sheet).toHaveAttribute("data-state", "full");
+  await page.locator("#basemap").focus();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveAttribute("data-state", "peek");
+  await expect(handle).toBeFocused();
+  await page.locator("#basemap").focus();                    // below the peek: the sheet comes up
+  await expect(sheet).toHaveAttribute("data-state", "full");
+  await expect(page.locator("#basemap")).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+// Phones: a drag on the handle moves the sheet with the finger and settles at a height.
+test("dragging the sheet's handle raises it", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the sheet is for narrow screens");
+  const errors = await openMap(page, fixture("forecast"));
+  const b = await page.locator("#sheethandle").boundingBox();
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x, y - i * 50);
+  await page.mouse.up();
+  await expect(page.locator("#sheet")).not.toHaveAttribute("data-state", "peek");
+  expect(errors).toEqual([]);
 });
 
 test("no accessibility violations (axe, WCAG 2.1 A and AA)", async ({ page }) => {

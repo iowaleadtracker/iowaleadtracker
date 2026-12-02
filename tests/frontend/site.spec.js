@@ -92,9 +92,18 @@ async function mapReady(page, base) {
   }, want).catch((e) => `frame busy: ${e.message.split("\n")[0]}`);
   await expect.poll(state, { message: `the map ${src} loads`, timeout: 20000 }).toBe("ready");
 }
+// Phones: the landing page's map menus are in the "Lead & weather" sheet over the map; open
+// it as a reader would. (Wider screens and the staged page have them in the header.)
+async function showMenus(page) {
+  if (!(await page.locator("#layersbtn").isVisible())) return;
+  if (await page.locator("dialog#layers").evaluate((d) => d.open)) return;
+  await page.locator("#layersbtn").click();
+  await expect(page.locator("dialog#layers")).toHaveAttribute("open", "");
+}
 // Pick a menu value as a reader does: only when it changes. (Setting a menu to its current
 // value still fires "change", and two map loads back to back are more than WebKit handles.)
 async function choose(page, sel, value) {
+  await showMenus(page);
   if ((await page.locator(sel).inputValue()) !== value) await page.selectOption(sel, value);
 }
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -114,9 +123,10 @@ test.describe("landing page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the dialogs open at the top with focus on the heading, and close", async ({ page }) => {
+  test("the dialogs open at the top with focus on the heading, and close", async ({ page, isMobile }) => {
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
+    if (isMobile) await page.locator('.bottomnav button[data-go="summary"]').click();   // the header is in the text view
     for (const [button, dialog] of [["#about", "#note"], ["#cites", "#cite"]]) {
       await page.locator(button).click();
       await expect(page.locator(dialog)).toHaveAttribute("open", "");
@@ -133,6 +143,7 @@ test.describe("landing page", () => {
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
     await mapReady(page, origin + "/");
+    await showMenus(page);
     const choices = async (sel) => ((await page.locator(sel).isVisible())   // a hidden menu has one choice
       ? page.locator(`${sel} option`).evaluateAll((os) => os.map((o) => o.value)) : [null]);
     let n = 0;
@@ -182,6 +193,7 @@ test.describe("landing page", () => {
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
     await mapReady(page, origin + "/");
+    await showMenus(page);
     await page.locator('#sys button[data-v="metric"]').click();
     await expect(mapFrame(page).locator('#sysseg button[data-v="metric"]')).toHaveAttribute("aria-pressed", "true");
     await page.locator('#sys button[data-v="us"]').click();
@@ -192,10 +204,9 @@ test.describe("landing page", () => {
   test("the summary and questions are there, and the page fits the screen", async ({ page, isMobile }) => {
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
-    // on phones the frame grows to the map page once it loads (taller with EPA's sites on),
-    // which can push the summary down mid-scroll; jump once the map is there
     await mapReady(page, origin + "/");
-    await page.locator("#tosummary").click();
+    // phones: the text is its own view, opened from the bar at the bottom
+    await page.locator(isMobile ? '.bottomnav button[data-go="summary"]' : "#tosummary").click();
     await expect(page.locator("#summary-h")).toBeInViewport();
     await expect(page.locator("#faq-h")).toHaveCount(1);
     expect(await noSideScroll(page)).toBe(true);
@@ -203,54 +214,99 @@ test.describe("landing page", () => {
     expect(errors).toEqual([]);
   });
 
-  // Phones: the frame is as tall as the map page, so the page scrolls as one and the frame
-  // never scrolls on its own (on an iPhone a two-finger drag on the map would then scroll
-  // the frame). Safari gives the map's height messages the wrong source, which once left
-  // the frame at its 1200px default; the model switch changes the map page's height.
-  test("phones: the map frame keeps the map page's height", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "the frame grows to its content on narrow screens only");
+  // Phones: the map fills the screen between the warning bar and the bottom bar, like a phone
+  // maps app, and the page doesn't scroll under it. The bottom bar switches between it and
+  // the text, and says which is showing.
+  test("phones: the map fills the screen, and the bottom bar switches to the text and back", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the full-screen map is for narrow screens");
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
     await mapReady(page, origin + "/");
-    const heights = () => page.evaluate(() => {
-      const f = document.getElementById("map");
-      return [Math.round(f.getBoundingClientRect().height), Math.ceil(f.contentDocument.body.getBoundingClientRect().height)];
+    const vh = page.viewportSize().height;
+    const nav = (go) => page.locator(`.bottomnav button[data-go="${go}"]`);
+    const layout = () => page.evaluate(() => {
+      const r = (el) => el.getBoundingClientRect();
+      return { warn: r(document.querySelector(".mapwarn")), map: r(document.getElementById("map")),
+        nav: r(document.querySelector(".bottomnav")), scrolls: document.documentElement.scrollHeight > innerHeight + 1 };
     });
-    const same = async () => { const [frame, content] = await heights(); return Math.abs(frame - content) <= 1 || `frame ${frame}px, map page ${content}px`; };
-    await expect.poll(same, { message: "the frame fits the map page" }).toBe(true);
-    for (const v of ["hysplit", "own"]) {
-      const b = mapFrame(page).locator(`#modelseg button[data-v="${v}"]`);
-      await expect(b, "the opening map offers HYSPLIT, whose switch changes the page's height").toBeVisible();
-      await b.tap();
-      await expect(b).toHaveAttribute("aria-pressed", "true");
-      await expect.poll(same, { message: `the frame fits the map page after choosing ${v}` }).toBe(true);
-    }
+    let l = await layout();
+    await expect(page.locator(".mapwarn")).toContainText("Unofficial estimate, not from the Army or any government agency");
+    await expect(page.locator(".mapwarn")).toContainText("decide if you’re safe");
+    expect(Math.abs(l.map.top - l.warn.bottom)).toBeLessThanOrEqual(1);       // under the warning
+    expect(Math.abs(l.map.bottom - l.nav.top)).toBeLessThanOrEqual(1);        // down to the bottom bar
+    expect(l.map.height).toBeGreaterThanOrEqual(vh - 200);
+    expect(l.scrolls, "the page doesn't scroll under the map").toBe(false);
+    await expect(nav("top")).toHaveAttribute("aria-current", "true");
+    await nav("faq").click();
+    await expect(page.locator("#faq-h")).toBeInViewport();
+    await expect(page.locator("iframe#map")).toBeHidden();
+    await expect(nav("faq")).toHaveAttribute("aria-current", "true");
+    await nav("top").click();
+    await expect(page.locator("iframe#map")).toBeVisible();
+    await expect(nav("top")).toHaveAttribute("aria-current", "true");
+    l = await layout();
+    expect(Math.abs(l.map.bottom - l.nav.top)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
 
-  // Phones: the header scrolls away, so the map doesn't give up room for it. The "Map" button
-  // in the bottom bar scrolls to the map, which then fills most of the screen, with the
-  // color key showing below it (the header once left the map at a 280px strip).
-  test("phones: the map fills the screen above the bottom bar", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "the bottom bar and map sizing are for narrow screens");
+  // Phones: the map's key and controls are in a sheet over the bottom of the map. Its handle
+  // is a labeled button a finger can hit; a tap raises it a step (the drag is never the only
+  // way), and the color key shows even when it's down.
+  test("phones: the map's sheet shows the key, and its handle raises and lowers it", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the sheet is for narrow screens");
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");
     await mapReady(page, origin + "/");
-    await page.locator('.bottomnav button[data-go="summary"]').tap();
-    await expect(page.locator("#summary-h")).toBeInViewport();
-    await page.locator('.bottomnav button[data-go="top"]').tap();
-    const vh = page.viewportSize().height;
-    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector(".mapbox").getBoundingClientRect().top)),
-      { message: "the map is at the top of the screen" }).toBeLessThanOrEqual(1);
-    const map = await page.evaluate(() => {
-      const f = document.getElementById("map"), d = f.contentDocument;
-      const key = d.querySelector(".legend canvas").getBoundingClientRect();
-      return { h: d.getElementById("mapwrap").getBoundingClientRect().height, key: f.getBoundingClientRect().top + key.bottom,
-        nav: document.querySelector(".bottomnav").getBoundingClientRect().top };
-    });
-    expect(map.h).toBeGreaterThanOrEqual(Math.min(vh * 0.6, vh - 140));
-    expect(map.key, "the color key shows above the bottom bar").toBeLessThanOrEqual(map.nav);
+    const map = mapFrame(page), sheet = map.locator("#sheet"), handle = map.locator("#sheethandle");
+    await expect(handle).toHaveText(/Key & controls/);
+    await expect(handle).toHaveAttribute("aria-expanded", "false");
+    const hb = await handle.boundingBox();
+    expect(hb.height).toBeGreaterThanOrEqual(44);
+    const nav = await page.locator(".bottomnav").boundingBox();
+    for (const el of [map.locator("#legbar"), map.locator("#legticks"), map.locator("#hour")]) {
+      const b = await el.boundingBox();
+      expect(b.y + b.height, "the key and the time show over the bottom bar").toBeLessThanOrEqual(nav.y + 1);
+    }
+    const height = async () => (await sheet.boundingBox()).height;
+    const peek = await height();
+    await handle.tap();
+    await expect(sheet).toHaveAttribute("data-state", "half");
+    await expect(handle).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(height).toBeGreaterThan(peek + 50);
+    const half = await height();
+    await handle.tap();
+    await expect(sheet).toHaveAttribute("data-state", "full");
+    await map.locator("#basemap").scrollIntoViewIfNeeded();         // the controls, in the sheet
+    await expect(map.locator("#basemap")).toBeInViewport();
+    await handle.tap();
+    await expect(sheet).toHaveAttribute("data-state", "peek");
+    await expect.poll(height).toBeLessThan(half - 50);
     expect(errors).toEqual([]);
+  });
+
+  test("phones: the map's menus are in the Lead & weather sheet, and change the map", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the menus are in the header on wider screens");
+    const errors = await open(page, "/");
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    await expect(page.locator("header #c")).toHaveCount(0);
+    await page.locator("#layersbtn").click();
+    await expect(page.locator("dialog#layers")).toHaveAttribute("open", "");
+    await expect(page.locator("#layers-h")).toBeFocused();
+    await expect(page.locator("dialog#layers #c")).toBeVisible();
+    await expect(page.locator("dialog#layers #sys")).toBeVisible();
+    for (const sel of ["#d", "#t", "#w", "#c"]) {     // only the menus the header would show
+      const shown = await page.locator(`dialog#layers ${sel}`).isVisible();
+      expect(shown, sel).toBe(await page.locator(sel).evaluate((el) => !el.closest("[hidden]")));
+    }
+    const before = await page.locator("iframe#map").getAttribute("src");
+    await page.selectOption("#c", await otherChoice(page, "#c"));
+    await expect.poll(() => page.locator("iframe#map").getAttribute("src")).not.toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog#layers")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#layersbtn")).toBeFocused();         // back where the reader was
+    await mapReady(page, origin + "/");
+    expect(errors.filter((e) => !abandonedDecode(e))).toEqual([]);
   });
 });
 
@@ -329,6 +385,7 @@ test("two quick menu changes on the landing page end on the right map", async ({
   await page.keyboard.press("Escape");
   await mapReady(page, origin + "/");
   const [weather, cas] = [await otherChoice(page, "#w"), await otherChoice(page, "#c")];
+  await showMenus(page);
   await page.selectOption("#w", weather);   // no wait: the second change comes while the first loads
   await page.selectOption("#c", cas);
   // the key the page's show() builds from the menus
