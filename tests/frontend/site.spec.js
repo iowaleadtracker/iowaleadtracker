@@ -227,6 +227,31 @@ test.describe("landing page", () => {
     }
     expect(errors).toEqual([]);
   });
+
+  // Phones: the header scrolls away, so the map doesn't give up room for it. The "Map" button
+  // in the bottom bar scrolls to the map, which then fills most of the screen, with the
+  // color key showing below it (the header once left the map at a 280px strip).
+  test("phones: the map fills the screen above the bottom bar", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the bottom bar and map sizing are for narrow screens");
+    const errors = await open(page, "/");
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    await page.locator('.bottomnav button[data-go="summary"]').tap();
+    await expect(page.locator("#summary-h")).toBeInViewport();
+    await page.locator('.bottomnav button[data-go="top"]').tap();
+    const vh = page.viewportSize().height;
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector(".mapbox").getBoundingClientRect().top)),
+      { message: "the map is at the top of the screen" }).toBeLessThanOrEqual(1);
+    const map = await page.evaluate(() => {
+      const f = document.getElementById("map"), d = f.contentDocument;
+      const key = d.querySelector(".legend canvas").getBoundingClientRect();
+      return { h: d.getElementById("mapwrap").getBoundingClientRect().height, key: f.getBoundingClientRect().top + key.bottom,
+        nav: document.querySelector(".bottomnav").getBoundingClientRect().top };
+    });
+    expect(map.h).toBeGreaterThanOrEqual(Math.min(vh * 0.6, vh - 140));
+    expect(map.key, "the color key shows above the bottom bar").toBeLessThanOrEqual(map.nav);
+    expect(errors).toEqual([]);
+  });
 });
 
 test("every day, case and time on the staged page, and its buttons, load maps", async ({ page }) => {

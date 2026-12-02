@@ -228,15 +228,17 @@ const MAP_FILES = $map_files;
 const EXT = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname) ? '.html' : '';
 let sys = 'us';
 // Phones: size the map from the small viewport height (the one with the address bar
-// showing), so it never runs under the browser's toolbars.
+// showing), so it never runs under the browser's toolbars. The header scrolls away on a
+// phone, so the map doesn't give up room for it: scrolled to, the map fills the screen
+// above the bottom bar, with the top of the legend strip (the color key) showing below it.
 const narrow = matchMedia('(max-width: 820px)');
 const probe = document.createElement('div');
 probe.style.cssText = 'position:fixed;top:0;height:100svh;visibility:hidden;pointer-events:none';
 document.body.appendChild(probe);
 function mapH() {
   const vh = probe.offsetHeight || window.innerHeight;
-  const hh = document.querySelector('header').offsetHeight, nav = 60;
-  return Math.max(280, Math.round(vh - hh - nav - 70));    // leaves room for the legend strip
+  const nav = 60, peek = 56;                               // the bottom bar; the color key's title and bar
+  return Math.max(320, Math.round(vh - nav - peek));
 }
 // One map at a time. Safari (WebKit) can drop a src set while the frame is still loading
 // the last one, leaving a map that doesn't match the menus. So while a map loads, keep the
@@ -335,7 +337,11 @@ window.addEventListener('resize', resizeMap);
 const nav = document.querySelector('.bottomnav');
 const goTo = (where) => {
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  if (where === 'top') window.scrollTo({ top: 0, behavior: smooth });
+  // "Map" scrolls to the map itself, so it fills the screen; from there the header is one swipe up
+  if (where === 'top') {
+    const top = document.querySelector('.mapbox').getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: smooth });
+  }
   else document.getElementById(where).scrollIntoView({ behavior: smooth });
 };
 nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goTo(b.dataset.go); });

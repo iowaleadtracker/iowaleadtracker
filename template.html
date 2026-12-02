@@ -122,7 +122,8 @@ body.embedded > header { display: none; }
 @media (max-width: 820px) {
   html, body { height: auto; }
   main { display: contents; }
-  #mapwrap { flex: none; height: 62vh; order: 1; }
+  /* most of the screen (the small viewport: address bar showing), with the color key peeking below */
+  #mapwrap { flex: none; height: 62vh; height: max(320px, calc(100svh - 120px)); order: 1; }
   .controls { order: 2; }
   aside { order: 3; }
   .attrib { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top-left-radius: 0; }
