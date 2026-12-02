@@ -798,6 +798,35 @@ test("the sheet works by keyboard, and raises itself for a hidden control", asyn
   expect(errors).toEqual([]);
 });
 
+// Phones: Escape closes a site's details without raising the sheet from its peek.
+test("Escape at the sheet's peek closes a site's details and leaves the sheet down", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the sheet is for narrow screens");
+  const errors = await openMap(page, fixture("forecast"));
+  await sheetTo(page, "full");
+  await page.selectOption("#sitepick", "AS01");
+  await expect(page.locator("#legsite")).toBeVisible();
+  await sheetTo(page, "peek");
+  await page.locator("#sheethandle").focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#legsite")).toBeHidden();
+  await expect(page.locator("#sheet")).toHaveAttribute("data-state", "peek");
+  expect(errors).toEqual([]);
+});
+
+// Phones: with NOAA HYSPLIT chosen, the peek still shows its color key.
+test("the sheet's peek shows the HYSPLIT key", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the sheet is for narrow screens");
+  const errors = await openMap(page, fixture("archived"));
+  await sheetTo(page, "full");
+  await page.locator('#modelseg button[data-v="hysplit"]').click();
+  await sheetTo(page, "peek");
+  const bands = page.locator("#leghybands");
+  await expect(bands).toBeVisible();
+  await expect.poll(async () => { const b = await bands.boundingBox(); return b.y + b.height; })
+    .toBeLessThanOrEqual(page.viewportSize().height);
+  expect(errors).toEqual([]);
+});
+
 // Phones: a drag on the handle moves the sheet with the finger and settles at a height.
 test("dragging the sheet's handle raises it", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the sheet is for narrow screens");

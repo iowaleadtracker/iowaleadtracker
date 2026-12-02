@@ -42,6 +42,8 @@ $base_css
     .mapwarn { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 2; margin: 0;
                padding: 6px 12px; background: var(--ink); color: var(--peach); font-size: 12px; line-height: 1.35; }
     .mapwarn b { color: #fff; }
+    .mapwarn p { margin: 0; }
+    .mapwarn .daynote { margin: 4px 0 0; }
     .mapwarn button { font: inherit; color: var(--sky); background: none; border: 0; padding: 0;
                       text-decoration: underline; cursor: pointer; }
     .mapbox { position: fixed; left: 0; right: 0; top: var(--mwh, 48px);
@@ -219,9 +221,9 @@ $base_css
   <form method="dialog"><button type="submit">Done</button></form>
 </dialog>
 <main>
-  <p class="mapwarn" role="note"><b>Unofficial estimate, not from the Army or any government
+  <div class="mapwarn"><p role="note"><b>Unofficial estimate, not from the Army or any government
     agency. Don&rsquo;t use it to decide if you&rsquo;re safe.</b> Follow official instructions.
-    <button type="button" id="mapabout" aria-haspopup="dialog">About this map</button></p>
+    <button type="button" id="mapabout" aria-haspopup="dialog">About this map</button></p></div>
   <div class="mapbox">
     <button type="button" id="layersbtn" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m2 13.5 10 5.5 10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Lead and weather</button>
     <iframe id="map" title="Map of where lead from the blast could have traveled and settled"></iframe>
@@ -352,7 +354,9 @@ let docPart = 'summary';
 const markNav = () => {
   for (const b of nav.children) b.setAttribute('aria-current', b.dataset.go === (isMapView() ? 'top' : docPart));
 };
+let view = 'map';
 function setView(v) {
+  view = v;
   document.body.classList.toggle('mapview', narrow.matches && v === 'map');
   markNav();
 }
@@ -394,13 +398,19 @@ const pickersHome = document.createComment('map menus');
 pickers[0].before(pickersHome);
 document.getElementById('layersbtn').addEventListener('click', () => openDialog(layers));
 layers.addEventListener('click', (e) => {     // a tap above the sheet closes it
+  // (only on the dialog itself: a keyboard click on a button inside reports y = 0)
   const r = layers.getBoundingClientRect();
-  if (e.clientY < r.top) layers.close();
+  if (e.target === layers && e.clientY < r.top) layers.close();
 });
+// The day note and the pending note are in the header, which the map view hides; on phones
+// they go under the warning bar so a reader on the map still sees them.
+const notes = [dayNote, document.getElementById('pendingnote')];
+const notesHome = document.createComment('notes');
+notes[0].before(notesHome);
 function placeForScreen() {
-  if (narrow.matches) layersBody.append(...pickers);
-  else { pickersHome.after(...pickers); if (layers.open) layers.close(); }
-  setView('map');
+  if (narrow.matches) { layersBody.append(...pickers); mapWarn.append(...notes); }
+  else { pickersHome.after(...pickers); notesHome.after(...notes); if (layers.open) layers.close(); }
+  setView(view);       // a turn of the phone keeps the reader where they were
 }
 narrow.addEventListener('change', placeForScreen);
 placeForScreen();
@@ -418,7 +428,9 @@ function applyHash() {
   const found = Object.keys(DAY_CODES).find((k) => DAY_CODES[k] === hd);
   // No link: OPEN_DAY. A link without a day: LINK_DAY. A day this update doesn't have:
   // OPEN_DAY, and a note saying so.
-  const want = found || (ht && !hd ? LINK_DAY : OPEN_DAY);
+  // (a link to a section, like #faq, isn't a map link: only a time like 0900 is)
+  const link = /^\d{4}$$/.test(ht);
+  const want = found || (link && !hd ? LINK_DAY : OPEN_DAY);
   dayNote.hidden = !hd || !!found;
   const openLabel = [...day.options].find((o) => o.value === OPEN_DAY);
   if (hd && !found) dayNote.textContent = (ALL_DAYS[hd] || 'That day') +

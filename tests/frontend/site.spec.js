@@ -302,6 +302,11 @@ test.describe("landing page", () => {
     const before = await page.locator("iframe#map").getAttribute("src");
     await page.selectOption("#c", await otherChoice(page, "#c"));
     await expect.poll(() => page.locator("iframe#map").getAttribute("src")).not.toBe(before);
+    // a button pressed from the keyboard works without closing the sheet
+    await page.locator('dialog#layers #sys button[data-v="metric"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator('#sys button[data-v="metric"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("dialog#layers")).toHaveAttribute("open", "");
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog#layers")).not.toHaveAttribute("open", "");
     await expect(page.locator("#layersbtn")).toBeFocused();         // back where the reader was

@@ -1360,7 +1360,8 @@ def test_remove_days_not_built(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 def test_page_opens_on_the_lead_day_and_old_links_keep_monday() -> None:
     page = site.PAGE_TEMPLATE.read_text(encoding="utf-8")
     assert "const DAY_CODES = $day_codes, LINK_DAY = $link_day, OPEN_DAY = $open_day;" in page
-    assert "const want = found || (ht && !hd ? LINK_DAY : OPEN_DAY);" in page
+    assert "const want = found || (link && !hd ? LINK_DAY : OPEN_DAY);" in page
+    assert "const link = /^\\d{4}$$/.test(ht);" in page  # #faq is a section, not a map link
     assert "(day.value === LINK_DAY ? '' : '-' + DAY_CODES[day.value])" in page
     assert "FIRST_DAY" not in page
 

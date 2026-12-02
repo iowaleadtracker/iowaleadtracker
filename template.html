@@ -127,6 +127,8 @@ body.embedded > header { display: none; }
   #mapwrap { flex: 1; min-height: 0; }
   .attrib { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top-left-radius: 0; bottom: var(--peek, 0px); }
   aside { width: auto; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  /* in the site, the page's "Lead and weather" button sits over the map's top right */
+  body.embedded #nodata { top: 64px; }
 }
 #sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: 140px;
@@ -371,6 +373,9 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
       $("mapwrap").appendChild(legend); $("mapwrap").after(aside);
       controls.prepend(timebox); document.querySelector("main").after(controls);
     }
+    // the HYSPLIT key goes right under the title on phones, so the peek shows it as it shows
+    // the regular color key; on wide screens it stays after the site key
+    if (phone) $("legticks").after($("leghy")); else $("legsite").after($("leghy"));
     legend.classList.toggle("below", phone);
     sheet.hidden = !phone;
     if (phone) setSheet(sheetState); else { peekH = 0; $("mapwrap").style.removeProperty("--peek"); }
@@ -384,7 +389,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 // key), and the full sheet leaves a strip of map showing above it.
 function sheetHeights() {
   const vh = window.innerHeight, top = $("mapwrap").getBoundingClientRect().top;
-  const key = ["legticks", "legzones", "legtitle"].map($).find((el) => !el.hidden && el.offsetHeight);
+  const key = ["legticks", "legzones", "leghybands", "legtitle"].map($).find((el) => !el.hidden && el.offsetHeight);
   const sc = sheetScroll.getBoundingClientRect().top - sheetScroll.scrollTop;
   const keyEnd = key ? key.getBoundingClientRect().bottom - sc : 60;
   const full = Math.max(120, Math.round(vh - top - 48));
@@ -1179,6 +1184,9 @@ function selectSite(s) { siteSel = s; siteLegend(); schedule(); }
 // legend is in the sheet and shrinks, the sheet scrolls only if the key would be out of view.
 function closeSite() {
   selectSite(null);
+  // phones, sheet down at the peek (focus on its handle): leave focus there, or moving it to
+  // the list below the peek would raise the sheet all the way
+  if (!sheet.hidden && sheetState === "peek") return;
   $("sitepick").focus({ preventScroll: true });
   if (!sheet.hidden) $("legsites").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
 }
