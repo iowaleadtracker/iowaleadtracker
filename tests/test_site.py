@@ -255,21 +255,22 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entry is EPA's soil data set (Dec. 2); then what EPA's Nov. 30 release says
-    # of its soil results, Al Jazeera's mention and EPA's soil results on the map (all
-    # Dec. 1); then Nov. 30's, among them its cassettes
-    assert [when for when, _ in works_cited.CHANGES[:5]] == [
-        "Dec. 2",
-        "Dec. 1",
-        "Dec. 1",
-        "Dec. 1",
-        "Nov. 30",
+    # newest first; found by content, so a new entry on top doesn't break these
+    months = {"Nov.": 11, "Dec.": 12}
+    days = [(months[w.split()[0]], int(w.split()[1])) for w, _ in works_cited.CHANGES]
+    assert days == sorted(days, reverse=True)
+    assert any(
+        d == "Dec. 2" and "University of Iowa" in w and "IIHR" in w for d, w in works_cited.CHANGES
+    )
+    (release,) = [
+        w for d, w in works_cited.CHANGES if "114 samples taken before and after the blast" in w
     ]
-    assert "EPA Press Office 2026e" in works_cited.CHANGES[0][1]
-    assert "117 results at 57 locations" in works_cited.CHANGES[0][1]
-    assert "114 samples taken before and after the blast" in works_cited.CHANGES[1][1]
-    assert "EPA Press Office 2026d" in works_cited.CHANGES[1][1]
-    assert "Al Jazeera" in works_cited.CHANGES[2][1]
+    assert "EPA Press Office 2026d" in release
+    assert any(d == "Dec. 1" and "Al Jazeera" in w for d, w in works_cited.CHANGES)
+    # EPA's soil data set (Dec. 2): on the maps and the page
+    (data_set,) = [w for d, w in works_cited.CHANGES if "EPA Press Office 2026e" in w]
+    assert "117 results at 57 locations" in data_set
+    assert ("Dec. 2", data_set) in works_cited.CHANGES
     (soil,) = [w for d, w in works_cited.CHANGES if d == "Dec. 1" and "posted Nov. 30 for 61" in w]
     assert "within or below background" in soil
     (cassettes,) = [

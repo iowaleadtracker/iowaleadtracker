@@ -117,6 +117,8 @@ bad.
 - Al Jazeera, Dec. 1, 2026, "Independent team probes lead contamination after US Army
   Iowa detonations":
   <https://www.aljazeera.com/news/2026/12/1/independent-team-probes-lead-contamination-after-us-army-iowa-detonations>
+- University of Iowa IIHR, Dec. 2, 2026, "Lead Azide Detonation Monitoring Results":
+  <https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results>
 
 ## License
 
