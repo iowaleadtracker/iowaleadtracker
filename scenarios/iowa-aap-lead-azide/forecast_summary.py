@@ -653,14 +653,51 @@ EPA_SOIL_CITE = "EPA, Nov. 30"
 EPA_SOIL_FOUND = (
     "EPA said its first soil results, from 114 samples taken before and after the blast at 57 "
     "locations away from structures, were all within or below background lead levels for "
-    "the area; it hasn't published the amounts of lead or said how many of the samples were "
-    "taken after the blast, and it is awaiting soil results from next to the plant "
+    "the area, and that it is awaiting soil results from next to the plant "
     f"({EPA_SOIL_CITE})."
+)
+# EPA's news release of Dec. 2, 2026, "NEW DATA SET: EPA Affirms Commitment to Transparency,
+# Publicly Releases Initial Soil Sampling Data Within a Week of Army's Controlled Detonation
+# in Iowa", read in full Dec. 2 (EPA Press Office 2026e in works_cited.py): "the data set for
+# over 100 pre- and post-detonation soil samples ... taken from over 50 locations"; it
+# "indicates that there was no deposition of lead in soil"; "56 pre- and post-detonation
+# samples from 28 locations registered 'not detected' readings for lead", where "not
+# detected" means "not found at or above the established 'reporting limit'"; "marginal
+# increases or decreases were recorded", which it puts down to "sampling variability";
+# all results are "below or within the regional background levels, which range from
+# 8.4mg/kg to 38.2mg/kg". It names no method and gives no reporting limit. "To request free
+# soil lead sampling for properties within the six Iowa counties identified in the Federal
+# Emergency Management Agency declaration, email: R7-IAAAP@epa.gov".
+# The counts and the highest result below are from EPA's table itself
+# (Non_Structures_Soils_Table2, read Dec. 2 by tools/refresh_epa.py): 117 results at 57
+# locations, 58 labeled pre-detonation and 59 post, the highest 29.4 mg/kg;
+# tests/test_site.py checks them against the saved epa_sites.json. The brief gives what the
+# models' amounts would add to soil ("What testing could show it": under 0.1 mg/kg).
+EPA_SOIL_DATA_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-data-set-epa-affirms-commitment-transparency-publicly-releases-initial-soil"
+)
+EPA_SOIL_DATA_CITE = "EPA, Dec. 2"
+#: The numbers in EPA_SOIL_DATA_FOUND that come from EPA's table: results, locations, before
+#: the blast, after it, and the highest (mg/kg).
+EPA_SOIL_DATA_COUNTS = (117, 57, 58, 59, 29.4)
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_SOIL_DATA_FOUND = (
+    "EPA released the lab's lead result for each of those soil samples: 117 results from 57 "
+    "locations, 58 from before the blast and 59 from after it. The highest is 29.4 mg/kg, "
+    "inside the 8.4 to 38.2 mg/kg EPA gives as the region's background. EPA says the data "
+    "indicate no lead was deposited in soil, that at 28 locations no lead was found at or "
+    "above the lab's reporting limit, and that small rises or falls at a location are "
+    "likely differences between samples. It hasn't said what method the lab used. The "
+    "amounts this site's models put on the ground would add less than 0.1 mg/kg to soil, "
+    "too little for these results to confirm or rule out. EPA says people in the six Iowa "
+    "counties in FEMA's declaration can ask for free soil lead sampling at "
+    f"R7-IAAAP@epa.gov ({EPA_SOIL_DATA_CITE})."
 )
 EPA_WATER = (
     f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
-    f"{EPA_SOIL_FOUND} Results for tap water, more soil, dust and other air samples are "
-    "still to come."
+    f"{EPA_SOIL_FOUND} On Dec. 2, {EPA_SOIL_DATA_FOUND} Results for tap water, more soil, "
+    "dust and other air samples are still to come."
 )
 # Airport observations at blast time (OBSERVED_WX).
 IEM_URL = "https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS"
@@ -754,6 +791,7 @@ AFTER_BLAST_ITEMS = (
     ("Nov. 28", EPA_WATER_FOUND),
     ("Nov. 29", EPA_CASSETTE_FOUND),
     ("Nov. 30", EPA_SOIL_FOUND),
+    ("Dec. 2", EPA_SOIL_DATA_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 BLAST_STATUS_HTML = (
@@ -800,6 +838,7 @@ NAMED_SOURCES = (
     (EPA_WATER_CITE, EPA_WATER_URL),
     (EPA_CASSETTE_CITE, EPA_CASSETTE_URL),
     (EPA_SOIL_CITE, EPA_SOIL_URL),
+    (EPA_SOIL_DATA_CITE, EPA_SOIL_DATA_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
     ("Acting Secretary of the Army on X", SECARMY_URL),

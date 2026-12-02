@@ -266,6 +266,22 @@ REFERENCES = [
         "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-first-soil-update-latest-sample-results-received"
     )
     + ".",
+    # read in full Dec. 2: "the data set for over 100 pre- and post-detonation soil samples",
+    # "taken from over 50 locations", "indicates that there was no deposition of lead in
+    # soil", "56 pre- and post-detonation samples from 28 locations registered 'not detected'
+    # readings for lead", "not found at or above the established 'reporting limit'",
+    # "marginal increases or decreases were recorded", "regional background levels, which
+    # range from 8.4mg/kg to 38.2mg/kg", "1,634 samples were collected pre-detonation. 1,743
+    # post-detonation samples have been collected as of yesterday at 5:30 pm CT", "To request
+    # free soil lead sampling ... email: R7-IAAAP@epa.gov"; no method or reporting limit
+    "EPA Press Office, 2026e: New data set: EPA affirms commitment to transparency, publicly "
+    "releases initial soil sampling data within a week of Army&rsquo;s controlled detonation "
+    "in Iowa. News release, U.S. Environmental Protection Agency, 2 December 2026, accessed "
+    "2 December 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-data-set-epa-affirms-commitment-transparency-publicly-releases-initial-soil"
+    )
+    + ".",
     "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
     "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
     "Agency, accessed 25 November 2026, "
@@ -859,6 +875,26 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 2",
+        (
+            "EPA released the lab&rsquo;s lead result for each of its soil samples away from "
+            "structures (EPA Press Office 2026e). On the maps, a soil site&rsquo;s details now "
+            "list each result as EPA posted it: the amount in mg/kg, EPA&rsquo;s flag, the "
+            "date, and whether EPA counts the sample as before or after the blast. There are "
+            "117 results at 57 locations, 58 from before the blast and 59 from after it; the "
+            "highest is 29.4 mg/kg, inside the 8.4 to 38.2 mg/kg EPA gives as the "
+            "region&rsquo;s background. A soil site with a result from after the blast is now "
+            "filled, like other sites with results since the blast. The page had said EPA "
+            "hadn&rsquo;t published the amounts of lead or which samples were from after the "
+            "blast; it now reports them, with what EPA says of them and what it still "
+            "hasn&rsquo;t published (a method, and what its flags mean). The amounts this "
+            "site&rsquo;s models put on the ground would add less than 0.1 mg/kg to soil, too "
+            "little for these results to confirm or rule out. EPA&rsquo;s sample totals are "
+            "updated to its Dec. 2 figures: 1,634 before the detonation and 1,743 after it. "
+            "The maps&rsquo; model numbers did not change."
+        ),
+    ),
     (
         "Dec. 2",
         (

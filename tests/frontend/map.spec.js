@@ -315,6 +315,42 @@ test("a soil result says only what EPA posted: within or below background, no ti
   expect(errors).toEqual([]);
 });
 
+test("a soil site lists EPA's lab results: amount, flag, date and before or after, and is filled", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes once it reads EPA's table of soil lab results (Dec. 2)
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const i = sites.sites.findIndex((s) => s.kind === "soil");
+  const spot = sites.sites[i];
+  spot.id = "SS-01-A";
+  spot.readings.soil = { unit: "mg/kg", posted: 2, untimed: 1, zero: 0, before: 1, background: 1, pending: 0, flagged: 1, max: null, maxBefore: null, last: null,
+    labMax: { v: 9.5, date: "2026-11-25" },
+    samples: [{ id: "SS-01-A", t: null, when: "no time given", result: "Within or below background", status: "background" }],
+    lab: [{ id: "L-01", at: "SS-01-A", date: "2026-11-23", when: "pre", v: 8.25, flag: "D" },
+      { id: "L-02", at: "SS-01-A", date: "2026-11-25", when: "post", v: 9.5, flag: "D" },
+      { id: "<b>L-03</b>", at: "SS-01-A", date: "2026-11-26", when: "post", v: 4.9, flag: "U" }] };
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", spot.id);
+  await expect(detail).toContainText("1 posted by EPA, with no sampling time");
+  await expect(detail).toContainText("3 lab results: 2 labeled post-detonation by EPA, 1 pre-detonation, with dates and no times");
+  await expect(detail.locator("dt", { hasText: "Highest lab result labeled post-detonation" }).locator("+ dd")).toContainText("9.5 mg/kg");
+  await expect(detail.locator("dt", { hasText: "Highest lab result labeled post-detonation" }).locator("+ dd")).toContainText("Nov. 25");
+  await expect(detail.locator("dt", { hasText: "Flagged U or UJ by EPA" }).locator("+ dd")).toContainText("1 of 3");
+  await expect(detail.locator("dt", { hasText: "Flagged U or UJ by EPA" }).locator("+ dd")).toContainText("EPA doesn’t say what its flags mean");
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail.locator("dt", { hasText: "Background level" }).locator("+ dd")).toHaveText("EPA gives a range for the region, none for this location");
+  const lab = detail.locator(".samples.lab");
+  await expect(lab).toContainText("L-01 SS-01-A, Nov. 23, pre-detonation per EPA: 8.25 mg/kg, flagged D");
+  await expect(lab).toContainText("L-02 SS-01-A, Nov. 25, post-detonation per EPA: 9.5 mg/kg, flagged D");
+  await expect(lab).toContainText("<b>L-03</b> SS-01-A, Nov. 26, post-detonation per EPA: 4.9 mg/kg, flagged U");   // as text, not markup
+  expect(await lab.locator("b").count()).toBe(0);
+  // EPA's own verdict for the location stays listed, apart from the lab results
+  await expect(detail.locator(".samples").first()).toContainText("SS-01-A no time given: Within or below background");
+  // filled in EPA's soil color: it has results EPA labels post-detonation; soil doesn't label the map
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.soil.fill.color);
+  expect(errors).toEqual([]);
+});
+
 test("an air cassette result without a time says what EPA labels it, and gives no limit", async ({ page }) => {
   // the shape tools/refresh_epa.py writes for EPA's air cassette layer (no time, no unit)
   const data = fixture("forecast"), sites = data.meta.sites;

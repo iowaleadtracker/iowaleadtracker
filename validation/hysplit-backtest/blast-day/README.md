@@ -33,8 +33,9 @@ This is not the same weather input as ARL's archive: pressure levels every 25 hP
 of HRRR's native levels, and analyses without surface fluxes (HYSPLIT then estimates
 stability from the temperature and wind profile). It matters: for 9 to 11 a.m. HYSPLIT's
 path on these analyses was 7° west of its path on ARL's archive, and its near-field zones
-about half the size. `api2arl_v4` needs ecCodes (`apt-get install libeccodes0`). The results are in the
-[first comparison](../../../scenarios/iowa-aap-lead-azide/postmortem/README.md).
+about half the size. `api2arl_v4` needs ecCodes (`apt-get install libeccodes0`). The results were
+written up in a first comparison paper, which is not in this repository; the numbers are
+in `scenarios/iowa-aap-lead-azide/postmortem/data/`.
 
 ## HRRR forecast
 

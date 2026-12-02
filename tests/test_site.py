@@ -267,6 +267,10 @@ def test_header_and_about_box_name_the_weather() -> None:
     ]
     assert "EPA Press Office 2026d" in release
     assert any(d == "Dec. 1" and "Al Jazeera" in w for d, w in works_cited.CHANGES)
+    # EPA's soil data set (Dec. 2): on the maps and the page
+    (data_set,) = [w for d, w in works_cited.CHANGES if "EPA Press Office 2026e" in w]
+    assert "117 results at 57 locations" in data_set
+    assert ("Dec. 2", data_set) in works_cited.CHANGES
     (soil,) = [w for d, w in works_cited.CHANGES if d == "Dec. 1" and "posted Nov. 30 for 61" in w]
     assert "within or below background" in soil
     (cassettes,) = [
@@ -1208,12 +1212,39 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     # EPA's Nov. 30 soil release: its counts, what it leaves out, and no verdict on any place
     assert ("Nov. 30", fs.EPA_SOIL_FOUND) in fs.AFTER_BLAST_ITEMS
     assert "114 samples taken before and after the blast at 57 locations" in fs.EPA_SOIL_FOUND
-    assert "hasn't published the amounts of lead" in fs.EPA_SOIL_FOUND
+    assert "hasn't published the amounts of lead" not in fs.EPA_SOIL_FOUND  # it has, Dec. 2
     assert "safe" not in fs.EPA_SOIL_FOUND.lower()
     assert fs.EPA_SOIL_FOUND in fs.EPA_WATER
     assert (fs.EPA_SOIL_CITE, fs.EPA_SOIL_URL) in fs.NAMED_SOURCES
     assert any(
         r.startswith("EPA Press Office, 2026d:") and fs.EPA_SOIL_URL in r
+        for r in works_cited.REFERENCES
+    )
+    # EPA's Dec. 2 soil data set: its numbers are the saved table's, with what EPA says of
+    # them, what it hasn't published, what the models' amounts would add, and no verdict
+    found = fs.EPA_SOIL_DATA_FOUND
+    assert ("Dec. 2", found) in fs.AFTER_BLAST_ITEMS
+    assert found in fs.EPA_WATER
+    saved = json.loads((site.HERE / "epa_sites.json").read_text())
+    lab = [x for s in saved["sites"] for x in (s["readings"].get("soil") or {}).get("lab", [])]
+    assert (
+        len(lab),
+        len({x["at"] for x in lab}),
+        sum(x["when"] == "pre" for x in lab),
+        sum(x["when"] == "post" for x in lab),
+        max(x["v"] for x in lab),
+    ) == fs.EPA_SOIL_DATA_COUNTS
+    n, places, before, after, top = fs.EPA_SOIL_DATA_COUNTS
+    assert f"{n} results from {places} locations, {before} from before the blast" in found
+    assert f"{after} from after it. The highest is {top} mg/kg" in found
+    assert "no lead was deposited in soil" in found  # EPA's words, attributed to EPA
+    assert "It hasn't said what method the lab used." in found
+    assert "would add less than 0.1 mg/kg to soil" in found
+    assert "R7-IAAAP@epa.gov" in found
+    assert "safe" not in found.lower()
+    assert (fs.EPA_SOIL_DATA_CITE, fs.EPA_SOIL_DATA_URL) in fs.NAMED_SOURCES
+    assert any(
+        r.startswith("EPA Press Office, 2026e:") and fs.EPA_SOIL_DATA_URL in r
         for r in works_cited.REFERENCES
     )
     assert fs.EARLY_AIR in fs.time_note("X")

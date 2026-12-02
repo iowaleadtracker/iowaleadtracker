@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Nov. 30, 2026, 3:06 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 2, 2026, 2:10 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -453,7 +453,12 @@ above. Blank does not mean no lead. Model estimates, not measurements.
   cycle, on pressure levels. The site's 9 a.m. forecast came through another service
   that doesn't name the cycle; the 13Z cycle's wind at the plant differs from it by
   0.7° on average over the eight hours, and the 12Z cycle's by 2.2°
-  (`../data/forecast_cycle.json`). These files have fewer levels near the ground than
+  (`../data/forecast_cycle.json`); the 14Z cycle's differs by 3.4°. Level by level, that
+  forecast matches the 13Z cycle at every level but 950 hPa, about 450 m above the ground,
+  where it matches the 12Z cycle (0.3° against 2.1°). The forecast pulled at 9:05 a.m.,
+  behind the site's "forecast" maps, matches the 13Z cycle at every level (0.4° on
+  average). The 12Z and 13Z cycles started at 6 and 7 a.m. CST, before the blast; neither
+  forecast matches the 14Z cycle. These files have fewer levels near the ground than
   the archive behind HYSPLIT's other runs, and no surface fluxes.
 - **The other three monitors hardly change on analyzed weather.** AS03 and AS04 stay at
   essentially nothing in both models. At AS02, HYSPLIT's value goes from 0.015 to
@@ -1272,6 +1277,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 2, 2026, 2:10 p.m. CST: the check of which weather-model cycle the site's forecast
+came from now tests the 14Z cycle and each level on its own, for both saved forecasts. The
+9 a.m. forecast matches the 13Z cycle except at 950 hPa, where it matches 12Z; the 9:05 a.m.
+forecast matches 13Z throughout; neither matches 14Z. No number in the tables changed.*
 
 *Corrected Nov. 30, 2026, 3:06 p.m. CST: after a review. The summary and the filter section said
 that with an "ordinary" detection limit and flow, non-detects at AS06 and AS12 would point

@@ -376,10 +376,11 @@ def test_air_cassette_results_the_map_cant_place_or_show_stop_the_refresh() -> N
 
 
 def test_the_note_gives_epas_totals_and_what_is_still_to_come() -> None:
-    """EPA's own totals (its Nov. 30 release) and the results it hasn't released yet."""
+    """EPA's own totals (its Dec. 2 release) and the results it hasn't released yet."""
     note = epa.summarize(SITES, READINGS, [], NOW)["note"]
     assert "over 3,300 samples" in note
-    assert "1,634 before the detonation and 1,707 after it, as of 1:30 p.m. Nov. 30" in note
+    assert "1,634 before the detonation and 1,743 after it, as of 5:30 p.m. Dec. 1" in note
+    assert "(EPA, Dec. 2)" in note
     for still in ("tap water", "soil from structures", "dust inside and outside", "other air"):
         assert still in note
     assert note.endswith("Measurements, not model estimates.")
@@ -468,7 +469,100 @@ def test_soil_results_change_what_the_soil_details_say() -> None:
     assert "doesn't say which results are from samples taken after the blast" in text
     assert "doesn't say whether these samples were taken before or after" not in text
     assert "hasn't posted locations or results" not in text
+    assert "lab's lead result" not in text  # no table of lab results was read
     assert "2 soil sampling spots have posted results" in out["note"]
+
+
+def _soil_lab(loc: str, sample: str, result: float, flag: str, when: str, date: str) -> dict:
+    """Return a row of EPA's table of lab results for soil (Non_Structures_Soils_Table2)."""
+    return {
+        "attributes": {
+            "Location_ID": loc,
+            "Sample_ID": sample,
+            "Analyte": "Lead",
+            "Result": result,
+            "Qualifier": flag,
+            "Units": "mg/kg",
+            "Matrix": "Soil",
+            "Pre_Post_Detonation": when,
+            "Latitude": 40.8,
+            "Longitude": -91.2,
+            "Date": date,
+        }
+    }
+
+
+# at SS-01-A: one before the blast, two after (one flagged U); at SS-D-1-03: one before
+SOIL_LAB = [
+    _soil_lab("SS-01-A", "L-02", 9.5, "D", "Post", "11/25/2026"),
+    _soil_lab("SS-01-A", "L-01", 8.25, "D", "Pre", "11/23/2026"),
+    _soil_lab("SS-01-A", "L-03", 4.9, "U", "Post", "11/26/2026"),
+    _soil_lab("SS-D-1-03", "L-04", 5.1, "UJ", "Pre", "11/22/2026"),
+]
+
+
+def test_soil_lab_results_are_listed_at_their_locations_spot() -> None:
+    """EPA's lab results for soil: by location ID, oldest first, counted before and after."""
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS, SOIL_LAB)
+    soil = {s.get("id"): s["readings"]["soil"] for s in out["sites"] if s["kind"] == "soil"}
+    r = soil["SS-01-A, SS-D-1-T5"]
+    assert [(x["id"], x["at"], x["date"], x["when"], x["v"], x["flag"]) for x in r["lab"]] == [
+        ("L-01", "SS-01-A", "2026-11-23", "pre", 8.25, "D"),
+        ("L-02", "SS-01-A", "2026-11-25", "post", 9.5, "D"),
+        ("L-03", "SS-01-A", "2026-11-26", "post", 4.9, "U"),
+    ]
+    # the two EPA labels post-detonation count as since the blast, so the site is filled
+    assert (r["posted"], r["before"], r["flagged"], r["unit"]) == (2, 1, 1, "mg/kg")
+    assert r["labMax"] == {"v": 9.5, "date": "2026-11-25"}  # the flagged one is not a highest
+    assert r["max"] is None  # the map labels sites by it, in the air monitors' unit
+    # EPA's own verdict for the location is kept as it was
+    assert (r["untimed"], r["background"], r["pending"]) == (1, 1, 1)
+    assert [x["id"] for x in r["samples"]] == ["SS-01-A", "SS-D-1-T5"]
+    alone = soil["SS-D-1-03"]
+    assert (alone["posted"], alone["before"], alone["flagged"]) == (0, 1, 1)
+    assert alone["labMax"] is None
+    # without the table the summary is as before
+    plain = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS)
+    assert all("lab" not in s["readings"]["soil"] for s in plain["sites"] if s["kind"] == "soil")
+
+
+def test_soil_lab_results_change_what_the_soil_details_say() -> None:
+    """With the table, the text says what it holds, what EPA says of it and what is missing."""
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS, SOIL_LAB)
+    text = out["instruments"]["soil"]["text"]
+    assert "“within or below background” or pending" in text
+    assert "8.4 to 38.2 mg/kg, from the U.S. Geological Survey" in text
+    assert "lab's lead result for each sample, in milligrams per kilogram (mg/kg)" in text
+    assert "The dates have no times." in text
+    assert "flags each result D, U or UJ and its map doesn't say what the flags mean" in text
+    assert "no lead was found at or above the lab's reporting limit" in text
+    assert "(EPA, Dec. 2)" in text
+    assert "It hasn't published the method." in text
+    assert "would add less than 0.1 mg/kg to soil" in text
+    assert "hasn't published the amounts of lead" not in text
+    assert "safe" not in text.lower()
+
+
+def test_a_soil_lab_row_the_wording_was_not_written_for_stops_the_refresh() -> None:
+    """Another analyte, unit, flag or label, a missing number, or a date that disagrees."""
+    good = SOIL_LAB[0]["attributes"]
+    for change, match in (
+        ({"Analyte": "Arsenic"}, "analyte"),
+        ({"Units": "ug/kg"}, "units"),
+        ({"Qualifier": "J"}, "unknown flag"),
+        ({"Pre_Post_Detonation": "During"}, "Pre_Post_Detonation"),
+        ({"Result": None}, "not a number"),
+        ({"Date": "Nov. 25"}, "date"),
+        ({"Date": "11/23/2026"}, "labeled Post"),
+        ({"Location_ID": ""}, "no location ID"),
+        ({"Location_ID": "SS-99"}, "has no soil spot"),
+    ):
+        rows = [{"attributes": {**good, **change}}]
+        with pytest.raises(ValueError, match=match):
+            epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS, rows)
+    assert "Non_Structures_Soils_Table2" in epa.READ
+    with pytest.raises(SystemExit, match="soil lab results layer came back empty"):
+        epa.require_records({"soil lab results": []})
     # without results, as before
     assert epa.summarize(SITES, READINGS, SOIL, NOW)["kinds"]["soil"]["label"].endswith(
         "(before the blast)"
