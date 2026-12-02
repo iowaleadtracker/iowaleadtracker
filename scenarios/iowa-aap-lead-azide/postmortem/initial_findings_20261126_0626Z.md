@@ -39,6 +39,10 @@ As of Nov. 26, 2026, 12:26 a.m. CST (06:26 UTC), about 15 hours after the detona
 >    its abstract only.
 > 6. **"10 to 15 degrees" is 7 to 14 degrees across the runs compared,** and the analyzed
 >    weather is itself a model product with two versions that differ by about 7°.
+> 7. **Statements about places go further than a model can.** "Away from Burlington" and
+>    the towns named along the modeled path are model estimates for assumed releases, not
+>    measurements. They do not show that any place did or did not receive lead. Follow
+>    official instructions. (Added Dec. 2, 2026.)
 
 This is a short summary of the [first comparison](README.md), which has the methods, data
 and code. It answers two questions: did the weather follow the dispersal maps the Army and

@@ -9,6 +9,13 @@ analyzed weather, NOAA's HYSPLIT and the U.S. Army's map against EPA's real-time
 > are not official NOAA products. The model maps below are estimates for assumed releases.
 > They are not measurements, and nothing here says how much lead reached any place.
 
+> **A snapshot as of Nov. 26, 2026.** This paper has not been updated since, apart from the
+> 61 m rerun noted below. EPA has since posted lab results for its air filters and for soil,
+> and later model runs test the cloud's height, the weather forecast and HYSPLIT's settings.
+> Those are in the [monitor-placement brief](monitor-placement-brief/README.md) and on
+> [iowaleadtracker.com](https://iowaleadtracker.com). Where the two differ, the brief is
+> the later word.
+
 **Status.** Preliminary analysis, pending peer review. Fourth draft, updated Nov. 26, 2026, about 3:15 a.m. CST, eighteen hours after the
 detonation. The first draft was rewritten after an independent review, the second
 corrected after a review of its summary, and this one moves the modeled source to the two
@@ -285,8 +292,10 @@ records from four stations labeled "Xact" (the name of a commercial instrument t
 measures metals in air in near-real time), with a time, a concentration in µg/m³ and a
 station; and 43 sampling sites with the instruments at each (dust monitors, gas monitors,
 filter cassettes, canisters). The Xact layer doesn't name the substance or a detection
-limit; EPA's release describes it as air monitoring for lead. Timestamps run to within
-minutes of the download, so we read them as UTC. These are EPA's preliminary values as
+limit; EPA's release describes it as air monitoring for lead. The layer doesn't state a
+time zone. We read the time stamps as UTC, which is how the service stores dates: read
+that way the five-minute readings start at 7:00 a.m. CST and the last record is 8:40 p.m.
+CST. That is an assumption EPA has not confirmed. These are EPA's preliminary values as
 posted.
 
 EPA's Heartland Region wrote on the evening of Nov. 25 that its equipment included "Xact
@@ -459,8 +468,9 @@ tracker sets turbulence from the forecast sunshine, not the cloud label: it used
 8–9 a.m. and 259 for 9–10). Crawfordsville measured 686 kJ/m² in the hour stamped
 10 a.m., or 191 W/m²; if that stamp marks the end of the hour, the forecast had about a
 third more sun than was measured there. The tracker treated the air as neutral (class D)
-with a mixing height of about 440 m in the first hour. The analysis's own profile is
-stably stratified between 40 and 240 m at 9 a.m. Whether the cloud mixed to the ground as
+with a mixing height of about 440 m in the first hour. The archived weather on the
+model's own levels has the air mixed to about 150 m at 9 a.m., warmer air above, and a
+boundary layer 261 m deep (section 6.4). Whether the cloud mixed to the ground as
 fast as either model assumes is an open question that bears directly on section 6.
 
 ## 5. The models on the same weather
@@ -551,7 +561,10 @@ difference that the archived weather removes.
 
 *Table 6. EPA's four real-time monitors, as posted through 1:00 a.m. CST on Nov. 26, and the models'
 hourly mean air (µg/m³) at each for the lowest case (7% of the lead airborne) in hours 1
-and 2. Multiply model values by 3.7 for the 26% case and by 14 for 100%.*
+and 2. Multiply model values by 3.7 for the 26% case and by 14 for 100%. Bearings here
+are from the coordinates in EPA's readings layer, which put AS01 about 60 m from where its
+site list does: AS01 is at 231.4° by one and 232.0° by the other, and AS02 is at 233.5°.
+The other tables and the text use the site list (232° and 233°).*
 
 <!-- table:monitors -->
 | Monitor | From the modeled source | Readings after 9 a.m. | Not zero | Highest (µg/m³) | Highest before 9 a.m. | Tracker, forecast (h1 / h2) | Tracker, analyzed (h1 / h2) | HYSPLIT, ARL archive (h1 / h2) |
@@ -803,8 +816,9 @@ the open-air value of the cloud-rise formula, for four hours.
 <!-- /table:lofted -->
 
 The higher cloud does not pass over AS01. It reads 5.0 µg/m³ there for the lowest case
-against 0.44 for the standard run. The boundary layer grows past the cloud's height
-within the first hour and mixes it down, and the wind at that height carries it along
+against 0.44 for the standard run. The boundary layer grows into the cloud within the
+first hour (424 m by 10 a.m.) and past its top by 11 a.m. (673 m; section 6.4), and mixes
+it down, and the wind at that height carries it along
 222°, toward the monitors' line, where the standard run's cloud is centered at 215°. So
 in HYSPLIT's weather a cloud twice as high as modeled is easier for AS01 to catch, not
 harder. It also means the cloud's height matters as much as its direction: the lower the
@@ -1009,9 +1023,9 @@ source toward the moved one) in which none would.*
 | Source moved by | Share of the lead airborne | Tracker, forecast | Tracker, analyzed weather | HYSPLIT, ARL archive |
 |---|---|---|---|---|
 | 0.5 km | 7% | 24 of 24 | 15 of 24; missed toward 75°–195° | 15 of 24; missed toward 75°–195° |
-| 0.5 km | 1% | 24 of 24 | 5 of 24; missed toward 15°–285° | 6 of 24; missed toward 15°–285° |
+| 0.5 km | 1% | 24 of 24 | 5 of 24; missed toward 15°–285° | 6 of 24; missed toward 15°–255°, 285° |
 | 1 km | 7% | 24 of 24 | 12 of 24; missed toward 45°–210° | 13 of 24; missed toward 75°–225° |
-| 1 km | 1% | 22 of 24; missed toward 105°–165° | 9 of 24; missed toward 30°–240° | 9 of 24; missed toward 45°–255° |
+| 1 km | 1% | 22 of 24; missed toward 105°, 165° | 9 of 24; missed toward 30°–240° | 9 of 24; missed toward 45°–255° |
 | 2 km | 7% | 24 of 24 | 12 of 24; missed toward 45°–210° | 12 of 24; missed toward 60°–225° |
 | 2 km | 1% | 15 of 24; missed toward 90°–210° | 11 of 24; missed toward 45°–225° | 10 of 24; missed toward 45°–240° |
 <!-- /table:source_shift -->
@@ -1256,9 +1270,10 @@ section 6.6. `data/draft1/` holds the first draft's numbers.
 
 ## What changed since the first draft
 
-The first draft (commit `1fb9452`) was reviewed the same day by a separate AI referee.
-That report was a working document for the rewrite and is no longer kept here; it is in
-the git history (last present at commit `0206b75`). The first draft's main errors, all
+The first draft was reviewed the same day by a separate AI referee. That report, a
+working document for the rewrite, is kept as
+[`reviews/referee-report-1.md`](reviews/referee-report-1.md). The first draft's text is
+not kept; its numbers are in `data/draft1/`. The first draft's main errors, all
 corrected here:
 
 - It read the tracker's `m60` field as an hourly mean, which made the tracker's cloud

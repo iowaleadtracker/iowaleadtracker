@@ -1,8 +1,9 @@
 # Source documents
 
 Copies of documents the first comparison quotes or takes numbers from, kept so the
-citations can be checked without the network. Each was read for this draft on Nov. 25,
-2026 (CST). The comparison's [reference list](../../README.md#references) has the full
+citations can be checked without the network. The copies were added to this folder on Nov. 26, 2026: five at 12:08 a.m. CST, and the
+paper by Tremper and Coauthors at 1:31 a.m., after the first summary had cited it from its
+abstract. The comparison's [reference list](../../README.md#references) has the full
 citations.
 
 | File | What it is | From | Used for |
@@ -24,6 +25,7 @@ instrument's maker.
 
 | Document | From | SHA-256 of the file read | Used for |
 |---|---|---|---|
+| Aurell, J., and Coauthors, 2015: Aerostat-based sampling of emissions from open burning and open detonation of military ordnance. *J. Hazard. Mater.*, 284, 108–120 | https://www.epa.gov/sites/default/files/2015-03/documents/9546011.pdf | not recorded | Section 6.6: the field study of detonation emissions, read in full |
 | U.S. EPA Heartland Region, Facebook post, Nov. 25, 2026, about 8 p.m. CST: "Xact stations monitoring for lead, DustTrak aerosol equipment ... AreaRAEs ... and Summa cans sampling for Volatile Organic Compounds," with four photos | https://www.facebook.com/story.php?story_fbid=1424138166543295&id=100068413763562 | read from the maintainer's phone screenshot, which is not kept here | Section 3.8: EPA's own statement of what the real-time monitors are and what they measure |
 | Petterson, K., 2022: Continuous multi-metal monitoring (Cooper Environmental slides, EPA monitoring conference) | https://www.epa.gov/system/files/documents/2022-10/Krag_Petterson_NAAMC_2022_08_24.pdf | `a0622e80625e855e64e6d93ed962a1269254e7d62c1c2132e66419598380819e` | Section 3.8: 5-minute sampling "now available" (slide 5) |
 | Lioy, P. J., and Coauthors, 2002: Characterization of the dust/smoke aerosol that settled east of the World Trade Center. *Environ. Health Perspect.*, 110, 703–714 | https://webarchive.library.unt.edu/eot2008/20081005204118/http://www.ehponline.org/members/2002/110p703-714lioy/lioy-full.html | `68175efb0c9cfad85ee76d2579f538022161070f8d0ff59aed7f114136069276` | Section 6.6: size fractions and lead content, from the abstract |

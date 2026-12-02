@@ -387,6 +387,17 @@ def one_percent(c: dict[str, Any], d: dict[str, Any]) -> str:
     return table(head, rows)
 
 
+def _runs(deg: list[int], step: int = 15) -> str:
+    """Return directions as runs, single or first to last, never a range with a gap."""
+    out: list[list[int]] = []
+    for d in deg:
+        if out and d - out[-1][-1] == step:
+            out[-1].append(d)
+        else:
+            out.append([d])
+    return ", ".join(f"{r[0]}°" if len(r) == 1 else f"{r[0]}°{DASH}{r[-1]}°" for r in out)
+
+
 def source_shift(c: dict[str, Any]) -> str:
     """Table 13: what the monitors read if the source is not at the assumed point."""
     runs = {
@@ -402,7 +413,7 @@ def source_shift(c: dict[str, Any]) -> str:
             for run in runs.values():
                 s = c["runs"][run]["source_shift"][k]
                 missed = s["missed_toward"][share]
-                where = f"; missed toward {missed[0]}°{DASH}{missed[-1]}°" if missed else ""
+                where = f"; missed toward {_runs(missed)}" if missed else ""
                 cells.append(f"{s['directions_caught'][share]} of {s['directions']}{where}")
             rows.append([f"{first['shift_km']:g} km", label, *cells])
     return table(["Source moved by", "Share of the lead airborne", *runs], rows)
