@@ -12,10 +12,10 @@ is a measurement of where lead went, and nothing here says a place is safe.
 
 - Here: the scripts, their saved inputs and outputs (`../data`), and the HYSPLIT control
   files (`validation/hysplit-backtest/blast-day/` at the repository root).
-- Not here: the paper these belong to. Its text, figures, earlier drafts and copies of its
-  source documents are on the working branch `claude/fervent-turing-led5z2`, still being
-  revised. `tables.py`, `figure.py` and `aerial_map.py` write into that paper, so
-  `reproduce.sh` skips them when it isn't present.
+- Not here: the paper these were first written for (the "first comparison"). Its text,
+  figures, earlier drafts and copies of its source documents are not in this repository;
+  it is being written separately. `tables.py`, `figure.py` and `aerial_map.py` write into
+  that paper, so `reproduce.sh` skips them when it isn't present.
 - `epa_fetch.py` is the brief's (`../monitor-placement-brief/epa_fetch.py`); the two were
   the same file.
 

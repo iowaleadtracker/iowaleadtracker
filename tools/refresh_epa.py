@@ -5,13 +5,14 @@ Usage::
     python3 tools/refresh_epa.py            # downloads; needs the network
     python3 tools/refresh_epa.py --check    # prints what changed, writes nothing
 
-It reads six public layers behind EPA's Iowa Army Ammunition Plant response data viewer
+It reads seven public layers behind EPA's Iowa Army Ammunition Plant response data viewer
 (the brief's ``epa_fetch.py`` reads two of them): the air sampling sites and the
 instruments EPA lists at each, the real-time readings of the four continuous lead monitors
 (Xact, AS01 to AS04), the soil sampling locations, the water samples with their lab
 results (the layer EPA added on Nov. 28, which replaced its water locations on its map),
-the air cassette (filter) results (added Nov. 29), each shown at its air site, and the
-soil results (added Nov. 30), each shown at its soil sampling spot. It
+the air cassette (filter) results (added Nov. 29), each shown at its air site, the
+soil results (added Nov. 30), each shown at its soil sampling spot, and the lab's lead
+result for each soil sample (a table added Dec. 1), listed at its location's spot. It
 also lists EPA's other IAAAP layers and warns about any it doesn't know, since EPA adds
 them without notice. It writes
 ``scenarios/iowa-aap-lead-azide/epa_sites.json``, which the site build hands to the map as
@@ -26,7 +27,9 @@ a pending note) in µg/L, without naming what was tested for or giving a detecti
 The air cassette layer gives one result per location as text ("NON DETECT"), with no unit,
 time, method or detection limit. The soil results layer says only whether each location is
 below background ("Yes", which EPA's map shows as "Within or below background.") or
-pending, with no value, unit, time, background level, method or detection limit.
+pending, with no value, unit, time, background level, method or detection limit. The soil
+table gives each sample's lead result in mg/kg, a flag (D, U or UJ, which EPA's map doesn't
+define), its date without a time, and whether EPA counts it as before or after the blast.
 """
 
 from __future__ import annotations
@@ -241,19 +244,19 @@ KINDS: dict[str, dict[str, Any]] = {
         "fill": {"color": "#0000ff"},
     },
 }
-#: EPA's own totals and what it says is still to come, from its Nov. 30 release (EPA Press
-#: Office 2026d in works_cited, read in full Dec. 1): "a total of over 3,300 samples of air,
-#: water, soil, and dust", "1,634 samples were collected pre-detonation. 1,707 post-detonation
-#: samples have been collected as of today at 1:30pm CT", it "is awaiting further soil sample
-#: results in the geographic areas immediately around IAAAP", and it "continues to prepare to
-#: receive, validate, and release post-detonation data on water from taps, soil from
-#: structures and non-structures, and dust both inside and on the exterior of structures,
-#: and air samples." Update it with EPA's next release.
+#: EPA's own totals and what it says is still to come, from its Dec. 2 release (EPA Press
+#: Office 2026e in works_cited, read in full Dec. 2): "a total of over 3,300 samples of air,
+#: water, soil, and dust", "1,634 samples were collected pre-detonation. 1,743 post-detonation
+#: samples have been collected as of yesterday at 5:30 pm CT", and it "continues to prepare
+#: to receive, validate, and release pre- and post-detonation data on water from taps, soil
+#: from structures, dust both inside and on the exterior of structures, and air samples."
+#: Its Nov. 30 release (2026d) said it was also "awaiting further soil sample results in the
+#: geographic areas immediately around IAAAP". Update it with EPA's next release.
 EPA_TOTALS = (
     "EPA says it has collected over 3,300 samples of air, water, soil and dust: 1,634 before "
-    "the detonation and 1,707 after it, as of 1:30 p.m. Nov. 30. As of then, results still to be "
-    "released included tap water, soil from structures and more soil from elsewhere, dust "
-    "inside and outside structures, and other air samples (EPA, Nov. 30)."
+    "the detonation and 1,743 after it, as of 5:30 p.m. Dec. 1. As of then, results still to be "
+    "released included tap water, soil from structures, dust inside and outside structures, "
+    "and other air samples (EPA, Dec. 2)."
 )
 NOTE = (
     "EPA's preliminary data as posted, saved {when}. {which} {totals} A reading near zero "
@@ -690,6 +693,40 @@ SOIL_RESULTS_TEXT = (
     "its map doesn't say which results are from samples taken after the blast, so a result "
     "doesn't show how much lead is there or whether any came from the blast."
 )
+#: The same, once EPA's table of lab results is read too (SOIL_LAB_TEXT follows it).
+SOIL_VERDICT_TEXT = (
+    " EPA's soil results map (Nov. 30) gives each location's result as \u201cwithin or below "
+    "background\u201d or pending. It gives Iowa's background as 8.4 to 38.2 mg/kg, from the "
+    "U.S. Geological Survey."
+)
+#: EPA's table of lab results for soil (Non_Structures_Soils_Table2, "Lead Non-Structure
+#: Soil Analytical Results" on its v5 web map 3d24278714c8436ea2296db21c73727a, last edited
+#: Dec. 1, 8:06 p.m. CST, read Dec. 2): one row per sample, with Location_ID, Sample_ID,
+#: Analyte ("Lead"), Result, Qualifier ("D", "U" or "UJ"), Units ("mg/kg"), Matrix ("Soil"),
+#: Pre_Post_Detonation ("Pre" or "Post"), Latitude, Longitude and Date (month/day/year, no
+#: time). Neither the table nor EPA's viewer says what the qualifiers mean, or gives a
+#: method or a detection limit. Any other analyte, unit, qualifier or Pre/Post value stops
+#: the refresh, so the map never shows a kind of result its wording wasn't written for.
+SOIL_LAB_FLAGS = ("D", "U", "UJ")
+SOIL_LAB_WHEN = {"PRE": "pre", "POST": "post"}
+SOIL_LAB_UNIT = "mg/kg"
+#: That the amounts the models put on the ground are too small for soil to show is the
+#: brief's ("What testing could show it", Table A: under 0.1 mg/kg at the highest point).
+#: EPA's Dec. 2 release (EPA Press Office 2026e in works_cited, read in full Dec. 2) says a
+#: "not detected" result means lead "was not found at or above the established 'reporting
+#: limit'", and that "marginal increases or decreases" between pre- and post-samples are
+#: "sampling variability". It doesn't tie "not detected" to a flag, or name a method.
+SOIL_LAB_TEXT = (
+    " EPA's data set (Dec. 2) also lists the lab's lead result for each sample, in milligrams "
+    "per kilogram (mg/kg), with its date and whether EPA counts it as before or after the "
+    "blast. The dates have no times. EPA flags each result D, U or UJ and its map doesn't "
+    "say what the flags mean; it says some results are \u201cnot detected,\u201d meaning no "
+    "lead was found at or above the lab's reporting limit, and that small rises or falls at "
+    "a location are likely differences between samples (EPA, Dec. 2). It hasn't published "
+    "the method. A result near background doesn't show whether any lead came from the "
+    "blast: the amounts this site's models put on the ground would add less than 0.1 mg/kg "
+    "to soil."
+)
 
 
 def soil_sample(ft: dict[str, Any]) -> tuple[float, float, dict[str, Any]]:
@@ -713,6 +750,95 @@ def soil_sample(ft: dict[str, Any]) -> tuple[float, float, dict[str, Any]]:
         raise ValueError(msg)
     sample = {"id": name, "t": None, "when": SOIL_WHEN, "result": text, "status": status}
     return float(lat), float(lon), sample
+
+
+def soil_lab_sample(a: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Return one row of EPA's soil table as (location ID, the sample as the map lists it).
+
+    A row the map's wording wasn't written for (another analyte, unit, flag or Pre/Post
+    value, no result, or a date that disagrees with Pre/Post) stops the refresh.
+    """
+    loc, sid = (a.get("Location_ID") or "").strip(), (a.get("Sample_ID") or "").strip()
+
+    def stop(why: str) -> ValueError:
+        return ValueError(f"soil lab result {sid or '?'} at {loc or '?'}: {why}")
+
+    if not loc:
+        raise stop("no location ID")
+    if (a.get("Analyte") or "").strip().upper() != "LEAD":
+        raise stop(f"analyte {a.get('Analyte')!r}: decide how to show it")
+    if (a.get("Units") or "").strip() != SOIL_LAB_UNIT:
+        raise stop(f"units {a.get('Units')!r}")
+    flag = (a.get("Qualifier") or "").strip().upper()
+    if flag not in SOIL_LAB_FLAGS:
+        raise stop(f"unknown flag {a.get('Qualifier')!r}: decide how to show it")
+    when = SOIL_LAB_WHEN.get((a.get("Pre_Post_Detonation") or "").strip().upper())
+    if when is None:
+        raise stop(f"Pre_Post_Detonation is {a.get('Pre_Post_Detonation')!r}")
+    if not isinstance(a.get("Result"), (int, float)):
+        raise stop(f"result {a.get('Result')!r} is not a number")
+    try:
+        day = dt.datetime.strptime((a.get("Date") or "").strip(), "%m/%d/%Y").date()  # noqa: DTZ007
+    except ValueError:
+        raise stop(f"date {a.get('Date')!r}") from None
+    blast = EVENT.astimezone(dt.timezone(dt.timedelta(hours=-6))).date()
+    if (when == "pre" and day >= blast) or (when == "post" and day < blast):
+        raise stop(f"dated {day} but labeled {a.get('Pre_Post_Detonation')}")
+    return loc, {
+        "id": sid,
+        "at": loc,
+        "date": day.isoformat(),
+        "when": when,
+        "v": float(a["Result"]),
+        "flag": flag,
+    }
+
+
+def add_soil_lab(spots: list[dict[str, Any]], rows: list[dict[str, Any]]) -> None:
+    """Put EPA's lab results for soil into the spots' ``readings["soil"]``, by location ID.
+
+    Each row goes to the spot that lists its Location_ID among its soil results. ``lab``
+    lists the samples, oldest first; ``posted`` and ``before`` count the ones EPA labels
+    post- and pre-detonation, so a spot with a post-detonation result is filled on the map;
+    ``flagged`` counts the U and UJ results; ``labMax`` is the highest post-detonation
+    result not flagged U or UJ. ``max`` stays empty: the map labels sites by it, in the air
+    monitors' unit. A row for a location with no spot stops the refresh, unless the
+    location is beyond MAX_MILES, where no spot is kept.
+    """
+    where = {
+        x["id"]: s for s in spots for x in (s["readings"].get("soil") or {}).get("samples", [])
+    }
+    found: dict[int, list[dict[str, Any]]] = {}
+    for ft in rows:
+        a = ft["attributes"]
+        loc, sample = soil_lab_sample(a)
+        spot = where.get(loc)
+        if spot is None:
+            lat, lon = a.get("Latitude"), a.get("Longitude")
+            if lat is not None and lon is not None and miles_from_plant(lat, lon) > MAX_MILES:
+                warn(
+                    f"left out soil lab result {sample['id']}, more than {MAX_MILES:.0f} miles away"
+                )
+                continue
+            msg = f"soil lab result {sample['id']} is for {loc}, which has no soil spot"
+            raise ValueError(msg)
+        found.setdefault(id(spot), []).append(sample)
+    for s in spots:
+        lab = sorted(found.get(id(s), []), key=lambda x: (x["date"], x["at"], x["id"]))
+        if not lab:
+            continue
+        r = s["readings"]["soil"]
+        post = [x for x in lab if x["when"] == "post"]
+        seen = [x for x in post if x["flag"] == "D"]
+        top = max(seen, key=lambda x: x["v"]) if seen else None
+        r.update(
+            unit=SOIL_LAB_UNIT,
+            posted=len(post),
+            before=len(lab) - len(post),
+            flagged=sum(x["flag"] != "D" for x in lab),
+            labMax={"v": top["v"], "date": top["date"]} if top else None,
+            lab=lab,
+        )
 
 
 def soil_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
@@ -791,6 +917,8 @@ def soil_texts(spots: list[dict[str, Any]]) -> tuple[str, str]:
     early = bool(starts) and all(t < event for t in starts)
     if any(s["readings"].get("soil") for s in spots):
         lead = " Every start time EPA lists for its soil sampling is before the blast." * early
+        if any((s["readings"].get("soil") or {}).get("lab") for s in spots):
+            return "", lead + SOIL_VERDICT_TEXT + SOIL_LAB_TEXT
         return "", lead + SOIL_RESULTS_TEXT
     if early:
         return " (before the blast)", (
@@ -808,12 +936,14 @@ def summarize(
     water: list[dict[str, Any]] | None = None,
     cassette: list[dict[str, Any]] | None = None,
     soil_results: list[dict[str, Any]] | None = None,
+    soil_lab: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Return the map's ``--reference-sites`` data from the six layers' features.
+    """Return the map's ``--reference-sites`` data from the seven layers' features.
 
     ``water`` is EPA's water results layer (``IAAAP_Water_Sampling_Locations``), ``cassette``
     its air cassette results (``Air_Cassette_Sample_Results``), ``soil_results`` its soil
-    results (``Non_Structures_Soils_Locations``).
+    results (``Non_Structures_Soils_Locations``), ``soil_lab`` its table of lab results for
+    soil (``Non_Structures_Soils_Table2``).
     """
     by_station: dict[str, list[dict[str, Any]]] = {}
     units = set()
@@ -854,6 +984,7 @@ def summarize(
     out_sites.sort(key=lambda s: s["id"])
     add_cassettes(out_sites, cassette or [])
     soil_out = add_soil_results(sample_spots(soil, "soil"), soil_results or [])
+    add_soil_lab(soil_out, soil_lab or [])
     water_out = water_sites(water or [])
     kinds, instruments = copy.deepcopy(KINDS), copy.deepcopy(INSTRUMENTS)
     instruments["water"]["text"] += water_text(water_out)
@@ -893,6 +1024,9 @@ READ = {
     # whether each location is below background, "Lead Non-Structure Soil Sampling
     # Locations" on EPA's v4 web map (c4907d58346248a6803ca1f4a2ea1249), posted Nov. 30
     "Non_Structures_Soils_Locations",
+    # the lab's lead result for each soil sample, "Lead Non-Structure Soil Analytical
+    # Results" on EPA's v5 web map (3d24278714c8436ea2296db21c73727a), posted Dec. 1
+    "Non_Structures_Soils_Table2",
 }
 SKIPPED = {
     # water locations and start times only, replaced on EPA's map (its v2 web map,
@@ -964,7 +1098,7 @@ def require_records(layers: dict[str, list[Any]]) -> None:
 
 
 def download() -> dict[str, Any]:
-    """Download the six layers now and return the summary."""
+    """Download the seven layers now and return the summary."""
     sys.path.insert(0, str(BRIEF))
     import epa_fetch  # noqa: PLC0415 - the brief's module, found through the path above
 
@@ -992,6 +1126,11 @@ def download() -> dict[str, Any]:
         f"{epa_fetch.SERVICES}/Non_Structures_Soils_Locations/FeatureServer/0/query",
         orderByFields="OBJECTID",
     )
+    soil_lab = epa_fetch.query(
+        f"{epa_fetch.SERVICES}/Non_Structures_Soils_Table2/FeatureServer/0/query",
+        orderByFields="OBJECTID",
+        returnGeometry="false",
+    )
     far = [
         ft
         for ft in soil
@@ -1016,9 +1155,10 @@ def download() -> dict[str, Any]:
             "water results": water,
             "air cassette results": cassette,
             "soil results": soil_results,
+            "soil lab results": soil_lab,
         }
     )
-    return summarize(sites, recs, soil, now, water, cassette, soil_results)
+    return summarize(sites, recs, soil, now, water, cassette, soil_results, soil_lab)
 
 
 def dumps(data: dict[str, Any]) -> str:

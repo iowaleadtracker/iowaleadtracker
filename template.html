@@ -924,6 +924,7 @@ function fmtWhen(iso) {                           // "Nov. 25, 9:10 a.m." in the
   const d = new Date(new Date(iso).getTime() + (M.tzOffsetMin || 0) * 60000), h = d.getUTCHours();
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${h % 12 || 12}:${pad(d.getUTCMinutes())} ${h < 12 ? "a.m." : "p.m."}`;
 }
+const fmtDay = (ymd) => { const [, m, d] = String(ymd).split("-").map(Number); return MONTHS[m - 1] ? `${MONTHS[m - 1]} ${d}` : esc(ymd); };  // "Nov. 25", for a date EPA gives without a time
 const hoursBetween = (a, b) => (new Date(b) - new Date(a)) / 3.6e6;
 function fromSourceKm(s) {                        // distance (km) and bearing from this map's source
   const dy = (s.lat - M.lat) * 111.195, dx = (s.lon - M.lon) * 111.195 * Math.cos(M.lat * Math.PI / 180);
@@ -948,23 +949,32 @@ const headline = (s) => resultOf(s, mainInst(s));
 // Lab results posted one per sample (EPA's water, air cassette and soil layers): counts, then each
 // sample as posted, with its text result ("NON DETECT") as EPA wrote it. No detection limit is
 // published for them. Air cassette results come without a time ("during" counts them): each
-// says what EPA labels it instead.
+// says what EPA labels it instead. Soil also has EPA's table of lab results (r.lab): a number
+// for each sample, EPA's flag as posted (EPA doesn't define the flags), a date without a
+// time, and whether EPA counts the sample as before or after the blast.
 function labResultsDl(r) {
   const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
+  const lab = Array.isArray(r.lab) && r.lab.length ? r.lab : null;
+  const plural = (n, w) => `${esc(n)} ${w}${n === 1 ? "" : "s"}`;
   // soil results come with no time and no word on which were taken before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
-    : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet")
+    : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet") +
+      (lab ? `<br>${plural(lab.length, "lab result")}: ${esc(r.posted)} labeled post-detonation by EPA, ${esc(r.before || 0)} pre-detonation, with dates and no times` : "")
     : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
   return `<dl><dt>Results posted</dt><dd>${counts}</dd>` +
     (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
     (r.background ? `<dt>Posted as &ldquo;within or below background&rdquo;</dt><dd>${esc(r.background)} of ${esc(done.length)}</dd>` : "") +
     (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
+    (lab && r.labMax ? `<dt>Highest lab result labeled post-detonation</dt><dd>${esc(r.labMax.v)} ${u}<br><span class="muted">${fmtDay(r.labMax.date)}</span></dd>` : "") +
+    (lab ? `<dt>Flagged U or UJ by EPA</dt><dd>${esc(r.flagged || 0)} of ${esc(lab.length)}<br><span class="muted">EPA doesn&rsquo;t say what its flags mean</span></dd>` : "") +
     // soil: the sample was taken and its result is pending; water: the sample is still to come
     (r.pending ? (r.untimed != null ? `<dt>Results pending</dt><dd>${esc(r.pending)}</dd>` : `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>`) : "") +
-    (r.background ? "<dt>Background level</dt><dd>not published by EPA</dd>" : "") +
+    // with the lab's results EPA cites a range for the region (in the description above)
+    (r.background ? `<dt>Background level</dt><dd>${lab ? "EPA gives a range for the region, none for this location" : "not published by EPA"}</dd>` : "") +
     "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
-    `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>`;
+    `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>` +
+    (lab ? `<p class="inst samples lab">${lab.map((x) => `${esc(x.id || "Sample")} <span class="muted">${esc(x.at || "")}, ${fmtDay(x.date)}, ${x.when === "post" ? "post-detonation" : "pre-detonation"} per EPA</span>: ${esc(x.v)} ${u}, flagged ${esc(x.flag)}`).join("<br>")}</p>` : "");
 }
 function resultsDl(r, inst) {
   if (Array.isArray(r.samples)) return labResultsDl(r);

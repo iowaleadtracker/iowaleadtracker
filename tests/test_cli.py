@@ -203,14 +203,20 @@ def test_the_saved_epa_sites_load() -> None:
     samples = [x for r in cassettes for x in r["samples"]]
     assert len(samples) == 39
     assert all(x["status"] == "nd" and x["t"] is None and x["when"] for x in samples)
-    # EPA's soil results (Nov. 30): within or below background, or pending, with no time;
-    # none counts as since the blast, since EPA doesn't say when the samples were taken
+    # EPA's soil results (Nov. 30): within or below background, or pending, with no time
     soil = [s["readings"]["soil"] for s in out["sites"] if s["readings"].get("soil")]
     samples = [x for r in soil for x in r["samples"]]
     assert len(samples) == 61
     assert {x["status"] for x in samples} <= {"background", "pending"}
     assert all(x["t"] is None and x["when"] for x in samples)
-    assert all(r["posted"] == 0 for r in soil)
+    # EPA's lab results for soil (Dec. 2): a number, a flag, a date and Pre or Post for each
+    # sample; the ones EPA labels post-detonation count as since the blast
+    lab = [x for r in soil for x in r.get("lab", [])]
+    assert len(lab) == 117
+    assert {x["flag"] for x in lab} <= {"D", "U", "UJ"}
+    assert {x["when"] for x in lab} == {"pre", "post"}
+    assert all(r["posted"] == sum(x["when"] == "post" for x in r.get("lab", [])) for r in soil)
+    assert all(r["max"] is None for r in soil)  # soil doesn't label the map
     # EPA's water results, one per sample, each listed with its result as posted
     water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
     assert water

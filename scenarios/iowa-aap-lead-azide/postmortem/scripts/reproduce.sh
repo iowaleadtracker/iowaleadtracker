@@ -247,8 +247,8 @@ AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 georeference.py ../data/army > ../data/army_georef.json)
 
 # 6 and 7. Figures, and the tables in the paper's README.md. The paper's text and figures
-#    are on the working branch claude/fervent-turing-led5z2, not on main; without them
-#    these two steps are skipped.
+#    are not in this repository (it is being written separately); without them these two
+#    steps are skipped.
 if [[ -f $P/README.md ]]; then
   mkdir -p "$P/figures"
   (cd "$P/scripts" && python3 figure.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" ../data/army ../data/epa \
