@@ -263,9 +263,14 @@ test.describe("landing page", () => {
     const hb = await handle.boundingBox();
     expect(hb.height).toBeGreaterThanOrEqual(44);
     const nav = await page.locator(".bottomnav").boundingBox();
-    for (const el of [map.locator("#legbar"), map.locator("#legticks"), map.locator("#hour")]) {
-      const b = await el.boundingBox();
-      expect(b.y + b.height, "the key and the time show over the bottom bar").toBeLessThanOrEqual(nav.y + 1);
+    // the key showing: HYSPLIT's bands where the map opens on HYSPLIT, else the color bar
+    const keys = (await map.locator("#leghybands").isVisible()) ? [map.locator("#leghybands")]
+      : [map.locator("#legbar"), map.locator("#legticks")];
+    // (polled: when the map opens on HYSPLIT, its key replaces the color bar and the sheet
+    // glides to the new peek)
+    for (const el of [...keys, map.locator("#hour")]) {
+      await expect.poll(async () => { const b = await el.boundingBox(); return b.y + b.height; },
+        { message: "the key and the time show over the bottom bar" }).toBeLessThanOrEqual(nav.y + 1);
     }
     const height = async () => (await sheet.boundingBox()).height;
     const peek = await height();

@@ -211,13 +211,13 @@ body.embedded > header { display: none; }
       <div class="lt" id="legtitle"></div>
       <canvas id="legbar" width="256" height="12"></canvas>
       <div class="ticks" id="legticks"></div>
+      <div id="leghy" hidden><div id="leghybands"></div><div class="legnote" id="leghytext" style="border-top:0;padding-top:0;margin-top:3px"></div></div>
       <div id="legzones" hidden></div>
       <div class="lz" id="legenv" hidden></div>
       <div id="legref" hidden></div>
       <div id="legbnd" hidden></div>
       <div id="legsites" hidden></div>
       <div id="legsite" hidden></div>
-      <div id="leghy" hidden><div id="leghybands"></div><div class="legnote" id="leghytext" style="border-top:0;padding-top:0;margin-top:3px"></div></div>
       <div class="lz lpath" id="legpath" style="margin-top:4px"><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Path of the cloud's center, labeled with the local time it passes</div>
       <div id="legsky" hidden>
         <div class="lz"><span class="zsw" id="legskycloud"></span>Forecast cloud cover (more solid = more overcast)</div>
@@ -373,9 +373,6 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
       $("mapwrap").appendChild(legend); $("mapwrap").after(aside);
       controls.prepend(timebox); document.querySelector("main").after(controls);
     }
-    // the HYSPLIT key goes right under the title on phones, so the peek shows it as it shows
-    // the regular color key; on wide screens it stays after the site key
-    if (phone) $("legticks").after($("leghy")); else $("legsite").after($("leghy"));
     legend.classList.toggle("below", phone);
     sheet.hidden = !phone;
     if (phone) setSheet(sheetState); else { peekH = 0; $("mapwrap").style.removeProperty("--peek"); }
@@ -1915,7 +1912,10 @@ function setModel(hy) {
   $("peakhead").textContent = S.hy ? "Peak on map (HYSPLIT)" : "Peak on map";
   render();
 }
-$("modelseg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setModel(b.dataset.v === "hysplit"); });
+$("modelseg").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) { setModel(b.dataset.v === "hysplit"); PREFS.model = S.hy ? "hysplit" : "own"; savePrefs(); }
+});
 $("units").addEventListener("change", (e) => { S.units = e.target.value; overlayKey = ""; syncLocInputs(); render(); });
 $("decades").addEventListener("input", (e) => { S.decades = +e.target.value; render(); });
 $("showPuffs").addEventListener("change", (e) => { S.puffs = e.target.checked; schedule(); });
@@ -1924,7 +1924,11 @@ $("showSky").addEventListener("change", (e) => { S.sky = e.target.checked; $("le
 if (!HRS.length || (!HRS[0].sky && !HRS[0].skyGrid)) $("skywrap").hidden = true;   // maps built before the weather layer
 $("showTrack").addEventListener("change", (e) => { S.track = e.target.checked; schedule(); });
 $("basemap").value = S.base;
-const savePrefs = () => { try { localStorage.setItem("puffmap.prefs", JSON.stringify({ base: S.base, sys: SYS })); } catch (err) {} };
+// The model choice is kept only from a map that offers both, so a map without a HYSPLIT
+// run doesn't overwrite it.
+const savePrefs = () => { try {
+  localStorage.setItem("puffmap.prefs", JSON.stringify({ base: S.base, sys: SYS, model: FIELDS.hy_conc ? (S.hy ? "hysplit" : "own") : PREFS.model }));
+} catch (err) {} };
 $("basemap").addEventListener("change", (e) => { S.base = e.target.value; savePrefs(); schedule(); });
 // U.S. / metric: lengths, speeds, masses and areas everywhere; the air and deposition
 // levels move with it (µg/ft² for deposition in U.S. units) unless set by hand.
@@ -2031,7 +2035,8 @@ for (const [name, text] of Object.entries(M.hysplit || {})) {
 new ResizeObserver(resize).observe($("mapwrap"));
 resize();
 fit(plumeBounds());
-render();
+// A map with a saved HYSPLIT run opens on it, unless the reader last chose this model.
+if (FIELDS.hy_conc && PREFS.model !== "own") setModel(true); else render();
 sysReady = true;
 if (pendingSys && pendingSys !== SYS) setSystem(pendingSys, true);   // arrived while decoding
 })().catch((e) => { const l = document.getElementById("loading"); if (l) l.textContent = "Could not load: " + e.message; console.error(e); });

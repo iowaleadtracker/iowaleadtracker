@@ -51,6 +51,8 @@ for (const name of ["forecast", "archived"]) {
     const errors = await openMap(page, data);
     await expect(page.locator("#title")).toHaveText(data.meta.title);
     await sheetTo(page, "full");
+    // a map with a HYSPLIT run opens on it, which turns some views off: start on this model
+    if (await visible(page.locator("#modelseg"))) await page.locator("#ownbtn").click();
     await page.locator("#hour").fill(String(data.hours.length));
     await page.locator("#hour").fill("2");
     for (const v of ["peak", "snap", "dep", "zones", "conc"]) await page.locator(`#fieldseg button[data-v="${v}"]`).click();
@@ -94,22 +96,42 @@ test("each fixture shows only the layers its data has", async ({ page }) => {
   await expect(page.locator("#modelseg")).toBeVisible();    // NOAA HYSPLIT
 });
 
-test("HYSPLIT is off until chosen, and labeled an estimate, not a NOAA forecast", async ({ page }) => {
+test("a map with a HYSPLIT run opens on it, labeled an estimate, not a NOAA forecast", async ({ page }) => {
   const data = fixture("archived");
   await openMap(page, data);
   await expect(page.locator("#ownbtn")).toHaveText(data.meta.homeName);   // the site's own model
-  await expect(page.locator("#ownbtn")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#hynote")).toBeHidden();
-  await page.locator('#modelseg button[data-v="hysplit"]').click();
-  await expect(page.locator("#hynote")).toBeVisible();
+  await expect(page.locator('#modelseg button[data-v="hysplit"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#ownbtn")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#hynote")).toBeAttached();
+  await expect(page.locator("#hynote")).not.toHaveAttribute("hidden", "");
   await expect(page.locator("#legtitle")).toHaveText(/^NOAA HYSPLIT: /);
   await expect(page.locator("#leghytext")).toContainText("Not a NOAA forecast.");
   await expect(page.locator("#budgetsec")).toBeHidden();
   for (const v of ["peak", "snap", "zones"]) await expect(page.locator(`#fieldseg button[data-v="${v}"]`)).toBeDisabled();
   for (const v of ["conc", "dep"]) await expect(page.locator(`#fieldseg button[data-v="${v}"]`)).toBeEnabled();
   await page.locator("#ownbtn").click();
-  await expect(page.locator("#hynote")).toBeHidden();
+  await expect(page.locator("#hynote")).toHaveAttribute("hidden", "");
   await expect(page.locator("#legtitle")).not.toHaveText(/HYSPLIT/);
+  for (const v of ["peak", "snap", "zones"]) await expect(page.locator(`#fieldseg button[data-v="${v}"]`)).toBeEnabled();
+});
+
+// A switch to this site's model is remembered, so the next map (another case or weather)
+// opens on it; a map without a HYSPLIT run doesn't change the choice.
+test("the model choice is remembered, and a map without HYSPLIT leaves it alone", async ({ page }) => {
+  await openMap(page, fixture("archived"));
+  await page.locator("#ownbtn").click();
+  await page.reload();
+  await expect(page.locator("#loading")).toHaveCount(0);
+  await expect(page.locator("#ownbtn")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#legtitle")).not.toHaveText(/HYSPLIT/);
+  await page.locator('#modelseg button[data-v="hysplit"]').click();
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("puffmap.prefs") || "{}").model);
+  expect(await saved()).toBe("hysplit");
+  // a map without a run (the forecast fixture), with a setting saved there: the choice stays
+  await openMap(page, fixture("forecast"));
+  await expect(page.locator("#modelseg")).toBeHidden();
+  await page.selectOption("#basemap", "topo");
+  expect(await saved()).toBe("hysplit");
 });
 
 test("the Army's zones are off until ticked", async ({ page }) => {

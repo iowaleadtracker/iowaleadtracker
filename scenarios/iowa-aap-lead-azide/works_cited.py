@@ -837,9 +837,9 @@ ANALYSIS_METHOD = (
 #: The HYSPLIT view of the archived-weather maps, shown under the method note.
 HYSPLIT_HEAD = "The HYSPLIT view."
 HYSPLIT_METHOD = (
-    "On the archived-weather maps, the &ldquo;NOAA HYSPLIT&rdquo; button under the map shows "
-    "the result of NOAA&rsquo;s HYSPLIT model (Stein et al. 2015) for the same blast in place "
-    "of this site&rsquo;s: the same amount of lead in the same four particle sizes, released "
+    "The archived-weather maps open on the result of NOAA&rsquo;s HYSPLIT model (Stein et al. "
+    "2015) for the same blast in place of this site&rsquo;s (the &ldquo;NOAA HYSPLIT&rdquo; and "
+    "&ldquo;Iowa Lead Tracker&rdquo; buttons under the map switch between them): the same amount of lead in the same four particle sizes, released "
     "at 9 a.m. from the two magazines, on NOAA Air Resources Laboratory&rsquo;s archive of the "
     "HRRR weather model. It shows HYSPLIT&rsquo;s hourly mean near the ground, or its lead on "
     "the ground, scaled to the case chosen. The colors are the four of HYSPLIT&rsquo;s own "

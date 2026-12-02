@@ -221,10 +221,14 @@ case, the most conservative one, and showed only the forecast.
   north, so they stay as they were shown. The archived weather was saved for a grid
   centered on the plant point; `--weather-at` lets the run reuse it from the new point.
 - **HYSPLIT view.** The archived-weather maps carry NOAA's HYSPLIT result for the same
-  blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`). Under the map, a button
-  switches between "Iowa Lead Tracker" (the default) and "NOAA HYSPLIT". The HYSPLIT view
-  uses the four colors of HYSPLIT's own plots, between the same lowest and highest levels
-  as the site's map. It has the hourly mean and deposition only.
+  blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`), and open on it (since
+  Dec. 2, maintainer's choice). Under the map, a button switches between "NOAA HYSPLIT" and
+  "Iowa Lead Tracker"; the map remembers a reader's choice (`puffmap.prefs`), and a map
+  without a HYSPLIT run (the forecast maps) shows this site's model and leaves the choice
+  alone. The summary's path, distances and towns are Iowa Lead Tracker's, and the summary,
+  About box and questions say so. The HYSPLIT view uses the four colors of HYSPLIT's own
+  plots, between the same lowest and highest levels as the site's map. It has the hourly
+  mean and deposition only.
   The build reads the saved file; it doesn't run HYSPLIT. See `hysplit-archived/README.md`.
 - **Army's final forecast.** The maps for the 9 a.m. blast, on either weather, carry the zones
   of the Army's final maps (`army-final-maps/outlines.json`, `--reference-outlines`). A

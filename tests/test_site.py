@@ -379,6 +379,11 @@ def test_page_opens_on_the_army_case() -> None:
     assert "the EPA permit case, which assumes all of the lead got into the air" in view
     assert "not a measurement of where the cloud went" in view
     assert "safe" not in view.lower()
+    # the map opens on NOAA HYSPLIT; the summary's numbers are this site's model's, and say so
+    assert "It shows NOAA\u2019s HYSPLIT model\u2019s result" in view
+    assert "\u201cIowa Lead Tracker\u201d button under the map" in view
+    assert "which the numbers in this summary come from" in view
+    assert "drawn by NOAA\u2019s HYSPLIT model" in fs.about_weather("four", "X", archived=True)
 
 
 def test_weather_menu_opens_on_archived_weather(
@@ -498,8 +503,9 @@ def test_hashed_names_cover_both_weather_sets(
 def test_hysplit_view_is_offered_and_described() -> None:
     """The archived maps' HYSPLIT button: off by default, labeled, explained as an estimate."""
     assert site.HYSPLIT_OVERLAY.exists()  # saved in the repository: the build never runs HYSPLIT
-    # The button's behavior (off by default, offered only with a saved run, other views
-    # disabled, "Not a NOAA forecast." in the legend) is checked in the browser:
+    # The button's behavior (on by default where there is a saved run, a switch to this
+    # site's model remembered, other views disabled, "Not a NOAA forecast." in the legend) is
+    # checked in the browser:
     # tests/frontend/map.spec.js. The four fixed contour colors of HYSPLIT's own plots,
     # lowest to highest:
     assert "HY_BANDS = [[0, 255, 255], [0, 255, 0], [0, 0, 255], [255, 255, 0]]" in load_template()
@@ -507,7 +513,9 @@ def test_hysplit_view_is_offered_and_described() -> None:
         assert "not a measurement" in text
         assert "not a forecast from NOAA" in text
         assert "safe" not in text.lower()
-    assert "\u201cNOAA HYSPLIT\u201d button under the map" in fs.HYSPLIT_BOX
+    assert "These maps open on a second opinion" in fs.HYSPLIT_BOX  # the default view
+    assert "\u201cIowa Lead Tracker\u201d buttons under the map" in fs.HYSPLIT_BOX
+    assert "the towns in this summary come from" in fs.HYSPLIT_BOX  # whose numbers they are
     assert "Stein et al. 2015" in works_cited.HYSPLIT_METHOD
     when, what = next(c for c in works_cited.CHANGES if "new button under the map" in c[1])
     assert when == "Nov. 27"
