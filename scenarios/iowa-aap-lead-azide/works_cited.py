@@ -239,6 +239,22 @@ REFERENCES = [
         "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys"
     )
     + ".",
+    # read in full Dec. 1: "lab results from 114 pre- and post-detonation samples from 57
+    # locations of soil from non-structures, all of which have come back within or below
+    # background lead levels for the area", "four additional locations that have
+    # pre-detonation results, with post-detonation results pending", "awaiting further soil
+    # sample results in the geographic areas immediately around IAAAP", "background amounts
+    # of lead in soil in Iowa range between 8.4 to 38.2 mg/kg", "1,634 samples were collected
+    # pre-detonation. 1,707 post-detonation samples have been collected as of today at 1:30pm
+    # CT"; no amounts, and no method or detection limit for lead
+    "EPA Press Office, 2026d: New lab results: EPA provides first soil update on latest "
+    "sample results received regarding Army&rsquo;s controlled detonation in Iowa. News "
+    "release, U.S. Environmental Protection Agency, 30 November 2026, accessed 1 December "
+    "2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-provides-first-soil-update-latest-sample-results-received"
+    )
+    + ".",
     "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
     "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
     "Agency, accessed 25 November 2026, "
@@ -832,6 +848,24 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 1",
+        (
+            "The page and the maps&rsquo; &ldquo;EPA sampling sites&rdquo; box now give what "
+            "EPA&rsquo;s Nov. 30 news release says about its first soil results (EPA Press "
+            "Office 2026d): they are from 114 samples taken before and after the blast at 57 "
+            "locations away from structures, all within or below background; four more "
+            "locations have results from before the blast, with those from after it pending; "
+            "and EPA is awaiting soil results from next to the plant. The site had said "
+            "EPA&rsquo;s map doesn&rsquo;t say whether the samples were taken before or after "
+            "the blast; the map still doesn&rsquo;t, for any one result. EPA gives "
+            "Iowa&rsquo;s background as 8.4 to 38.2 mg/kg, from the U.S. Geological Survey, "
+            "but still hasn&rsquo;t published the amounts of lead, a method or a detection "
+            "limit. EPA&rsquo;s sample totals are updated to its Nov. 30 figures: 1,634 "
+            "before the detonation and 1,707 after it. EPA&rsquo;s posted data and the "
+            "maps&rsquo; numbers did not change."
+        ),
+    ),
     (
         "Dec. 1",
         (

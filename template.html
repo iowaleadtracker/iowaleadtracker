@@ -951,7 +951,7 @@ const headline = (s) => resultOf(s, mainInst(s));
 // says what EPA labels it instead.
 function labResultsDl(r) {
   const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
-  // soil results come with no time and no word on whether they were taken before or after the blast ("untimed")
+  // soil results come with no time and no word on which were taken before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
     : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet")

@@ -241,18 +241,19 @@ KINDS: dict[str, dict[str, Any]] = {
         "fill": {"color": "#0000ff"},
     },
 }
-#: EPA's own totals and what it says is still to come, from its Nov. 29 release (EPA Press
-#: Office 2026c in works_cited, read in full Nov. 30): "a total of over 3,300 samples of air,
-#: water, soil, and dust", "1,632 samples were collected pre-detonation. 1,697 post-detonation
-#: samples have been collected as of today at 5:45 pm CT", and it "continues to prepare to
+#: EPA's own totals and what it says is still to come, from its Nov. 30 release (EPA Press
+#: Office 2026d in works_cited, read in full Dec. 1): "a total of over 3,300 samples of air,
+#: water, soil, and dust", "1,634 samples were collected pre-detonation. 1,707 post-detonation
+#: samples have been collected as of today at 1:30pm CT", it "is awaiting further soil sample
+#: results in the geographic areas immediately around IAAAP", and it "continues to prepare to
 #: receive, validate, and release post-detonation data on water from taps, soil from
 #: structures and non-structures, and dust both inside and on the exterior of structures,
-#: and other air samples." Update it with EPA's next release.
+#: and air samples." Update it with EPA's next release.
 EPA_TOTALS = (
-    "EPA says it has collected over 3,300 samples of air, water, soil and dust: 1,632 before "
-    "the detonation and 1,697 after it, as of 5:45 p.m. Nov. 29. As of then, results still to be "
-    "released included tap water, soil from structures and elsewhere, dust inside and outside "
-    "structures, and other air samples (EPA, Nov. 29)."
+    "EPA says it has collected over 3,300 samples of air, water, soil and dust: 1,634 before "
+    "the detonation and 1,707 after it, as of 1:30 p.m. Nov. 30. As of then, results still to be "
+    "released included tap water, soil from structures and more soil from elsewhere, dust "
+    "inside and outside structures, and other air samples (EPA, Nov. 30)."
 )
 NOTE = (
     "EPA's preliminary data as posted, saved {when}. {which} {totals} A reading near zero "
@@ -672,11 +673,21 @@ SOIL_RESULT = {
 SOIL_MATCH_M = 50.0
 #: Where a soil result's time would be: EPA's layer gives none.
 SOIL_WHEN = "no time given"
+#: What EPA's Nov. 30 release adds (EPA Press Office 2026d in works_cited, read in full
+#: Dec. 1): "lab results from 114 pre- and post-detonation samples from 57 locations of soil
+#: from non-structures, all of which have come back within or below background lead levels
+#: for the area", "four additional locations that have pre-detonation results, with
+#: post-detonation results pending", and "background amounts of lead in soil in Iowa range
+#: between 8.4 to 38.2 mg/kg" (from the U.S. Geological Survey). Neither the release nor the
+#: map says which results, or how many, are from after the blast.
 SOIL_RESULTS_TEXT = (
     " EPA's soil results map (Nov. 30) gives each location's result only as \u201cwithin or "
-    "below background\u201d or pending, without a sampling time. EPA hasn't published the "
-    "background level, the amounts of lead, the method or a detection limit, and its map "
-    "doesn't say whether these samples were taken before or after the blast, so a result "
+    "below background\u201d or pending, without a sampling time. EPA says the results are from "
+    "114 samples taken before and after the blast at 57 locations, and that four more "
+    "locations have results from before the blast, with those from after it pending (EPA, "
+    "Nov. 30). It gives Iowa's background as 8.4 to 38.2 mg/kg, from the U.S. Geological "
+    "Survey. EPA hasn't published the amounts of lead, the method or a detection limit, and "
+    "its map doesn't say which results are from samples taken after the blast, so a result "
     "doesn't show how much lead is there or whether any came from the blast."
 )
 

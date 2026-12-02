@@ -255,11 +255,19 @@ def test_header_and_about_box_name_the_weather() -> None:
         "The winds come from four weather forecasts, current as of X."
     )
     nov26 = [what for when, what in works_cited.CHANGES if when == "Nov. 26"]
-    # the newest entries are Al Jazeera's mention and EPA's soil results (Dec. 1); then
-    # Nov. 30's, among them its cassettes
-    assert [when for when, _ in works_cited.CHANGES[:3]] == ["Dec. 1", "Dec. 1", "Nov. 30"]
-    assert "Al Jazeera" in works_cited.CHANGES[0][1]
-    (soil,) = [w for d, w in works_cited.CHANGES if d == "Dec. 1" and "soil results" in w]
+    # the newest entry is what EPA's Nov. 30 release says of its soil results; then Al
+    # Jazeera's mention and EPA's soil results on the map (all Dec. 1); then Nov. 30's, among
+    # them its cassettes
+    assert [when for when, _ in works_cited.CHANGES[:4]] == [
+        "Dec. 1",
+        "Dec. 1",
+        "Dec. 1",
+        "Nov. 30",
+    ]
+    assert "114 samples taken before and after the blast" in works_cited.CHANGES[0][1]
+    assert "EPA Press Office 2026d" in works_cited.CHANGES[0][1]
+    assert "Al Jazeera" in works_cited.CHANGES[1][1]
+    (soil,) = [w for d, w in works_cited.CHANGES if d == "Dec. 1" and "posted Nov. 30 for 61" in w]
     assert "within or below background" in soil
     (cassettes,) = [
         w
@@ -1194,6 +1202,17 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert ("Nov. 29", fs.EPA_CASSETTE_FOUND) in fs.AFTER_BLAST_ITEMS
     assert any(
         r.startswith("EPA Press Office, 2026c:") and fs.EPA_CASSETTE_URL in r
+        for r in works_cited.REFERENCES
+    )
+    # EPA's Nov. 30 soil release: its counts, what it leaves out, and no verdict on any place
+    assert ("Nov. 30", fs.EPA_SOIL_FOUND) in fs.AFTER_BLAST_ITEMS
+    assert "114 samples taken before and after the blast at 57 locations" in fs.EPA_SOIL_FOUND
+    assert "hasn't published the amounts of lead" in fs.EPA_SOIL_FOUND
+    assert "safe" not in fs.EPA_SOIL_FOUND.lower()
+    assert fs.EPA_SOIL_FOUND in fs.EPA_WATER
+    assert (fs.EPA_SOIL_CITE, fs.EPA_SOIL_URL) in fs.NAMED_SOURCES
+    assert any(
+        r.startswith("EPA Press Office, 2026d:") and fs.EPA_SOIL_URL in r
         for r in works_cited.REFERENCES
     )
     assert fs.EARLY_AIR in fs.time_note("X")
