@@ -717,10 +717,10 @@ EARLY_AIR_READINGS = (
 # EPA's first soil results (Nov. 30, Non_Structures_Soils_Locations) say only "within or
 # below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 30 release
 # (EPA Press Office 2026d) lists soil at structures and elsewhere, and soil next to the
-# plant, as still to come. So soil stays on this list.
+# plant, as still to come. So soil stays on this list, as "more soil sampling".
 STILL_PENDING = (
-    "Lab results from soil, dust and tap-water sampling are still pending and are needed "
-    "before anyone knows where lead settled."
+    "Lab results from more soil sampling, and from dust and tap-water sampling, are still "
+    "pending and are needed before anyone knows where lead settled."
 )
 EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
 # When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the

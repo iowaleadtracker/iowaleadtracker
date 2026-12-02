@@ -1181,7 +1181,8 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         assert "early readings only" in text.lower()
         assert "still pending and are needed" in text.replace("</b>", "")
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert "soil, dust and tap-water sampling" in fs.EARLY_AIR
+    # some soil results are out (EPA, Nov. 30), so what is pending is "more" of it
+    assert "more soil sampling, and from dust and tap-water sampling" in fs.EARLY_AIR
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
