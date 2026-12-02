@@ -381,10 +381,13 @@ if ('IntersectionObserver' in window) {
 // The warning bar and the bottom bar are fixed; the map fills the space between them, however
 // the warning wraps and whatever the phone's safe area adds to the bar.
 const mapWarn = document.querySelector('.mapwarn');
+// (Only on phones, and only when a height changes: a needless write can set off WebKit's
+// "ResizeObserver loop" error.)
+const setVar = (k, v) => { const root = document.documentElement.style; if (root.getPropertyValue(k) !== v) root.setProperty(k, v); };
 const barsRO = new ResizeObserver(() => {
-  const root = document.documentElement.style;
-  root.setProperty('--mwh', mapWarn.getBoundingClientRect().height + 'px');
-  if (narrow.matches) root.setProperty('--navh', nav.getBoundingClientRect().height + 'px');
+  if (!narrow.matches) return;
+  setVar('--mwh', mapWarn.getBoundingClientRect().height + 'px');
+  setVar('--navh', nav.getBoundingClientRect().height + 'px');
 });
 barsRO.observe(mapWarn); barsRO.observe(nav);
 document.getElementById('mapabout').addEventListener('click', () => openDialog(note));

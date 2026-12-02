@@ -1188,7 +1188,8 @@ function closeSite() {
   // the list below the peek would raise the sheet all the way
   if (!sheet.hidden && sheetState === "peek") return;
   $("sitepick").focus({ preventScroll: true });
-  if (!sheet.hidden) $("legsites").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+  // (the list itself: the whole key can be taller than the sheet, where browsers differ on "nearest")
+  if (!sheet.hidden) $("sitepick").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && siteSel && !document.querySelector("dialog[open]")) { e.preventDefault(); closeSite(); } });
 function drawSites() {
