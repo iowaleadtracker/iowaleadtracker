@@ -83,6 +83,25 @@ for (const name of ["forecast", "archived"]) {
   });
 }
 
+// The map opens with the blast site in the middle of the map in view (left of the legend on
+// wide screens, above the sheet on phones), not under the legend or at an edge.
+for (const name of ["forecast", "archived"]) {
+  test(`${name}: the map opens centered on the blast site, with nothing over it`, async ({ page, isMobile }) => {
+    await openMap(page, fixture(name));
+    const cv = page.locator("#map");
+    const [vw, vh] = (await cv.getAttribute("data-view-box")).split(",").map(Number);
+    const [x, y] = (await cv.getAttribute("data-source-spot")).split(",").map(Number);
+    expect(Math.abs(x - vw / 2)).toBeLessThanOrEqual(2);
+    expect(Math.abs(y - vh / 2)).toBeLessThanOrEqual(2);
+    const m = await cv.boundingBox();
+    if (isMobile) {   // above the sheet
+      expect(m.y + y).toBeLessThan((await page.locator("#sheet").boundingBox()).y);
+    } else {          // left of the legend
+      expect(m.x + x).toBeLessThan((await page.locator(".legend").boundingBox()).x);
+    }
+  });
+}
+
 test("each fixture shows only the layers its data has", async ({ page }) => {
   await openMap(page, fixture("forecast"));
   await expect(page.locator("#skywrap")).toBeVisible();

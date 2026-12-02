@@ -205,7 +205,7 @@ body.embedded > header { display: none; }
     <div class="zoom">
       <button type="button" class="mapbtn" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
       <button type="button" class="mapbtn" id="zout" title="Zoom out" aria-label="Zoom out">−</button>
-      <button type="button" class="mapbtn" id="zfit" title="Fit plume" aria-label="Fit plume" style="font-size:14px">⤢</button>
+      <button type="button" class="mapbtn" id="zfit" title="Back to the blast site, with the whole plume" aria-label="Back to the blast site, with the whole plume" style="font-size:14px">⤢</button>
     </div>
     <div class="legend">
       <div class="lt" id="legtitle"></div>
@@ -1341,15 +1341,32 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   draw();
 }
+// The part of the map not covered: on wide screens the legend sits over the right side; on
+// phones the sheet's peek covers the bottom.
+function viewBox() {
+  let x1 = W, y1 = H;
+  if (sheet.hidden) {
+    const left = document.querySelector(".legend").getBoundingClientRect().left - cv.getBoundingClientRect().left;
+    if (left > 80 && left < W) x1 = left;
+  } else y1 = Math.max(80, H - peekH);
+  return { x1, y1 };
+}
+// The opening view (and the fit button): the blast site in the middle of the map in view,
+// zoomed out just enough that the whole plume (bounds) fits around it.
 function fit(bounds) {
-  const [n, s, w, e] = bounds;
-  const pb = sheet.hidden ? 0 : peekH, h = H - pb;      // phones: fit above the sheet's peek
-  for (let z = 18; z >= 1; z -= 0.25) {
-    if ((wx(e, z) - wx(w, z)) < W * 0.86 && (wy(s, z) - wy(n, z)) < h * 0.86) {
-      S.z = z; S.lat = ylat((wy(n, z) + wy(s, z)) / 2 + pb / 2, z); S.lon = (w + e) / 2; return;
-    }
+  const [n, s, w, e] = bounds, V = viewBox();
+  let z = 18;
+  for (; z > 1; z -= 0.25) {
+    const cx = wx(M.lon, z), cy = wy(M.lat, z);
+    const dx = Math.max(cx - wx(w, z), wx(e, z) - cx), dy = Math.max(cy - wy(n, z), wy(s, z) - cy);
+    if (2 * dx < V.x1 * 0.86 && 2 * dy < V.y1 * 0.86) break;
   }
-  S.z = 1;
+  S.z = z;
+  S.lon = xlon(wx(M.lon, z) + (W - V.x1) / 2, z); S.lat = ylat(wy(M.lat, z) + (H - V.y1) / 2, z);
+  // for the browser tests: the map in view, and where the blast site is in it
+  const [px, py] = toScreen(M.lat, M.lon);
+  cv.dataset.viewBox = `${Math.round(V.x1)},${Math.round(V.y1)}`;
+  cv.dataset.sourceSpot = `${Math.round(px)},${Math.round(py)}`;
 }
 function plumeBounds() {
   let n = M.lat, s = M.lat, w = M.lon, e = M.lon;
@@ -1812,9 +1829,11 @@ function zoomAt(x, y, dz) {
 }
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
 cv.addEventListener("dblclick", (e) => zoomAt(e.offsetX, e.offsetY, 1));
-// the buttons zoom about the middle of the map in view (on phones, above the sheet)
-$("zin").addEventListener("click", () => zoomAt(W / 2, viewMidY(), 1));
-$("zout").addEventListener("click", () => zoomAt(W / 2, viewMidY(), -1));
+// the buttons zoom about the middle of the map in view (left of the legend on wide screens,
+// above the sheet on phones)
+const viewMid = () => (sheet.hidden ? [viewBox().x1 / 2, H / 2] : [W / 2, viewMidY()]);
+$("zin").addEventListener("click", () => zoomAt(...viewMid(), 1));
+$("zout").addEventListener("click", () => zoomAt(...viewMid(), -1));
 $("zfit").addEventListener("click", () => { fit(plumeBounds()); schedule(); });
 
 function hover(x, y) {
@@ -2034,9 +2053,12 @@ for (const [name, text] of Object.entries(M.hysplit || {})) {
 }
 new ResizeObserver(resize).observe($("mapwrap"));
 resize();
+// A map with a saved HYSPLIT run opens on it, unless the reader last chose this model. (First,
+// so the view below fits around the legend it shows.)
+if (FIELDS.hy_conc && PREFS.model !== "own") setModel(true);
+if (!sheet.hidden) setSheet(sheetState);          // phones: the peek as the legend now stands
 fit(plumeBounds());
-// A map with a saved HYSPLIT run opens on it, unless the reader last chose this model.
-if (FIELDS.hy_conc && PREFS.model !== "own") setModel(true); else render();
+render();
 sysReady = true;
 if (pendingSys && pendingSys !== SYS) setSystem(pendingSys, true);   // arrived while decoding
 })().catch((e) => { const l = document.getElementById("loading"); if (l) l.textContent = "Could not load: " + e.message; console.error(e); });
