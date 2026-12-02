@@ -1237,7 +1237,7 @@ cloud would change".
 | `army_map.py` | traces and measures both issues of the Army's maps; Table 7 |
 | `forecast_vs_analysis.py` | Table 1 |
 | `station_vs_hrrr.py` | Table 2 and the 21-station comparison |
-| `vad_decode.py`, `airnow_extract.py`, `epa_fetch.py` | the radar, AirNow and EPA downloads |
+| `vad_decode.py`, `airnow_extract.py`, `../monitor-placement-brief/epa_fetch.py` | the radar, AirNow and EPA downloads |
 | `run_tracker.sh` | the tracker on analyzed weather and Table 8's runs |
 | `monitor_coverage.py` | EPA sites in the modeled cloud, the direction sweep, the 1% case, the source-shift test and the higher-cloud run; Tables 9, 10 and 12–14 |
 | `coarse.py` | one particle size at a time in the tracker and HYSPLIT: air at AS01 and lead on the ground; Table 11 |
@@ -1359,8 +1359,7 @@ note at the start of section 7 says so; its tables and figures are not yet redon
   detonation, Nov. 25, 2026, about 8 p.m. CST,
   https://www.facebook.com/story.php?story_fbid=1424138166543295&id=100068413763562
   (link supplied by the maintainer; text and photos read from the maintainer's screenshot,
-  a copy of which is in
-  [`data/sources/`](data/sources/epa_region7_facebook_post_20261125.jpg)).
+  which is not kept in this repository).
 - EPA AirNow, 2026: Hourly data files, Nov. 25, 2026,
   https://files.airnowtech.org/airnow/2026/20261125/ (retrieved Nov. 25, 2026;
   preliminary, unvalidated data).

@@ -14,8 +14,6 @@ citations.
 | `tremper_2018_amt_xact625.pdf` | Tremper and Coauthors, 2018: Field and laboratory evaluation of a high time resolution x-ray fluorescence instrument. *Atmos. Meas. Tech.*, 11, 3541–3557 | https://doi.org/10.5194/amt-11-3541-2018 (supplied by the maintainer) | Section 3.8: inlets used (section 2.1 and 2.3.1), lead detection limit (Tables 3–5), agreement with lab filters (Table 7), mean lead at the sites (Tables 3–5) |
 | `vangeen_2020_geohealth_notre_dame.pdf` | van Geen, Yao, Ellis and Gelman, 2020: Fallout of lead over Paris from the 2019 Notre-Dame cathedral fire. *GeoHealth*, 4, e2020GH000279 | https://doi.org/10.1029/2020GH000279 (supplied by the maintainer) | Section 6.6: the Notre-Dame passage |
 
-| `epa_region7_facebook_post_20261125.jpg` | U.S. EPA Heartland Region, Facebook post, Nov. 25, 2026, about 8 p.m. CST: "Xact stations monitoring for lead, DustTrak aerosol equipment ... AreaRAEs ... and Summa cans sampling for Volatile Organic Compounds," with four photos | https://www.facebook.com/story.php?story_fbid=1424138166543295&id=100068413763562 (the maintainer's phone screenshot, cropped to the post) | Section 3.8: EPA's own statement of what the real-time monitors are and what they measure |
-
 The EPA documents are U.S. government works. The Notre-Dame paper and the field study by
 Tremper and Coauthors are open access under a Creative Commons Attribution license, as
 stated on their first pages. The California
@@ -26,11 +24,12 @@ instrument's maker.
 
 | Document | From | SHA-256 of the file read | Used for |
 |---|---|---|---|
+| U.S. EPA Heartland Region, Facebook post, Nov. 25, 2026, about 8 p.m. CST: "Xact stations monitoring for lead, DustTrak aerosol equipment ... AreaRAEs ... and Summa cans sampling for Volatile Organic Compounds," with four photos | https://www.facebook.com/story.php?story_fbid=1424138166543295&id=100068413763562 | read from the maintainer's phone screenshot, which is not kept here | Section 3.8: EPA's own statement of what the real-time monitors are and what they measure |
 | Petterson, K., 2022: Continuous multi-metal monitoring (Cooper Environmental slides, EPA monitoring conference) | https://www.epa.gov/system/files/documents/2022-10/Krag_Petterson_NAAMC_2022_08_24.pdf | `a0622e80625e855e64e6d93ed962a1269254e7d62c1c2132e66419598380819e` | Section 3.8: 5-minute sampling "now available" (slide 5) |
 | Lioy, P. J., and Coauthors, 2002: Characterization of the dust/smoke aerosol that settled east of the World Trade Center. *Environ. Health Perspect.*, 110, 703–714 | https://webarchive.library.unt.edu/eot2008/20081005204118/http://www.ehponline.org/members/2002/110p703-714lioy/lioy-full.html | `68175efb0c9cfad85ee76d2579f538022161070f8d0ff59aed7f114136069276` | Section 6.6: size fractions and lead content, from the abstract |
 
-The slides are a company's presentation and the journal page is a web-archive capture, so
-they are linked, not copied.
+The slides are a company's presentation, the journal page is a web-archive capture and the
+post was read in a personal screenshot, so they are linked, not copied.
 
 ## Checksums (SHA-256)
 
@@ -39,5 +38,4 @@ they are linked, not copied.
     1c7386e83dc7d5f76e8227da7a8e5bef910372393b82291c0dc062ce1ee5b20c  epa_2008_lead_naaqs_response_to_comments.pdf
     727cc01f460fb0c996960058a38faf19c2e944667188a6516f347cb3dd397235  epa_2012_etv_xact625.pdf
     dd0a82971925e866f467609a0bebe4bbaf87370e2043297a26fd4eced0b99a20  vangeen_2020_geohealth_notre_dame.pdf
-    73d49077c787b4666337e8aaaf4ad8be40d83949c3bd415270a5a3334d34b588  epa_region7_facebook_post_20261125.jpg
     b9cff70886a77d3aa042f4a4200c61909989862a9365618eba74b166225d8631  tremper_2018_amt_xact625.pdf
