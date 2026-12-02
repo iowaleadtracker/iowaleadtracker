@@ -92,7 +92,7 @@ async function mapReady(page, base) {
   }, want).catch((e) => `frame busy: ${e.message.split("\n")[0]}`);
   await expect.poll(state, { message: `the map ${src} loads`, timeout: 20000 }).toBe("ready");
 }
-// Phones: the landing page's map menus are in the "Lead & weather" sheet over the map; open
+// Phones: the landing page's map menus are in the "Lead and weather" sheet over the map; open
 // it as a reader would. (Wider screens and the staged page have them in the header.)
 async function showMenus(page) {
   if (!(await page.locator("#layersbtn").isVisible())) return;
@@ -258,7 +258,7 @@ test.describe("landing page", () => {
     await page.keyboard.press("Escape");
     await mapReady(page, origin + "/");
     const map = mapFrame(page), sheet = map.locator("#sheet"), handle = map.locator("#sheethandle");
-    await expect(handle).toHaveText(/Key & controls/);
+    await expect(handle).toHaveText(/Key and controls/);
     await expect(handle).toHaveAttribute("aria-expanded", "false");
     const hb = await handle.boundingBox();
     expect(hb.height).toBeGreaterThanOrEqual(44);
@@ -284,7 +284,7 @@ test.describe("landing page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("phones: the map's menus are in the Lead & weather sheet, and change the map", async ({ page, isMobile }) => {
+  test("phones: the map's menus are in the Lead and weather sheet, and change the map", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the menus are in the header on wider screens");
     const errors = await open(page, "/");
     await page.keyboard.press("Escape");

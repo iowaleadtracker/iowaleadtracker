@@ -223,7 +223,7 @@ $base_css
     agency. Don&rsquo;t use it to decide if you&rsquo;re safe.</b> Follow official instructions.
     <button type="button" id="mapabout" aria-haspopup="dialog">About this map</button></p>
   <div class="mapbox">
-    <button type="button" id="layersbtn" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m2 13.5 10 5.5 10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Lead &amp; weather</button>
+    <button type="button" id="layersbtn" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m2 13.5 10 5.5 10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Lead and weather</button>
     <iframe id="map" title="Map of where lead from the blast could have traveled and settled"></iframe>
     <noscript>This map needs JavaScript. A summary of what it shows is below.</noscript>
   </div>
@@ -385,7 +385,7 @@ const barsRO = new ResizeObserver(() => {
 barsRO.observe(mapWarn); barsRO.observe(nav);
 document.getElementById('mapabout').addEventListener('click', () => openDialog(note));
 // Phones: the map's menus (day, time, weather, lead in the air, units) move from the header
-// to a sheet that "Lead & weather" opens over the map; wider screens keep them in the header.
+// to a sheet that "Lead and weather" opens over the map; wider screens keep them in the header.
 const layers = document.getElementById('layers'), layersBody = document.getElementById('layersbody');
 const pickers = [...['d', 't', 'prev', 'next', 'w', 'c'].map((id) => {
   const el = document.getElementById(id); return el.closest('label') || el;

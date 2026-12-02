@@ -323,7 +323,7 @@ body.embedded > header { display: none; }
   </label>
 </div>
 <section id="sheet" aria-label="Key and controls" data-state="peek" hidden>
-  <button type="button" id="sheethandle" aria-expanded="false" aria-controls="sheetscroll"><span class="grip" aria-hidden="true"></span>Key &amp; controls <span class="chev" aria-hidden="true">▲</span></button>
+  <button type="button" id="sheethandle" aria-expanded="false" aria-controls="sheetscroll"><span class="grip" aria-hidden="true"></span>Key and controls <span class="chev" aria-hidden="true">▲</span></button>
   <div id="sheetscroll"></div>
 </section>
 <script>
@@ -446,15 +446,11 @@ window.addEventListener("keydown", (e) => {
   if (!sheet.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
   setSheet("peek"); handle.focus();
 });
-// Tabbing to a control the sheet hides raises it all the way, so focus is never out of sight.
-// (At the peek, only the time controls show; the browser may already have scrolled the
-// clipped sheet to the control, so anything else raises it.)
+// Tabbing to a control the peek hides raises the sheet all the way, so focus is never out of
+// sight. (At the peek only the time controls show, and the sheet doesn't scroll; higher up it
+// scrolls, and the browser brings a focused control into view itself.)
 sheetScroll.addEventListener("focusin", (e) => {
-  if (sheetState === "full") return;
-  const r = e.target.getBoundingClientRect();
-  const hidden = sheetState === "peek" ? !e.target.closest(".timebox")
-    : r.bottom > window.innerHeight || r.top < sheet.getBoundingClientRect().top + handle.offsetHeight;
-  if (hidden) setSheet("full");
+  if (sheetState === "peek" && !e.target.closest(".timebox")) setSheet("full");
 });
 $("techdetails").open = !narrowMQ.matches;
 // Unit choice from the page around it: in the URL (#u=us) and by message. The listener is

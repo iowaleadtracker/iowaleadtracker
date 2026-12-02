@@ -183,9 +183,9 @@ one finger moves the map. The map page puts its time controls, legend, options a
 panel in a sheet over the bottom of the map (`#sheet` in `template.html`). It rests at a peek
 (the time slider and the color key), half the screen, or nearly full. Its handle is a
 labeled button: a tap raises it a step, the arrow keys move it, a drag is optional, Escape
-lowers it, and tabbing to a control it hides raises it. Tapping a site raises it to half,
+lowers it, and tabbing from the peek to a control it hides raises it. Tapping a site raises it to half,
 with the site's details at its top. The page's menus (day, time, weather, lead in the air,
-units) move from the header into a "Lead & weather" sheet that a button over the map opens.
+units) move from the header into a "Lead and weather" sheet that a button over the map opens.
 The other view is the page's text: the header (warnings, the official word, the analysis),
 the summary and the questions. The technical panel sections fold into "Model details",
 closed on narrow screens. Desktop keeps the sticky header and a full-height map.
