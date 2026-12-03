@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 2, 2026, 7:40 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 3, 2026, 12:55 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -1424,7 +1424,7 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 Newest first. Times are Central.
 
-*Updated Dec. 2, 2026, 7:40 p.m. CST: a University of Iowa team's preliminary findings of Dec. 2
+*Updated Dec. 3, 2026, 12:55 a.m. CST: a University of Iowa team's preliminary findings of Dec. 2
 are in. Its wipes of plates at six sites were all below 0.233 µg/ft². One site is in the
 reruns' path, where the reruns put 13 and 18 µg/ft² for the 7% case; the others are along
 the forecast path. A new section, "What an independent team's surface samples show," with

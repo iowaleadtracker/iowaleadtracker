@@ -887,7 +887,7 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
-        "Dec. 2",
+        "Dec. 3",
         (
             "A University of Iowa team published preliminary results of its own sampling "
             "(University of Iowa research team 2026). Its wipes of plates set out at six "
