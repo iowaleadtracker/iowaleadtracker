@@ -760,6 +760,116 @@ def fine_grid() -> dict[str, Any]:
     return {"runs": runs}
 
 
+# The University of Iowa team's sites (data/iowa_team_sites.json), against the saved fields
+# of lead on the ground eight hours after the blast, 7% case (the fields' README).
+IOWA_RUNS = {
+    "an_251": "Tracker, analyzed weather",
+    "hy_an_251": "HYSPLIT, archived weather",
+    "hy_an_kblt1_top115": "HYSPLIT, KBLT 1 and top 115 m",
+    "hy_fc_251": "HYSPLIT, forecast weather",
+}
+IOWA_RERUNS = ("an_251", "hy_an_251")  # the two reruns on analyzed weather of Tables 1 and 2
+
+
+def iowa_team() -> dict[str, Any]:
+    """Return what each run puts on the ground at the University of Iowa team's sites.
+
+    The sites are placed from the team's map, which is approximate by its own account, so
+    each value comes with the lowest and highest within ``uncertain_km`` of the point.
+    """
+    d = json.loads((HERE / "data" / "iowa_team_sites.json").read_text())
+    (bx, by), per_mile = d["blast_px"], d["px_per_10_miles"] / 10
+    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    fields = {run: lib.open_fields(run) for run in IOWA_RUNS}
+    out: dict[str, Any] = {k: v for k, v in d.items() if k != "sites"}
+    out["sites"] = {}
+    for name, s in d["sites"].items():
+        east = (s["px"][0] - bx) / per_mile * lib.KM_PER_MI
+        south = (s["px"][1] - by) / per_mile * lib.KM_PER_MI
+        lat, lon = lib.LAT0 - south / lib.KM_PER_DEG, lib.LON0 + east / lon_km
+        miles, bearing = lib.dist_brg(lat, lon)
+        ground = {}
+        for run, f in fields.items():
+            la, lo = np.meshgrid(f["lat"], f["lon"], indexing="ij")
+            km = np.hypot((la - lat) * lib.KM_PER_DEG, (lo - lon) * lon_km)
+            near = f["ground"][km <= d["uncertain_km"]].astype(float) * UG_FT2
+            here = float(f["ground"][np.unravel_index(np.argmin(km), km.shape)]) * UG_FT2
+            wide = f["ground"][km <= 2 * d["uncertain_km"]].astype(float) * UG_FT2
+            ground[run] = {
+                "at": here,
+                "lowest": float(near.min()),
+                "highest": float(near.max()),
+                "lowest_twice_as_far": float(wide.min()),
+            }
+        # the highest 5-minute mean lead in air at the point, in the two reruns
+        air = {}
+        for run in IOWA_RERUNS:
+            f = fields[run]
+            j = (np.abs(f["lat"] - lat).argmin(), np.abs(f["lon"] - lon).argmin())
+            air[run] = float(f["air_5min_max"][j]) * UG
+        out["sites"][name] = {
+            **{k: v for k, v in s.items() if k != "px"},
+            "miles": miles,
+            "bearing": bearing,
+            "ground_ugft2": ground,
+            "air_5min_peak_ugm3": air,
+        }
+    # the plate site where HYSPLIT's rerun puts the most lead (chosen by amount, not by
+    # bearing), and how far under the reruns its wipe was
+    plates = {k: v for k, v in out["sites"].items() if v["plates"]}
+    in_path = max(plates, key=lambda k: plates[k]["ground_ugft2"]["hy_an_251"]["at"])
+    there = plates[in_path]["ground_ugft2"]
+    low = min(there[r]["at"] for r in IOWA_RERUNS)
+    limit = d["wipe_limit_ugft2"]
+    out["in_path"] = {
+        "site": in_path,
+        "reruns_over_wipe_limit": low / limit,
+        "reruns_lowest_nearby_over_wipe_limit": min(there[r]["lowest"] for r in IOWA_RERUNS)
+        / limit,
+        "reruns_lowest_twice_as_far_over_wipe_limit": {
+            r: there[r]["lowest_twice_as_far"] / limit for r in IOWA_RERUNS
+        },
+        "share_airborne_if_at_wipe_limit": LOW_CASE * limit / low,
+    }
+    # how long each dish was out, from the team's own amount and daily rate
+    for s in plates.values():
+        s["dish_hours"] = 24 * s["dish_ugft2"] / s["dish_ugft2_day"]
+    return out
+
+
+def two(x: float) -> str:
+    """Format a value to two significant figures, as num(), without "10.0" for 9.96."""
+    return num(float(f"{x:.2g}"))
+
+
+def iowa_team_table(got: dict[str, Any]) -> str:
+    """Table 16: the Iowa team's plate sites, what the runs put there and what was found."""
+    rows = [
+        "| Team's site | About | "
+        + " | ".join(IOWA_RUNS.values())
+        + " | Measured: wipe after the blast | Measured: dish |",
+        "|---" * (len(IOWA_RUNS) + 4) + "|",
+    ]
+    order = sorted(
+        (k for k, v in got["sites"].items() if v["plates"]),
+        key=lambda k: got["sites"][k]["miles"],
+    )
+    for name in order:
+        s = got["sites"][name]
+        cells = [
+            f"{two(g['at'])} ({two(g['lowest'])} to {two(g['highest'])})"
+            for g in (s["ground_ugft2"][r] for r in IOWA_RUNS)
+        ]
+        flag = " (approximate)" if s["dish_flag"] else ""
+        dish = f"{s['dish_ugft2']:.3f}" if s["dish_ugft2"] >= 0.01 else f"{s['dish_ugft2']:g}"
+        rows.append(
+            f"| {name} | {s['miles']:.1f} mi at {s['bearing']:.0f}° | "
+            + " | ".join(cells)
+            + f" | {s['wipe_after']} | {dish}{flag} |"
+        )
+    return "\n".join(rows)
+
+
 def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     """Compute everything the README quotes."""
     out: dict[str, Any] = {
@@ -794,6 +904,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["filters"] = filters(out["in_rerun_path"], out["cassettes"])
     out["fine_grid"] = fine_grid()
     out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
+    out["iowa_team"] = iowa_team()
     if (lib.DATA / "sensitivity_fields.npz").exists():
         out["sensitivity"] = sensitivity(grids, out["sites"])
     return out
@@ -1125,6 +1236,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         "start_width": start_width_table(n["start_width"]),
         "fine_grid": fine_grid_table(n["fine_grid"]),
         "filters": filters_table(n["filters"]),
+        "iowa_team": iowa_team_table(n["iowa_team"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

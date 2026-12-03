@@ -69,6 +69,11 @@
 - `video_sources.md`: who made each video of the blast that was watched, where to watch
   it, and how the heights were read. The frames themselves are not here: the footage is
   not published under a license that allows copying it.
+- `iowa_team_sites.json`: the University of Iowa team's sites from its Dec. 2 report: where
+  each sits in the report's Figure 1, read by eye in pixels with the blast marker and the
+  scale bar, and what the team measured on its plates (wipes and dishes). The report says
+  the figure places sites only roughly. `brief.py` turns the pixels into distances and
+  bearings and reads the saved fields there for Table 16.
 - `source.json`: where the release is modeled from: the two magazines, as latitude and
   longitude and as offsets from the point the site used for the whole plant.
 - `epa/epa_sites_2026-11-30.json`: EPA's sites and posted results as the site's map had

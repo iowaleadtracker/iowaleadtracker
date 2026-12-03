@@ -293,12 +293,28 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
     assert about.index("What the map shows.") < about.index("$analysis_short_head")
     assert about.index("$analysis_short_head") < about.index("decide if you&rsquo;re safe")
     assert works_cited.ANALYSIS_PATH in fs.EARLY_AIR_HTML
-    assert "unofficial model estimates, not measurements" in fs.EARLY_AIR_HTML
+    assert "<b>Preliminary analysis (unofficial):</b>" in fs.EARLY_AIR_HTML
+    assert "These are model estimates, not measurements." in fs.EARLY_AIR_HTML
     assert works_cited.ANALYSIS_PATH in fs.analysis_short_html()
     assert "preliminary, unofficial analysis of model estimates, not measurements" in (
         fs.ANALYSIS_SHORT
     )
     assert "still needed" in fs.ANALYSIS_SHORT
+    # the first surface wipes (a University of Iowa team, Dec. 2): one site on the rerun
+    # path, nothing above the limit, more points still needed; said the same in all three
+    for text in (fs.ANALYSIS_SHORT, fs.ANALYSIS):
+        assert "team\u2019s wipes at one site on that path found no lead above their limit" in text
+        assert "wipes at more points along it are still needed" in text
+        assert "still pending" not in text
+        assert "safe" not in text.lower()
+    # the header says the same in fewer words (kept short, Dec. 2): under 60 words
+    header = re.sub(r"<[^>]+>", "", fs.EARLY_AIR_HTML)
+    assert "Wipes at one site on that path found no lead above their limit" in header
+    assert "still pending" not in header
+    assert len(header.split()) < 60
+    assert any(
+        r.startswith("University of Iowa research team, 2026:") for r in works_cited.REFERENCES
+    )
     ctx: dict[str, Any] = {
         "pct": {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"},
         "n_models": "two",
@@ -1096,6 +1112,9 @@ def test_about_box_leads_with_official_links() -> None:
     )
     for link in (fs.ARMY_MAPS_URL, fs.EPA_VIEWER_URL):
         assert f'href="{link}"' in fs.OFFICIAL_HTML
+    # the header and the About box name the official links the same way, in the same order
+    assert fs.BLAST_STATUS_HTML.startswith(fs.OFFICIAL_HTML)
+    assert fs.OFFICIAL_HTML.index(fs.ARMY_MAPS_URL) < fs.OFFICIAL_HTML.index(fs.EPA_VIEWER_URL)
     lead = fs.about_time_html("X")
     assert lead.startswith(f"<p><b>{fs.TIME_HEAD}</b> The Army carried out the controlled")
     assert "9:00 a.m. CST" in lead
@@ -1104,6 +1123,13 @@ def test_about_box_leads_with_official_links() -> None:
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
     assert len(lead.split()) < 110  # short: the details are in Methodology
+    # each of EPA's reports since the blast, in a clause, and what is still to come
+    for url in (fs.EPA_WATER_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
+        assert url in lead
+    assert "non-detects on all 61 air filters" in lead
+    assert "soil within background at 57 locations" in lead
+    assert "tap water, dust and soil at structures are still to come" in lead
+    assert "safe" not in fs.ABOUT_WHEN.lower()
     moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):
         assert part in moved
@@ -1161,7 +1187,8 @@ def test_blast_status_says_to_wait_for_the_army() -> None:
     assert "$fema_header" not in page  # the Nov. 24 evacuation is in Methodology
     assert f'href="{fs.ARMY_MAPS_URL}"' in fs.BLAST_STATUS_HTML
     assert f'href="{fs.EPA_VIEWER_URL}"' in fs.BLAST_STATUS_HTML
-    assert fs.BLAST_STATUS_HTML.startswith("<b>Official:</b>")
+    assert fs.BLAST_STATUS_HTML.startswith("<b>Official Updates:</b>")
+    assert fs.BLAST_STATUS_HTML.count("<a ") == 2  # the Army's page and EPA's map, no more
     # The deference to official instructions is in the header, the About box's When, the
     # summary's opening caveat and the questions' last answer; the When section itself
     # reads as facts (Nov. 27).
@@ -1169,12 +1196,11 @@ def test_blast_status_says_to_wait_for_the_army() -> None:
     assert fs.ABOUT_WHEN.endswith("Follow official instructions.")
     assert fs.CAVEAT.endswith("Follow official instructions.")
     assert "Follow instructions from the Army" in fs.SAFETY_ANSWER
+    # what the Army said at 3 p.m. and the blast's time are in the summary, not the header
+    assert "no lead detection at this time" in fs.BLAST_DONE
+    assert "9:00 a.m. CST" in fs.BLAST_DONE  # the time from the Army's 3 p.m. maps
     for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        assert "no lead detection at this time" in text
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        assert "9:00 a.m. CST" in text  # the time from the Army's 3 p.m. maps
-    assert fs.ARMY_3PM_URL in fs.BLAST_STATUS_HTML
     assert fs.ARMY_3PM_URL in fs.time_note_html("X")
     assert any(r.startswith("McFate, L., 2026d:") for r in works_cited.REFERENCES)
     assert fs.CBS2_RESUME_URL in fs.time_note_html("X")
@@ -1196,10 +1222,12 @@ def test_observed_weather_at_blast_time() -> None:
 
 def test_early_air_readings_say_lab_results_are_pending() -> None:
     """Early EPA readings are attributed, linked, and say more sampling is still needed."""
+    assert "early readings only" in fs.EARLY_AIR.lower()
     for text in (fs.EARLY_AIR, fs.EARLY_AIR_HTML):
-        assert "early readings only" in text.lower()
-        assert "still pending and are needed" in text.replace("</b>", "")
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
+    assert "still pending and are needed" in fs.EARLY_AIR
+    # the header: the first wipes are in (one site on the path), more points are needed
+    assert "are still needed</b> before anyone knows where lead settled" in fs.EARLY_AIR_HTML
     # some soil results are out (EPA, Nov. 30), so what is pending is "more" of it
     assert "more soil sampling, and from dust and tap-water sampling" in fs.EARLY_AIR
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
@@ -1212,10 +1240,10 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
         for r in works_cited.REFERENCES
     )
-    assert "surface wipes along that path are still pending" in fs.EARLY_AIR_HTML
+    assert "<b>more points along it are still needed</b>" in fs.EARLY_AIR_HTML
     # EPA's Nov. 29 air cassette results: what it said, and that it gave no detection limit
     assert "air-sample cassettes" not in fs.STILL_PENDING  # no longer pending
-    for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
+    for text in (fs.EPA_WATER, fs.ANALYSIS_SHORT):  # the header leaves this to them
         assert "non-detect for lead" in text
         assert "detection limit" in text
     assert fs.EPA_CASSETTE_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)

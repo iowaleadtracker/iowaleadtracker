@@ -728,8 +728,9 @@ ANALYSIS = (
     "the nearest was on its edge. So the near-zero readings can\u2019t show, by themselves, "
     "whether little lead got out or a cloud passed just south of the monitors. Lab results "
     "from EPA\u2019s air-sample cassettes on the more southerly path, and from wipes of surfaces "
-    "along it, can; soil samples probably can\u2019t, because the modeled amounts are far "
-    "less than soil already holds. "
+    "along it, can. A University of Iowa team\u2019s wipes at one site on that path found no "
+    "lead above their limit; wipes at more points along it are still needed. Bulk soil samples "
+    "probably can\u2019t, because the modeled amounts are far less than soil already holds. "
     "This is a preliminary, unofficial analysis of model estimates, not measurements, and no "
     "one outside the project has reviewed it."
 )
@@ -738,12 +739,13 @@ ANALYSIS_HTML = (
     html.escape(ANALYSIS, quote=False)
     + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
 )
-# Where readers find the agencies' own information: a line in the header of the analysis
-# page, and the first line of the landing page's About box.
+# Where readers find the agencies' own updates: a line in the header of the analysis page,
+# the first line of the landing page's About box, and the landing page's header
+# (BLAST_STATUS_HTML), all under one label and in one order.
 OFFICIAL_HTML = (
-    f'<b>Official information:</b> <a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling '
-    "and Monitoring Map</a> &middot; "
-    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army updates and maps</a> (army.mil/asc).'
+    "<b>Official Updates:</b> "
+    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
+    f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>.'
 )
 EARLY_AIR_READINGS = (
     "Every reading from EPA\u2019s four continuous lead monitors (Xact, stations "
@@ -794,24 +796,17 @@ AFTER_BLAST_ITEMS = (
     ("Dec. 2", EPA_SOIL_DATA_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
-BLAST_STATUS_HTML = (
-    "<b>Official:</b> the Army carried out the detonation at 9:00 a.m. CST Wednesday, "
-    "Nov. 25. At 3 p.m. it said air sensors report no lead detection at this time and ground "
-    "sampling is underway, with results to be published when available "
-    f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). Updates: '
-    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
-    f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
-    "<b>Follow official instructions.</b>"
-)
+# The page header's official line: only where the Army and EPA post their updates (Dec. 2).
+# When the blast was and what the Army said at 3 p.m. are in the summary (BLAST_DONE).
+BLAST_STATUS_HTML = f"{OFFICIAL_HTML} <b>Follow official instructions.</b>"
+# The page header's line: kept short. Which monitors, EPA's cassette results and whose wipes
+# these are (a University of Iowa team's) are in ANALYSIS, the reports list and the brief.
 EARLY_AIR_HTML = (
-    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors "
-    "(Xact, stations AS01&ndash;AS04; not the lab-analyzed samplers such as AS-06 and AS-12) read "
+    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors read "
     "below detection, but models rerun on NOAA&rsquo;s weather analysis put the cloud south of "
-    f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). The readings are early '
-    "readings only, and the paths are unofficial model estimates, not measurements. EPA says "
-    "its air-sample cassettes were all non-detect for lead but hasn&rsquo;t published their "
-    "detection limit, and <b>lab results from surface wipes along that path are still pending "
-    "and are needed</b> before anyone knows where lead settled."
+    f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). These are model estimates, '
+    "not measurements. Wipes at one site on that path found no lead above their limit; "
+    "<b>more points along it are still needed</b> before anyone knows where lead settled."
 )
 # FEMA and the Army's advice, for the page header (Army public safety advisory, Nov. 24).
 FEMA_HEADER_HTML = (
@@ -1280,17 +1275,20 @@ EVACUATION_HEAD = "Evacuation and help (Nov. 24)."
 ARMY_MAPS_HEAD = "The Army\u2019s maps."
 
 
-#: The About box's short form of the time paragraph: the official word only. The 4 p.m.
-#: readings, the evacuation and the Army's maps are in time_note (summary, questions,
-#: llms.txt) and under Methodology and References (methodology_time_html).
+#: The About box's short form of the time paragraph: the official word only, one clause
+#: for each report (the same counts as EPA_WATER_FOUND, EPA_CASSETTE_FOUND and
+#: EPA_SOIL_DATA_FOUND, which give what each leaves out). The 4 p.m. readings, the
+#: evacuation and the Army's maps are in time_note (summary, questions, llms.txt) and under
+#: Methodology and References (methodology_time_html).
 ABOUT_WHEN = (
-    "The Army carried out the controlled detonation at 9:00 a.m. CST on Wednesday, Nov. 25. "
-    "At 3 p.m. CST it said air sensors report no lead detection at this time and ground "
-    f"sampling is underway, with results to be published when available ({ARMY_3PM_CITE}). "
-    "That evening, Middletown\u2019s city clerk said the Army, CDC, EPA and FEMA had confirmed "
-    f"normal activities could resume ({CBS2_RESUME_CITE}). On Nov. 28, EPA said it found no "
-    f"lead in 38 water samples from public water supplies taken after the blast "
-    f"({EPA_WATER_CITE}). Follow official instructions."
+    "The Army carried out the controlled detonation at 9:00 a.m. CST on Nov. 25, "
+    f"and said at 3 p.m. that air sensors reported no lead detection ({ARMY_3PM_CITE}). That "
+    "evening Middletown\u2019s city clerk said agencies had confirmed normal activities could "
+    "resume "
+    f"({CBS2_RESUME_CITE}). EPA since reported no lead in 38 water samples "
+    f"({EPA_WATER_CITE}), non-detects on all 61 air filters ({EPA_CASSETTE_CITE}), and soil "
+    f"within background at 57 locations ({EPA_SOIL_DATA_CITE}); results for tap water, dust "
+    "and soil at structures are still to come. Follow official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
 ANALYSIS_SHORT = (
@@ -1302,7 +1300,8 @@ ANALYSIS_SHORT = (
     "weather put it farther south, where three of the monitors were outside the modeled cloud. "
     "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
     "EPA says its air-sample cassettes were all non-detect for lead, but it hasn\u2019t "
-    "published their detection limit; lab results from surface wipes on that path are still "
+    "published their detection limit. A University of Iowa team\u2019s wipes at one site on "
+    "that path found no lead above their limit; wipes at more points along it are still "
     "needed. This is a preliminary, unofficial analysis of model estimates, not measurements, "
     "and no one outside the project has reviewed it."
 )
