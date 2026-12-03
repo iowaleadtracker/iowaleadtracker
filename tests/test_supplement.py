@@ -18,6 +18,11 @@ assert _spec.loader is not None
 supplement = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(supplement)
 
+#: One author-year citation inside parentheses: author, optional coauthors, year label.
+CITATION = re.compile(
+    r"\s*(.+?)(?: et al\.| and [A-Z][\w'\u2019-]+)?,? (\d{4}[a-z]?|cited \d{4})\s*"
+)
+
 REFS = [
     "McFate, L., 2026b: Today's update. U.S. Army.",
     "McFate, L., 2026c: Later update. U.S. Army.",
@@ -53,9 +58,7 @@ def test_every_log_citation_has_its_source() -> None:
         listed.add((m[1].split(",")[0].strip(), m[2]))
     for paren in re.findall(r"\(([^()]*\d{4}[a-z]?)\)", text):
         for cite in paren.split(";"):
-            m = re.fullmatch(
-                r"\s*(.+?)(?: et al\.| and [A-Z][\w'\u2019-]+)?,? (\d{4}[a-z]?|cited \d{4})\s*", cite
-            )
+            m = CITATION.fullmatch(cite)
             if m is None or not m[1][:1].isupper():
                 continue
             author = m[1].split()[-1] if " " in m[1] and m[1].istitle() else m[1]
