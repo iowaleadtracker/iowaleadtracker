@@ -379,7 +379,6 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
   };
   narrowMQ.addEventListener("change", placePanels);
   placePanels();
-  if (window.ResizeObserver) new ResizeObserver(() => { if (!sheet.hidden) setSheet(sheetState); }).observe(legend);
   window.addEventListener("resize", () => { if (!sheet.hidden) setSheet(sheetState); });
 }
 // The sheet's heights: the peek ends just under the color key (or the levels-of-concern
@@ -1336,12 +1335,20 @@ const toScreen = (lat, lon) => [wx(lon, S.z) - wx(S.lon, S.z) + W / 2, wy(lat, S
 const toLatLon = (x, y) => [ylat(wy(S.lat, S.z) + y - H / 2, S.z), xlon(wx(S.lon, S.z) + x - W / 2, S.z)];
 const mPerPx = (lat) => 156543.034 * Math.cos(lat * Math.PI / 180) / 2 ** S.z;
 
-function resize() {
+// After anything that can change the layout (a render, a <details> opening, the fonts
+// loading), size the canvas to its box and the phone sheet's peek to the key, if either
+// changed. (No ResizeObserver: WebKit could report a "ResizeObserver loop" error for one.)
+function fitCanvas() {
   const r = cv.getBoundingClientRect();
+  if (r.width === W && r.height === H) return false;
   W = r.width; H = r.height;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  draw();
+  return true;
 }
+function fitSheet() {   // after draw(), which writes the key
+  if (!sheet.hidden && !sheet.classList.contains("dragging") && sheetHeights().peek !== peekH) setSheet(sheetState);
+}
+function relayout() { if (fitCanvas()) draw(); fitSheet(); }
 // The part of the map not covered: on wide screens the legend sits over the right side; on
 // phones the sheet's peek covers the bottom.
 function viewBox() {
@@ -1760,7 +1767,7 @@ function syncMinBox() {
   const U = unitInfo();   // the legend's unit, so the cutoff reads against the scale beside it
   $("fixtoplabel").textContent = "show only ≥ " + unitText(v, [U.factor, U.label]);
 }
-function render() { syncMinBox(); updatePanel(); draw(); }
+function render() { syncMinBox(); updatePanel(); fitCanvas(); draw(); fitSheet(); }
 
 // ---------- interaction ----------
 const pointers = new Map();
@@ -2053,8 +2060,10 @@ for (const [name, text] of Object.entries(M.hysplit || {})) {
   });
   $("hysplit").appendChild(b);
 }
-new ResizeObserver(resize).observe($("mapwrap"));
-resize();
+window.addEventListener("resize", () => relayout());
+document.addEventListener("toggle", () => relayout(), true);
+if (document.fonts) document.fonts.ready.then(() => relayout());
+fitCanvas(); draw();
 // A map with a saved HYSPLIT run opens on it, unless the reader last chose this model. (First,
 // so the view below fits around the legend it shows.)
 if (FIELDS.hy_conc && PREFS.model !== "own") setModel(true);

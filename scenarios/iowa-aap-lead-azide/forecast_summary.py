@@ -738,8 +738,8 @@ ANALYSIS_HTML = (
     html.escape(ANALYSIS, quote=False)
     + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
 )
-# Where readers find the agencies' own information: a line in the header of the landing
-# page and of the analysis page.
+# Where readers find the agencies' own information: a line in the header of the analysis
+# page, and the first line of the landing page's About box.
 OFFICIAL_HTML = (
     f'<b>Official information:</b> <a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling '
     "and Monitoring Map</a> &middot; "

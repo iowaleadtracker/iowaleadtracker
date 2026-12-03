@@ -1078,8 +1078,11 @@ def test_two_days_court_paragraph(rendered_two_days: tuple[str, list, str]) -> N
     assert both in llms
 
 
-def test_about_box_leads_with_when() -> None:
-    """The About box opens with the time and official advice and keeps to the essentials.
+def test_about_box_leads_with_official_links() -> None:
+    """The About box opens with the official updates, then the time, and keeps to the essentials.
+
+    Its first line links EPA's sampling map and the Army's updates page (Dec. 3, 2026);
+    the When section right after it ends with "Follow official instructions."
 
     The timeline (how the date was set, the court case, earlier dates) and the details
     behind the four cases are in the Methodology and References dialog (Nov. 25, 2026).
@@ -1088,7 +1091,11 @@ def test_about_box_leads_with_when() -> None:
     about = " ".join(dialog(page, "note").split())
     cite = " ".join(dialog(page, "cite").split())
     first = about.index("About this map</h2>") + len("About this map</h2>")
-    assert about[first:].startswith(" $about_time <p><b>What the map shows.</b>")
+    assert about[first:].startswith(
+        " <p>$official_links</p> $about_time <p><b>What the map shows.</b>"
+    )
+    for link in (fs.ARMY_MAPS_URL, fs.EPA_VIEWER_URL):
+        assert f'href="{link}"' in fs.OFFICIAL_HTML
     lead = fs.about_time_html("X")
     assert lead.startswith(f"<p><b>{fs.TIME_HEAD}</b> The Army carried out the controlled")
     assert "9:00 a.m. CST" in lead
