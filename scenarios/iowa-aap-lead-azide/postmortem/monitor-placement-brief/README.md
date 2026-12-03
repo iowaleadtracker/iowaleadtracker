@@ -1387,8 +1387,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   R. Simmer and J. Kacer, of the university's Center for Health Effects of Environmental
   Contamination and Environmental Health Sciences Research Center, and E. Haque of John
   Jay College. Posted by IIHR ("Lead Azide Detonation Monitoring Results") at
-  https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results; read here in full as a
-  PDF, Dec. 2, 2026. Its acknowledgements thank this site's author for plume dispersion
+  https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results, which links it as
+  "Download full report" (that page checked in a copy saved Dec. 2, 2026, 7:28 p.m. CST);
+  read here in full as a PDF, Dec. 2, 2026. Its acknowledgements thank this site's author for plume dispersion
   models.
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077,
