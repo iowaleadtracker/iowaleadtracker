@@ -7,7 +7,7 @@ not peer reviewed, not yet posted, and not part of the site build.
 ## Build
 
 ```bash
-cd paper
+cd papers/iapuff-preprint
 make            # latexmk -xelatex; writes main.pdf (git-ignored)
 make clean
 ```
