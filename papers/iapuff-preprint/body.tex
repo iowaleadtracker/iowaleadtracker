@@ -65,8 +65,9 @@ data is left for a later version.
 \hypertarget{event-and-source-term}{%
 \section{Event and source term}\label{event-and-source-term}}
 
-Table~\ref{tab:source} lists the source term. Each row is discussed
-below.
+Table~\ref{tab:source} lists the source term, and Fig.~\ref{fig:site}
+shows the plant, the release points and EPA's sites. Each row of the
+table is discussed below.
 
 \begin{table}[htbp]
 \centering\small
@@ -90,7 +91,7 @@ Range tested
 Lead azide mass & 4,400 kg (9,700 lb), 68 drums & Army spokesperson &
 4,310 kg (9,500 lb) also quoted \\
 Lead mass & 3,130 kg (6,900 lb) & 71.1\% Pb in Pb(N₃)₂ & --- \\
-Explosive energy & 1.64 MJ/kg & Assumed & 1.4--1.64 MJ/kg \\
+Explosive energy & 1.64 MJ/kg & Heat of explosion of lead azide (Meyer et al.~2002) & 1.4--1.64 MJ/kg \\
 Charges & Two equal, simultaneous & Two magazines & --- \\
 Detonation time & 09:00 CST, Nov.~25, 2026 & Army maps; seismic record &
 08:50, 09:10 (Section 6) \\
@@ -103,7 +104,7 @@ Airborne fraction & 7\%, 26\%, 55\%, 100\% & See Section 2.3 & The four
 cases \\
 Particle diameters & 0.3, 1, 3, 10 µm at 30/40/20/10\% of mass & Assumed
 metal-fume mix & --- \\
-Particle density & 9,500 kg/m³ & Lead oxide & --- \\
+Particle density & 9,500 kg/m³ & Lead monoxide, assumed (NOAA ORR, cited 2026) & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -115,8 +116,9 @@ timing}\label{quantity-energy-and-timing}}
 An Army spokesperson gave the quantity as about 9,700 lb of lead azide
 in 68 drums; 9,500 lb has also been quoted. At 71.1\% lead by mass this
 is about 3,130 kg of lead. The detonation was split equally between two
-earth-covered magazines. A specific explosive energy of 1.64 MJ/kg is
-assumed, which against 4.184 MJ/kg for TNT gives about 1,725 kg (3,800
+earth-covered magazines. The specific explosive energy is taken as the
+heat of explosion of lead azide, 1.64 MJ/kg (391 kcal/kg; Meyer et
+al.~2002), which against 4.184 MJ/kg for TNT gives about 1,725 kg (3,800
 lb) TNT equivalent in total, or about 860 kg (1,900 lb) per charge.
 Results were checked for energies from 1.4 to 1.64 MJ/kg.
 
@@ -147,6 +149,17 @@ official source confirms them. The pre-event forecast maps used a single
 point on the plant about 1.8 km (1.1 mi) to the north, chosen to stand
 for the plant as a whole, because the permit redacts the location and
 the project did not try to locate the magazines before the event.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth]{site_map.png}
+\caption{The plant (Department of Defense MIRTA boundary), EPA's
+continuous monitors (AS01 to AS04) and three of its filter sites, and
+nearby towns (left); and the two magazines, their midpoint used as the
+source in the post-event runs, and the single point used for the
+pre-event forecasts (right). Distances are from the magazine
+midpoint.}\label{fig:site}
+\end{figure}
 
 \hypertarget{airborne-fraction}{%
 \subsection{Airborne fraction}\label{airborne-fraction}}
@@ -192,8 +205,10 @@ case.
 \subsection{Particle size}\label{particle-size}}
 
 The airborne lead is assigned to four diameters, 0.3, 1, 3 and 10 µm,
-carrying 30\%, 40\%, 20\% and 10\% of the mass, with the density of lead
-oxide, 9,500 kg/m³. This split is an assumed condensed-metal-fume
+carrying 30\%, 40\%, 20\% and 10\% of the mass. The particles are
+assumed to be lead monoxide, with a density of 9,500 kg/m³ (specific
+gravity 9.5; NOAA ORR, cited 2026); their composition was not measured.
+This split is an assumed condensed-metal-fume
 mixture and is not derived from measurements of lead azide detonations.
 It is consistent with the AP-42 blasting-cap tests, in which 96 to 98\%
 of the airborne dust was PM-10 and about 60 to 70\% was PM-2.5 (MACTEC
@@ -227,7 +242,17 @@ Dry and wet deposition deplete the mass Q, so that airborne plus
 deposited mass equals released mass. Puffs are integrated onto the
 output grid as cell-averaged Gaussians. For an instantaneous release the
 five-layer cloud agrees with an analytic Gaussian puff to within 11\% at
-5 km and within 3\% beyond 20 km.
+5 km and within 3\% beyond 20 km. Figure~\ref{fig:schematic} summarizes
+the steps.
+
+\begin{figure}
+\centering
+\input{schematic}
+\caption{IAPUFF in outline. Each of the 20 puffs (five layers × four
+particle sizes) is stepped every 60 s with the weather at its own
+position and height; the grid collects hourly mean air concentration at
+the ground and cumulative deposition.}\label{fig:schematic}
+\end{figure}
 
 \hypertarget{puff-growth}{%
 \subsection{Puff growth}\label{puff-growth}}
@@ -246,7 +271,7 @@ are computed at each puff with the methods of AERMOD's meteorological
 preprocessor (EPA 2026b). Inputs are the forecast 10 m wind, shortwave
 radiation, cloud cover, 2 m temperature and mixing height, and a
 roughness length of 0.02 m for cropland. Net radiation follows Holtslag
-and van Ulden with an albedo of 0.2. By day the sensible heat flux is
+and van Ulden (1983) with an albedo of 0.2. By day the sensible heat flux is
 \(0.9\,R_n/(1 + 1/\mathrm{Bo})\) with a Bowen ratio \(\mathrm{Bo}\) of
 1, and \(u_*\) and L are found by Monin--Obukhov iteration. At night the
 temperature scale \(\theta_*\) and the stable \(u_*\) solution are used,
@@ -370,21 +395,21 @@ four monitors are inside the cloud in both.
 \begin{minipage}[b]{\linewidth}\raggedright
 Case
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Reach of 5 µg/ft², mi (08:36 / 09:05)
+Reach of 54 µg/m², km (08:36 / 09:05)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Area ≥ 5 µg/ft², sq mi
+Area ≥ 54 µg/m², km²
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Peak 1-h air, µg/m³
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Reach of PAC-1, mi
+Reach of PAC-1, km
 \end{minipage} \\
 \midrule\noalign{}
-Low (7\%) & 16.0 / 16.4 & 20.8 / 21.0 & 74.5 / 73.5 & 2.4 / 2.4 \\
-Army mitigated (26\%) & 34.9 / 35.6 & 90.3 / 93.3 & 277 / 273 & 8.7 /
-8.8 \\
-High (55\%) & 51.3 / 52.2 & 212 / 223 & 586 / 579 & 14.8 / 14.9 \\
-EPA permit (100\%) & 75.4 / 74.5 & 479 / 485 & 1,064 / 1,050 & 22.7 /
-23.1 \\
+Low (7\%) & 25.8 / 26.3 & 53.9 / 54.4 & 74.5 / 73.5 & 3.8 / 3.9 \\
+Army mitigated (26\%) & 56.2 / 57.2 & 234 / 242 & 277 / 273 & 14.0 /
+14.1 \\
+High (55\%) & 82.5 / 84.1 & 549 / 577 & 586 / 579 & 23.9 / 23.9 \\
+EPA permit (100\%) & 121.3 / 119.9 & 1,239 / 1,255 & 1,064 / 1,050 & 36.5 /
+37.1 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -461,7 +486,7 @@ Project Sagebrush Phase 1 (Finn et al.~2015, 2016) made continuous
 daytime releases at 1.5 m with 10-minute samples on arcs from 200 to
 3,200 m, with 169 values. Table~\ref{tab:tracer} gives the geometric
 mean of predicted over measured \(\sigma_y\) and the share of values
-within a factor of two.
+within a factor of two, and Fig.~\ref{fig:tracer} plots the values.
 
 \begin{table}[htbp]
 \centering\small
@@ -540,7 +565,8 @@ HYSPLIT was given this model's deposition velocities, so differences
 come from transport and spread. With the Briggs curves, the distances to
 the higher thresholds (air above PAC-1, ground above 430 and 1,076
 µg/m²) were 2 to 5 times HYSPLIT's in daytime neutral conditions. With
-the turbulence method they were 0.9 to 2.4 times HYSPLIT's on every day,
+the turbulence method they were 0.9 to 2.4 times HYSPLIT's on every day
+(Fig.~\ref{fig:fourday}),
 and 0.8 to 1.9 times after the weather-input corrections of November 25
 (Section 3.9). Daytime cloud paths agreed within about 5°. On the stable
 evening the path was 20° to 30° west of HYSPLIT's before the corrections
@@ -562,7 +588,8 @@ drawn before the weather-input corrections of November
 
 For the event itself, both models place the deposition axis to the
 southwest, at a bearing of 218° from the source in this model and 219°
-in HYSPLIT. Table~\ref{tab:hysplit} compares the reach.
+in HYSPLIT. Table~\ref{tab:hysplit} and Fig.~\ref{fig:hysplit} compare the
+reach.
 
 \begin{table}[htbp]
 \centering\small
@@ -572,7 +599,7 @@ weather. \label{tab:hysplit}}
 \toprule\noalign{}
 Case & This model & HYSPLIT \\
 \midrule\noalign{}
-Low (7\%) & 27 km (17 mi) & 16 km (10 mi) \\
+Low (7\%) & 27 km (17 mi) & 17 km (10 mi) \\
 Army mitigated (26\%) & 57 km (35 mi) & 50 km (31 mi) \\
 High (55\%) & 84 km (52 mi) & 80 km (50 mi) \\
 EPA permit (100\%) & 123 km (77 mi) & 111 km (69 mi) \\
@@ -637,7 +664,7 @@ monitor for the 7\% case. On forecast weather the model puts all four
 monitors inside the cloud. On analyzed weather, the cloud travels along
 about 210° to 217°, roughly 15° south of the forecast path and 20° south
 of the monitor line. AS02 to AS04 then lie outside the modeled cloud and
-AS01 lies on its edge.
+AS01 lies on its edge (Fig.~\ref{fig:monitors}).
 
 \begin{table}[htbp]
 \centering\small
@@ -778,7 +805,7 @@ Low (7\%) & 27 km (17 mi) & up to 32 km (20 mi) & 79 µg/m³ & 3.7 km (2.3
 mi) \\
 Army mitigated (26\%) & 57 km (35 mi) & up to 68 km (42 mi) & 292 µg/m³
 & 14 km (8.8 mi) \\
-High (55\%) & 84 km (52 mi) & up to 101 km (63 mi) & 620 µg/m³ & 24 km
+High (55\%) & 84 km (52 mi) & up to 102 km (63 mi) & 620 µg/m³ & 24 km
 (14.9 mi) \\
 EPA permit (100\%) & 123 km (77 mi) & up to 143 km (89 mi) & 1,125 µg/m³
 & 37 km (23 mi) \\
@@ -805,19 +832,20 @@ it falls off steeply with distance, so a 14-fold increase in the release
 from the low to the permit case extends the reach by a factor of only
 about 4.6.
 
-For the 7\% case, the highest modeled deposition is 1,350 µg/m² (125
-µg/ft²) in this model and 1,750 µg/m² (163 µg/ft²) in HYSPLIT.
-Deposition of at least 54 µg/m² covers 67 km² (26 sq mi) in this model
-and 44 km² (17 sq mi) in HYSPLIT. Deposition of at least 11 µg/m² (1
-µg/ft²) extends to 68 km (42 mi) over 394 km² (152 sq mi) in this model,
-and to 60 km (37 mi) over 352 km² (136 sq mi) in HYSPLIT.
+For the 7\% case, with HYSPLIT's output placed on this model's grid as
+on the published maps, the highest modeled deposition is 1,340 µg/m²
+(125 µg/ft²) in this model and 1,530 µg/m² (142 µg/ft²) in HYSPLIT.
+Deposition of at least 54 µg/m² covers 66 km² (26 sq mi) in this model
+and 41 km² (16 sq mi) in HYSPLIT. Deposition of at least 11 µg/m² (1
+µg/ft²) extends to 68 km (42 mi) over 392 km² (151 sq mi) in this model,
+and to 57 km (36 mi) over 347 km² (134 sq mi) in HYSPLIT.
 
 \hypertarget{air-concentration}{%
 \subsection{Air concentration}\label{air-concentration}}
 
 Peak one-hour mean concentrations near the plant range from 79 µg/m³ in
 the low case to 1,125 µg/m³ in the permit case, and the one-hour PAC-1
-level is exceeded out to between 3.7 and 37 km. The cloud passes any one
+level is exceeded out to between 3.7 and 37 km (Fig.~\ref{fig:air}). The cloud passes any one
 point quickly, so short-term concentrations are much higher than hourly
 means: at AS01, modeled 5-minute means are 3.5 to 12 times the hourly
 means.
@@ -842,7 +870,7 @@ weather it lies at 210°, 213° and 216°, and in HYSPLIT at 211°, 217° and
 217°. The difference comes from the lowest levels: at 09:00 CST the
 forecast 10 m wind at the plant was from 42° and the analyzed wind from
 24°, an 18° difference that falls to 9° at 975 hPa (about 240 m) and to
-under 5° at 950 hPa. The error in direction had little effect on how far
+under 5° at 950 hPa (Fig.~\ref{fig:wind}). The error in direction had little effect on how far
 lead travels. The forecast run gives a reach of 54 µg/m² of 26, 57, 84
 and 120 km (16.4, 35.6, 52.2 and 74.5 mi) for the four cases, against
 27, 57, 84 and 123 km on analyzed weather, and peak one-hour air
@@ -870,6 +898,17 @@ The inputs are discussed in rough order of their effect on the results.
 Unless stated otherwise, the tests use the 7\% case on analyzed weather
 and report the highest hourly mean at AS01, the monitor nearest the
 modeled cloud edge, where the model is most sensitive.
+Figure~\ref{fig:sensitivity} collects these tests.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth]{sensitivity.png}
+\caption{Highest hourly mean lead in air at AS01 for the 7\% case on
+analyzed weather in each one-at-a-time test, from HYSPLIT and, where
+run, IAPUFF. Open markers are below 0.001 µg/m³ or zero. The dotted line
+is IAPUFF on the forecast weather used before the event. Values are
+from the project's monitor-placement analysis.}\label{fig:sensitivity}
+\end{figure}
 
 \textbf{Airborne fraction.} All concentrations and deposition amounts
 scale linearly with this input, which spans a factor of 14 across the

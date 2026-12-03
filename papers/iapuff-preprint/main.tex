@@ -1,4 +1,6 @@
-% IAPUFF preprint, working draft. Build with `make` (latexmk -xelatex) in this folder.
+% IAPUFF preprint. Build with `make` (working draft: line numbers, open items in red) or
+% `make final` (the version to post: no line numbers, EarthArXiv header, and the build
+% stops if any \tbc{} is left). latexmk -xelatex in this folder.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -23,18 +25,30 @@
 \usepackage{float}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{microtype}
 \usepackage{lineno}
 \usepackage{fancyhdr}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\newcommand{\tbc}[1]{\textcolor{red!70!black}{\textbf{[TO CONFIRM: #1]}}}
+\newif\iffinal
+\ifdefined\finalbuild\finaltrue\fi
+\iffinal
+  \newcommand{\tbc}[1]{\errmessage{Open item left in the final build: #1}}
+\else
+  \newcommand{\tbc}[1]{\textcolor{red!70!black}{\textbf{[TO CONFIRM: #1]}}}
+\fi
 \newcommand{\refentry}{\par\noindent\hangindent=1.5em\hangafter=1}
 \setlength{\parskip}{0.4em}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Preprint, not peer reviewed}
+\iffinal
+  \fancyhead[L]{\small Non-peer reviewed preprint submitted to EarthArXiv}
+\else
+  \fancyhead[L]{\small Working draft, not peer reviewed}
+\fi
 \fancyhead[R]{\small Galoso: IAPUFF lead dispersion forecast}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -44,16 +58,17 @@ deposition from the November 25, 2026 open detonation of lead azide at the
 Iowa Army Ammunition Plant}
 \author{Fred Galoso\\[0.3ex]
 \small Iowa Lead Tracker, independent researcher, Iowa, USA\\
-\small ORCID \href{https://orcid.org/0009-0003-6156-8628}{0009-0003-6156-8628}
-\quad Correspondence: \href{mailto:fred@iowaleadtracker.com}{fred@iowaleadtracker.com}}
-\date{Working draft, version 1 \quad \today}
+\small ORCID: \url{https://orcid.org/0009-0003-6156-8628}\\
+\small Correspondence: \href{mailto:fred@iowaleadtracker.com}{fred@iowaleadtracker.com}}
+\iffinal\date{Version 1 \quad \today}\else\date{Working draft, version 1 \quad \today}\fi
 
 \begin{document}
 \maketitle
 \thispagestyle{fancy}
 
 \begin{center}
-\fbox{\parbox{0.92\linewidth}{\small\textbf{Preprint, not peer reviewed.}
+\fbox{\parbox{0.92\linewidth}{\small\textbf{This is a non-peer reviewed preprint\iffinal{}
+submitted to EarthArXiv\fi.}
 Version 1, posted before any deposition measurements were compared with the
 model. All lead amounts are model estimates for assumed releases, not
 measurements, and must not be used to decide whether a place is safe.}}
@@ -63,7 +78,10 @@ measurements, and must not be used to decide whether a place is safe.}}
 \input{abstract}
 \end{abstract}
 
-\linenumbers
+\noindent\textbf{Keywords:} atmospheric dispersion; Gaussian puff model; lead; open
+detonation; lead azide; deposition; HYSPLIT; HRRR; emergency response
+
+\iffinal\else\linenumbers\fi
 \input{body}
 
 \section*{References}
