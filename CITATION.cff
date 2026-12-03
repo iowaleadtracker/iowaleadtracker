@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or its results, please cite it as below. The model is
+  described in the IAPUFF preprint (papers/iapuff-preprint).
+type: software
+title: >-
+  Iowa Lead Tracker: IAPUFF, an open Gaussian puff model of lead dispersion and
+  deposition from the November 25, 2026 open detonation of lead azide at the Iowa Army
+  Ammunition Plant
+authors:
+  - family-names: Galoso
+    given-names: Fredrick
+    orcid: "https://orcid.org/0009-0003-6156-8628"
+    affiliation: Iowa Lead Tracker
+    email: fred@iowaleadtracker.com
+abstract: >-
+  IAPUFF is an open-source Gaussian puff model of lead only, with turbulence-based puff
+  growth, size-resolved gravitational settling, and dry and wet deposition, published
+  before the November 25, 2026 open detonation of lead azide at the Iowa Army
+  Ammunition Plant and rerun afterwards on archived NOAA HRRR weather. This repository
+  holds the model, the saved weather inputs and outputs, the HYSPLIT configurations,
+  the monitor-placement analysis, the site iowaleadtracker.com, and the scripts that
+  rebuild every number and figure in the preprint. Code is MIT-licensed; maps, text and
+  images are CC BY 4.0. Results are model estimates for
+  assumed releases, not measurements, and are not a basis for health or safety
+  decisions.
+keywords:
+  - atmospheric dispersion
+  - Gaussian puff model
+  - lead
+  - lead azide
+  - open detonation
+  - deposition
+  - HYSPLIT
+  - HRRR
+  - emergency response
+license: MIT
+url: "https://iowaleadtracker.com"
+repository-code: "https://github.com/iowaleadtracker/iowaleadtracker"
