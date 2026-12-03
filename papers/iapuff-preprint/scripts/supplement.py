@@ -87,9 +87,11 @@ def _plain(fragment: str) -> str:
 def cited(references: list[str], text: str) -> list[str]:
     """Return the references that ``text`` cites author-year, in reference-list order.
 
-    A reference counts as cited when its lead author (an organization's whole name, or a
-    person's surname) is followed within a few words by its exact year label, so that
-    "EPA Press Office 2026d" picks 2026d and not 2026e.
+    A citation is the lead author (an organization's whole name, or a person's surname),
+    then "et al." or "and" a second surname, then the exact year label, bare, after a
+    comma or in parentheses: "EPA Press Office 2026d", "Zhang et al. 2001", "TSI, cited
+    2026", "McFate (2026b)". So "McFate 2026b; U.S. Army 2026c" cites McFate 2026b and
+    U.S. Army 2026c, and not McFate 2026c.
     """
     out = []
     for ref in references:
@@ -97,7 +99,10 @@ def cited(references: list[str], text: str) -> list[str]:
         if m is None:
             continue
         lead, year = m[1].split(",")[0].strip(), m[2]
-        if re.search(rf"{re.escape(lead)}[^()]{{0,40}}?\b{re.escape(year)}\b", text):
+        pattern = (
+            rf"\b{re.escape(lead)}(?: et al\.| and [A-Z][\w'\u2019-]+)?,? \(?{re.escape(year)}\b"
+        )
+        if re.search(pattern, text):
             out.append(ref)
     return out
 
