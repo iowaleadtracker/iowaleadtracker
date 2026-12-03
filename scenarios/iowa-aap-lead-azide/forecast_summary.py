@@ -804,16 +804,14 @@ BLAST_STATUS_HTML = (
     f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
     "<b>Follow official instructions.</b>"
 )
+# The page header's line: kept short. Which monitors, EPA's cassette results and whose wipes
+# these are (a University of Iowa team's) are in ANALYSIS, the reports list and the brief.
 EARLY_AIR_HTML = (
-    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors "
-    "(Xact, stations AS01&ndash;AS04; not the lab-analyzed samplers such as AS-06 and AS-12) read "
+    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors read "
     "below detection, but models rerun on NOAA&rsquo;s weather analysis put the cloud south of "
-    f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). The readings are early '
-    "readings only, and the paths are unofficial model estimates, not measurements. EPA says "
-    "its air-sample cassettes were all non-detect for lead but hasn&rsquo;t published their "
-    "detection limit. A University of Iowa team&rsquo;s wipes at one site on that path found "
-    "no lead above their limit; <b>wipes at more points along it are still needed</b> before "
-    "anyone knows where lead settled."
+    f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). These are model estimates, '
+    "not measurements. Wipes at one site on that path found no lead above their limit; "
+    "<b>more points along it are still needed</b> before anyone knows where lead settled."
 )
 # FEMA and the Army's advice, for the page header (Army public safety advisory, Nov. 24).
 FEMA_HEADER_HTML = (

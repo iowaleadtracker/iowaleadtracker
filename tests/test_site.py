@@ -293,7 +293,8 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
     assert about.index("What the map shows.") < about.index("$analysis_short_head")
     assert about.index("$analysis_short_head") < about.index("decide if you&rsquo;re safe")
     assert works_cited.ANALYSIS_PATH in fs.EARLY_AIR_HTML
-    assert "unofficial model estimates, not measurements" in fs.EARLY_AIR_HTML
+    assert "<b>Preliminary analysis (unofficial):</b>" in fs.EARLY_AIR_HTML
+    assert "These are model estimates, not measurements." in fs.EARLY_AIR_HTML
     assert works_cited.ANALYSIS_PATH in fs.analysis_short_html()
     assert "preliminary, unofficial analysis of model estimates, not measurements" in (
         fs.ANALYSIS_SHORT
@@ -301,12 +302,16 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
     assert "still needed" in fs.ANALYSIS_SHORT
     # the first surface wipes (a University of Iowa team, Dec. 2): one site on the rerun
     # path, nothing above the limit, more points still needed; said the same in all three
-    for text in (fs.ANALYSIS_SHORT, fs.EARLY_AIR_HTML, fs.ANALYSIS):
-        plain = text.replace("&rsquo;", "\u2019").replace("<b>", "").replace("</b>", "")
-        assert "wipes at one site on that path found no lead above their limit" in plain
-        assert "wipes at more points along it are still needed" in plain
-        assert "still pending" not in plain
-        assert "safe" not in plain.lower()
+    for text in (fs.ANALYSIS_SHORT, fs.ANALYSIS):
+        assert "team\u2019s wipes at one site on that path found no lead above their limit" in text
+        assert "wipes at more points along it are still needed" in text
+        assert "still pending" not in text
+        assert "safe" not in text.lower()
+    # the header says the same in fewer words (kept short, Dec. 2): under 60 words
+    header = re.sub(r"<[^>]+>", "", fs.EARLY_AIR_HTML)
+    assert "Wipes at one site on that path found no lead above their limit" in header
+    assert "still pending" not in header
+    assert len(header.split()) < 60
     assert any(
         r.startswith("University of Iowa research team, 2026:") for r in works_cited.REFERENCES
     )
@@ -1207,8 +1212,8 @@ def test_observed_weather_at_blast_time() -> None:
 
 def test_early_air_readings_say_lab_results_are_pending() -> None:
     """Early EPA readings are attributed, linked, and say more sampling is still needed."""
+    assert "early readings only" in fs.EARLY_AIR.lower()
     for text in (fs.EARLY_AIR, fs.EARLY_AIR_HTML):
-        assert "early readings only" in text.lower()
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
     assert "still pending and are needed" in fs.EARLY_AIR
     # the header: the first wipes are in (one site on the path), more points are needed
@@ -1225,10 +1230,10 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
         for r in works_cited.REFERENCES
     )
-    assert "<b>wipes at more points along it are still needed</b>" in fs.EARLY_AIR_HTML
+    assert "<b>more points along it are still needed</b>" in fs.EARLY_AIR_HTML
     # EPA's Nov. 29 air cassette results: what it said, and that it gave no detection limit
     assert "air-sample cassettes" not in fs.STILL_PENDING  # no longer pending
-    for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):
+    for text in (fs.EPA_WATER, fs.ANALYSIS_SHORT):  # the header leaves this to them
         assert "non-detect for lead" in text
         assert "detection limit" in text
     assert fs.EPA_CASSETTE_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
