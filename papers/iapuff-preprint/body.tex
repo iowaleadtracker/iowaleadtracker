@@ -8,11 +8,11 @@ Middletown, Iowa, by open detonation under an emergency hazardous waste
 permit issued by EPA Region 7 (EPA 2026a). The operation was postponed
 on November 19 (McFate 2026a), challenged in the Eighth Circuit, briefly
 paused, and carried out at about 09:00 CST on November 25 (McFate
-2026c).
+2026b).
 
 Open detonation converts part of the lead to fine airborne particles.
 Before the event the Army published dispersion and deposition maps for a
-``Mitigated 0.26'' case (U.S. Army 2026c), and EPA deployed continuous
+``Mitigated 0.26'' case (U.S. Army 2026), and EPA deployed continuous
 monitors, filter samplers and soil, wipe and water sampling (EPA Region
 7 2026). The Army's model, inputs and code were not public, and the EPA
 permit redacts the detonation location. Residents, journalists and
@@ -91,22 +91,22 @@ Basis
 Range tested
 \end{minipage} \\
 \midrule\noalign{}
-Lead azide mass & 4,400 kg (9,700 lb), 68 drums & Army spokesperson &
-4,310 kg (9,500 lb) also quoted \\
+Lead azide mass & 4,400 kg (9,700 lb), 68 drums & Army spokesperson;
+4,310 kg (9,500 lb) also quoted & --- \\
 Lead mass & 3,130 kg (6,900 lb) & 71.1\% Pb in Pb(N₃)₂ & --- \\
 Explosive energy & 1.64 MJ/kg & Heat of explosion of lead azide (Meyer et al.~2002) & 1.4--1.64 MJ/kg \\
 Charges & Two equal, simultaneous & Two magazines & --- \\
 Detonation time & 09:00 CST, Nov.~25, 2026 & Army maps; seismic record &
-08:50, 09:10 (Section 6) \\
+08:50, 09:10 (Section~\ref{uncertainty-and-sensitivity}) \\
 Cloud top & 251 m (820 ft) & Church (1969), halved & 115 m and 61 m \\
 Vertical distribution & Five layers, ground to cloud top & Model choice
 & Upper half / lower half \\
 Release point & 40.8096° N, 91.2692° W (archived runs) & Imagery; not
 officially confirmed & ±300 m; 2--3 mi \\
-Airborne fraction & 7\%, 26\%, 55\%, 100\% & See Section 2.3 & The four
+Airborne fraction & 7\%, 26\%, 55\%, 100\% & See Section~\ref{airborne-fraction} & The four
 cases \\
 Particle diameters & 0.3, 1, 3, 10 µm at 30/40/20/10\% of mass & Assumed
-metal-fume mix & --- \\
+metal-fume mix & Each size alone (Section~\ref{uncertainty-and-sensitivity}) \\
 Particle density & 9,500 kg/m³ & Lead monoxide, assumed (NOAA ORR, cited 2026) & --- \\
 \bottomrule
 \end{tabular}
@@ -156,7 +156,8 @@ the project did not try to locate the magazines before the event.
 \begin{figure}
 \centering
 \includegraphics[width=1\textwidth]{site_map.png}
-\caption{The plant (Department of Defense MIRTA boundary), EPA's
+\caption{The plant (Department of Defense Military Installations, Ranges and Training
+Areas boundary), EPA's
 continuous monitors (AS01 to AS04) and three of its filter sites, and
 nearby towns (left); and the two magazines, their midpoint used as the
 source in the post-event runs, and the single point used for the
@@ -183,7 +184,7 @@ carried through every calculation:
   chamber, and tests of 5 to 25 small items may not scale to this event.
 \item
   \textbf{Army mitigated, 26\%.} The emission factor of 0.26 used in the
-  Army's own ``Mitigated 0.26'' maps of November 24 (U.S. Army 2026c).
+  Army's own ``Mitigated 0.26'' maps of November 24 (U.S. Army 2026).
   For context, an Army officer stated that about 25\% of the lead became
   airborne in an unmitigated detonation of about 7,000 lb in Colorado in
   1977.
@@ -200,7 +201,7 @@ carried through every calculation:
 \end{itemize}
 
 In every case the stated fraction is lofted entirely in the fine sizes
-of Section 2.4 and the remainder is assumed to stay at the site; no
+of Section~\ref{particle-size} and the remainder is assumed to stay at the site; no
 coarse fraction is released. The true fraction may lie below the lowest
 case.
 
@@ -215,7 +216,7 @@ This split is an assumed condensed-metal-fume
 mixture and is not derived from measurements of lead azide detonations.
 It is consistent with the AP-42 blasting-cap tests, in which 96 to 98\%
 of the airborne dust was PM-10 and about 60 to 70\% was PM-2.5 (MACTEC
-2008). Section 6 reports how the results depend on particle size.
+2008). Section~\ref{uncertainty-and-sensitivity} reports how the results depend on particle size.
 
 \hypertarget{methods}{%
 \section{Methods}\label{methods}}
@@ -261,8 +262,8 @@ the ground and cumulative deposition.}\label{fig:schematic}
 \subsection{Puff growth}\label{puff-growth}}
 
 Until November 24 the model grew puffs along the Briggs (1973) rural
-curves, indexed by Pasquill stability class from wind, sunshine and
-cloud (Turner 1970). Those curves are fits to tracer data within about 1
+curves, indexed by Pasquill stability class (Pasquill 1961; Gifford
+1961) from wind, sunshine and cloud (Turner 1970). Those curves are fits to tracer data within about 1
 km and slow the crosswind growth to \(\sigma_y \propto x^{1/2}\) far
 downwind, which keeps a cloud too narrow over several hours. Since
 November 24 the published maps compute growth from the turbulence at
@@ -271,7 +272,7 @@ each puff, in three steps that follow published regulatory models.
 \textbf{Surface-layer scaling.} At every 60 s step, the friction
 velocity \(u_*\), Obukhov length L and convective velocity scale \(w_*\)
 are computed at each puff with the methods of AERMOD's meteorological
-preprocessor (EPA 2026b). Inputs are the forecast 10 m wind, shortwave
+preprocessor (EPA 2026b). Inputs are the 10 m wind, shortwave
 radiation, cloud cover, 2 m temperature and mixing height, and a
 roughness length of 0.02 m for cropland. Net radiation follows Holtslag
 and van Ulden (1983) with an albedo of 0.2. By day the sensible heat flux is
@@ -292,8 +293,8 @@ CALPUFF's value of 0.5 m/s was rejected because it over-spread a stable
 evening case relative to HYSPLIT. Minimum \(\sigma_w\) follows CALPUFF's
 defaults by stability class.
 
-\textbf{Growth.} Spread follows Taylor's theorem with the travel-time
-functions of Draxler (1976), as in CALPUFF:
+\textbf{Growth.} As in CALPUFF, spread follows Taylor's theorem with
+the travel-time functions of Draxler (1976):
 
 \[\sigma_y = \frac{\sigma_v'\,t}{1 + 0.9\,(t/1000\ \mathrm{s})^{1/2}}\]
 
@@ -307,7 +308,7 @@ rate \(d\sigma_y/dt = \sigma_v'\) instead of Heffter's fixed rate, which
 keeps clouds narrow on calm nights.
 
 \textbf{Averaging-time factor.} The crosswind turbulence is scaled as
-\(\sigma_v' = \sigma_v\,(10\ \mathrm{min}/60\ \mathrm{min})^{0.2} = 0.70\,\sigma_v\).
+\[\sigma_v' = \sigma_v\,(10\ \mathrm{min}/60\ \mathrm{min})^{0.2} = 0.70\,\sigma_v.\]
 The exponent is CALPUFF's averaging-time rule, which CALPUFF applies to
 its Pasquill--Gifford curves and not to its turbulence option. It is
 borrowed here as a deliberate choice to keep the cloud about 0.7 times
@@ -333,10 +334,10 @@ aerodynamic resistance assumes neutral stability. The revised collection
 efficiencies of Emerson et al.~(2020) are run in parallel as a
 structural sensitivity test. Wet scavenging uses a coefficient of
 \(10^{-4}\ \mathrm{s^{-1}}\) per mm/h of rain for all sizes (Slinn
-1984). Wet removal played no part in this case: the archived HRRR
-weather has no precipitation during the 8-hour run at the plant or at
+1984). Wet removal played no part in this case: the archived
+High-Resolution Rapid Refresh (HRRR) weather has no precipitation during the 8-hour run at the plant or at
 any point of the weather grid within 265 km of it. The only
-precipitation in the grid, up to 2.2 mm/h, is at points 268 km or more
+precipitation in the grid, up to about 2.5 mm/h, is at points 268 km or more
 to the south and southeast, away from the southwestward path of the
 cloud.
 
@@ -345,8 +346,10 @@ cloud.
 
 \textbf{Pre-event forecast.} The forecast runs used four numerical
 weather models retrieved through the Open-Meteo API (Zippenfenig 2023):
-NOAA HRRR (Dowell et al.~2022), NOAA RRFS, NOAA GFS and ECMWF IFS at
-0.25°, with mixing height for IFS from its 9 km product. Within 18 hours
+NOAA's HRRR (Dowell et al.~2022) and Rapid Refresh Forecast System
+(RRFS), NOAA's Global Forecast System (GFS), and the Integrated
+Forecasting System (IFS) of the European Centre for Medium-Range Weather
+Forecasts (ECMWF) at 0.25°, with mixing height for IFS from its 9 km product. Within 18 hours
 of the detonation the public map displayed HRRR, and the other three
 models defined a weather-model spread. Every retrieval was saved with
 the UTC time of each download and committed to the public repository.
@@ -376,12 +379,15 @@ from after the detonation.
 To test whether the 950 hPa difference matters, all four cases were
 rerun from the 08:36 CST retrieval with identical code. At the plant the
 two retrievals' 950 hPa winds differ by at most 4° and 1.2 m/s during
-the run. The reach of each deposition threshold and of PAC-1 changes by
-2\% or less, peak air concentration by 1.3\% or less, and the cloud axis
-by about 1° (Table~\ref{tab:rerun}). The largest change is at single
-cells near the cloud edge: the modeled hourly maximum at AS01 is 7.6
-µg/m³ from the 08:36 retrieval and 9.6 µg/m³ from the 09:05 one, and all
-four monitors are inside the cloud in both.
+the run. The reach of 54 and 430 µg/m² and of the PAC-1 air level
+(Section~\ref{reference-levels}) changes by 2\% or less (that of 1,076
+µg/m² by up to 8\%, about one grid cell), peak air concentration by
+1.3\% or less, and the cloud axis by less than 1°
+(Table~\ref{tab:rerun}). The largest change is at single cells near the
+cloud edge: the modeled hourly maximum at AS01, on the published maps'
+cells from the plant point, is 7.6 µg/m³ from the 08:36 retrieval and
+9.6 µg/m³ from the 09:05 one, and all four monitors are inside the cloud
+in both.
 
 \begin{table}[htbp]
 \centering\small
@@ -419,12 +425,18 @@ EPA permit (100\%) & 121.3 / 119.9 & 1,239 / 1,255 & 1,064 / 1,050 & 36.5 /
 
 \textbf{Post-event rerun.} The archived runs use HRRR as served by
 Open-Meteo at 18:51 CST on November 25, after all modeled hours had
-passed.
+passed. In this paper ``analyzed weather'' means these archived HRRR
+fields for IAPUFF and NOAA's archived HRRR files for HYSPLIT; the wind
+profile in Fig.~\ref{fig:wind} compares the forecast with NOAA's HRRR
+analysis files.
 
-\textbf{Winds and mixing.} Transport uses HRRR wind at 80 m and at 975
-hPa. To represent directional uncertainty, weather is sampled on a 5 × 5
-grid of points around the plant and the footprint is shown with a ±5°
-envelope in direction. When the mixing height collapses near sunset,
+\textbf{Winds and mixing.} Transport uses the 10 m and 80 m winds,
+blended on a logarithmic height scale, and above 80 m the pressure-level
+winds (975 hPa is about 240 m above the plant). Weather is read on a 5 ×
+5 grid of points spanning the modeled area and interpolated to each
+puff. The pre-event maps, which combined four weather models, also
+showed a ±5° envelope in direction around each model; the archived runs,
+with one weather model, have none. When the mixing height collapses near sunset,
 material above the new mixing height is kept aloft as a residual layer
 (Stull 1988).
 
@@ -432,7 +444,8 @@ material above the new mixing height is kept aloft as a residual layer
 \subsection{Numerical setup}\label{numerical-setup}}
 
 Each run covers 8 hours from the detonation with a 60 s time step, on a
-grid with cells of about 0.64 km (0.4 mi). The model is written in
+360-cell grid fitted to each run's cloud, with cells of about 0.66 to
+0.69 km (0.4 mi) in the runs reported here. The model is written in
 Python with NumPy (Harris et al.~2020). All figures and tables in this
 paper come from release \tbc{tag and Zenodo DOI}.
 
@@ -441,11 +454,12 @@ paper come from release \tbc{tag and Zenodo DOI}.
 
 Modeled deposition is compared with 54, 430 and 1,076 µg/m² (5, 40 and
 100 µg/ft²). These are EPA dust-lead action levels for indoor wipe
-samples (EPA 2024a). They are not standards for outdoor deposition and
+samples (EPA 2024). They are not standards for outdoor deposition and
 serve only as familiar reference points. Modeled air concentrations are
-compared with the lead National Ambient Air Quality Standard (EPA 2008)
-and with the DOE Protective Action Criterion PAC-1 for lead of 32 µg/m³
-over 60 minutes (DOE 2025).
+compared with the DOE Protective Action Criterion PAC-1 for lead of 32
+µg/m³ over 60 minutes (DOE 2025). The lead National Ambient Air Quality
+Standard, 0.15 µg/m³ as a rolling 3-month average (EPA 2008), applies
+over months and is not compared with these 1-hour values.
 
 \hypertarget{independent-model}{%
 \subsection{Independent model}\label{independent-model}}
@@ -473,9 +487,16 @@ S1.
 \hypertarget{model-evaluation}{%
 \section{Model evaluation}\label{model-evaluation}}
 
-No measurement of the lead released on November 25 is available, so the
-model cannot yet be validated for this event. This section reports four
-partial checks.
+No measurement yet establishes how much lead was released on November
+25, so the model cannot be validated for this event. This section
+reports partial checks: tracer experiments
+(Section~\ref{tracer-experiments}), HYSPLIT
+(Section~\ref{comparison-with-hysplit}), the Army's maps
+(Section~\ref{comparison-with-the-armys-maps}), EPA's monitors and samples
+(Sections~\ref{epa-continuous-monitors}
+and~\ref{filter-soil-and-water-results}), one independent team's plate
+wipes (Section~\ref{independent-surface-samples}) and visual estimates
+of cloud height (Section~\ref{cloud-height}).
 
 \hypertarget{tracer-experiments}{%
 \subsection{Tracer experiments}\label{tracer-experiments}}
@@ -536,8 +557,9 @@ Sagebrush, 3,200 m & 22 & 0.50 / 45\% & 0.58 / 82\% & 0.89 / 95\% & 0.39
 \centering
 \includegraphics[width=1\textwidth,height=\textheight]{tracer_sigma_y.png}
 \caption{Predicted against measured crosswind spread \(\sigma_y\) in
-Project Prairie Grass and Project Sagebrush Phase 1, for the methods in
-Table~\ref{tab:tracer}. From the project repository
+Project Prairie Grass and Project Sagebrush Phase 1, for the Briggs
+curves and the turbulence method with the 10-minute basis
+(Table~\ref{tab:tracer} gives all four methods). From the project repository
 (TURBULENCE.md).}\label{fig:tracer}
 }
 \end{figure}
@@ -552,7 +574,7 @@ deliberate bias toward a narrower, more concentrated cloud. The
 
 These experiments measured continuous plumes over flat ground within 3.2
 km, whereas the application is an instantaneous puff followed for 8
-hours and more than 100 km. Sagebrush Phase 2 also found that in very
+hours and more than 100 km. Sagebrush Phase 2 (NOAA ARL 2016) also found that in very
 stable air with winds below about 1.5 m/s plumes swing across 50° to
 150° of arc; the model does not represent this.
 
@@ -631,8 +653,8 @@ is correct.
 \subsection{Comparison with the Army's
 maps}\label{comparison-with-the-armys-maps}}
 
-The Army's final ``Mitigated 0.26'' ground zones (U.S. Army 2026c;
-McFate 2026e) were traced from the published images and registered by
+The Army's final ``Mitigated 0.26'' ground zones (U.S. Army 2026;
+McFate 2026c) were traced from the published images and registered by
 fitting county boundaries, to about 1 km (0.6 mi). As drawn, the Army's
 54 µg/m² (5 µg/ft²) zone extends about 60 km (37 mi) along an axis of
 about 230° and covers about 430 km² (165 sq mi). This model's 26\% case
@@ -640,7 +662,8 @@ on archived weather reaches a similar distance, 57 km (35 mi), but along
 218°. Measured as the intersection over union of the two 54 µg/m²
 footprints for the 26\% case, the Army's zone overlaps this model's
 forecast footprint by 0.37 and its analyzed-weather footprint by less
-than 0.01 (Fig.~\ref{fig:deposition}). The Army's zone therefore agrees
+than 0.01 (the 26\% panel of the deposition figure in
+Section~\ref{deposition-1} draws both). The Army's zone therefore agrees
 with this model's forecast in direction and with its 26\% case in reach,
 and it lies almost entirely outside the footprint this model gives on
 analyzed weather. The overlap figures depend on where the Army's map is
@@ -651,7 +674,7 @@ marker the forecast overlap is 0.16.
 \subsection{EPA continuous monitors}\label{epa-continuous-monitors}}
 
 EPA operated four continuous Xact lead monitors, AS01 to AS04, at 5.8,
-19.0, 30.7 and 43.9 km (3.6, 11.8, 19.1 and 27.3 mi) from the source, on
+18.9, 30.7 and 43.9 km (3.6, 11.8, 19.1 and 27.3 mi) from the source, on
 bearings of 232° to 235° (EPA Region 7 2026). The pre-event forecasts,
 including the Army's, pointed toward about 230°, and the monitors lie
 within 3° to 5° of that path at every distance.
@@ -663,8 +686,10 @@ is 6.4 ng/m³ for 5-minute samples and 0.13 ng/m³ for hourly samples (SCI
 2024); field-measured limits have not been published.
 
 Table~\ref{tab:monitors} gives the modeled highest hourly mean at each
-monitor for the 7\% case. On forecast weather the model puts all four
-monitors inside the cloud. On analyzed weather, the cloud travels along
+monitor for the 7\% case. Here a site is inside the cloud when its
+highest hourly mean reaches 0.18 µg/m³, the lowest level on the Army's
+air map. On forecast weather the model puts all four monitors inside the
+cloud. On analyzed weather, the cloud travels along
 about 210° to 217°, roughly 15° south of the forecast path and 20° south
 of the monitor line. AS02 to AS04 then lie outside the modeled cloud and
 AS01 lies on its edge (Fig.~\ref{fig:monitors}).
@@ -672,6 +697,11 @@ AS01 lies on its edge (Fig.~\ref{fig:monitors}).
 \begin{table}[htbp]
 \centering\small
 \caption{Modeled highest hourly mean lead in air (µg/m³), 7\% case.
+Values are from the project's monitor-placement analysis, in which the
+IAPUFF fields are moved from the run's release point to the two
+magazines, half to each, and resolved on 0.17 km cells. On the published
+maps' 0.69 km cells from the plant point, the forecast value at AS01 is
+9.6 µg/m³ (Section~\ref{meteorology}).
 \label{tab:monitors}}
 \begin{tabular}{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -693,12 +723,12 @@ Analyzed HRRR, HYSPLIT
 \end{minipage} \\
 \midrule\noalign{}
 AS01 & 5.8 km, 232° & 13 & 0.064 & 0.44 \\
-AS02 & 19.0 km, 233° & 3.5 & 0 & 0.015 \\
+AS02 & 18.9 km, 233° & 3.5 & 0 & 0.015 \\
 AS03 & 30.7 km, 234° & 1.7 & 0 & 0 \\
 AS04 & 43.9 km, 235° & 0.81 & 0 & 0 \\
-AS06 (filter) & 9.3 km, 216° & --- & 4.9 & 6.4 \\
-AS12 (filter) & 14.2 km, 214° & --- & 8.0 & 4.0 \\
-AS13 (filter) & 20.6 km, 224° & --- & 0.4 & 1.0 \\
+AS06 (filter) & 9.3 km, 216° & 0.005 & 4.9 & 6.4 \\
+AS12 (filter) & 14.2 km, 214° & $<$ 0.001 & 8.0 & 4.0 \\
+AS13 (filter) & 20.7 km, 224° & 0.83 & 0.4 & 1.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -718,9 +748,10 @@ it.}\label{fig:monitors}
 \end{figure}
 
 The value at AS01 is an hourly mean in a single cell at the edge of the
-cloud and is sensitive to small changes. Across 17 HYSPLIT runs with
-perturbed inputs it ranges from 0 to 1.1 µg/m³, and AS01 is inside the
-cloud in 11 runs and outside in 6 (Section 6). Even the lowest non-zero
+cloud and is sensitive to small changes. Across the 17 one-at-a-time
+HYSPLIT runs in Fig.~\ref{fig:sensitivity} it ranges from 0 to 1.1
+µg/m³, and AS01 is inside the 0.18 µg/m³ line in 9 and outside it in 8
+(Section~\ref{uncertainty-and-sensitivity}). Even the lowest non-zero
 modeled values exceed the manufacturer's detection limit, so the
 readings at AS01 are informative only if the cloud reached it.
 
@@ -739,10 +770,11 @@ forecast direction (Iowa Environmental Mesonet 2026).
 results}\label{filter-soil-and-water-results}}
 
 EPA has reported non-detects for integrated air filters at 39 sites (EPA
-Press Office 2026c). Three of those sites lie inside the modeled cloud
-on analyzed weather (Table~\ref{tab:monitors}); in the 7\% case the
-filters at AS06 and AS12 would have collected roughly 0.5 to 5 µg of
-lead, depending on flow rate. EPA has not published sampling times, flow
+Press Office 2026b). Seven of those sites, besides AS01, lie inside the
+modeled cloud on analyzed weather in the 7\% case, in IAPUFF or HYSPLIT. AS06 and AS12, in
+its body (Table~\ref{tab:monitors}), matter most: their filters would
+have collected roughly 0.5 to 5 µg of lead at flows of 2 to 10 L/min,
+if they sampled while the cloud passed. EPA has not published sampling times, flow
 rates, filter type, laboratory method or detection limits, so a
 non-detect cannot yet be converted to an upper bound on concentration.
 If the detection limits prove to be well below these loadings, the
@@ -750,12 +782,13 @@ filter results would be evidence against a release as large as 7\% along
 the modeled path. That test is the main planned addition for version 2.
 
 EPA also reports that 114 soil samples at 57 locations were within or
-below background (EPA Press Office 2026d) and that 64 post-detonation
+below background (EPA Press Office 2026c) and that 64 post-detonation
 water samples showed no detections associated with the blast (EPA Press
-Office 2026b). The soil result does not discriminate between cases. In
-the 7\% case the model adds about 0.04 to 0.05 mg/kg to the top 2.5 cm
-(1 in) of soil, and about 0.6 to 0.8 mg/kg if all the lead became
-airborne, against an Iowa background with a median of 22 mg/kg and a
+Office 2026a). The soil result does not discriminate between cases. In
+the 7\% case IAPUFF and HYSPLIT (on its own grid) add about 0.04 and
+0.05 mg/kg to the top 2.5 cm (1 in) of soil at their highest points,
+assuming a soil density of 1.3 g/cm³, and about 0.6 and 0.8 mg/kg if all
+the lead became airborne, against an Iowa background with a median of 22 mg/kg and a
 range of 8 to 49 mg/kg in 91 USGS samples (EPA, undated). Surface wipe
 samples are the measurement that could distinguish the cases, and the
 first are discussed next.
@@ -768,7 +801,8 @@ at 14 sites before and after the detonation and posted preliminary
 findings on December 2 (University of Iowa research team 2026). At six
 sites it set out an 11 by 14 inch plexiglass plate, wiped it before and
 after the blast, and had the wipes analyzed by a commercial laboratory
-(ICP-MS, NIOSH Method 9102). Beside each plate an open polystyrene dish
+(inductively coupled plasma mass spectrometry, ICP-MS; National
+Institute for Occupational Safety and Health Method 9102). Beside each plate an open polystyrene dish
 was leached with 2\% nitric acid and analyzed at the university (ICP-MS,
 EPA Method 200.8, modified). Every wipe taken after the blast was below
 the reporting limit of 2.5 µg/m² (0.233 µg/ft²). The dishes held 0.09 to
@@ -782,7 +816,8 @@ The team's map gives the sites only approximately, to protect the people
 who gave access. They were placed here by reading that map, with an
 allowance of 1 km. Read the same way, EPA's monitor AS01 falls at 230°
 against 232° from its coordinates, and the distances the team reports
-for four of its sites agree with the map within 0.2 km.
+for four of its sites agree with the map within 0.2 km; for a fifth,
+Site 18, the reported distance does not match the map.
 Table~\ref{tab:uiowa} gives the modeled deposition at each plate site
 for the 7\% case.
 
@@ -792,7 +827,10 @@ for the 7\% case.
 modeled lead on the ground 8 hours after the blast for the 7\% case, in
 µg/m², at the placed point and (lowest to highest within 1 km), and the
 team's measurements. Model values are from the project's
-monitor-placement analysis; ``an.'' is analyzed or archived HRRR
+monitor-placement analysis (IAPUFF fields moved to the two magazines and
+resolved on 0.17 km cells, as in Table~\ref{tab:monitors}; this paper's
+own 0.66 km run from the magazine midpoint gives about 160 µg/m² at
+Site 10); ``an.'' is analyzed or archived HRRR
 weather, ``fc.'' the forecast. Dish values marked * were detected below
 the team's quantitation limit. Divide by 10.76 for
 µg/ft².\label{tab:uiowa}}
@@ -804,10 +842,10 @@ Site & Distance, & IAPUFF, & HYSPLIT, & HYSPLIT, an., & HYSPLIT, & Wipe after & 
 \midrule
 11 & 6.5 km, 237° & 0.011 (0--17) & 0.28 (0--15) & 0 (0--0) & 80 (13--140) & $<$ 2.5 & 0.75 \\
 10 & 8.0 km, 215° & 200 (110--240) & 140 (81--200) & 22 (0--650) & 5.6 (0.93--34) & $<$ 2.5 & 0.66 \\
-13 & 15 km, 236° & 0 (0--0) & 0.40 (0--2.3) & 0 (0--0) & 37 (26--47) & $<$ 2.5 & 0.09* \\
+13 & 15 km, 236° & 0 (0--0) & 0.40 (0--2.3) & 0 (0--0) & 37 (27--47) & $<$ 2.5 & 0.09* \\
 2 & 17 km, 178° & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & $<$ 2.5 & 0.18 \\
 14 & 19 km, 236° & 0 (0--0) & 0.030 (0--0.80) & 0 (0--0) & 31 (23--39) & $<$ 2.5 & 0.13* \\
-15 & 31 km, 231° & 0.0008 (0--0.004) & 0.025 (0--0.32) & 0 (0--0) & 19 (13--22) & $<$ 2.5 & 0.19 \\
+15 & 31 km, 231° & 0.0008 (0--0.004) & 0.025 (0--0.32) & 0 (0--0) & 19 (14--22) & $<$ 2.5 & 0.19 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -818,13 +856,14 @@ IAPUFF puts about 200 µg/m² (18 µg/ft²) there and HYSPLIT about 140
 value either model gives within 1 km is 32 times the limit, and within 2
 km about 6 times. If the modeled path and amounts are right at that
 point, and the plate collected what the ground received, the wipe
-implies that less than about 0.1\% of the lead became airborne (0.09\%
+implies that about 0.1\% or less of the lead became airborne (0.09\%
 from IAPUFF, 0.12\% from HYSPLIT), against 7\% in the lowest case. The
 team's fine-particle monitor there read about 7 to 14 µg/m³ through the
 morning without a peak, whereas the runs give 5-minute lead peaks of 63
 to 112 µg/m³; a peak of that size would probably have stood out, though
 how those instruments respond to lead particles was not worked out.
-HYSPLIT with the KBLT 1 scheme and a 115 m cloud top, the combination
+HYSPLIT with its KBLT 1 vertical-mixing option (Beljaars--Holtslag
+turbulence) and a 115 m cloud top, the combination
 that also puts no lead at the EPA monitors
 (Section~\ref{uncertainty-and-sensitivity}), still gives 22 µg/m² at
 Site 10, about nine times the limit, but anywhere from 0 to 650 µg/m²
@@ -866,8 +905,9 @@ have gone higher (personal communication, 2026). Both are visual
 estimates of the visible cloud, not measurements, and both suggest the
 cloud may have been lower than the 251 m assumed. Runs with cloud tops
 of 115 m (377 ft), near the video estimates, and 61 m (200 ft), the
-pilot's estimate, move the modeled edge farther south of AS01. This model then gives essentially nothing at
-AS01, and HYSPLIT gives about 0.05 µg/m³.
+pilot's estimate, move the modeled edge farther south of AS01. This
+model then gives essentially nothing at AS01, and HYSPLIT gives about
+0.05 and 0.01 µg/m³ respectively.
 
 \hypertarget{results}{%
 \section{Results}\label{results}}
@@ -905,13 +945,13 @@ Peak 1-h air concentration near the plant
 Reach of PAC-1 (32 µg/m³, 1 h)
 \end{minipage} \\
 \midrule\noalign{}
-Low (7\%) & 27 km (17 mi) & up to 32 km (20 mi) & 79 µg/m³ & 3.7 km (2.3
+Low (7\%) & 27 km (17 mi) & 32 km (20 mi) & 79 µg/m³ & 3.7 km (2.3
 mi) \\
-Army mitigated (26\%) & 57 km (35 mi) & up to 68 km (42 mi) & 292 µg/m³
+Army mitigated (26\%) & 57 km (35 mi) & 68 km (42 mi) & 292 µg/m³
 & 14 km (8.8 mi) \\
-High (55\%) & 84 km (52 mi) & up to 102 km (63 mi) & 620 µg/m³ & 24 km
+High (55\%) & 84 km (52 mi) & 102 km (63 mi) & 620 µg/m³ & 24 km
 (14.9 mi) \\
-EPA permit (100\%) & 123 km (77 mi) & up to 143 km (89 mi) & 1,125 µg/m³
+EPA permit (100\%) & 123 km (77 mi) & 143 km (89 mi) & 1,125 µg/m³
 & 37 km (23 mi) \\
 \bottomrule
 \end{tabular}
@@ -974,8 +1014,10 @@ weather it lies at 210°, 213° and 216°, and in HYSPLIT at 211°, 217° and
 217°. The difference comes from the lowest levels: at 09:00 CST the
 forecast 10 m wind at the plant was from 42° and the analyzed wind from
 24°, an 18° difference that falls to 9° at 975 hPa (about 240 m) and to
-under 5° at 950 hPa (Fig.~\ref{fig:wind}). The error in direction had little effect on how far
-lead travels. The forecast run gives a reach of 54 µg/m² of 26, 57, 84
+under 5° at 950 hPa (Fig.~\ref{fig:wind}). The error in direction had
+little effect on how far lead travels. The forecast run, which starts at
+the pre-event plant point 1.8 km north of the magazine midpoint and uses
+the code as published that morning, gives a reach of 54 µg/m² of 26, 57, 84
 and 120 km (16.4, 35.6, 52.2 and 74.5 mi) for the four cases, against
 27, 57, 84 and 123 km on analyzed weather, and peak one-hour air
 concentrations within 7\% of the analyzed-weather values. The footprint
@@ -1027,7 +1069,7 @@ the lowest case, but rest on a single point
 in transport direction. Near the plant, where the cloud is narrow, a few
 degrees can change the concentration at a fixed point by several times.
 Calm evening air can also spread material beyond the ±5° envelope shown
-on the maps.
+on the pre-event maps.
 
 \textbf{Release location.} Moving the source 300 m changes AS01 from
 0.086 µg/m³ (source moved south) to 1.1 µg/m³ (north) in HYSPLIT, and
@@ -1036,7 +1078,8 @@ changes which towns fall inside a contour much more than it changes the
 reach.
 
 \textbf{Detonation time.} In HYSPLIT, a detonation at 08:50 gives 0.96
-µg/m³ at AS01 and one at 09:10 gives 0.25 µg/m³.
+µg/m³ at AS01 and one at 09:10 gives 0.25 µg/m³. Releasing half of the
+lead at once and half over 30 minutes gives 0.22 µg/m³.
 
 \textbf{Cloud height and vertical distribution.} Placing the lead in the
 upper half of the cloud gives 0.7 µg/m³ at AS01, and in the lower half
@@ -1046,18 +1089,24 @@ south (Section~\ref{cloud-height}).
 \textbf{Turbulence scheme.} HYSPLIT's vertical mixing option (KBLT) has
 a large effect at the cloud edge: 0.66 µg/m³ at AS01 with option 3,
 0.039 with option 5 and 0 with option 1, which also shifts the path to
-206° to 209°. Option 1 combined with a 115 m cloud top puts no lead at
+206° to 209°. The mixing-depth options (KMIXD 1 to 3) give 0.009 to 0.30
+µg/m³. Option 1 combined with a 115 m cloud top puts no lead at
 any of AS01 to AS04. That combination was selected because it reproduces
 the readings, not on independent evidence, and is reported as a test,
 not a finding.
 
 \textbf{Deposition scheme.} The Emerson et al.~(2020) scheme extends the
-reach to 54 µg/m² by up to about 15 to 20\% relative to Zhang et
+reach to 54 µg/m² by about 16 to 21\% relative to Zhang et
 al.~(2001) (Table~\ref{tab:results}).
 
-\textbf{Grid resolution and averaging.} A finer-cell check lowered the
-modeled value at AS01 from 1.3 to 0.064 µg/m³, which shows how poorly
-resolved a cloud edge is on the 0.64 km grid. Five-minute means at AS01
+\textbf{Grid resolution and averaging.} In the monitor-placement
+analysis, which moves the IAPUFF fields to the two magazines, going from
+0.66 km to 0.17 km cells lowered the hourly mean at AS01 on analyzed
+weather from 1.3 to 0.064 µg/m³ and raised the highest hourly mean near
+the source from 45 to 163 µg/m³. A cloud edge, and the narrow cloud near
+the source, are poorly resolved on the published cells, so the
+near-source peaks in Table~\ref{tab:results} are probably low by a
+factor of about two. Five-minute means at AS01
 are 3.5 to 12 times the hourly means; in the published run the 5-minute
 value is 125 µg/m³ on forecast weather and 0.75 µg/m³ on analyzed
 weather.
@@ -1100,15 +1149,17 @@ the analyzed wind differed from the forecast by about 15°, the modeled
 cloud left that line. Official statements that the monitors detected no
 lead are accurate as descriptions of the readings, but the readings
 cannot by themselves show that little lead was released. Filter sites
-south of the monitor line, and surface wipe samples along the 210° to
-220° axis, are better placed to test the release.
+south of the monitor line, and surface wipe samples along the 205° to
+225° axis, are better placed to test the release.
 
 The first such sample points in the same direction as the official
 readings, for a different reason. At the one independent plate site on
 the analyzed path, the wipe was more than 50 times below what both
-models deposit there in the lowest case. If that holds along the path,
-far less than 7\% of the lead left the site as fine particles. One
-approximately located point cannot establish that; plates along 205° to
+models deposit there in the lowest case in the published configuration.
+If that holds along the path, far less than 7\% of the lead left the
+site as fine particles. One approximately located point cannot establish
+that, and a HYSPLIT run that keeps the cloud aloft longer gives anywhere
+from 0 to 650 µg/m² within 1 km of it; plates along 205° to
 225°, including beyond 15 km, would.
 
 \hypertarget{limitations}{%
@@ -1139,9 +1190,10 @@ approximately located point cannot establish that; plates along 205° to
   site, placed from an approximate map, and plate collection efficiency
   was not estimated.
 \item
-  The work has not been reviewed by anyone outside the project.
-  Automated reviews by AI systems found several errors, which were
-  corrected and logged.
+  The work has not been peer reviewed. Three outside scientists
+  commented informally on the approach (Acknowledgments); none has
+  reviewed this manuscript. Automated reviews by AI systems found
+  several errors, which were corrected and logged.
 \item
   The author is a software architect with a background in statistical
   modeling and is not an atmospheric scientist.
@@ -1216,8 +1268,9 @@ comparison will be posted as version 2.
 \item
   At the one independent plate site on the analyzed path, preliminary
   wipes were more than 50 times below the lowest case's modeled
-  deposition, which favors an airborne fraction well below 7\%. More
-  points along 205° to 225° are needed to confirm it.
+  deposition in the published configuration, which favors an airborne
+  fraction well below 7\%. One point, approximately placed, cannot
+  confirm it; more points along 205° to 225° are needed.
 \item
   These are model estimates for assumed releases. They are not
   measurements and are not a basis for health or safety decisions, for

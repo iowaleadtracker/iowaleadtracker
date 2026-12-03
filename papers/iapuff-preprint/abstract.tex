@@ -1,14 +1,14 @@
 On November 25, 2026, the U.S. Army destroyed about 4,400 kg (9,700 lb)
 of degraded lead azide, containing about 3,130 kg (6,900 lb) of lead, by
 open detonation in two earth-covered magazines at the Iowa Army
-Ammunition Plant. No independent, reproducible dispersion model was
-publicly available while residents and sampling teams were making
-decisions. This paper documents IAPUFF (Iowa Lead Tracker), a model that was published
+Ammunition Plant. The Army's dispersion model and inputs were not
+public, and no other independent, reproducible model was available
+while residents and sampling teams were making decisions. This paper documents IAPUFF (Iowa Lead Tracker), a model that was published
 before the event and updated after it. IAPUFF is a Gaussian puff model
 of lead only, with turbulence-based puff growth, size-resolved
 gravitational settling, and dry and wet deposition. It was run before
 the detonation on four numerical weather forecasts and rerun afterwards
-on archived NOAA HRRR weather. Because the fraction of lead that becomes
+on archived NOAA High-Resolution Rapid Refresh (HRRR) weather. Because the fraction of lead that becomes
 airborne in such a blast has never been measured, four cases are carried
 throughout: 7\%, 26\% (the Army's mitigated estimate), 55\% and 100\%
 (the value required by the EPA emergency permit). On archived weather,
@@ -24,6 +24,7 @@ sampled by an independent University of Iowa team, a preliminary plate
 wipe found no lead above 2.5 µg/m², against about 140 to 200 µg/m²
 modeled there for the lowest case. Taken at face value this points to
 an airborne fraction far below 7\%, but it rests on one approximately
-located point. The airborne fraction, followed by wind
+located point, and a HYSPLIT setting that keeps the cloud aloft longer
+gives anywhere from 0 to 650 µg/m² within 1 km of it. The airborne fraction, followed by wind
 direction, dominates the uncertainty. Code, inputs and outputs are
 openly available.

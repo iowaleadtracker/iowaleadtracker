@@ -15,7 +15,7 @@
   airborne fraction 7, 26, 55, 100\%\\
   0.3, 1, 3, 10 µm (30/40/20/10\%)};
 \node[box, below=of src] (met) {\textbf{Weather (HRRR)}\\
-  wind at 80 m and 975 hPa\\
+  wind at 10 m, 80 m and pressure levels\\
   10 m wind, 2 m temperature\\
   radiation, cloud, mixing height\\
   precipitation; 5 × 5 points};
@@ -29,10 +29,10 @@
   \(u_*, L, w_*\) (AERMOD) \(\to\) \(\sigma_v, \sigma_w\) (CALPUFF)\\
   \(\to\) grow \(\sigma_y, \sigma_z\) (Draxler 1976)\\
   lose mass to dry and wet deposition};
-\node[box, right=of loop, text width=3.6cm] (out) {\textbf{0.64 km grid, 8 h}\\
+\node[box, right=of loop, text width=3.6cm] (out) {\textbf{0.66--0.69 km grid, 8 h}\\
   hourly mean air at ground\\
   cumulative deposition\\
-  ±5° direction envelope};
+  ±5° envelope (pre-event maps)};
 \draw[arrow] (src) -- (rise);
 \draw[arrow] (rise) -- (loop);
 \draw[arrow] (met) -- (loop);

@@ -4,9 +4,10 @@ Usage::
 
     python papers/iapuff-preprint/scripts/figures.py RUNS_DIR [OUT_DIR]
 
-``OUT_DIR`` defaults to the paper's ``figures/`` folder. Figures 1 and 2 of the paper
+``OUT_DIR`` defaults to the paper's ``figures/`` folder. Figures 3 and 4 of the paper
 (tracer spread and the four-day HYSPLIT ratios) are the site's own, in
-``docs/turbulence/``, and are not redrawn here. Every other figure is:
+``docs/turbulence/``, and Figure 2 (the model outline) is TikZ in ``schematic.tex``;
+neither is redrawn here. Every other figure is:
 
 - ``site_map.png``: the plant, the two magazines, both release points, EPA's sites and
   nearby towns.

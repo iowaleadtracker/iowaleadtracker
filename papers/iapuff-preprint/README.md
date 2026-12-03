@@ -63,6 +63,8 @@ posting.
 - [ ] Site text: the site's peak-air figures (74, 273, 579, 1,050 µg/m³) are the
       forecast run's; the archived-weather run gives 79, 292, 620 and 1,125, which the
       paper uses. (Changing the site deploys it.)
+- [ ] Site text: `works_cited.py` labels the 1.64 MJ/kg energy "Assumed"; the paper now
+      cites it as the explosion heat of lead azide in Meyer et al. (2002), 391 kcal/kg.
 - [ ] Run `make final` and read the PDF once more.
 
 Done for this draft: sources for the explosive energy (Meyer et al. 2002) and particle
