@@ -119,28 +119,42 @@ table.zones td.n, table.zones th.n { text-align: right; white-space: nowrap; pad
 body.embedded > header { display: none; }
 #standalone { padding: 8px 16px; background: #fde8c8; color: #1d1d1b; font-size: 13px; border-bottom: 1px solid var(--line); }
 #standalone a { color: #0b5cad; }
+/* Phones and small tablets: the map fills the screen, and the key and controls are in a
+   sheet over its bottom (#sheet), like a phone maps app. One finger moves the map. */
 @media (max-width: 820px) {
-  html, body { height: auto; }
+  html, body { height: 100%; overflow: hidden; }
   main { display: contents; }
-  #mapwrap { flex: none; height: 62vh; order: 1; }
-  .controls { order: 2; }
-  aside { order: 3; }
-  .attrib { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top-left-radius: 0; }
-  aside { width: auto; border-left: 0; border-top: 1px solid var(--line); }
-  .legend { min-width: 170px; bottom: 22px; }
+  #mapwrap { flex: 1; min-height: 0; }
+  .attrib { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top-left-radius: 0; bottom: var(--peek, 0px); }
+  aside { width: auto; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  /* in the site, the page's "Lead and weather" button sits over the map's top right */
+  body.embedded #nodata { top: 64px; }
 }
+#sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: 140px;
+  display: flex; flex-direction: column; background: var(--surface); color: var(--ink);
+  border-radius: 14px 14px 0 0; box-shadow: 0 -2px 12px rgba(0,0,0,.18);
+  transition: height .22s ease-out;
+}
+#sheet.dragging { transition: none; }
+@media (prefers-reduced-motion: reduce) { #sheet { transition: none; } }
+/* the handle: a real button, finger-sized, with a label (the grip alone is easy to miss) */
+#sheethandle {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 44px; padding: 14px 16px 4px; border: 0; border-radius: 14px 14px 0 0;
+  background: transparent; color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#sheet.dragging #sheethandle { cursor: grabbing; }
+#sheethandle .grip { position: absolute; top: 6px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--ink-3); opacity: .55; }
+#sheethandle .chev { font-size: 10px; }
+#sheethandle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+#sheetscroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px); }
+#sheet[data-state="peek"] #sheetscroll { overflow: hidden; }
+#sheetscroll .timebox { padding: 0 16px 6px; }
 #techdetails > summary { cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
   color: var(--ink-3); font-weight: 600; margin: 18px 0 6px; padding: 6px 0; }
-#gesturehint {
-  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
-  background: rgba(0, 0, 0, .45); color: #fff; font-size: 16px; font-weight: 600; text-align: center;
-  padding: 0 24px; opacity: 0; transition: opacity .2s;
-}
-#gesturehint.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #gesturehint { transition: none; } }
-/* touch screens, narrow: one finger scrolls the page, two fingers move the map */
-#mapwrap.coop { touch-action: pan-x pan-y; }
-/* narrow screens: the legend sits in a strip under the map instead of on top of it */
+/* narrow screens: the legend sits in the sheet instead of on top of the map */
 .legend.below {
   position: static; order: 1; min-width: 0; margin: 0; border-radius: 0; box-shadow: none; max-height: none; overflow: visible;   /* below the map it never scrolls; a scroll box here can bounce a ResizeObserver loop in WebKit */
   border-width: 0 0 1px; padding: 8px 16px 6px;
@@ -191,19 +205,19 @@ body.embedded > header { display: none; }
     <div class="zoom">
       <button type="button" class="mapbtn" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
       <button type="button" class="mapbtn" id="zout" title="Zoom out" aria-label="Zoom out">−</button>
-      <button type="button" class="mapbtn" id="zfit" title="Fit plume" aria-label="Fit plume" style="font-size:14px">⤢</button>
+      <button type="button" class="mapbtn" id="zfit" title="Back to the blast site and the plume's first hours" aria-label="Back to the blast site and the plume's first hours" style="font-size:14px">⤢</button>
     </div>
     <div class="legend">
       <div class="lt" id="legtitle"></div>
       <canvas id="legbar" width="256" height="12"></canvas>
       <div class="ticks" id="legticks"></div>
+      <div id="leghy" hidden><div id="leghybands"></div><div class="legnote" id="leghytext" style="border-top:0;padding-top:0;margin-top:3px"></div></div>
       <div id="legzones" hidden></div>
       <div class="lz" id="legenv" hidden></div>
       <div id="legref" hidden></div>
       <div id="legbnd" hidden></div>
       <div id="legsites" hidden></div>
       <div id="legsite" hidden></div>
-      <div id="leghy" hidden><div id="leghybands"></div><div class="legnote" id="leghytext" style="border-top:0;padding-top:0;margin-top:3px"></div></div>
       <div class="lz lpath" id="legpath" style="margin-top:4px"><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Path of the cloud's center, labeled with the local time it passes</div>
       <div id="legsky" hidden>
         <div class="lz"><span class="zsw" id="legskycloud"></span>Forecast cloud cover (more solid = more overcast)</div>
@@ -217,7 +231,6 @@ body.embedded > header { display: none; }
       <div class="legnote" id="legnote" hidden></div>
     </div>
     <div id="tip"></div>
-    <div id="gesturehint" aria-hidden="true">Use two fingers to move the map</div>
     <div id="nodata" hidden></div>
     <div class="attrib" id="attrib"></div>
   </div>
@@ -311,6 +324,10 @@ body.embedded > header { display: none; }
     </select>
   </label>
 </div>
+<section id="sheet" aria-label="Key and controls" data-state="peek" hidden>
+  <button type="button" id="sheethandle" aria-expanded="false" aria-controls="sheetscroll"><span class="grip" aria-hidden="true"></span>Key and controls <span class="chev" aria-hidden="true">▲</span></button>
+  <div id="sheetscroll"></div>
+</section>
 <script>
 const DATA = /*__DATA__*/null;
 (async function () {
@@ -336,31 +353,109 @@ if (M.homeUrl || M.legendNote) {
     M.homeUrl ? M.homeUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : ""].filter(Boolean).join(" \u00b7 ");
   ln.hidden = false;
 }
-// On narrow screens move the legend out of the map into a strip right below it.
+// Phones and small tablets: the map fills the screen and the key, time and controls go in a
+// sheet over its bottom, like a phone maps app. It rests at three heights: a peek (the time
+// and the color key), half the screen, and nearly full. Its handle is a button: a tap moves
+// it to the next height, arrow keys move it up and down, and a drag (optional, never the
+// only way) moves it with the finger. Escape lowers it back to the peek.
 const narrowMQ = matchMedia("(max-width: 820px)"), coarseMQ = matchMedia("(pointer: coarse)");
+const sheet = $("sheet"), sheetScroll = $("sheetscroll"), handle = $("sheethandle");
+const SHEET_STATES = ["peek", "half", "full"];
+let sheetState = "peek", peekH = 0;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 {
-  const legend = document.querySelector(".legend"), mq = narrowMQ;
-  const placeLegend = () => {
-    if (mq.matches) $("mapwrap").after(legend); else $("mapwrap").appendChild(legend);
-    legend.classList.toggle("below", mq.matches);
+  const legend = document.querySelector(".legend"), controls = document.querySelector(".controls");
+  const aside = document.querySelector("aside"), timebox = document.querySelector(".timebox");
+  const placePanels = () => {
+    const phone = narrowMQ.matches;
+    if (phone) sheetScroll.append(timebox, legend, controls, aside);
+    else {
+      $("mapwrap").appendChild(legend); $("mapwrap").after(aside);
+      controls.prepend(timebox); document.querySelector("main").after(controls);
+    }
+    legend.classList.toggle("below", phone);
+    sheet.hidden = !phone;
+    if (phone) setSheet(sheetState); else { peekH = 0; $("mapwrap").style.removeProperty("--peek"); }
   };
-  placeLegend();
-  mq.addEventListener("change", placeLegend);
+  narrowMQ.addEventListener("change", placePanels);
+  placePanels();
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!sheet.hidden) setSheet(sheetState); }).observe(legend);
+  window.addEventListener("resize", () => { if (!sheet.hidden) setSheet(sheetState); });
 }
-// Phones and small tablets: fold the technical panel sections, and on touch screens let one
-// finger scroll the page while two fingers move the map (like embedded Google Maps).
-const coop = () => narrowMQ.matches && coarseMQ.matches;
+// The sheet's heights: the peek ends just under the color key (or the levels-of-concern
+// key), and the full sheet leaves a strip of map showing above it.
+function sheetHeights() {
+  const vh = window.innerHeight, top = $("mapwrap").getBoundingClientRect().top;
+  const key = ["legticks", "legzones", "leghybands", "legtitle"].map($).find((el) => !el.hidden && el.offsetHeight);
+  const sc = sheetScroll.getBoundingClientRect().top - sheetScroll.scrollTop;
+  const keyEnd = key ? key.getBoundingClientRect().bottom - sc : 60;
+  const full = Math.max(120, Math.round(vh - top - 48));
+  const peek = Math.min(Math.round(vh * 0.4), Math.round(handle.offsetHeight + keyEnd + 14));
+  return { peek, half: Math.min(full, Math.max(peek + 80, Math.round(vh * 0.5))), full };
+}
+function setSheet(state) {
+  const H = sheetHeights();
+  sheetState = state; sheet.dataset.state = state;
+  sheet.style.height = H[state] + "px";
+  if (state === "peek") sheetScroll.scrollTop = 0;
+  handle.setAttribute("aria-expanded", String(state !== "peek"));
+  handle.querySelector(".chev").textContent = state === "full" ? "▼" : "▲";
+  peekH = H.peek;
+  $("mapwrap").style.setProperty("--peek", peekH + "px");   // the map credits sit above the peek
+}
+const nextState = (d) => SHEET_STATES[Math.max(0, Math.min(2, SHEET_STATES.indexOf(sheetState) + d))];
+{
+  let drag = null, dragged = false;
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    dragged = false;
+    drag = { y: e.clientY, h: sheet.getBoundingClientRect().height, lastY: e.clientY, lastT: e.timeStamp, v: 0, moved: false };
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dy = drag.y - e.clientY;
+    if (!drag.moved && Math.abs(dy) < 6) return;          // a tap, not a drag
+    drag.moved = true; sheet.classList.add("dragging");
+    const H = sheetHeights();
+    sheet.style.height = Math.max(H.peek, Math.min(H.full, drag.h + dy)) + "px";
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.v = (drag.lastY - e.clientY) / dt;   // px/ms, up is positive
+    drag.lastY = e.clientY; drag.lastT = e.timeStamp;
+  });
+  const endDrag = () => {
+    const d = drag; drag = null;
+    if (!d || !d.moved) return;
+    sheet.classList.remove("dragging"); dragged = true;
+    // settle at the height nearest where a flick was heading
+    const H = sheetHeights(), aim = sheet.getBoundingClientRect().height + d.v * 200;
+    setSheet(SHEET_STATES.reduce((a, k) => (Math.abs(H[k] - aim) < Math.abs(H[a] - aim) ? k : a), "peek"));
+  };
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+  handle.addEventListener("click", () => {
+    if (dragged) { dragged = false; return; }             // the drag already placed it
+    setSheet(sheetState === "full" ? "peek" : nextState(1));
+  });
+  handle.addEventListener("keydown", (e) => {
+    dragged = false;                                      // a touch drag fires no click to clear it
+    const to = e.key === "ArrowUp" ? nextState(1) : e.key === "ArrowDown" ? nextState(-1) : "";
+    if (to) { e.preventDefault(); setSheet(to); }
+  });
+}
+// Escape in the sheet lowers it (after a site's details, which Escape closes first)
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented || sheet.hidden || sheetState === "peek") return;
+  if (!sheet.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
+  setSheet("peek"); handle.focus();
+});
+// Tabbing to a control the peek hides raises the sheet all the way, so focus is never out of
+// sight. (At the peek only the time controls show, and the sheet doesn't scroll; higher up it
+// scrolls, and the browser brings a focused control into view itself.)
+sheetScroll.addEventListener("focusin", (e) => {
+  if (sheetState === "peek" && !e.target.closest(".timebox")) setSheet("full");
+});
 $("techdetails").open = !narrowMQ.matches;
-$("mapwrap").classList.toggle("coop", coop());
-// Inside the site on a narrow screen, the page around the map sets its height (#h=) and
-// sizes the frame to fit everything, so the whole page scrolls as one.
-const embeddedNarrow = () => window.top !== window && narrowMQ.matches;
-const setMapH = (h) => { if (embeddedNarrow() && h > 0) $("mapwrap").style.height = Math.round(h) + "px"; };
-{ const hm = /(?:^#|&)h=(\d+)/.exec(location.hash); if (hm) setMapH(+hm[1]); }
-if (window.top !== window && window.ResizeObserver) {
-  const tell = () => window.parent.postMessage({ puffHeight: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
-  new ResizeObserver(tell).observe(document.body);
-}
 // Unit choice from the page around it: in the URL (#u=us) and by message. The listener is
 // set up before the data is decoded so an early message isn't lost.
 let pendingSys = null, sysReady = false;
@@ -368,7 +463,6 @@ const hu = /(?:^#|&)u=(us|metric)\b/.exec(location.hash);
 const fromParentOk = (e) => e.source === window.parent && e.origin === location.origin;
 window.addEventListener("message", (e) => {
   if (!fromParentOk(e) || !e.data) return;
-  if (typeof e.data.puffMapH === "number") { setMapH(e.data.puffMapH); return; }
   if (e.data.puffUnits !== "us" && e.data.puffUnits !== "metric") return;
   if (sysReady) { if (e.data.puffUnits !== SYS) setSystem(e.data.puffUnits, true); }
   else pendingSys = e.data.puffUnits;
@@ -1029,7 +1123,11 @@ function siteLegend() {
     $("sitepick").addEventListener("change", (e) => {
       const pick = SITES.sites.find((x) => x.key === e.target.value);
       // open first, then center: the details make the legend wider than the key
-      if (pick) { selectSite(pick); centerOnSite(pick); schedule(); $("siteclose").focus(); }
+      if (!pick) return;
+      // phones: a full sheet comes down to half, so the site shows on the map above it
+      if (!sheet.hidden && sheetState === "full") setSheet("half");
+      selectSite(pick); centerOnSite(pick); schedule();
+      showSiteDetails(true); $("siteclose").focus(sheet.hidden ? undefined : { preventScroll: true });
     });
     return;
   }
@@ -1064,10 +1162,12 @@ $("legsite").addEventListener("click", (e) => {
   window.parent.postMessage({ puffOpen: "references" }, location.origin);
 });
 // Center the map on a site in the part of the map the legend doesn't cover: on wide screens
-// the legend sits over the map's right side, so the site goes midway across the rest.
+// the legend sits over the map's right side, so the site goes midway across the rest; on
+// phones, the sheet covers the map's bottom, so the site goes midway down the part above it.
+const viewMidY = () => (sheet.hidden ? H / 2 : Math.max(40, (H - sheetHeights()[sheetState]) / 2));
 function siteSpot() {
   const lg = document.querySelector(".legend");
-  if (lg.classList.contains("below")) return [W / 2, H / 2];
+  if (!sheet.hidden) return [W / 2, viewMidY()];
   const left = lg.getBoundingClientRect().left - cv.getBoundingClientRect().left;
   return [left > 80 && left < W ? left / 2 : W / 2, H / 2];
 }
@@ -1079,11 +1179,15 @@ function centerOnSite(s) {
 function selectSite(s) { siteSel = s; siteLegend(); schedule(); }
 // Closing the details (the × or Escape): the key comes back, focus goes to its "Details for"
 // list (the × is gone, and the next site is picked there), and on narrow screens, where the
-// legend sits under the map and shrinks, the page scrolls only if the key would be out of view.
+// legend is in the sheet and shrinks, the sheet scrolls only if the key would be out of view.
 function closeSite() {
   selectSite(null);
+  // phones, sheet down at the peek (focus on its handle): leave focus there, or moving it to
+  // the list below the peek would raise the sheet all the way
+  if (!sheet.hidden && sheetState === "peek") return;
   $("sitepick").focus({ preventScroll: true });
-  if (narrowMQ.matches) $("legsites").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  // (the list itself: the whole key can be taller than the sheet, where browsers differ on "nearest")
+  if (!sheet.hidden) $("sitepick").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && siteSel && !document.querySelector("dialog[open]")) { e.preventDefault(); closeSite(); } });
 function drawSites() {
@@ -1238,18 +1342,37 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   draw();
 }
-function fit(bounds) {
-  const [n, s, w, e] = bounds;
-  for (let z = 18; z >= 1; z -= 0.25) {
-    if ((wx(e, z) - wx(w, z)) < W * 0.86 && (wy(s, z) - wy(n, z)) < H * 0.86) {
-      S.z = z; S.lat = ylat((wy(n, z) + wy(s, z)) / 2, z); S.lon = (w + e) / 2; return;
-    }
-  }
-  S.z = 1;
+// The part of the map not covered: on wide screens the legend sits over the right side; on
+// phones the sheet's peek covers the bottom.
+function viewBox() {
+  let x1 = W, y1 = H;
+  if (sheet.hidden) {
+    const left = document.querySelector(".legend").getBoundingClientRect().left - cv.getBoundingClientRect().left;
+    if (left > 80 && left < W) x1 = left;
+  } else y1 = Math.max(80, H - peekH);
+  return { x1, y1 };
 }
-function plumeBounds() {
+// The opening view (and the fit button): the blast site in the middle of the map in view,
+// zoomed out just enough that the plume's first couple of hours (bounds) fit around it.
+function fit(bounds) {
+  const [n, s, w, e] = bounds, V = viewBox();
+  let z = 18;
+  for (; z > 1; z -= 0.25) {
+    const cx = wx(M.lon, z), cy = wy(M.lat, z);
+    const dx = Math.max(cx - wx(w, z), wx(e, z) - cx), dy = Math.max(cy - wy(n, z), wy(s, z) - cy);
+    if (2 * dx < V.x1 * 0.86 && 2 * dy < V.y1 * 0.86) break;
+  }
+  S.z = z;
+  S.lon = xlon(wx(M.lon, z) + (W - V.x1) / 2, z); S.lat = ylat(wy(M.lat, z) + (H - V.y1) / 2, z);
+  // for the browser tests: the map in view, and where the blast site is in it
+  const [px, py] = toScreen(M.lat, M.lon);
+  cv.dataset.viewBox = `${Math.round(V.x1)},${Math.round(V.y1)}`;
+  cv.dataset.sourceSpot = `${Math.round(px)},${Math.round(py)}`;
+}
+const OPEN_HOURS = 2;
+function plumeBounds(hours = OPEN_HOURS) {
   let n = M.lat, s = M.lat, w = M.lon, e = M.lon;
-  for (const h of HRS) for (const p of h.puffs) {
+  for (const h of HRS.slice(0, hours)) for (const p of h.puffs) {
     if (p[3] < 0.01) continue;
     n = Math.max(n, p[0]); s = Math.min(s, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]);
   }
@@ -1643,7 +1766,6 @@ function render() { syncMinBox(); updatePanel(); draw(); }
 const pointers = new Map();
 let pinch = null;
 cv.addEventListener("pointerdown", (e) => {
-  if (e.pointerType === "touch" && coop()) return;   // touch handled below: 1 finger scrolls, 2 move the map
   cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: S.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
   cv.classList.add("dragging");
@@ -1688,55 +1810,17 @@ cv.addEventListener("click", (e) => {
   if (hadFocus) $("siteclose").focus({ preventScroll: true });
   openedAt = e.timeStamp; showSiteDetails();
 });
-// On narrow screens the details sit under the map: after a tap, scroll just enough that
-// their heading and first lines are on screen. Inside the site, the page around the map
-// scrolls (the frame is as tall as the map page).
-function showSiteDetails() {
-  if (!narrowMQ.matches) return;
-  try {
-    const embedded = window.top !== window, win = embedded ? window.parent : window;
-    const top = $("legsite").getBoundingClientRect().top + (embedded ? window.frameElement.getBoundingClientRect().top : 0);
-    const want = win.innerHeight * 0.55;          // the heading no lower than this
-    if (top > want) win.scrollBy({ top: top - want, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  } catch (err) { /* another origin's page around the map: leave the scroll alone */ }
+// On narrow screens the details are in the sheet: after a tap, raise it to half the screen
+// (if lower) and scroll the sheet so the details' heading is at its top.
+function showSiteDetails(instant) {
+  if (sheet.hidden) return;
+  if (sheetState === "peek") setSheet("half");
+  const d = $("legsite").getBoundingClientRect().top - sheetScroll.getBoundingClientRect().top;
+  sheetScroll.scrollTo({ top: sheetScroll.scrollTop + d - 4, behavior: instant || reducedMotion() ? "auto" : "smooth" });
 }
 const up = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) cv.classList.remove("dragging"); };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
-// Touch screens, narrow: one finger scrolls the page (with a hint); two fingers pan and zoom.
-// Touch events keep firing even after the browser cancels pointer events for a scroll.
-let tpinch = null;
-const touchXY = (t) => { const r = cv.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
-const twoFinger = (e) => {
-  const [a, b] = [touchXY(e.touches[0]), touchXY(e.touches[1])];
-  return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 };
-};
-cv.addEventListener("touchstart", (e) => {
-  if (!coop()) return;
-  if (e.touches.length >= 2) { const g = twoFinger(e); tpinch = { ...g, z: S.z }; if (e.cancelable) e.preventDefault(); }
-}, { passive: false });
-cv.addEventListener("touchmove", (e) => {
-  if (!coop()) return;
-  if (e.touches.length < 2) { tpinch = null; showGestureHint(); return; }      // one finger: page scrolls
-  if (e.cancelable) e.preventDefault();                                     // two fingers: the map moves
-  const g = twoFinger(e);
-  if (!tpinch) { tpinch = { ...g, z: S.z }; return; }
-  S.lon = xlon(wx(S.lon, S.z) - (g.mx - tpinch.mx), S.z); S.lat = ylat(wy(S.lat, S.z) - (g.my - tpinch.my), S.z);
-  tpinch.mx = g.mx; tpinch.my = g.my;
-  zoomAt(g.mx, g.my, tpinch.z + Math.log2(g.d / tpinch.d) - S.z);
-  $("tip").style.display = "none";
-  schedule();
-}, { passive: false });
-cv.addEventListener("touchend", (e) => { if (e.touches.length < 2) tpinch = null; });
-cv.addEventListener("touchcancel", () => { tpinch = null; });
-let hintTimer = 0;
-function showGestureHint() {
-  const g = $("gesturehint");
-  g.classList.add("show"); clearTimeout(hintTimer);
-  hintTimer = setTimeout(() => g.classList.remove("show"), 1400);
-}
-const onMQ = () => { $("mapwrap").classList.toggle("coop", coop()); };
-for (const q of [narrowMQ, coarseMQ]) q.addEventListener("change", onMQ);
 function zoomAt(x, y, dz) {
   const nz = Math.max(2, Math.min(18, S.z + dz)); if (nz === S.z) return;
   const [la, lo] = toLatLon(x, y);
@@ -1747,8 +1831,11 @@ function zoomAt(x, y, dz) {
 }
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
 cv.addEventListener("dblclick", (e) => zoomAt(e.offsetX, e.offsetY, 1));
-$("zin").addEventListener("click", () => zoomAt(W / 2, H / 2, 1));
-$("zout").addEventListener("click", () => zoomAt(W / 2, H / 2, -1));
+// the buttons zoom about the middle of the map in view (left of the legend on wide screens,
+// above the sheet on phones)
+const viewMid = () => (sheet.hidden ? [viewBox().x1 / 2, H / 2] : [W / 2, viewMidY()]);
+$("zin").addEventListener("click", () => zoomAt(...viewMid(), 1));
+$("zout").addEventListener("click", () => zoomAt(...viewMid(), -1));
 $("zfit").addEventListener("click", () => { fit(plumeBounds()); schedule(); });
 
 function hover(x, y) {
@@ -1846,7 +1933,10 @@ function setModel(hy) {
   $("peakhead").textContent = S.hy ? "Peak on map (HYSPLIT)" : "Peak on map";
   render();
 }
-$("modelseg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setModel(b.dataset.v === "hysplit"); });
+$("modelseg").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) { setModel(b.dataset.v === "hysplit"); PREFS.model = S.hy ? "hysplit" : "own"; savePrefs(); }
+});
 $("units").addEventListener("change", (e) => { S.units = e.target.value; overlayKey = ""; syncLocInputs(); render(); });
 $("decades").addEventListener("input", (e) => { S.decades = +e.target.value; render(); });
 $("showPuffs").addEventListener("change", (e) => { S.puffs = e.target.checked; schedule(); });
@@ -1855,7 +1945,11 @@ $("showSky").addEventListener("change", (e) => { S.sky = e.target.checked; $("le
 if (!HRS.length || (!HRS[0].sky && !HRS[0].skyGrid)) $("skywrap").hidden = true;   // maps built before the weather layer
 $("showTrack").addEventListener("change", (e) => { S.track = e.target.checked; schedule(); });
 $("basemap").value = S.base;
-const savePrefs = () => { try { localStorage.setItem("puffmap.prefs", JSON.stringify({ base: S.base, sys: SYS })); } catch (err) {} };
+// The model choice is kept only from a map that offers both, so a map without a HYSPLIT
+// run doesn't overwrite it.
+const savePrefs = () => { try {
+  localStorage.setItem("puffmap.prefs", JSON.stringify({ base: S.base, sys: SYS, model: FIELDS.hy_conc ? (S.hy ? "hysplit" : "own") : PREFS.model }));
+} catch (err) {} };
 $("basemap").addEventListener("change", (e) => { S.base = e.target.value; savePrefs(); schedule(); });
 // U.S. / metric: lengths, speeds, masses and areas everywhere; the air and deposition
 // levels move with it (µg/ft² for deposition in U.S. units) unless set by hand.
@@ -1961,6 +2055,10 @@ for (const [name, text] of Object.entries(M.hysplit || {})) {
 }
 new ResizeObserver(resize).observe($("mapwrap"));
 resize();
+// A map with a saved HYSPLIT run opens on it, unless the reader last chose this model. (First,
+// so the view below fits around the legend it shows.)
+if (FIELDS.hy_conc && PREFS.model !== "own") setModel(true);
+if (!sheet.hidden) setSheet(sheetState);          // phones: the peek as the legend now stands
 fit(plumeBounds());
 render();
 sysReady = true;

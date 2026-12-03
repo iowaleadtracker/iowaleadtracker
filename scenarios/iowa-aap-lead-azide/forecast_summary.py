@@ -903,7 +903,9 @@ HYSPLIT_WHAT = (
 HYSPLIT_HOW = (
     "NOAA did not run it for this blast. This site ran NOAA\u2019s public copy of HYSPLIT "
     "itself, for the same assumed release, on NOAA\u2019s own archive of that morning\u2019s "
-    "weather. The \u201cNOAA HYSPLIT\u201d button under the map shows the result. It is a second "
+    "weather. The archived-weather maps open on the result (the \u201cNOAA HYSPLIT\u201d button "
+    "under the map; \u201cIowa Lead Tracker\u201d beside it switches to this site\u2019s model). "
+    "It is a second "
     "estimate, from a different kind of model than this site\u2019s. It is not a measurement, "
     "and it is not a forecast from NOAA."
 )
@@ -1522,12 +1524,13 @@ DEFAULT_VIEW_QUESTION = "What does the map show when it opens?"
 ARCHIVED_HEAD = "With archived weather"
 #: The button under the archived-weather maps that switches to NOAA's HYSPLIT result.
 HYSPLIT_BOX = (
-    "On these maps, the \u201cNOAA HYSPLIT\u201d button under the map switches to a second "
-    "opinion: the result of NOAA\u2019s HYSPLIT model for the same assumed release, run on "
-    "NOAA\u2019s own archive of the same weather model. It is drawn in the four colors of "
-    "HYSPLIT\u2019s own plots, between the same lowest and highest levels as this "
-    "site\u2019s map. It is another model\u2019s estimate, not a measurement, and not a "
-    "forecast from NOAA."
+    "These maps open on a second opinion: the result of NOAA\u2019s HYSPLIT model for the "
+    "same assumed release, run on NOAA\u2019s own archive of the same weather model. It is "
+    "drawn in the four colors of HYSPLIT\u2019s own plots, between the same lowest and highest "
+    "levels as this site\u2019s map. The \u201cNOAA HYSPLIT\u201d and \u201cIowa Lead "
+    "Tracker\u201d buttons under the map switch between it and this site\u2019s own model, "
+    "which the cloud\u2019s path, the distances, and the towns in this summary come from. It "
+    "is another model\u2019s estimate, not a measurement, and not a forecast from NOAA."
 )
 #: The box under the blast's maps that draws the zones of the Army's own final maps.
 ARMY_BOX = (
@@ -1564,8 +1567,11 @@ def default_view(pct_mid: str) -> str:
     return (
         f"The map opens on a blast at {BLAST_TIME}, the U.S. Army mitigated case ({pct_mid} of "
         "the lead in the air, the Army\u2019s own estimate, which its latest deposition maps "
-        f"still use), and archived weather: {ARCHIVED_SOURCE}. The Weather menu also has the "
-        "forecast the site showed before the blast, and the \u201cLead in the air\u201d menu "
+        f"still use), and archived weather: {ARCHIVED_SOURCE}. It shows NOAA\u2019s HYSPLIT "
+        "model\u2019s result; the \u201cIowa Lead Tracker\u201d button under the map switches to "
+        "this site\u2019s own model, which the numbers in this summary come from. The Weather "
+        "menu also has the forecast the site showed before the blast (this site\u2019s model "
+        "only), and the \u201cLead in the air\u201d menu "
         "has the other three cases, from low to the EPA permit case, which assumes all of the "
         "lead got into the air. No one has published how much lead actually got out. "
         "Archived weather is a weather model\u2019s account of the day, not a measurement of "
@@ -1580,7 +1586,9 @@ def about_weather(n_models: str, got_txt: str, *, archived: bool) -> str:
         return f"The winds come from {forecast}."
     return (
         "The map opens on the U.S. Army mitigated case, the Army\u2019s own estimate, and on "
-        f"archived weather: {ARCHIVED_SOURCE}. The Weather menu also has "
+        f"archived weather: {ARCHIVED_SOURCE}, drawn by NOAA\u2019s HYSPLIT model (the "
+        "\u201cIowa Lead Tracker\u201d button under the map switches to this site\u2019s own "
+        "model). The Weather menu also has "
         f"the forecast shown before the blast, from {forecast}. Archived weather is a weather "
         "model\u2019s account of the day, not a measurement."
     )

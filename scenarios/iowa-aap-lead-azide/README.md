@@ -29,7 +29,7 @@ not official guidance.
 | `index_template.html` | the landing page's HTML, CSS and script, filled in by `make_map_picker.py` |
 | `met_cache/map_met_all.json` | saved Open-Meteo forecasts for Monday at the new site (download times in `__fetched__`; the page shows when) |
 | `met_cache/archived_hrrr.json` | archived weather for the 9 a.m. blast: NOAA's HRRR as Open-Meteo served it at 6:51 p.m. CST on Nov. 25, after the eight modeled hours had passed. The map opens on the maps built from it (see "What the page opens on") |
-| `hysplit-archived/` | NOAA's HYSPLIT model for the same blast on NOAA ARL's archive of HRRR: the run's inputs, its output as fields the maps can read (`overlay_0900.npz`), and the script that made them. The archived-weather maps show it when the "NOAA HYSPLIT" button is chosen |
+| `hysplit-archived/` | NOAA's HYSPLIT model for the same blast on NOAA ARL's archive of HRRR: the run's inputs, its output as fields the maps can read (`overlay_0900.npz`), and the script that made them. The archived-weather maps open on it; the "NOAA HYSPLIT" button under the map switches back to it |
 | `army-final-maps/` | the zones on the Army's final "Mitigated 0.26" air and ground maps, traced and placed on the ground (`outlines.json`), with the script that made them. The maps for the 9 a.m. blast draw them when the "Army's final forecast" box is ticked |
 | `plant-boundary/` | the plant's boundary from the Department of Defense's MIRTA data set (`boundary.json`, `--site-boundary`), with the script that downloads it. Every map outlines the plant with it, under a "Plant boundary (DoD)" box; for planning only, not a surveyed property line |
 | `sky_grid.py`, `met_cache/sky_grid.json` | the maps' "sky cover & rain" layer: forecast cloud cover and precipitation on a finer grid, display only (see "The weather layer" below) |
@@ -175,14 +175,20 @@ What `outputs/site/` holds:
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | site icons from `make_icons.py`: "Pb" (lead's chemical symbol) in amber on the header slate; the 180 px home-screen icon adds the atomic number 82 so it reads as a periodic-table cell. Rerun the script only to change the design |
 | `brand/profile.svg`, `brand/profile-{400,1024,2048}.png` | profile images for social media and GitHub, also from `make_icons.py`; the mark is shrunk to fit a circular crop |
 
-On screens under 820 px the page scrolls as one: the header scrolls away, the map frame
-grows to the map page's full height (the map page reports it by `postMessage`), and the map
-is sized from the small viewport height (`100svh`, passed in the frame URL as `#h=`) so the
-browser's address bar never covers it. A bar fixed to the bottom ("Map · What it shows ·
-Questions") jumps between sections. On touch screens one finger scrolls the page and two
-fingers move or zoom the map, with a short hint after a one-finger swipe. The technical
-panel sections fold into "Model details", closed on narrow screens. Desktop keeps the sticky
-header and a full-height map.
+On screens under 820 px the page works like a phone maps app, with two views that a bar
+fixed to the bottom ("Map · What it shows · Questions") switches between. The map view fills
+the screen between a one-line warning bar ("Unofficial estimate ... Don't use it to decide if
+you're safe", with About this map) and the bottom bar; the page doesn't scroll under it, and
+one finger moves the map. The map page puts its time controls, legend, options and technical
+panel in a sheet over the bottom of the map (`#sheet` in `template.html`). It rests at a peek
+(the time slider and the color key), half the screen, or nearly full. Its handle is a
+labeled button: a tap raises it a step, the arrow keys move it, a drag is optional, Escape
+lowers it, and tabbing from the peek to a control it hides raises it. Tapping a site raises it to half,
+with the site's details at its top. The page's menus (day, time, weather, lead in the air,
+units) move from the header into a "Lead and weather" sheet that a button over the map opens.
+The other view is the page's text: the header (warnings, the official word, the analysis),
+the summary and the questions. The technical panel sections fold into "Model details",
+closed on narrow screens. Desktop keeps the sticky header and a full-height map.
 
 On the live site, `.html` addresses redirect to the address without it, so the page asks
 for `m/...` without the extension; on a local server or `file://` it adds `.html`.
@@ -215,10 +221,14 @@ case, the most conservative one, and showed only the forecast.
   north, so they stay as they were shown. The archived weather was saved for a grid
   centered on the plant point; `--weather-at` lets the run reuse it from the new point.
 - **HYSPLIT view.** The archived-weather maps carry NOAA's HYSPLIT result for the same
-  blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`). Under the map, a button
-  switches between "Iowa Lead Tracker" (the default) and "NOAA HYSPLIT". The HYSPLIT view
-  uses the four colors of HYSPLIT's own plots, between the same lowest and highest levels
-  as the site's map. It has the hourly mean and deposition only.
+  blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`), and open on it (since
+  Dec. 2, maintainer's choice). Under the map, a button switches between "NOAA HYSPLIT" and
+  "Iowa Lead Tracker"; the map remembers a reader's choice (`puffmap.prefs`), and a map
+  without a HYSPLIT run (the forecast maps) shows this site's model and leaves the choice
+  alone. The summary's path, distances and towns are Iowa Lead Tracker's, and the summary,
+  About box and questions say so. The HYSPLIT view uses the four colors of HYSPLIT's own
+  plots, between the same lowest and highest levels as the site's map. It has the hourly
+  mean and deposition only.
   The build reads the saved file; it doesn't run HYSPLIT. See `hysplit-archived/README.md`.
 - **Army's final forecast.** The maps for the 9 a.m. blast, on either weather, carry the zones
   of the Army's final maps (`army-final-maps/outlines.json`, `--reference-outlines`). A
