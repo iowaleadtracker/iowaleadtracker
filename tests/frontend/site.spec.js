@@ -237,7 +237,12 @@ test.describe("landing page", () => {
     expect(l.map.height).toBeGreaterThanOrEqual(vh - 200);
     expect(l.scrolls, "the page doesn't scroll under the map").toBe(false);
     await expect(nav("top")).toHaveAttribute("aria-current", "true");
+    await nav("summary").click();
     await nav("faq").click();
+    // a jump, not a glide: the questions are at the top as soon as the tap lands
+    const faqTop = await page.evaluate(() => document.getElementById("faq-h").getBoundingClientRect().top);
+    expect(faqTop).toBeGreaterThanOrEqual(0);
+    expect(faqTop).toBeLessThan(80);
     await expect(page.locator("#faq-h")).toBeInViewport();
     await expect(page.locator("iframe#map")).toBeHidden();
     await expect(nav("faq")).toHaveAttribute("aria-current", "true");
