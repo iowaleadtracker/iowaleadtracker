@@ -803,6 +803,13 @@ BLAST_STATUS_HTML = (
     f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
     "<b>Follow official instructions.</b>"
 )
+# The top of the About dialog: where to find the official updates, before anything else.
+OFFICIAL_LINKS_HTML = (
+    "<b>Official updates:</b> "
+    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army updates and maps (army.mil/asc)</a> &middot; '
+    f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
+    "<b>Follow official instructions.</b>"
+)
 EARLY_AIR_HTML = (
     "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors "
     "(Xact, stations AS01&ndash;AS04; not the lab-analyzed samplers such as AS-06 and AS-12) read "
