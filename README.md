@@ -1,5 +1,7 @@
 # Iowa Lead Tracker
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24777340.svg)](https://doi.org/10.5281/zenodo.24777340)
+
 Open, unofficial model of where lead from the Army's planned lead azide detonation at the
 Iowa Army Ammunition Plant could travel and settle. The maps are at
 **https://iowaleadtracker.com**.

@@ -55,8 +55,10 @@ posting.
 
 ## Before posting
 
-- [ ] Tag the release, archive it on Zenodo, and put the version DOI in Section 3.6 and
-      the data and code statement. Rerun `scripts/` from that tag and check the numbers
+- [x] Tag the release, archive it on Zenodo, and put the version DOI in Section 3.6 and
+      the data and code statement (v1.0.0, 10.5281/zenodo.24777341; all versions
+      10.5281/zenodo.24777340).
+- [ ] Rerun `scripts/` from that tag and check the numbers
       are unchanged.
 - [ ] Optional courtesy: send Dr. Thomas and Dr. Kroutil the final acknowledgment
       paragraph. Dr. Kroutil gave his roles in writing; Dr. Thomas's come from his
