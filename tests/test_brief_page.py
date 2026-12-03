@@ -566,6 +566,38 @@ def test_brief_takes_up_epas_filter_results() -> None:
     assert "model estimates, not measurements" in entry
 
 
+def test_brief_quotes_the_pilot_without_identifying_them() -> None:
+    """The pilot's account: quoted, sourced, checked against the airport's saved reports."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    assert "**What a pilot in the air reported.**" in text
+    assert "- Pilot, 2026:" in text
+    assert "(Pilot 2026)" in readme
+    assert (
+        "\"The material didn't get anywhere in the fractional vicinity of 1000'. I'd say" in readme
+    )
+    assert "It does not adopt the pilot's view" in readme
+    # Burlington's reports, as the brief gives them, from the saved observations
+    with (folder.parent / "data" / "obs" / "asos_BRL_FSW_MPZ_OTM_20261125.csv").open(
+        encoding="utf-8"
+    ) as fh:
+        brl = {r["valid"][11:]: r for r in csv.DictReader(fh) if r["station"] == "BRL"}
+    got = [(float(brl[t]["drct"]), float(brl[t]["sknt"])) for t in ("13:53", "14:53", "15:53")]
+    assert got == [(50, 5), (50, 8), (50, 13)]  # 7:53, 8:53 and 9:53 a.m. CST
+    assert float(brl["12:53"]["drct"]) == 30
+    assert "50° at 7:53, 8:53 and 9:53 a.m., at 5, 8 and 13 knots, and 30° at 6:53" in readme
+    # nothing that identifies the pilot: no aircraft registration, address or home town
+    section = readme.split("**What a pilot in the air reported.**")[1].split("## Two more")[0]
+    entry = text.split("- Pilot, 2026:")[1].split("\n- ")[0]
+    for part in (section, entry):
+        assert not re.search(r"\bN\d{1,5}[A-Z]{0,2}\b", part)  # a U.S. aircraft registration
+        assert "@" not in part
+    for word in ("Peoria", "comcast", "ForeFlight", "adsbexchange"):
+        assert word.lower() not in readme.lower(), word
+    assert "safe" not in section
+
+
 def test_revision_notes_are_timestamped_newest_first() -> None:
     """Each revision note gives its date and time, newest first, in a section at the end.
 

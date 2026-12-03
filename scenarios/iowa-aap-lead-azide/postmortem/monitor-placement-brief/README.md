@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 3, 2026, 12:55 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 3, 2026, 2:07 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -569,6 +569,40 @@ and it says nothing about how high the cloud finally rose. No frame of the video
 this repository, because the footage is not ours to republish; `data/video_sources.md`
 credits each clip and says where to watch it, and `data/cloud_height_video.json` holds
 the positions read, which `brief.py` turns into these heights.
+
+**What a pilot in the air reported.** A pilot who was flying near the plant when the
+blast went off wrote to this site on Nov. 28, 2026 (Pilot 2026). The pilot agreed to be
+quoted without a name; the pilot's name, aircraft and position are withheld. The pilot
+gave their own height as 1,000 feet above the ground and wrote of the cloud: "The material
+didn't get anywhere in the fractional vicinity of 1000'. I'd say 200'." That account is
+why 200 feet (61 m) is the lower height tested in this section. The pilot added that they
+had no information on how high material was thrown, and asked whether something that
+couldn't be seen might have gone higher. The email gives no time for the view.
+
+The pilot also provided:
+
+- **Burlington airport's automated weather reports,** with the surface wind from 50° at
+  8 knots at 8:53 a.m., and from 50° in the hours around it.
+- **The winds-aloft forecast chart for the morning,** which showed 10°. The pilot's point
+  was that such charts are estimates and that this one did not match the wind observed at
+  the airport.
+- **A measurement of the plume's heading,** about 230°, made in a flight-planning app
+  from video shot from another aircraft. The pilot noted "parallax and confirmation bias
+  on my part."
+- **A screenshot of the aircraft's position,** not reproduced here.
+
+The pilot's own view, offered as conjecture, was that anything heavy fell before it left
+the plant, and that it is reasonable that the monitors detected no lead.
+
+What could be checked, and what could not. Burlington's reports are in this repository:
+50° at 7:53, 8:53 and 9:53 a.m., at 5, 8 and 13 knots, and 30° at 6:53
+(`../data/obs/asos_BRL_FSW_MPZ_OTM_20261125.csv`). That agrees with the pilot, and it
+is the one nearby station that sides with the forecast direction (see "Limits"). The
+height is one person's estimate by eye, from above, with no time attached. It is lower
+than the 330 to 430 feet read from video 26 seconds after the blast; both are well under
+the 820 feet the models assume. The heading read from video was not checked here. This
+brief quotes the pilot for what was seen from the air. It does not adopt the pilot's view
+of what the monitors' readings mean, which is the question the rest of it leaves open.
 
 ## Two more checks: averaging time and starting width
 
@@ -1386,6 +1420,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   Nov. 28, 2026). Minimum detection limits for lead: 6.4, 1.0, 0.36, and 0.13 ng/m³ for
   5-, 15-, 30-, and 60-minute samples, "interference free one sigma." Inlet options:
   PM10, PM2.5, PM1, and low-volume TSP.
+- Pilot, 2026: Email to this site from a pilot who was flying near the plant at the time
+  of the detonation, Nov. 28, 2026, with screenshots of airport weather reports, a
+  winds-aloft chart, the aircraft's position and a heading measured in a flight-planning
+  app. Quoted with the pilot's agreement; name, aircraft and position withheld. Not
+  published.
 - Smith, Kroutil and Thomas, 2026: 11-28-26 Update: Post Army Detonation of Lead Azide in
   Middletown, Iowa. Statement by Scott Smith, Dr. Robert Kroutil and Dr. Mark Thomas
   (Spectral Systems Integration), four pages, Nov. 28, 2026. Shared in the Blue Shirt
@@ -1423,6 +1462,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 3, 2026, 2:07 a.m. CST: "What a lower cloud would change" now quotes a pilot who
+was flying near the plant at the time of the blast and put the cloud at about 200 feet,
+which is why that height was tested. It lists what the pilot provided and what could be
+checked. The pilot is quoted by agreement, without a name. No number in this brief
+changed.*
 
 *Updated Dec. 3, 2026, 12:55 a.m. CST: a University of Iowa team's preliminary findings of Dec. 2
 are in. Its wipes of plates at six sites were all below 0.233 µg/ft². One site is in the
