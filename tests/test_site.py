@@ -299,6 +299,17 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
         fs.ANALYSIS_SHORT
     )
     assert "still needed" in fs.ANALYSIS_SHORT
+    # the first surface wipes (a University of Iowa team, Dec. 2): one site on the rerun
+    # path, nothing above the limit, more points still needed; said the same in all three
+    for text in (fs.ANALYSIS_SHORT, fs.EARLY_AIR_HTML, fs.ANALYSIS):
+        plain = text.replace("&rsquo;", "\u2019").replace("<b>", "").replace("</b>", "")
+        assert "wipes at one site on that path found no lead above their limit" in plain
+        assert "wipes at more points along it are still needed" in plain
+        assert "still pending" not in plain
+        assert "safe" not in plain.lower()
+    assert any(
+        r.startswith("University of Iowa research team, 2026:") for r in works_cited.REFERENCES
+    )
     ctx: dict[str, Any] = {
         "pct": {"low": "7%", "mid": "26%", "high": "55%", "permit": "100%"},
         "n_models": "two",
@@ -1198,8 +1209,10 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     """Early EPA readings are attributed, linked, and say more sampling is still needed."""
     for text in (fs.EARLY_AIR, fs.EARLY_AIR_HTML):
         assert "early readings only" in text.lower()
-        assert "still pending and are needed" in text.replace("</b>", "")
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
+    assert "still pending and are needed" in fs.EARLY_AIR
+    # the header: the first wipes are in (one site on the path), more points are needed
+    assert "are still needed</b> before anyone knows where lead settled" in fs.EARLY_AIR_HTML
     # some soil results are out (EPA, Nov. 30), so what is pending is "more" of it
     assert "more soil sampling, and from dust and tap-water sampling" in fs.EARLY_AIR
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
@@ -1212,7 +1225,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
         for r in works_cited.REFERENCES
     )
-    assert "surface wipes along that path are still pending" in fs.EARLY_AIR_HTML
+    assert "<b>wipes at more points along it are still needed</b>" in fs.EARLY_AIR_HTML
     # EPA's Nov. 29 air cassette results: what it said, and that it gave no detection limit
     assert "air-sample cassettes" not in fs.STILL_PENDING  # no longer pending
     for text in (fs.EPA_WATER, fs.EARLY_AIR_HTML, fs.ANALYSIS_SHORT):

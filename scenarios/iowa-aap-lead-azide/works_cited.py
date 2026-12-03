@@ -542,6 +542,17 @@ REFERENCES = [
         "gov.uscourts.ca8.116088.805661522.0.pdf"
     )
     + ".",
+    # the team's preliminary report of Dec. 2, 2026 (19 pages, read in full Dec. 2): wipes
+    # of plexiglass plates at six sites, all "less than the method reporting limit of
+    # 0.00162 micrograms per square inch ... equivalent to 0.233 micrograms per square foot";
+    # one of the sites (its Site 10) is in the path the reruns give, by this site's reading
+    # of the report's approximate map (the brief, "What an independent team's surface
+    # samples show"). The IIHR page links it as "Download full report".
+    "University of Iowa research team, 2026: Monitoring results from lead azide detonation: "
+    "preliminary findings (summary and key takeaways, monitoring locations, preliminary "
+    "findings). University of Iowa Center for Health Effects of Environmental Contamination "
+    "and Environmental Health Sciences Research Center, 2 December 2026, accessed 2 December "
+    "2026, " + _a("https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results") + ".",
     "Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry "
     "deposition scheme for an atmospheric aerosol module. <i>Atmos. Environ.</i>, <b>35</b>, "
     "549&ndash;560, " + doi("10.1016/S1352-2310(00)00326-5") + ".",
@@ -875,6 +886,22 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 2",
+        (
+            "A University of Iowa team published preliminary results of its own sampling "
+            "(University of Iowa research team 2026). Its wipes of plates set out at six "
+            "sites were all below 0.233 &micro;g/ft&sup2;. One of those sites is in the path "
+            "the models give on NOAA&rsquo;s weather analysis, where they put 13 and 18 "
+            "&micro;g/ft&sup2; for the low case; the others are along the forecast path. The "
+            "page had said lab results from surface wipes along that path were still pending; "
+            "it now says wipes at one site on it found no lead above their limit, and that "
+            "wipes at more points along it are still needed. The "
+            + _a(ANALYSIS_PATH, "preliminary analysis")
+            + " sets the models against the team&rsquo;s plates and says what one point can "
+            "and can&rsquo;t show. The maps did not change."
+        ),
+    ),
     (
         "Dec. 2",
         (

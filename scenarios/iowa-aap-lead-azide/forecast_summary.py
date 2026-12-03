@@ -728,8 +728,9 @@ ANALYSIS = (
     "the nearest was on its edge. So the near-zero readings can\u2019t show, by themselves, "
     "whether little lead got out or a cloud passed just south of the monitors. Lab results "
     "from EPA\u2019s air-sample cassettes on the more southerly path, and from wipes of surfaces "
-    "along it, can; soil samples probably can\u2019t, because the modeled amounts are far "
-    "less than soil already holds. "
+    "along it, can. A University of Iowa team\u2019s wipes at one site on that path found no "
+    "lead above their limit; wipes at more points along it are still needed. Bulk soil samples "
+    "probably can\u2019t, because the modeled amounts are far less than soil already holds. "
     "This is a preliminary, unofficial analysis of model estimates, not measurements, and no "
     "one outside the project has reviewed it."
 )
@@ -810,8 +811,9 @@ EARLY_AIR_HTML = (
     f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). The readings are early '
     "readings only, and the paths are unofficial model estimates, not measurements. EPA says "
     "its air-sample cassettes were all non-detect for lead but hasn&rsquo;t published their "
-    "detection limit, and <b>lab results from surface wipes along that path are still pending "
-    "and are needed</b> before anyone knows where lead settled."
+    "detection limit. A University of Iowa team&rsquo;s wipes at one site on that path found "
+    "no lead above their limit; <b>wipes at more points along it are still needed</b> before "
+    "anyone knows where lead settled."
 )
 # FEMA and the Army's advice, for the page header (Army public safety advisory, Nov. 24).
 FEMA_HEADER_HTML = (
@@ -1302,7 +1304,8 @@ ANALYSIS_SHORT = (
     "weather put it farther south, where three of the monitors were outside the modeled cloud. "
     "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
     "EPA says its air-sample cassettes were all non-detect for lead, but it hasn\u2019t "
-    "published their detection limit; lab results from surface wipes on that path are still "
+    "published their detection limit. A University of Iowa team\u2019s wipes at one site on "
+    "that path found no lead above their limit; wipes at more points along it are still "
     "needed. This is a preliminary, unofficial analysis of model estimates, not measurements, "
     "and no one outside the project has reviewed it."
 )
