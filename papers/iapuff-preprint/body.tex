@@ -447,7 +447,8 @@ Each run covers 8 hours from the detonation with a 60 s time step, on a
 360-cell grid fitted to each run's cloud, with cells of about 0.66 to
 0.69 km (0.4 mi) in the runs reported here. The model is written in
 Python with NumPy (Harris et al.~2020). All figures and tables in this
-paper come from release \tbc{tag and Zenodo DOI}.
+paper come from release v1.0.0 of the code (Galoso 2026;
+\url{https://doi.org/10.5281/zenodo.24777341}).
 
 \hypertarget{reference-levels}{%
 \subsection{Reference levels}\label{reference-levels}}
@@ -481,8 +482,8 @@ GFS that had in fact returned HRRR data for two days was corrected
 replacing an extrapolation from 10 m wind (Nov.~25); ECMWF was switched
 to its own mixing height (Nov.~25); and the release point for archived
 runs was moved to the midpoint of the two magazines and the detonation
-time fixed at 09:00 (Nov.~26). The full log will be given as Supplement
-S1.
+time fixed at 09:00 (Nov.~26). The full log is Supplement
+S1, after the references.
 
 \hypertarget{model-evaluation}{%
 \section{Model evaluation}\label{model-evaluation}}
@@ -1284,8 +1285,10 @@ comparison will be posted as version 2.
 
 \textbf{Data and code availability.} Model code, saved weather inputs,
 HYSPLIT configurations, traced Army maps and the monitor analysis are at
-\url{https://github.com/iowaleadtracker/iowaleadtracker} and archived at
-\tbc{Zenodo DOI}. The monitor analysis is rebuilt by running
+\url{https://github.com/iowaleadtracker/iowaleadtracker} and archived on
+Zenodo: release v1.0.0, the version used here, at
+\url{https://doi.org/10.5281/zenodo.24777341}, and all versions at
+\url{https://doi.org/10.5281/zenodo.24777340}. The monitor analysis is rebuilt by running
 \texttt{brief.py} with Python 3.10 or later; regenerating the HYSPLIT
 fields requires HYSPLIT 5.4.2 and the NOAA HRRR archive files, which are
 not redistributed. Text, maps and figures are licensed CC BY 4.0 and

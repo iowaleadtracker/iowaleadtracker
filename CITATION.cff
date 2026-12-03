@@ -35,3 +35,13 @@ keywords:
 license: MIT
 url: "https://iowaleadtracker.com"
 repository-code: "https://github.com/iowaleadtracker/iowaleadtracker"
+version: "1.0.0"
+date-released: "2026-12-03"
+doi: "10.5281/zenodo.24777341"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24777340"
+    description: Concept DOI, for all versions (resolves to the latest)
+  - type: doi
+    value: "10.5281/zenodo.24777341"
+    description: Version 1.0.0, the release used in the IAPUFF preprint

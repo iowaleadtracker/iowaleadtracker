@@ -30,6 +30,12 @@ asks that the header then also name the journal, and the build adds "also submit
 - `abstract.tex`, `body.tex`: the text, sections 1 to 8 and the declarations.
 - `references.tex`: the reference list, author-year, written by hand.
 - `schematic.tex`: Figure 2, the model outline, in TikZ.
+- `supplement.tex`: Supplement S1, the full change log (Section 3.9), with the sources it
+  cites. `make supplement` writes `supplement-log.tex` from the site's own log
+  (`works_cited.CHANGES` and `REFERENCES`) with `scripts/supplement.py`, then builds
+  `supplement.pdf`. `make eartharxiv` joins the final paper and the supplement into
+  `iapuff-eartharxiv.pdf`, the one file to post (EarthArXiv takes supplements only as
+  links to other hosts).
 - `figures/`: Figures 1 and 5 to 10, drawn by `scripts/figures.py`. Figures 3 and 4 are
   read straight from `docs/turbulence/`.
 - `scripts/`: rebuild every model number and figure from saved weather only:
@@ -55,8 +61,10 @@ posting.
 
 ## Before posting
 
-- [ ] Tag the release, archive it on Zenodo, and put the version DOI in Section 3.6 and
-      the data and code statement. Rerun `scripts/` from that tag and check the numbers
+- [x] Tag the release, archive it on Zenodo, and put the version DOI in Section 3.6 and
+      the data and code statement (v1.0.0, 10.5281/zenodo.24777341; all versions
+      10.5281/zenodo.24777340).
+- [ ] Rerun `scripts/` from that tag and check the numbers
       are unchanged.
 - [ ] Optional courtesy: send Dr. Thomas and Dr. Kroutil the final acknowledgment
       paragraph. Dr. Kroutil gave his roles in writing; Dr. Thomas's come from his

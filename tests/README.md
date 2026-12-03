@@ -20,6 +20,7 @@ pytest                 # everything, including full model runs (about 10 s)
 | `test_cli.py` | `--help` and option checks |
 | `test_site.py` | the site's safety wording, headers and defaults |
 | `test_brief_page.py` | the monitor-placement page: warnings, no outside files, all of the README shown, written into the site and the mirror |
+| `test_supplement.py` | the preprint's Supplement S1 lists exactly the sources the site's change log cites |
 | `test_map_fixtures.py` | the browser tests' saved map data still has every key the model writes |
 
 ## Browser tests of the map page
