@@ -794,7 +794,13 @@ def iowa_team() -> dict[str, Any]:
             km = np.hypot((la - lat) * lib.KM_PER_DEG, (lo - lon) * lon_km)
             near = f["ground"][km <= d["uncertain_km"]].astype(float) * UG_FT2
             here = float(f["ground"][np.unravel_index(np.argmin(km), km.shape)]) * UG_FT2
-            ground[run] = {"at": here, "lowest": float(near.min()), "highest": float(near.max())}
+            wide = f["ground"][km <= 2 * d["uncertain_km"]].astype(float) * UG_FT2
+            ground[run] = {
+                "at": here,
+                "lowest": float(near.min()),
+                "highest": float(near.max()),
+                "lowest_twice_as_far": float(wide.min()),
+            }
         # the highest 5-minute mean lead in air at the point, in the two reruns
         air = {}
         for run in IOWA_RERUNS:
@@ -808,18 +814,32 @@ def iowa_team() -> dict[str, Any]:
             "ground_ugft2": ground,
             "air_5min_peak_ugm3": air,
         }
-    # the plate site the reruns put the most lead at, and how far under them its wipe was
+    # the plate site where HYSPLIT's rerun puts the most lead (chosen by amount, not by
+    # bearing), and how far under the reruns its wipe was
     plates = {k: v for k, v in out["sites"].items() if v["plates"]}
     in_path = max(plates, key=lambda k: plates[k]["ground_ugft2"]["hy_an_251"]["at"])
-    low = min(plates[in_path]["ground_ugft2"][r]["at"] for r in IOWA_RERUNS)
-    lowest_near = min(plates[in_path]["ground_ugft2"][r]["lowest"] for r in IOWA_RERUNS)
+    there = plates[in_path]["ground_ugft2"]
+    low = min(there[r]["at"] for r in IOWA_RERUNS)
+    limit = d["wipe_limit_ugft2"]
     out["in_path"] = {
         "site": in_path,
-        "reruns_over_wipe_limit": low / d["wipe_limit_ugft2"],
-        "reruns_lowest_nearby_over_wipe_limit": lowest_near / d["wipe_limit_ugft2"],
-        "share_airborne_if_at_wipe_limit": LOW_CASE * d["wipe_limit_ugft2"] / low,
+        "reruns_over_wipe_limit": low / limit,
+        "reruns_lowest_nearby_over_wipe_limit": min(there[r]["lowest"] for r in IOWA_RERUNS)
+        / limit,
+        "reruns_lowest_twice_as_far_over_wipe_limit": {
+            r: there[r]["lowest_twice_as_far"] / limit for r in IOWA_RERUNS
+        },
+        "share_airborne_if_at_wipe_limit": LOW_CASE * limit / low,
     }
+    # how long each dish was out, from the team's own amount and daily rate
+    for s in plates.values():
+        s["dish_hours"] = 24 * s["dish_ugft2"] / s["dish_ugft2_day"]
     return out
+
+
+def two(x: float) -> str:
+    """Format a value to two significant figures, as num(), without "10.0" for 9.96."""
+    return num(float(f"{x:.2g}"))
 
 
 def iowa_team_table(got: dict[str, Any]) -> str:
@@ -837,14 +857,15 @@ def iowa_team_table(got: dict[str, Any]) -> str:
     for name in order:
         s = got["sites"][name]
         cells = [
-            f"{num(g['at'])} ({num(g['lowest'])} to {num(g['highest'])})"
+            f"{two(g['at'])} ({two(g['lowest'])} to {two(g['highest'])})"
             for g in (s["ground_ugft2"][r] for r in IOWA_RUNS)
         ]
         flag = " (approximate)" if s["dish_flag"] else ""
+        dish = f"{s['dish_ugft2']:.3f}" if s["dish_ugft2"] >= 0.01 else f"{s['dish_ugft2']:g}"
         rows.append(
             f"| {name} | {s['miles']:.1f} mi at {s['bearing']:.0f}° | "
             + " | ".join(cells)
-            + f" | {s['wipe_after']} | {s['dish_ugft2']:g}{flag} |"
+            + f" | {s['wipe_after']} | {dish}{flag} |"
         )
     return "\n".join(rows)
 

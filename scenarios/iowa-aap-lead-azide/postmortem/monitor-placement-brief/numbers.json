@@ -2466,28 +2466,33 @@
      "an_251": {
       "at": 18.216409126844155,
       "lowest": 9.99064604733121,
-      "highest": 22.601377527935256
+      "highest": 22.601377527935256,
+      "lowest_twice_as_far": 2.4639908200902028
      },
      "hy_an_251": {
       "at": 13.09768900601739,
       "lowest": 7.486337664458915,
-      "highest": 18.470110112803013
+      "highest": 18.470110112803013,
+      "lowest_twice_as_far": 1.395577386712148
      },
      "hy_an_kblt1_top115": {
       "at": 2.0328959244807265,
       "lowest": 0.0,
-      "highest": 60.36798088331125
+      "highest": 60.36798088331125,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 0.5199581583596569,
       "lowest": 0.08672513735312748,
-      "highest": 3.1178160485751505
+      "highest": 3.1178160485751505,
+      "lowest_twice_as_far": 0.0016548103957925164
      }
     },
     "air_5min_peak_ugm3": {
      "an_251": 112.12885198119693,
      "hy_an_251": 62.601543504570145
-    }
+    },
+    "dish_hours": 20.91428571428571
    },
    "11": {
     "plates": true,
@@ -2502,28 +2507,33 @@
      "an_251": {
       "at": 0.001061777734024938,
       "lowest": 8.230477108017557e-08,
-      "highest": 1.5450259540000388
+      "highest": 1.5450259540000388,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_251": {
       "at": 0.02618850862008415,
       "lowest": 0.0,
-      "highest": 1.3739188222189114
+      "highest": 1.3739188222189114,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_kblt1_top115": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 7.459092704962131,
       "lowest": 1.1671632092378559,
-      "highest": 12.939257252837706
+      "highest": 12.939257252837706,
+      "lowest_twice_as_far": 0.030811523917861905
      }
     },
     "air_5min_peak_ugm3": {
      "an_251": 0.017929541532013538,
      "hy_an_251": 0.0
-    }
+    },
+    "dish_hours": 20.74074074074074
    },
    "13": {
     "plates": true,
@@ -2537,28 +2547,33 @@
      "an_251": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 2.3344302698324534e-06
+      "highest": 2.3344302698324534e-06,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_251": {
       "at": 0.03670064390249195,
       "lowest": 0.0,
-      "highest": 0.21378582564395288
+      "highest": 0.21378582564395288,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_kblt1_top115": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 3.4431194655212494,
       "lowest": 2.463431867034842,
-      "highest": 4.369469872233367
+      "highest": 4.369469872233367,
+      "lowest_twice_as_far": 0.9312164503467102
      }
     },
     "air_5min_peak_ugm3": {
      "an_251": 1.1494640758379781e-07,
      "hy_an_251": 0.35490424488138217
-    }
+    },
+    "dish_hours": 5.448648648648649
    },
    "14": {
     "plates": true,
@@ -2572,28 +2587,33 @@
      "an_251": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 9.866546144171029e-09
+      "highest": 9.866546144171029e-09,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_251": {
       "at": 0.002767293758343392,
       "lowest": 0.0,
-      "highest": 0.07411649233354467
+      "highest": 0.07411649233354467,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_kblt1_top115": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 2.916878118671775,
       "lowest": 2.105278447317005,
-      "highest": 3.5962828344850095
+      "highest": 3.5962828344850095,
+      "lowest_twice_as_far": 1.005687001979254
      }
     },
     "air_5min_peak_ugm3": {
      "an_251": 1.693339423135626e-09,
      "hy_an_251": 0.0
-    }
+    },
+    "dish_hours": 3.692307692307693
    },
    "15": {
     "plates": true,
@@ -2607,28 +2627,33 @@
      "an_251": {
       "at": 7.38633935643343e-05,
       "lowest": 2.4681193070402035e-05,
-      "highest": 0.00039270979637434644
+      "highest": 0.00039270979637434644,
+      "lowest_twice_as_far": 4.300757920614774e-06
      },
      "hy_an_251": {
       "at": 0.002284527510575396,
       "lowest": 0.0,
-      "highest": 0.030135400307642612
+      "highest": 0.030135400307642612,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_kblt1_top115": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 1.7903168996122076,
       "lowest": 1.258585534666281,
-      "highest": 2.0658890073525527
+      "highest": 2.0658890073525527,
+      "lowest_twice_as_far": 1.0367155802242678
      }
     },
     "air_5min_peak_ugm3": {
      "an_251": 0.00012397227070869848,
      "hy_an_251": 0.13750163507797453
-    }
+    },
+    "dish_hours": 4.363636363636362
    },
    "2": {
     "plates": true,
@@ -2643,28 +2668,33 @@
      "an_251": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_251": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_an_kblt1_top115": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      }
     },
     "air_5min_peak_ugm3": {
      "an_251": 5.0477610803238704e-18,
      "hy_an_251": 0.0
-    }
+    },
+    "dish_hours": 6.688524590163935
    },
    "4": {
     "plates": false,
@@ -2675,22 +2705,26 @@
      "an_251": {
       "at": 0.0211147051404037,
       "lowest": 0.005473974832814754,
-      "highest": 0.11978895575886384
+      "highest": 0.11978895575886384,
+      "lowest_twice_as_far": 0.0006575735664932081
      },
      "hy_an_251": {
       "at": 0.5721070179185972,
       "lowest": 0.17652895166378357,
-      "highest": 1.1167624600943782
+      "highest": 1.1167624600943782,
+      "lowest_twice_as_far": 0.05223741306235041
      },
      "hy_an_kblt1_top115": {
       "at": 7.9935587646468775,
       "lowest": 0.43978948712407373,
-      "highest": 15.465462336978817
+      "highest": 15.465462336978817,
+      "lowest_twice_as_far": 0.0006866241412589735
      },
      "hy_fc_251": {
       "at": 0.0,
       "lowest": 0.0,
-      "highest": 0.0
+      "highest": 0.0,
+      "lowest_twice_as_far": 0.0
      }
     },
     "air_5min_peak_ugm3": {
@@ -2707,22 +2741,26 @@
      "an_251": {
       "at": 1.6146718017500916,
       "lowest": 0.9013679941267583,
-      "highest": 3.505803401965295
+      "highest": 3.505803401965295,
+      "lowest_twice_as_far": 0.11156351060762404
      },
      "hy_an_251": {
       "at": 2.6500304314288314,
       "lowest": 1.896957617254884,
-      "highest": 3.635316802090074
+      "highest": 3.635316802090074,
+      "lowest_twice_as_far": 0.9957553121944329
      },
      "hy_an_kblt1_top115": {
       "at": 0.013799192232877289,
       "lowest": 0.001775077660889357,
-      "highest": 0.11138372188035817
+      "highest": 0.11138372188035817,
+      "lowest_twice_as_far": 0.0
      },
      "hy_fc_251": {
       "at": 0.25062381489050267,
       "lowest": 0.08108969265119725,
-      "highest": 0.4252237018945948
+      "highest": 0.4252237018945948,
+      "lowest_twice_as_far": 0.03242659005628923
      }
     },
     "air_5min_peak_ugm3": {
@@ -2735,6 +2773,10 @@
    "site": "10",
    "reruns_over_wipe_limit": 56.21325753655532,
    "reruns_lowest_nearby_over_wipe_limit": 32.1302045684932,
+   "reruns_lowest_twice_as_far_over_wipe_limit": {
+    "an_251": 10.575067897382844,
+    "hy_an_251": 5.989602518077888
+   },
    "share_airborne_if_at_wipe_limit": 0.0012452578460602323
   }
  },

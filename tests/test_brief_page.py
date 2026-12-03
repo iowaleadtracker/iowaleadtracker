@@ -981,6 +981,9 @@ def test_brief_sets_the_runs_against_the_iowa_teams_plates() -> None:
     )
     assert f"which is {over:.0f} times the wipes' limit" in readme
     assert f"within 1 km is {near:.0f} times it" in readme
+    wide = min(got["in_path"]["reruns_lowest_twice_as_far_over_wipe_limit"].values())
+    assert f"and within 2 km, {wide:.0f} times it" in readme
+    assert "The 1 km is this brief's allowance" in readme
     assert (
         f"put {hysplit:.0f} and {tracker:.0f} µg/ft² there for the 7% case, {over:.0f} times"
         in readme
@@ -996,7 +999,37 @@ def test_brief_sets_the_runs_against_the_iowa_teams_plates() -> None:
     # what it can't show is said, in the summary and the section, with no verdict on a place
     assert "It does not show what came down elsewhere along the path, which is still open" in readme
     assert "They do not show that no lead came down along the reruns' path" in readme
-    assert "No plates were set out along the reruns' path beyond Site 10." in readme
+    assert "The report shows no plates along the reruns' path beyond Site 10." in readme
     section = text[text.index("## What an independent team's") : text.index("## Reproduce it")]
     assert "safe" not in section.lower()
     assert "- University of Iowa research team, 2026:" in text
+
+
+def test_brief_says_what_the_iowa_teams_other_sites_can_and_cannot_show() -> None:
+    """The forecast-path plates, the monitor-only sites and the slower-mixing run."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    sites = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["iowa_team"]["sites"]
+    fc11, fc13 = (sites[k]["ground_ugft2"]["hy_fc_251"]["at"] for k in ("11", "13"))
+    assert f"puts {fc11:.1f} µg/ft² at Site 11 and {fc13:.1f} at Site 13" in readme
+    # Sites 14 and 15 say less: their dishes were out about four hours (amount / daily rate)
+    assert all(3.5 < sites[k]["dish_hours"] < 4.5 for k in ("14", "15"))
+    assert "their dishes were out about four hours" in readme
+    assert "is not what happened either" not in readme  # too strong for Sites 14 and 15
+    # the particle monitors: what the report says of them, not "no rise"
+    assert "never passed the levels of the days before" in readme
+    assert "showed no rise after the blast" not in readme
+    # the two monitor-only sites near the reruns' path, the slower-mixing run, and the map
+    low4, high18 = (
+        min(sites["4"]["air_5min_peak_ugm3"].values()),
+        max(sites["18"]["air_5min_peak_ugm3"].values()),
+    )
+    assert f"5-minute lead peaks of {low4:.2f} to {high18:.0f} µg/m³" in readme
+    slow = {k: sites[k]["ground_ugft2"]["hy_an_kblt1_top115"]["at"] for k in ("10", "4")}
+    assert f"puts {slow['10']:.1f} µg/ft² at Site 10" in readme
+    assert f"{slow['4']:.1f} µg/ft² at Site 4, where there was no plate" in readme
+    assert (
+        f"Site 4 is about {sites['4']['miles']:.0f} miles out at {sites['4']['bearing']:.0f}°"
+        in readme
+    )
+    assert "which does not match its map, so Site 18's place is unsure" in readme
