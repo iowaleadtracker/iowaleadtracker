@@ -64,8 +64,11 @@ posting.
 - [x] Tag the release, archive it on Zenodo, and put the version DOI in Section 3.6 and
       the data and code statement (v1.0.0, 10.5281/zenodo.24777341; all versions
       10.5281/zenodo.24777340).
-- [ ] Rerun `scripts/` from that tag and check the numbers
-      are unchanged.
+- [x] Rerun `scripts/` from that tag and check the numbers are unchanged (December 3,
+      2026: all 16 runs; Tables 2, 4 and 7, the abstract's reach and peak air, the 218°
+      axis and Section 4.2's percentage changes all match; the redrawn figures differ
+      from the committed ones by at most 2 of 255 in under 0.03% of pixels, with
+      matplotlib 3.11.2).
 - [ ] Optional courtesy: send Dr. Thomas and Dr. Kroutil the final acknowledgment
       paragraph. Dr. Kroutil gave his roles in writing; Dr. Thomas's come from his
       sworn affidavit of November 20, 2026 (Eighth Circuit No. 26-3374).
