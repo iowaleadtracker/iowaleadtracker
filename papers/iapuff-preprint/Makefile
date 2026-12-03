@@ -3,6 +3,7 @@ main.pdf: main.tex abstract.tex body.tex references.tex schematic.tex $(wildcard
 	latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 # The version to post: no line numbers, the EarthArXiv header, and an error for any \tbc.
+main-final.pdf: final
 final: main.tex abstract.tex body.tex references.tex schematic.tex $(wildcard figures/*.png)
 	latexmk -xelatex -interaction=nonstopmode -halt-on-error -jobname=main-final \
 	  -usepretex='\def\finalbuild{}' main.tex
@@ -15,10 +16,16 @@ supplement: supplement.pdf
 supplement.pdf: supplement.tex supplement-log.tex
 	latexmk -xelatex -interaction=nonstopmode -halt-on-error supplement.tex
 
+# The file to post: the final paper with Supplement S1 after it, in one PDF (needs
+# PyMuPDF: pip install pymupdf; it keeps the paper's links, which pdfunite drops).
+eartharxiv: iapuff-eartharxiv.pdf
+iapuff-eartharxiv.pdf: main-final.pdf supplement.pdf
+	python3 -c 'import sys, pymupdf; d = pymupdf.open(sys.argv[1]); d.insert_pdf(pymupdf.open(sys.argv[2])); d.save(sys.argv[3], garbage=3, deflate=True)' main-final.pdf supplement.pdf $@
+
 clean:
 	latexmk -C main.tex
 	latexmk -C -jobname=main-final main.tex
 	latexmk -C supplement.tex
-	rm -f supplement-log.tex
+	rm -f supplement-log.tex iapuff-eartharxiv.pdf
 
-.PHONY: clean final supplement
+.PHONY: clean final supplement eartharxiv

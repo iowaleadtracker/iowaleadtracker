@@ -33,7 +33,9 @@ asks that the header then also name the journal, and the build adds "also submit
 - `supplement.tex`: Supplement S1, the full change log (Section 3.9), with the sources it
   cites. `make supplement` writes `supplement-log.tex` from the site's own log
   (`works_cited.CHANGES` and `REFERENCES`) with `scripts/supplement.py`, then builds
-  `supplement.pdf`. Upload it to EarthArXiv as a supplementary file.
+  `supplement.pdf`. `make eartharxiv` joins the final paper and the supplement into
+  `iapuff-eartharxiv.pdf`, the one file to post (EarthArXiv takes supplements only as
+  links to other hosts).
 - `figures/`: Figures 1 and 5 to 10, drawn by `scripts/figures.py`. Figures 3 and 4 are
   read straight from `docs/turbulence/`.
 - `scripts/`: rebuild every model number and figure from saved weather only:

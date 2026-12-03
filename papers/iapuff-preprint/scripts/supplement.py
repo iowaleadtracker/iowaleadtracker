@@ -105,9 +105,7 @@ def cited(references: list[str], text: str) -> list[str]:
 def main() -> None:
     """Write the change log, newest first, then the references it cites."""
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "supplement-log.tex"
-    items = [
-        rf"\item[\textbf{{{_text(when)}}}] {to_latex(what)}" for when, what in wc.CHANGES
-    ]
+    items = [rf"\item[\textbf{{{_text(when)}}}] {to_latex(what)}" for when, what in wc.CHANGES]
     refs = cited(wc.REFERENCES, " ".join(_plain(what) for _, what in wc.CHANGES))
     body = (
         "\\begin{description}\n"
