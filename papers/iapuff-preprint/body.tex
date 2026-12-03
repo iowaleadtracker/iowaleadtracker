@@ -22,11 +22,23 @@ official maps depended on their assumptions.
 Established tools exist for this kind of problem. HotSpot (Homann and
 Aluzzi 2013) provides screening Gaussian models for explosive releases.
 HYSPLIT (Stein et al.~2015) and CALPUFF (Scire et al.~2000) are widely
-used Lagrangian models. Emission factors for ordnance detonation are
-compiled in AP-42 Chapter 15 (EPA, cited 2026; MACTEC 2008), and
-airborne release fractions for explosive dispersal in DOE-HDBK-3010-94
-(DOE 1994). None of these had been applied publicly to this event before
-it took place.
+used Lagrangian models. The Army's Open Burn/Open Detonation Dispersion
+Model (OBODM; Bjorklund et al.~1998) is designed for the cloud rise,
+dispersion and gravitational deposition of emissions from open burning
+and open detonation of munitions. Emission factors for ordnance
+detonation are compiled in AP-42 Chapter 15 (EPA, cited 2026; MACTEC
+2008), emissions from open detonation of military munitions have been
+sampled directly in the plume from an aerostat (Aurell et al.~2015), and
+airborne release fractions for explosive dispersal are given in
+DOE-HDBK-3010-94 (DOE 1994). None of these had been applied publicly to
+this event before it took place.
+
+A recent precedent is the February 2023 vent and burn after
+the train derailment at East Palestine, Ohio. The federal Interagency
+Modeling and Atmospheric Assessment Center later ran a retrospective
+deposition analysis on actual weather to support off-site sampling, and
+noted that the particle sizes were not known and that its map does not
+imply any specific health effects (EPA 2023). Both limits apply here.
 
 This paper documents IAPUFF, the open-source Gaussian puff model behind
 the Iowa Lead Tracker (iowaleadtracker.com). The name acknowledges
@@ -202,8 +214,12 @@ carried through every calculation:
 
 In every case the stated fraction is lofted entirely in the fine sizes
 of Section~\ref{particle-size} and the remainder is assumed to stay at the site; no
-coarse fraction is released. The true fraction may lie below the lowest
-case.
+coarse fraction is released. Aurell et al.~(2015) found that soil-covered
+detonations of munitions emitted more particulate matter than surface
+detonations and that large amounts of soil were entrained in the plume,
+so the earth-covered magazines here may have lofted lead on coarse soil
+particles that this treatment omits. The true fraction may lie below the
+lowest case.
 
 \hypertarget{particle-size}{%
 \subsection{Particle size}\label{particle-size}}

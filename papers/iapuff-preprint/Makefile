@@ -3,8 +3,8 @@ main.pdf: main.tex abstract.tex body.tex references.tex schematic.tex $(wildcard
 	latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 # The version to post: no line numbers, the EarthArXiv header, and an error for any \tbc.
-main-final.pdf: final
-final: main.tex abstract.tex body.tex references.tex schematic.tex $(wildcard figures/*.png)
+final: main-final.pdf
+main-final.pdf: main.tex abstract.tex body.tex references.tex schematic.tex $(wildcard figures/*.png)
 	latexmk -xelatex -interaction=nonstopmode -halt-on-error -jobname=main-final \
 	  -usepretex='\def\finalbuild{}' main.tex
 
