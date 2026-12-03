@@ -6,7 +6,7 @@ is part of the site build.
 
 | Folder | Paper | Status |
 |---|---|---|
-| `iapuff-preprint/` | IAPUFF: an open-source Gaussian puff forecast of lead dispersion and deposition from the November 25, 2026 open detonation of lead azide at the Iowa Army Ammunition Plant | Working draft, not yet posted |
+| `iapuff-preprint/` | IAPUFF: an open Gaussian puff model of lead from the 2026 Iowa Army Ammunition Plant lead azide detonation | Working draft, not yet posted |
 
 Revisions of a paper (a second preprint version, a journal resubmission) stay in its
 folder, and a git tag marks each posted version. A paper with a different question or

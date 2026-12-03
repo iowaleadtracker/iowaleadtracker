@@ -4,9 +4,8 @@ message: >-
   described in the IAPUFF preprint (papers/iapuff-preprint).
 type: software
 title: >-
-  Iowa Lead Tracker: IAPUFF, an open Gaussian puff model of lead dispersion and
-  deposition from the November 25, 2026 open detonation of lead azide at the Iowa Army
-  Ammunition Plant
+  IAPUFF (Iowa Lead Tracker): open Gaussian puff model of lead from the 2026 Iowa Army
+  Ammunition Plant lead azide detonation
 authors:
   - family-names: Galoso
     given-names: Fredrick
