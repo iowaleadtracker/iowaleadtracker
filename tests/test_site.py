@@ -501,7 +501,7 @@ def test_hashed_names_cover_both_weather_sets(
 
 
 def test_hysplit_view_is_offered_and_described() -> None:
-    """The archived maps' HYSPLIT button: off by default, labeled, explained as an estimate."""
+    """The archived maps' HYSPLIT button: on by default, labeled, explained as an estimate."""
     assert site.HYSPLIT_OVERLAY.exists()  # saved in the repository: the build never runs HYSPLIT
     # The button's behavior (on by default where there is a saved run, a switch to this
     # site's model remembered, other views disabled, "Not a NOAA forecast." in the legend) is

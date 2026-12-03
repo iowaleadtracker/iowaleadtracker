@@ -1,8 +1,9 @@
 # HYSPLIT on archived weather, for the map's HYSPLIT view
 
 NOAA's HYSPLIT model (Stein et al. 2015) run for the Nov. 25, 2026 blast on archived
-weather, saved so the site's archived-weather maps can show it. On those maps, the "NOAA
-HYSPLIT" button under the map switches from the site's model to this run. It is drawn in
+weather, saved so the site's archived-weather maps can show it. Those maps open on this run;
+the "Iowa Lead Tracker" and "NOAA HYSPLIT" buttons under the map switch between the site's
+model and it. It is drawn in
 the four colors of HYSPLIT's own plots (cyan, green, blue, and yellow, lowest to highest),
 between the same lowest and highest levels as the site's map, so switching back and forth
 compares the two.

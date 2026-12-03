@@ -249,6 +249,30 @@ test.describe("landing page", () => {
     expect(errors).toEqual([]);
   });
 
+  // A link to a section of the text (#faq) followed on the page stays in the text, and leaves
+  // the reader's map choices alone.
+  test("phones: a link to a section keeps the reader in the text and keeps the map's choices", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the text view is for narrow screens");
+    const errors = await open(page, "/");
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    await page.locator("#layersbtn").click();
+    await page.selectOption("#w", await otherChoice(page, "#w"));     // the weather menu is what a hash resets
+    await page.selectOption("#c", await otherChoice(page, "#c"));
+    const weather = await page.locator("#w").inputValue(), choice = await page.locator("#c").inputValue();
+    await page.keyboard.press("Escape");
+    await mapReady(page, origin + "/");
+    const src = await page.locator("iframe#map").getAttribute("src");
+    await page.locator('.bottomnav button[data-go="summary"]').click();
+    await page.evaluate(() => { location.hash = "faq"; });
+    await expect(page.locator("#faq-h")).toBeInViewport();
+    await expect(page.locator("body")).not.toHaveClass(/mapview/);
+    await expect(page.locator("#w")).toHaveValue(weather);
+    await expect(page.locator("#c")).toHaveValue(choice);
+    expect(await page.locator("iframe#map").getAttribute("src")).toBe(src);
+    expect(errors.filter((e) => !abandonedDecode(e))).toEqual([]);
+  });
+
   // Phones: the map's key and controls are in a sheet over the bottom of the map. Its handle
   // is a labeled button a finger can hit; a tap raises it a step (the drag is never the only
   // way), and the color key shows even when it's down.

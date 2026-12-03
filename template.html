@@ -438,6 +438,7 @@ const nextState = (d) => SHEET_STATES[Math.max(0, Math.min(2, SHEET_STATES.index
     setSheet(sheetState === "full" ? "peek" : nextState(1));
   });
   handle.addEventListener("keydown", (e) => {
+    dragged = false;                                      // a touch drag fires no click to clear it
     const to = e.key === "ArrowUp" ? nextState(1) : e.key === "ArrowDown" ? nextState(-1) : "";
     if (to) { e.preventDefault(); setSheet(to); }
   });

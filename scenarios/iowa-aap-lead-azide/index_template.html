@@ -358,7 +358,10 @@ const markNav = () => {
 let view = 'map';
 function setView(v) {
   view = v;
-  document.body.classList.toggle('mapview', narrow.matches && v === 'map');
+  const onMap = narrow.matches && v === 'map';
+  document.body.classList.toggle('mapview', onMap);
+  // the day and pending notes: under the warning bar on the map, back in the header in the text
+  if (narrow.matches) { if (onMap) mapWarn.append(...notes); else notesHome.after(...notes); }
   markNav();
 }
 const goTo = (where) => {
@@ -412,9 +415,9 @@ const notes = [dayNote, document.getElementById('pendingnote')];
 const notesHome = document.createComment('notes');
 notes[0].before(notesHome);
 function placeForScreen() {
-  if (narrow.matches) { layersBody.append(...pickers); mapWarn.append(...notes); }
+  if (narrow.matches) layersBody.append(...pickers);
   else { pickersHome.after(...pickers); notesHome.after(...notes); if (layers.open) layers.close(); }
-  setView(view);       // a turn of the phone keeps the reader where they were
+  setView(view);       // a turn of the phone keeps the reader where they were (and places the notes)
 }
 narrow.addEventListener('change', placeForScreen);
 placeForScreen();
@@ -444,13 +447,17 @@ function applyHash() {
   for (const o of cas.options) if (o.value === hc && !o.selected) { o.selected = true; changed = true; }
   return changed;
 }
+// a link to a section of the text (#faq), not a map choice
+const docTarget = () => { const d = document.querySelector('.doc'), t = location.hash.length > 1 && d ? document.getElementById(location.hash.slice(1)) : null;
+  return t && d.contains(t) ? t : null; };
 window.addEventListener('hashchange', () => {
-  if (isRefs()) openDialog(cite);
-  else if (applyHash()) { show(); setView('map'); }
+  if (isRefs()) { openDialog(cite); return; }
+  const t = docTarget();
+  if (t) { goTo(t.id); return; }        // stay in the text, and keep the map's choices
+  if (applyHash()) { show(); setView('map'); }
 });
 // phones: a link to a section of the text (#faq) opens on the text
-{ const t = location.hash.length > 1 && document.querySelector('.doc') ? document.getElementById(location.hash.slice(1)) : null;
-  if (t && document.querySelector('.doc').contains(t)) goTo(t.id); }
+{ const t = docTarget(); if (t) goTo(t.id); }
 applyHash();
 show();                                   // load the map before anything that could fail
 const BUILT = $built_json;
