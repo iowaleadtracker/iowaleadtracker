@@ -795,11 +795,10 @@ AFTER_BLAST_ITEMS = (
     ("Dec. 2", EPA_SOIL_DATA_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
+# The page header's official line: only where the Army and EPA post their updates (Dec. 2).
+# When the blast was and what the Army said at 3 p.m. are in the summary (BLAST_DONE).
 BLAST_STATUS_HTML = (
-    "<b>Official:</b> the Army carried out the detonation at 9:00 a.m. CST Wednesday, "
-    "Nov. 25. At 3 p.m. it said air sensors report no lead detection at this time and ground "
-    "sampling is underway, with results to be published when available "
-    f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). Updates: '
+    "<b>Official Updates:</b> "
     f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
     f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
     "<b>Follow official instructions.</b>"

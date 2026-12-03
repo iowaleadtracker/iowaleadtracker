@@ -1177,7 +1177,8 @@ def test_blast_status_says_to_wait_for_the_army() -> None:
     assert "$fema_header" not in page  # the Nov. 24 evacuation is in Methodology
     assert f'href="{fs.ARMY_MAPS_URL}"' in fs.BLAST_STATUS_HTML
     assert f'href="{fs.EPA_VIEWER_URL}"' in fs.BLAST_STATUS_HTML
-    assert fs.BLAST_STATUS_HTML.startswith("<b>Official:</b>")
+    assert fs.BLAST_STATUS_HTML.startswith("<b>Official Updates:</b>")
+    assert fs.BLAST_STATUS_HTML.count("<a ") == 2  # the Army's page and EPA's map, no more
     # The deference to official instructions is in the header, the About box's When, the
     # summary's opening caveat and the questions' last answer; the When section itself
     # reads as facts (Nov. 27).
@@ -1185,12 +1186,11 @@ def test_blast_status_says_to_wait_for_the_army() -> None:
     assert fs.ABOUT_WHEN.endswith("Follow official instructions.")
     assert fs.CAVEAT.endswith("Follow official instructions.")
     assert "Follow instructions from the Army" in fs.SAFETY_ANSWER
+    # what the Army said at 3 p.m. and the blast's time are in the summary, not the header
+    assert "no lead detection at this time" in fs.BLAST_DONE
+    assert "9:00 a.m. CST" in fs.BLAST_DONE  # the time from the Army's 3 p.m. maps
     for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        assert "no lead detection at this time" in text
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    for text in (fs.BLAST_DONE, fs.BLAST_STATUS_HTML):
-        assert "9:00 a.m. CST" in text  # the time from the Army's 3 p.m. maps
-    assert fs.ARMY_3PM_URL in fs.BLAST_STATUS_HTML
     assert fs.ARMY_3PM_URL in fs.time_note_html("X")
     assert any(r.startswith("McFate, L., 2026d:") for r in works_cited.REFERENCES)
     assert fs.CBS2_RESUME_URL in fs.time_note_html("X")

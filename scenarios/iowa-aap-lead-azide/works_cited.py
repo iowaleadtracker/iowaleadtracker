@@ -897,7 +897,8 @@ CHANGES = [
             "page had said lab results from surface wipes along that path were still pending; "
             "it now says wipes at one site on it found no lead above their limit, and that "
             "wipes at more points along it are still needed. The header&rsquo;s line on the "
-            "preliminary analysis is shorter; what it left out is in the summary. The "
+            "preliminary analysis is shorter, and its official line is now only the links to "
+            "the Army&rsquo;s and EPA&rsquo;s updates; what they left out is in the summary. The "
             + _a(ANALYSIS_PATH, "preliminary analysis")
             + " sets the models against the team&rsquo;s plates and says what one point can "
             "and can&rsquo;t show. The maps did not change."
