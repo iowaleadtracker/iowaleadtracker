@@ -373,10 +373,9 @@ function setView(v) {
 }
 const goTo = (where) => {
   if (where === 'top') { setView('map'); window.scrollTo(0, 0); return; }
-  const wasMap = isMapView();
   setView('doc');
-  // from the map, jump (the text just appeared); within the text, glide
-  document.getElementById(where).scrollIntoView({ behavior: wasMap || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  // a jump, not a glide: the text is long, so a glide took about a second
+  document.getElementById(where).scrollIntoView({ behavior: 'auto' });
 };
 nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goTo(b.dataset.go); });
 if ('IntersectionObserver' in window) {
