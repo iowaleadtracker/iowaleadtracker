@@ -738,8 +738,8 @@ ANALYSIS_HTML = (
     html.escape(ANALYSIS, quote=False)
     + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
 )
-# Where readers find the agencies' own information: a line in the header of the landing
-# page and of the analysis page.
+# Where readers find the agencies' own information: a line in the header of the analysis
+# page, and the first line of the landing page's About box.
 OFFICIAL_HTML = (
     f'<b>Official information:</b> <a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling '
     "and Monitoring Map</a> &middot; "
@@ -800,13 +800,6 @@ BLAST_STATUS_HTML = (
     "sampling is underway, with results to be published when available "
     f'(<a href="{ARMY_3PM_URL}" rel="noopener">{ARMY_3PM_CITE}</a>). Updates: '
     f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army (army.mil/asc)</a> &middot; '
-    f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
-    "<b>Follow official instructions.</b>"
-)
-# The top of the About dialog: where to find the official updates, before anything else.
-OFFICIAL_LINKS_HTML = (
-    "<b>Official updates:</b> "
-    f'<a href="{ARMY_MAPS_URL}" rel="noopener">Army updates and maps (army.mil/asc)</a> &middot; '
     f'<a href="{EPA_VIEWER_URL}" rel="noopener">EPA Sampling and Monitoring Map</a>. '
     "<b>Follow official instructions.</b>"
 )
