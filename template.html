@@ -334,6 +334,10 @@ const DATA = /*__DATA__*/null;
 "use strict";
 const M = DATA.meta, GR = DATA.grid, HRS = DATA.hours;
 const $ = (id) => document.getElementById(id);
+// A ResizeObserver callback that changes the layout can resize what another observes in the same
+// frame, which WebKit reports as a "ResizeObserver loop" error; so the observers here make their
+// change on the next frame (one per frame, however many sizes changed).
+const nextFrame = (fn) => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }; };
 // text from the data that goes into innerHTML
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Embedded in the site: the page around it has the title. Opened on its own: say what it is.
@@ -379,7 +383,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
   };
   narrowMQ.addEventListener("change", placePanels);
   placePanels();
-  if (window.ResizeObserver) new ResizeObserver(() => { if (!sheet.hidden) setSheet(sheetState); }).observe(legend);
+  if (window.ResizeObserver) new ResizeObserver(nextFrame(() => { if (!sheet.hidden) setSheet(sheetState); })).observe(legend);
   window.addEventListener("resize", () => { if (!sheet.hidden) setSheet(sheetState); });
 }
 // The sheet's heights: the peek ends just under the color key (or the levels-of-concern
@@ -2053,7 +2057,7 @@ for (const [name, text] of Object.entries(M.hysplit || {})) {
   });
   $("hysplit").appendChild(b);
 }
-new ResizeObserver(resize).observe($("mapwrap"));
+new ResizeObserver(nextFrame(resize)).observe($("mapwrap"));
 resize();
 // A map with a saved HYSPLIT run opens on it, unless the reader last chose this model. (First,
 // so the view below fits around the legend it shows.)

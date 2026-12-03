@@ -307,7 +307,11 @@ const note = document.getElementById('note');
 // the map fills the screen under the header; the summary scrolls below it
 const hdr = document.querySelector('header');
 const setHH = () => document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px');
-new ResizeObserver(setHH).observe(hdr); setHH();
+// A ResizeObserver callback that changes the layout can resize what another observes in the same
+// frame, which WebKit reports as a "ResizeObserver loop" error; so the observers here make their
+// change on the next frame (one per frame, however many sizes changed).
+const nextFrame = (fn) => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }; };
+new ResizeObserver(nextFrame(setHH)).observe(hdr); setHH();
 const toSummary = () => (narrow.matches ? goTo('summary') : document.getElementById('summary').scrollIntoView({
   behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 document.getElementById('tosummary').addEventListener('click', toSummary);
@@ -389,11 +393,11 @@ const mapWarn = document.querySelector('.mapwarn');
 // (Only on phones, and only when a height changes: a needless write can set off WebKit's
 // "ResizeObserver loop" error.)
 const setVar = (k, v) => { const root = document.documentElement.style; if (root.getPropertyValue(k) !== v) root.setProperty(k, v); };
-const barsRO = new ResizeObserver(() => {
+const barsRO = new ResizeObserver(nextFrame(() => {
   if (!narrow.matches) return;
   setVar('--mwh', mapWarn.getBoundingClientRect().height + 'px');
   setVar('--navh', nav.getBoundingClientRect().height + 'px');
-});
+}));
 barsRO.observe(mapWarn); barsRO.observe(nav);
 document.getElementById('mapabout').addEventListener('click', () => openDialog(note));
 // Phones: the map's menus (day, time, weather, lead in the air, units) move from the header
