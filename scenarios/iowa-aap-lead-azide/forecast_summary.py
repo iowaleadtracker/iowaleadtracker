@@ -1676,6 +1676,25 @@ def _archived_rows(f: Facts, pct: dict[str, str]) -> tuple[list[str], list[str]]
     return rows_html, rows_txt
 
 
+def archived_air_text(fa: Facts, *, html: bool = True) -> str:
+    """Describe the highest one-hour air lead with archived weather, as the paper reports it."""
+    c, order = fa["cases"], _order(fa)
+    names = [CASE_WORD.get(k, c[k]["label"].lower()) for k in order]
+    names_txt = ", ".join(names[:-1]) + ", and " + names[-1]
+    *rest, last = order
+    return (
+        "With archived weather, the highest one-hour average of lead in the air is about "
+        + ", ".join(f"{c[k]['air_max']:,.0f}" for k in rest)
+        + f", and {c[last]['air_max']:,.0f} \u00b5g/m\u00b3 for the {names_txt} cases, all "
+        "close to the plant, and the one-hour average stays above DOE\u2019s PAC-1 level "
+        "(32 \u00b5g/m\u00b3) out to about "
+        + ", ".join(both(c[k]["pac1_km"], html=html) for k in rest)
+        + f", and {both(c[last]['pac1_km'], html=html)}. The forecast\u2019s figures "
+        "differ a little: they use the weather forecast before the blast and start the cloud at "
+        "one point for the plant, 1.1 miles north."
+    )
+
+
 def _archived_html(fa: Facts | None, pct: dict[str, str]) -> str:
     """Return the summary's sections on the default view and the archived-weather maps."""
     if not fa:
@@ -1693,6 +1712,7 @@ def _archived_html(fa: Facts | None, pct: dict[str, str]) -> str:
   <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
     {DEP_TABLE_HEAD}
     <tbody>{"".join(rows)}</tbody></table></div>
+  <p>{archived_air_text(fa)}</p>
   <p>{_town_text(fa)} Town checks use approximate town centers. {TOWN_CAVEAT}</p>
   <h3>{FORECAST_HEAD}</h3>
   <p>{FORECAST_NOTE}</p>
@@ -1707,6 +1727,7 @@ def _archived_plain(fa: Facts, pct: dict[str, str]) -> str:
         f"{path_sentence(fa, html=False)} {OBSERVED_WX} {_town_text(fa)} {TOWN_CAVEAT} "
         "Farthest reach of ground lead with archived weather: "
         + " ".join(r[2:] for r in rows)
+        + f" {archived_air_text(fa, html=False)}"
         + f" {HYSPLIT_BOX} {ARMY_BOX} {ARMY_BOX_LINKS}"
     )
 

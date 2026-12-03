@@ -425,6 +425,10 @@ REFERENCES = [
     "Plant, DVIDS, 25 November 2026, accessed 26 November 2026, "
     + _a("https://www.dvidshub.net/image/10118629/deposition-map-2-800-am-cst")
     + ".",
+    (
+        "Meyer, R., J. K&ouml;hler, and A. Homburg, 2002: <i>Explosives</i>. 5th ed. "
+        "Wiley-VCH, Weinheim."
+    ),
     "New York Times, 2026: Live coverage of the Iowa lead azide detonation. <i>The New York "
     "Times</i>, 25 November 2026 (read by the maintainer; not fetched by this site&rsquo;s "
     "tools, which nytimes.com blocks), "
@@ -619,7 +623,10 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Energy",
             "1.64 MJ/kg; TNT equivalent at 4.184 MJ/kg",
-            "Assumed; the model was checked from 1.4 to 1.64 MJ/kg",
+            (
+                "Explosion heat of lead azide, 391 kcal/kg (Meyer et al. 2002); the model was "
+                "checked from 1.4 to 1.64 MJ/kg"
+            ),
         ),
         (
             "Charges",
