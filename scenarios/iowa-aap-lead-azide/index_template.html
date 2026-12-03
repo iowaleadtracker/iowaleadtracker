@@ -36,18 +36,23 @@ $base_css
        app (one finger moves it; its key and controls are in a sheet inside the frame), and
        the page's text (header, summary, questions), which scrolls as usual. */
     header { position: static; }
-    body.mapview { overflow: hidden; }
+    /* The map view is a column the height of the screen: the warning bar, the map, the bottom
+       bar. CSS sizes it, so nothing measures the bars, however the warning wraps. */
+    body.mapview { display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+                   overflow: hidden; padding-bottom: 0; }
+    body.mapview > main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     body.mapview > header, body.mapview .mapnote, body.mapview .doc { display: none; }
-    body:not(.mapview) .mapwarn, body:not(.mapview) .mapbox { visibility: hidden; }
-    .mapwarn { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 2; margin: 0;
+    /* in the text view the map stays loaded, out of sight, and the bar stays at the bottom */
+    body:not(.mapview) .mapwarn { display: none; }
+    body:not(.mapview) .mapbox { position: fixed; inset: 0; visibility: hidden; }
+    .mapwarn { display: block; flex: none; margin: 0;
                padding: 6px 12px; background: var(--ink); color: var(--peach); font-size: 12px; line-height: 1.35; }
     .mapwarn b { color: #fff; }
     .mapwarn p { margin: 0; }
     .mapwarn .daynote { margin: 4px 0 0; }
     .mapwarn button { font: inherit; color: var(--sky); background: none; border: 0; padding: 0;
                       text-decoration: underline; cursor: pointer; }
-    .mapbox { position: fixed; left: 0; right: 0; top: var(--mwh, 48px);
-              bottom: var(--navh, calc(57px + env(safe-area-inset-bottom, 0px))); height: auto; min-height: 0; }
+    body.mapview .mapbox { position: relative; flex: 1; height: auto; min-height: 0; }
     #layersbtn { display: flex; align-items: center; gap: 6px; position: absolute; top: 12px; right: 12px;
                  min-height: 44px; padding: 0 14px; border: 1px solid var(--silver); border-radius: 22px;
                  background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600;
@@ -55,6 +60,7 @@ $base_css
     #layersbtn svg { flex: none; }
     #summary, #faq, .doc h3 { scroll-margin-top: 12px; }
     body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+    body.mapview .bottomnav { position: static; flex: none; }
     .bottomnav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
       background: var(--ink); border-top: 1px solid var(--gray);
@@ -307,11 +313,7 @@ const note = document.getElementById('note');
 // the map fills the screen under the header; the summary scrolls below it
 const hdr = document.querySelector('header');
 const setHH = () => document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px');
-// A ResizeObserver callback that changes the layout can resize what another observes in the same
-// frame, which WebKit reports as a "ResizeObserver loop" error; so the observers here make their
-// change on the next frame (one per frame, however many sizes changed).
-const nextFrame = (fn) => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }; };
-new ResizeObserver(nextFrame(setHH)).observe(hdr); setHH();
+new ResizeObserver(setHH).observe(hdr); setHH();
 const toSummary = () => (narrow.matches ? goTo('summary') : document.getElementById('summary').scrollIntoView({
   behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 document.getElementById('tosummary').addEventListener('click', toSummary);
@@ -387,18 +389,7 @@ if ('IntersectionObserver' in window) {
   }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
   for (const [k, el] of Object.entries(parts)) { el.dataset.part = k; io.observe(el); }
 }
-// The warning bar and the bottom bar are fixed; the map fills the space between them, however
-// the warning wraps and whatever the phone's safe area adds to the bar.
 const mapWarn = document.querySelector('.mapwarn');
-// (Only on phones, and only when a height changes: a needless write can set off WebKit's
-// "ResizeObserver loop" error.)
-const setVar = (k, v) => { const root = document.documentElement.style; if (root.getPropertyValue(k) !== v) root.setProperty(k, v); };
-const barsRO = new ResizeObserver(nextFrame(() => {
-  if (!narrow.matches) return;
-  setVar('--mwh', mapWarn.getBoundingClientRect().height + 'px');
-  setVar('--navh', nav.getBoundingClientRect().height + 'px');
-}));
-barsRO.observe(mapWarn); barsRO.observe(nav);
 document.getElementById('mapabout').addEventListener('click', () => openDialog(note));
 // Phones: the map's menus (day, time, weather, lead in the air, units) move from the header
 // to a sheet that "Lead and weather" opens over the map; wider screens keep them in the header.
