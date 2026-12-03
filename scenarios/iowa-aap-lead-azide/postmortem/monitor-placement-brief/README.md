@@ -395,6 +395,11 @@ brief's code recomputes it (`numbers.json`, under `wider`).
   a kilometer or two to one side, like the slower-mixing run's, or one that stayed above
   the ground past 5 miles and came down farther out, would not show there. A plate is also
   not the ground: how much less a smooth plate catches has not been worked out here.
+- **The team had this site's material.** Its measurements are independent of this brief;
+  its plume modeling may not be. This site's author sent it the site's forecasts and
+  earlier versions of this brief, and its report thanks the author for plume dispersion
+  models
+  ("What an independent team's surface samples show").
 - **No peer review.** The only reviews so far were by AI referees.
 - **Cited, not yet checked.** A statement of Nov. 28, 2026 by Scott Smith and Drs. Robert
   Kroutil and Mark Thomas of Spectral Systems Integration calls this "what appears to be
@@ -1148,8 +1153,17 @@ of the monitors" at the one place that tests it. They do not show that no lead c
 along the reruns' path: that needs more points on it. The team says its findings are
 preliminary, with air filters, lab soil analysis and more dishes still to come, and that
 it presumes most of the lead stayed within the plant's grounds or close to them, where
-it could not sample. The report thanks this site's author for "updated plume dispersion
-models"; its measurements are its own.
+it could not sample.
+
+**What this site gave the team.** This site's author sent the team links to the site's
+forecasts from before the blast and to earlier versions of this brief. The report thanks
+the author for "updated plume dispersion models." It also says one of the team's own members
+contributed to its plume modeling and mapping, and it credits the university's computing
+cluster and NOAA for HYSPLIT and the weather archive. So the air paths on its map appear
+to be the team's own HYSPLIT runs; the report does not say how far this site's material
+shaped them. Whether that material had any part in where the team sampled is not known
+here. Because of that, the team's map agreeing with this brief on direction should not
+be counted as a separate check. Its sampling and lab work are its own.
 
 ## Reproduce it
 
@@ -1415,8 +1429,9 @@ are in. Its wipes of plates at six sites were all below 0.233 µg/ft². One site
 reruns' path, where the reruns put 13 and 18 µg/ft² for the 7% case; the others are along
 the forecast path. A new section, "What an independent team's surface samples show," with
 Table 16, sets the runs against the team's plates and says what the one point can and
-can't show. The abstract, the summary, "What is needed now" and the limits say so. No
-value in the earlier tables changed.*
+can't show. The abstract, the summary, "What is needed now" and the limits say so. The
+section and the limits also say what this site's author sent the team. No value in the
+earlier tables changed.*
 
 *Updated Dec. 2, 2026, 2:10 p.m. CST: the check of which weather-model cycle the site's forecast
 came from now tests the 14Z cycle and each level on its own, for both saved forecasts. The

@@ -1000,6 +1000,12 @@ def test_brief_sets_the_runs_against_the_iowa_teams_plates() -> None:
     assert "It does not show what came down elsewhere along the path, which is still open" in readme
     assert "They do not show that no lead came down along the reruns' path" in readme
     assert "The report shows no plates along the reruns' path beyond Site 10." in readme
+    # what this site sent the team is said plainly: its measurements are its own, its
+    # modeling may not be, and nothing is claimed about where it sampled
+    assert "**What this site gave the team.**" in text
+    assert "should not be counted as a separate check" in readme
+    assert "had any part in where the team sampled is not known here" in readme
+    assert "- **The team had this site's material.**" in text
     section = text[text.index("## What an independent team's") : text.index("## Reproduce it")]
     assert "safe" not in section.lower()
     assert "- University of Iowa research team, 2026:" in text
