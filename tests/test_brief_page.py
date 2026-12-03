@@ -54,7 +54,7 @@ def test_page_carries_the_warnings(page: str) -> None:
     assert flat.index("unofficial estimate") < flat.index("<h1>")  # the warning comes first
     # the header points to the agencies' own information
     header = flat.split("</header>")[0]
-    assert "<b>Official information:</b>" in header
+    assert "<b>Official Updates:</b>" in header
     assert f'href="{fs.EPA_VIEWER_URL}"' in header
     assert f'href="{fs.ARMY_MAPS_URL}"' in header
     assert not staged.links_to_staged(page)

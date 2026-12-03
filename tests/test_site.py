@@ -1112,6 +1112,9 @@ def test_about_box_leads_with_official_links() -> None:
     )
     for link in (fs.ARMY_MAPS_URL, fs.EPA_VIEWER_URL):
         assert f'href="{link}"' in fs.OFFICIAL_HTML
+    # the header and the About box name the official links the same way, in the same order
+    assert fs.BLAST_STATUS_HTML.startswith(fs.OFFICIAL_HTML)
+    assert fs.OFFICIAL_HTML.index(fs.ARMY_MAPS_URL) < fs.OFFICIAL_HTML.index(fs.EPA_VIEWER_URL)
     lead = fs.about_time_html("X")
     assert lead.startswith(f"<p><b>{fs.TIME_HEAD}</b> The Army carried out the controlled")
     assert "9:00 a.m. CST" in lead
@@ -1120,6 +1123,13 @@ def test_about_box_leads_with_official_links() -> None:
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
     assert len(lead.split()) < 110  # short: the details are in Methodology
+    # each of EPA's reports since the blast, in a clause, and what is still to come
+    for url in (fs.EPA_WATER_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
+        assert url in lead
+    assert "non-detects on all 61 air filters" in lead
+    assert "soil within background at 57 locations" in lead
+    assert "tap water, dust and soil at structures are still to come" in lead
+    assert "safe" not in fs.ABOUT_WHEN.lower()
     moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):
         assert part in moved
