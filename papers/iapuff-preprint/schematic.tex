@@ -1,0 +1,40 @@
+% Figure: IAPUFF in outline (TikZ). Included by body.tex inside a figure.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!45, rounded corners=2pt, align=left, inner sep=5pt,
+    text width=#1},
+  box/.default=4.8cm,
+  step/.style={box=#1, fill=blue!6},
+  step/.default=5.6cm,
+  arrow/.style={-{Stealth[length=2mm]}, black!60, thick},
+  node distance=5mm and 6mm,
+]
+\node[box] (src) {\textbf{Source term}\\
+  4,400 kg lead azide (3,130 kg lead)\\
+  two charges, 1.64 MJ/kg\\
+  airborne fraction 7, 26, 55, 100\%\\
+  0.3, 1, 3, 10 µm (30/40/20/10\%)};
+\node[box, below=of src] (met) {\textbf{Weather (HRRR)}\\
+  wind at 10 m, 80 m and pressure levels\\
+  10 m wind, 2 m temperature\\
+  radiation, cloud, mixing height\\
+  precipitation; 5 × 5 points};
+\node[step, right=of src] (rise) {\textbf{Cloud rise}\\
+  \(H = 76\,W^{1/4}\) (Church 1969), halved for\\
+  confinement: top at 251 m\\
+  five layers × four sizes = 20 puffs};
+\node[step, below=of rise, text width=5.6cm] (loop) {\textbf{Every 60 s, each puff}\\
+  move with the wind at its height\\
+  settle (Stokes, Cunningham)\\
+  \(u_*, L, w_*\) (AERMOD) \(\to\) \(\sigma_v, \sigma_w\) (CALPUFF)\\
+  \(\to\) grow \(\sigma_y, \sigma_z\) (Draxler 1976)\\
+  lose mass to dry and wet deposition};
+\node[box, right=of loop, text width=3.6cm] (out) {\textbf{0.66--0.69 km grid, 8 h}\\
+  hourly mean air at ground\\
+  cumulative deposition\\
+  ±5° envelope (pre-event maps)};
+\draw[arrow] (src) -- (rise);
+\draw[arrow] (rise) -- (loop);
+\draw[arrow] (met) -- (loop);
+\draw[arrow] (loop) -- (out);
+\end{tikzpicture}
