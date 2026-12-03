@@ -54,7 +54,9 @@ posting.
 - [ ] Tag the release, archive it on Zenodo, and put the version DOI in Section 3.6 and
       the data and code statement. Rerun `scripts/` from that tag and check the numbers
       are unchanged.
-- [ ] Dr. Thomas's and Dr. Kroutil's approval of the acknowledgment wording.
+- [ ] Optional courtesy: send Dr. Thomas and Dr. Kroutil the final acknowledgment
+      paragraph. Dr. Kroutil gave his roles in writing; Dr. Thomas's come from his
+      sworn affidavit of November 20, 2026 (Eighth Circuit No. 26-3374).
 - [ ] ORCID record: EarthArXiv requires the profile to show education and current
       affiliation, with an email that matches the submitting account.
 - [ ] Site text: the site's peak-air figures (74, 273, 579, 1,050 µg/m³) are the
