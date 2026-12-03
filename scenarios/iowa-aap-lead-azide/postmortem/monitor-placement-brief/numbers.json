@@ -2439,6 +2439,305 @@
    }
   }
  },
+ "iowa_team": {
+  "source": "University of Iowa research team, 2026 (see the brief's Sources)",
+  "report_time": "Dec. 2, 2026, 12:00 p.m. CST",
+  "how_placed": "Read by eye from Figure 1 of the report, shown as an image 1323 pixels wide: each site's green circle, the blast marker, and the 10-mile scale bar. The report says the figure gives 'reasonable approximations' of the sites, to protect the people who gave access. As a check, EPA's monitor AS01 read the same way is 3.6 miles at 230 degrees from the blast marker; from EPA's own coordinates it is 3.6 miles at 232 degrees.",
+  "blast_px": [
+   743,
+   72
+  ],
+  "px_per_10_miles": 189,
+  "uncertain_km": 1.0,
+  "wipe_limit_ugft2": 0.233,
+  "wipe_method": "GhostWipe of an 11 x 14 inch plexiglass plate, analyzed by Eurofins by ICP-MS (NIOSH Method 9102); reporting limit 0.00162 ug/in2",
+  "dish_method": "polystyrene Petri dish left open, leached with 2% nitric acid, analyzed by ICP-MS at the University of Iowa (EPA Method 200.8, modified)",
+  "sites": {
+   "10": {
+    "plates": true,
+    "wipe_after": "< 0.233",
+    "dish_ugft2": 0.061,
+    "dish_ugft2_day": 0.07,
+    "dish_flag": "",
+    "note": "about 20 hours out; also particle monitors, soil by XRF, and dust particles under an electron microscope",
+    "miles": 4.9458872997045304,
+    "bearing": 214.54009090706924,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 18.216409126844155,
+      "lowest": 9.99064604733121,
+      "highest": 22.601377527935256
+     },
+     "hy_an_251": {
+      "at": 13.09768900601739,
+      "lowest": 7.486337664458915,
+      "highest": 18.470110112803013
+     },
+     "hy_an_kblt1_top115": {
+      "at": 2.0328959244807265,
+      "lowest": 0.0,
+      "highest": 60.36798088331125
+     },
+     "hy_fc_251": {
+      "at": 0.5199581583596569,
+      "lowest": 0.08672513735312748,
+      "highest": 3.1178160485751505
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 112.12885198119693,
+     "hy_an_251": 62.601543504570145
+    }
+   },
+   "11": {
+    "plates": true,
+    "wipe_after": "< 0.233",
+    "dish_ugft2": 0.07,
+    "dish_ugft2_day": 0.081,
+    "dish_flag": "",
+    "note": "about 20 hours out; also particle monitors, soil by XRF, dust particles, and a high-volume air filter still being analyzed",
+    "miles": 4.0215120985520265,
+    "bearing": 237.35535986508353,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 0.001061777734024938,
+      "lowest": 8.230477108017557e-08,
+      "highest": 1.5450259540000388
+     },
+     "hy_an_251": {
+      "at": 0.02618850862008415,
+      "lowest": 0.0,
+      "highest": 1.3739188222189114
+     },
+     "hy_an_kblt1_top115": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_fc_251": {
+      "at": 7.459092704962131,
+      "lowest": 1.1671632092378559,
+      "highest": 12.939257252837706
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 0.017929541532013538,
+     "hy_an_251": 0.0
+    }
+   },
+   "13": {
+    "plates": true,
+    "wipe_after": "< 0.233",
+    "dish_ugft2": 0.0084,
+    "dish_ugft2_day": 0.037,
+    "dish_flag": "J",
+    "miles": 9.406836032904007,
+    "bearing": 235.77363818777613,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 2.3344302698324534e-06
+     },
+     "hy_an_251": {
+      "at": 0.03670064390249195,
+      "lowest": 0.0,
+      "highest": 0.21378582564395288
+     },
+     "hy_an_kblt1_top115": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_fc_251": {
+      "at": 3.4431194655212494,
+      "lowest": 2.463431867034842,
+      "highest": 4.369469872233367
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 1.1494640758379781e-07,
+     "hy_an_251": 0.35490424488138217
+    }
+   },
+   "14": {
+    "plates": true,
+    "wipe_after": "< 0.233",
+    "dish_ugft2": 0.012,
+    "dish_ugft2_day": 0.078,
+    "dish_flag": "J",
+    "miles": 11.65223044737833,
+    "bearing": 235.73266455665683,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 9.866546144171029e-09
+     },
+     "hy_an_251": {
+      "at": 0.002767293758343392,
+      "lowest": 0.0,
+      "highest": 0.07411649233354467
+     },
+     "hy_an_kblt1_top115": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_fc_251": {
+      "at": 2.916878118671775,
+      "lowest": 2.105278447317005,
+      "highest": 3.5962828344850095
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 1.693339423135626e-09,
+     "hy_an_251": 0.0
+    }
+   },
+   "15": {
+    "plates": true,
+    "wipe_after": "< 0.233",
+    "dish_ugft2": 0.018,
+    "dish_ugft2_day": 0.099,
+    "dish_flag": "",
+    "miles": 19.50106933374242,
+    "bearing": 231.38874747963553,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 7.38633935643343e-05,
+      "lowest": 2.4681193070402035e-05,
+      "highest": 0.00039270979637434644
+     },
+     "hy_an_251": {
+      "at": 0.002284527510575396,
+      "lowest": 0.0,
+      "highest": 0.030135400307642612
+     },
+     "hy_an_kblt1_top115": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_fc_251": {
+      "at": 1.7903168996122076,
+      "lowest": 1.258585534666281,
+      "highest": 2.0658890073525527
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 0.00012397227070869848,
+     "hy_an_251": 0.13750163507797453
+    }
+   },
+   "2": {
+    "plates": true,
+    "wipe_after": "< 0.233",
+    "dish_ugft2": 0.017,
+    "dish_ugft2_day": 0.061,
+    "dish_flag": "",
+    "note": "the team's reference site, off the path",
+    "miles": 10.324105850562493,
+    "bearing": 177.94411121499456,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_an_251": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_an_kblt1_top115": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     },
+     "hy_fc_251": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 5.0477610803238704e-18,
+     "hy_an_251": 0.0
+    }
+   },
+   "4": {
+    "plates": false,
+    "note": "a particle monitor only",
+    "miles": 13.834233604661659,
+    "bearing": 202.24902365721087,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 0.0211147051404037,
+      "lowest": 0.005473974832814754,
+      "highest": 0.11978895575886384
+     },
+     "hy_an_251": {
+      "at": 0.5721070179185972,
+      "lowest": 0.17652895166378357,
+      "highest": 1.1167624600943782
+     },
+     "hy_an_kblt1_top115": {
+      "at": 7.9935587646468775,
+      "lowest": 0.43978948712407373,
+      "highest": 15.465462336978817
+     },
+     "hy_fc_251": {
+      "at": 0.0,
+      "lowest": 0.0,
+      "highest": 0.0
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 0.03460359776497057,
+     "hy_an_251": 2.0804633571458453
+    }
+   },
+   "18": {
+    "plates": false,
+    "note": "a particle monitor only",
+    "miles": 15.920212021441351,
+    "bearing": 220.14690361300669,
+    "ground_ugft2": {
+     "an_251": {
+      "at": 1.6146718017500916,
+      "lowest": 0.9013679941267583,
+      "highest": 3.505803401965295
+     },
+     "hy_an_251": {
+      "at": 2.6500304314288314,
+      "lowest": 1.896957617254884,
+      "highest": 3.635316802090074
+     },
+     "hy_an_kblt1_top115": {
+      "at": 0.013799192232877289,
+      "lowest": 0.001775077660889357,
+      "highest": 0.11138372188035817
+     },
+     "hy_fc_251": {
+      "at": 0.25062381489050267,
+      "lowest": 0.08108969265119725,
+      "highest": 0.4252237018945948
+     }
+    },
+    "air_5min_peak_ugm3": {
+     "an_251": 12.757977785327057,
+     "hy_an_251": 5.9952927067286055
+    }
+   }
+  },
+  "in_path": {
+   "site": "10",
+   "reruns_over_wipe_limit": 56.21325753655532,
+   "reruns_lowest_nearby_over_wipe_limit": 32.1302045684932,
+   "share_airborne_if_at_wipe_limit": 0.0012452578460602323
+  }
+ },
  "sensitivity": {
   "forecast": {
    "published": {

@@ -951,3 +951,52 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
 def works_cited_has(fragment: str) -> bool:
     """Return whether the site's references list a source whose link holds ``fragment``."""
     return any(isinstance(r, str) and fragment in r for r in works_cited.REFERENCES)
+
+
+def test_brief_sets_the_runs_against_the_iowa_teams_plates() -> None:
+    """Table 16 and its text quote numbers.json, and leave the rest of the path open."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    got = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["iowa_team"]
+    sites, limit = got["sites"], got["wipe_limit_ugft2"]
+    assert limit == 0.233  # the lab's reporting limit, as the team's report gives it
+    plates = [k for k, s in sites.items() if s["plates"]]
+    assert sorted(plates, key=int) == ["2", "10", "11", "13", "14", "15"]
+    assert all(sites[k]["wipe_after"] == "< 0.233" for k in plates)
+    assert "## What an independent team's surface samples show" in text
+    assert "Table 16. The University of Iowa team's six plate sites" in readme
+    start, end = "<!-- table:iowa_team -->", "<!-- /table:iowa_team -->"
+    table = text[text.index(start) : text.index(end)]
+    assert table.count("| < 0.233 |") == len(plates)
+    # the one plate site in the reruns' path, and how far under the reruns its wipe was
+    assert got["in_path"]["site"] == "10"
+    ten = sites["10"]
+    tracker, hysplit = (ten["ground_ugft2"][r]["at"] for r in ("an_251", "hy_an_251"))
+    assert f"| 10 | {ten['miles']:.1f} mi at {ten['bearing']:.0f}° |" in table
+    assert f"The tracker puts {tracker:.0f} µg/ft² there and HYSPLIT {hysplit:.0f}" in readme
+    over, near = (
+        got["in_path"][k]
+        for k in ("reruns_over_wipe_limit", "reruns_lowest_nearby_over_wipe_limit")
+    )
+    assert f"which is {over:.0f} times the wipes' limit" in readme
+    assert f"within 1 km is {near:.0f} times it" in readme
+    assert (
+        f"put {hysplit:.0f} and {tracker:.0f} µg/ft² there for the 7% case, {over:.0f} times"
+        in readme
+    )
+    share = 100 * got["in_path"]["share_airborne_if_at_wipe_limit"]
+    assert f"less than about {share:.2f}% of the lead was airborne" in readme
+    air = sorted(ten["air_5min_peak_ugm3"].values())
+    assert f"a 5-minute peak of {air[0]:.0f} to {round(air[1], -1):.0f}" in readme
+    # the other plates are on the forecast path, where the reruns put almost nothing
+    for k in ("11", "13", "14", "15"):
+        assert max(sites[k]["ground_ugft2"][r]["at"] for r in ("an_251", "hy_an_251")) < 0.05
+        assert sites[k]["ground_ugft2"]["hy_fc_251"]["at"] > limit
+    # what it can't show is said, in the summary and the section, with no verdict on a place
+    assert "It does not show what came down elsewhere along the path, which is still open" in readme
+    assert "They do not show that no lead came down along the reruns' path" in readme
+    assert "No plates were set out along the reruns' path beyond Site 10." in readme
+    section = text[text.index("## What an independent team's") : text.index("## Reproduce it")]
+    assert "safe" not in section.lower()
+    assert "- University of Iowa research team, 2026:" in text
