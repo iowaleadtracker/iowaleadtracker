@@ -54,7 +54,7 @@ def test_page_carries_the_warnings(page: str) -> None:
     assert flat.index("unofficial estimate") < flat.index("<h1>")  # the warning comes first
     # the header points to the agencies' own information
     header = flat.split("</header>")[0]
-    assert "<b>Official information:</b>" in header
+    assert "<b>Official Updates:</b>" in header
     assert f'href="{fs.EPA_VIEWER_URL}"' in header
     assert f'href="{fs.ARMY_MAPS_URL}"' in header
     assert not staged.links_to_staged(page)
@@ -951,3 +951,91 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
 def works_cited_has(fragment: str) -> bool:
     """Return whether the site's references list a source whose link holds ``fragment``."""
     return any(isinstance(r, str) and fragment in r for r in works_cited.REFERENCES)
+
+
+def test_brief_sets_the_runs_against_the_iowa_teams_plates() -> None:
+    """Table 16 and its text quote numbers.json, and leave the rest of the path open."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    got = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["iowa_team"]
+    sites, limit = got["sites"], got["wipe_limit_ugft2"]
+    assert limit == 0.233  # the lab's reporting limit, as the team's report gives it
+    plates = [k for k, s in sites.items() if s["plates"]]
+    assert sorted(plates, key=int) == ["2", "10", "11", "13", "14", "15"]
+    assert all(sites[k]["wipe_after"] == "< 0.233" for k in plates)
+    assert "## What an independent team's surface samples show" in text
+    assert "Table 16. The University of Iowa team's six plate sites" in readme
+    start, end = "<!-- table:iowa_team -->", "<!-- /table:iowa_team -->"
+    table = text[text.index(start) : text.index(end)]
+    assert table.count("| < 0.233 |") == len(plates)
+    # the one plate site in the reruns' path, and how far under the reruns its wipe was
+    assert got["in_path"]["site"] == "10"
+    ten = sites["10"]
+    tracker, hysplit = (ten["ground_ugft2"][r]["at"] for r in ("an_251", "hy_an_251"))
+    assert f"| 10 | {ten['miles']:.1f} mi at {ten['bearing']:.0f}° |" in table
+    assert f"The tracker puts {tracker:.0f} µg/ft² there and HYSPLIT {hysplit:.0f}" in readme
+    over, near = (
+        got["in_path"][k]
+        for k in ("reruns_over_wipe_limit", "reruns_lowest_nearby_over_wipe_limit")
+    )
+    assert f"which is {over:.0f} times the wipes' limit" in readme
+    assert f"within 1 km is {near:.0f} times it" in readme
+    wide = min(got["in_path"]["reruns_lowest_twice_as_far_over_wipe_limit"].values())
+    assert f"and within 2 km, {wide:.0f} times it" in readme
+    assert "The 1 km is this brief's allowance" in readme
+    assert (
+        f"put {hysplit:.0f} and {tracker:.0f} µg/ft² there for the 7% case, {over:.0f} times"
+        in readme
+    )
+    share = 100 * got["in_path"]["share_airborne_if_at_wipe_limit"]
+    assert f"less than about {share:.2f}% of the lead was airborne" in readme
+    air = sorted(ten["air_5min_peak_ugm3"].values())
+    assert f"a 5-minute peak of {air[0]:.0f} to {round(air[1], -1):.0f}" in readme
+    # the other plates are on the forecast path, where the reruns put almost nothing
+    for k in ("11", "13", "14", "15"):
+        assert max(sites[k]["ground_ugft2"][r]["at"] for r in ("an_251", "hy_an_251")) < 0.05
+        assert sites[k]["ground_ugft2"]["hy_fc_251"]["at"] > limit
+    # what it can't show is said, in the summary and the section, with no verdict on a place
+    assert "It does not show what came down elsewhere along the path, which is still open" in readme
+    assert "They do not show that no lead came down along the reruns' path" in readme
+    assert "The report shows no plates along the reruns' path beyond Site 10." in readme
+    # what this site sent the team is said plainly: its measurements are its own, its
+    # modeling may not be, and nothing is claimed about where it sampled
+    assert "**What this site gave the team.**" in text
+    assert "should not be counted as a separate check" in readme
+    assert "had any part in where the team sampled is not known here" in readme
+    assert "- **The team had this site's material.**" in text
+    section = text[text.index("## What an independent team's") : text.index("## Reproduce it")]
+    assert "safe" not in section.lower()
+    assert "- University of Iowa research team, 2026:" in text
+
+
+def test_brief_says_what_the_iowa_teams_other_sites_can_and_cannot_show() -> None:
+    """The forecast-path plates, the monitor-only sites and the slower-mixing run."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    sites = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["iowa_team"]["sites"]
+    fc11, fc13 = (sites[k]["ground_ugft2"]["hy_fc_251"]["at"] for k in ("11", "13"))
+    assert f"puts {fc11:.1f} µg/ft² at Site 11 and {fc13:.1f} at Site 13" in readme
+    # Sites 14 and 15 say less: their dishes were out about four hours (amount / daily rate)
+    assert all(3.5 < sites[k]["dish_hours"] < 4.5 for k in ("14", "15"))
+    assert "their dishes were out about four hours" in readme
+    assert "is not what happened either" not in readme  # too strong for Sites 14 and 15
+    # the particle monitors: what the report says of them, not "no rise"
+    assert "never passed the levels of the days before" in readme
+    assert "showed no rise after the blast" not in readme
+    # the two monitor-only sites near the reruns' path, the slower-mixing run, and the map
+    low4, high18 = (
+        min(sites["4"]["air_5min_peak_ugm3"].values()),
+        max(sites["18"]["air_5min_peak_ugm3"].values()),
+    )
+    assert f"5-minute lead peaks of {low4:.2f} to {high18:.0f} µg/m³" in readme
+    slow = {k: sites[k]["ground_ugft2"]["hy_an_kblt1_top115"]["at"] for k in ("10", "4")}
+    assert f"puts {slow['10']:.1f} µg/ft² at Site 10" in readme
+    assert f"{slow['4']:.1f} µg/ft² at Site 4, where there was no plate" in readme
+    assert (
+        f"Site 4 is about {sites['4']['miles']:.0f} miles out at {sites['4']['bearing']:.0f}°"
+        in readme
+    )
+    assert "which does not match its map, so Site 18's place is unsure" in readme

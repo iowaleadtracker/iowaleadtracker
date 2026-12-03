@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 2, 2026, 2:10 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 3, 2026, 12:55 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -25,6 +25,9 @@ outside the modeled cloud and the nearest was on its edge, so their near-zero re
 can't distinguish between little lead escaping and a cloud that passed just south of
 them. In tests with the cloud top at 377 and at 200 feet in place of about 820, both put
 its edge south of the nearest monitor too, in one of them by about a single model cell.
+A University of Iowa team's wipes of a plate, at the one place it sampled inside the rerun
+path, found no lead above 0.233 µg/ft², far below what the 7% case puts on the ground
+there; the rest of that path has not been reported on.
 
 ## Summary
 
@@ -79,9 +82,21 @@ lead in the air than the 7% case, or to a cloud that was not where either model 
 At a low flow and a limit near one microgram, they would fit the 7% case. Until EPA
 publishes them,
 the filter results can't settle it, and neither can the continuous monitors' readings.
-Wipes of surfaces along the path are still needed, with their methods. Bulk soil samples
-probably can't settle it: the lead the models put on the ground is far less than soil
-already holds.
+
+Samples of what settled on surfaces along the path can help settle it, and the first are
+now public. A
+University of Iowa team set out plates at six sites and wiped them after the blast. Every
+one of those wipes was below 0.233 µg/ft² (University of Iowa research team 2026). One of those sites,
+about 5 miles out at about 215°, is in the reruns' path. The two reruns put 13 and 18
+µg/ft² there for the 7% case, 56 times the wipes' limit or more. The team's other plates
+were along the forecast path, where the reruns put almost nothing. So at the one place
+sampled inside the rerun path, far less lead settled on the team's plate than the 7% case
+puts on the ground there. That is one point, placed from a map the team says is
+approximate, and modeled amounts change several-fold within a kilometer across the path.
+It does not show what came down elsewhere along the path, which is still open ("What an independent team's surface
+samples show"). A second team has said it is sampling after the detonation and has not
+yet reported (Smith, Kroutil and Thomas 2026). Bulk soil samples probably can't settle
+it: the lead the models put on the ground is far less than soil already holds.
 
 These are model estimates, not measurements. Nothing here shows that lead reached any
 place, or how much. Where the magazines are comes from a reader's tip checked against
@@ -130,7 +145,10 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   path for the distances in Table A. Wipes of smooth outdoor surfaces, or plates set out
   to catch fallout, between about 205° and 245° from the magazines and out to 15 miles
   would span every model run here; the reruns' path runs along 210° to 217°. Dust doesn't
-  stay on outdoor surfaces, so earlier samples are worth more.
+  stay on outdoor surfaces, so earlier samples are worth more. A University of Iowa team
+  has now reported plates like these at six sites, one of them in the reruns' path
+  ("What an independent team's surface samples show"). More points along 205° to 225°,
+  and beyond 10 miles, are what is still missing.
 - **Bulk soil samples probably can't.** Mixed into the top inch of soil, the highest
   modeled amount adds a few hundredths of a milligram of lead per kilogram of soil
   (Table A, assuming soil at 1.3 g/cm³). Iowa's soil already holds about 22 mg/kg: the
@@ -372,6 +390,16 @@ brief's code recomputes it (`numbers.json`, under `wider`).
 - **The filter amounts rest on three unknowns.** That a filter was running while the
   cloud passed, roughly 9:15 to 10 a.m. at AS06 and AS12; that the result EPA labels
   "during event" is that filter's; and the pump's flow. EPA has published none of them.
+- **One sampled point in the rerun path.** The University of Iowa team's plates test the
+  reruns at one site, placed here from a map the team says is approximate. A narrow cloud
+  a kilometer or two to one side, like the slower-mixing run's, or one that stayed above
+  the ground past 5 miles and came down farther out, would not show there. A plate is also
+  not the ground: how much less a smooth plate catches has not been worked out here.
+- **The team had this site's material.** Its measurements are independent of this brief;
+  its plume modeling may not be. This site's author sent it the site's forecasts and
+  earlier versions of this brief, and its report thanks the author for plume dispersion
+  models
+  ("What an independent team's surface samples show").
 - **No peer review.** The only reviews so far were by AI referees.
 - **Cited, not yet checked.** A statement of Nov. 28, 2026 by Scott Smith and Drs. Robert
   Kroutil and Mark Thomas of Spectral Systems Integration calls this "what appears to be
@@ -1032,6 +1060,111 @@ estimates, not measurements; the last column is EPA's, as posted.*
   the filter type, the lab method, the reporting limit, and the amount found if any; and
   the results that are not on its map (it says 61, the map shows 39).
 
+## What an independent team's surface samples show
+
+A University of Iowa team (its Center for Health Effects of Environmental Contamination
+and Environmental Health Sciences Research Center) monitored air, soil, dust and surfaces
+at 14 sites before and after the blast and published preliminary findings on Dec. 2
+(University of Iowa research team 2026). Two of its measurements are the kind "What is
+needed now" asks for: lead on plates set out to catch what settled, with a stated limit.
+
+- **Wipes.** An 11 by 14 inch plexiglass plate at each of six sites was wiped before and
+  after the blast, and the wipes were analyzed by a commercial lab. Every wipe taken after
+  the blast was below the lab's reporting limit, 0.233 µg/ft².
+- **Dishes.** Open plastic dishes beside the plates were rinsed with acid and measured at
+  the university at much lower levels: 0.008 to 0.070 µg/ft². Per day of exposure the
+  amounts were within a factor of three at every site, including the team's reference
+  site off the path, so the team reads them as background dust, not fallout from the
+  blast.
+- **Dust particles.** At Sites 10 and 11 the team also looked at settled dust under an
+  electron microscope and found no lead in 3,990 particles, nor in more than 4,000
+  coarser ones at Site 10.
+
+The team's map places its sites only roughly, to protect the people who gave access.
+Table 16 places each plate site from that map and gives what the runs put on the ground
+there, with the lowest and highest within 1 km. The 1 km is this brief's allowance for
+the placing; the team gives no figure. Two checks on the placing: EPA's monitor AS01,
+read off the map the same way, comes out at 3.6 miles and 230°, against 232° from its
+coordinates; and the distances the team prints on its Figure 5 for Sites 10, 13, 14, and
+4 (8.0, 15.3, 18.7, and 22.4 km) are within 0.2 km of those read from the map. The
+tracker's values here are from its 0.66 km map cells, so only a few cells lie within
+1 km; HYSPLIT's cells are about half that size.
+
+*Table 16. The University of Iowa team's six plate sites, nearest first, placed from the
+team's approximate map: lead on the ground eight hours after the blast in four runs for
+the 7% case, µg/ft², at the point and (lowest to highest within 1 km); and what the team
+measured on its plates, µg/ft². "Approximate" marks dish values the team flags as detected
+but below what it can quantify. Model estimates, except the last two columns.*
+
+<!-- table:iowa_team -->
+| Team's site | About | Tracker, analyzed weather | HYSPLIT, archived weather | HYSPLIT, KBLT 1 and top 115 m | HYSPLIT, forecast weather | Measured: wipe after the blast | Measured: dish |
+|---|---|---|---|---|---|---|---|
+| 11 | 4.0 mi at 237° | 0.0011 (0 to 1.5) | 0.026 (0 to 1.4) | 0 (0 to 0) | 7.5 (1.2 to 13) | < 0.233 | 0.070 |
+| 10 | 4.9 mi at 215° | 18 (10 to 23) | 13 (7.5 to 18) | 2.0 (0 to 60) | 0.52 (0.087 to 3.1) | < 0.233 | 0.061 |
+| 13 | 9.4 mi at 236° | 0 (0 to 0) | 0.037 (0 to 0.21) | 0 (0 to 0) | 3.4 (2.5 to 4.4) | < 0.233 | 0.0084 (approximate) |
+| 2 | 10.3 mi at 178° | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | 0 (0 to 0) | < 0.233 | 0.017 |
+| 14 | 11.7 mi at 236° | 0 (0 to 0) | 0.0028 (0 to 0.074) | 0 (0 to 0) | 2.9 (2.1 to 3.6) | < 0.233 | 0.012 (approximate) |
+| 15 | 19.5 mi at 231° | 0 (0 to 0) | 0.0023 (0 to 0.03) | 0 (0 to 0) | 1.8 (1.3 to 2.1) | < 0.233 | 0.018 |
+<!-- /table:iowa_team -->
+
+- **One site tests the reruns.** Site 10, about 4.9 miles out at about 215°, is in the
+  reruns' path, and the team calls it closer to the likely path than Site 11. The tracker
+  puts 18 µg/ft² there and HYSPLIT 13, which is 56 times the wipes' limit; the lowest
+  either rerun gives within 1 km is 32 times it, and within 2 km, 6 times it. The dish
+  there held 0.061 µg/ft² after about 20 hours, at a daily rate like the reference
+  site's. If the reruns' path and amounts are right at that point, and a plate caught
+  what the ground would, the wipe means less than about 0.12% of the lead was airborne as
+  fine dust, against the 7% of the lowest case.
+- **The particle monitors there showed no peak.** The reruns put a 5-minute peak of 63
+  to 110 µg/m³ of lead in the air at Site 10. The team's instruments there measure all
+  dust, not lead alone. Its fine-particle monitor read about 7 to 14 µg/m³ through the
+  morning, and its particle counts rose in the hours after the blast but never passed the
+  levels of the days before. A peak the size the reruns give would likely have stood out;
+  this brief has not worked out how those instruments would read particles of lead.
+- **Four sites are on the forecast path instead.** Sites 11, 13, 14, and 15 lie along
+  231° to 237°, the line of EPA's monitors. The reruns put almost nothing there. HYSPLIT
+  on the forecast weather puts 7.5 µg/ft² at Site 11 and 3.4 at Site 13, and the wipes
+  there were below 0.233. So the wipes do not fit the 7% case on the forecast path at
+  those two sites. Sites 14 and 15 say less: by the team's own figures their dishes were
+  out about four hours, set out from about 6:30 a.m., so the plates may have been taken in
+  while a cloud on that path was still passing.
+- **The rest of the rerun path is not tested.** The team's Sites 4 and 18 are in or beside
+  the reruns' path, and the report shows only particle-monitor readings for them. Read
+  from the map, Site 4 is about 14 miles out at 202° and Site 18 about 16 miles out at
+  220°; the team's Figure 5 gives Site 18 as 15.9 km, which does not match its map, so
+  Site 18's place is unsure. The reruns put 5-minute lead peaks of 0.03 to 13 µg/m³ at
+  the two, against fine dust that ran from about 2 to 15 µg/m³ on those monitors, so a
+  cloud there could be hard to tell from ordinary dust. The report shows no plates along
+  the reruns' path beyond Site 10.
+- **The team's map draws air paths, not where lead lands.** Its Figure 1 follows air
+  that starts 10 and 100 m above the ground, which passes a little east of Site 10. The
+  reruns release lead up to 251 m, where the wind carried it farther west, so the lead
+  they put on the ground is centered nearer 215°.
+- **A cloud that stayed above the ground is only partly tested.** HYSPLIT with the
+  slower-mixing setting and the 115 m top ("More tests of the published run") puts 2.0
+  µg/ft² at Site 10, still about nine times the wipes' limit, but from 0 to 60 within
+  1 km. It puts more farther out: 8.0 µg/ft² at Site 4, where there was no plate.
+- **Plates are not the ground.** A smooth plate catches fine particles less well than the
+  rough ground the models put lead on. That could explain part of the gap at Site 10.
+  This brief has not worked out how much.
+
+So the first surface samples favor "little fine lead got out" over "a cloud passed south
+of the monitors" at the one place that tests it. They do not show that no lead came down
+along the reruns' path: that needs more points on it. The team says its findings are
+preliminary, with air filters, lab soil analysis and more dishes still to come, and that
+it presumes most of the lead stayed within the plant's grounds or close to them, where
+it could not sample.
+
+**What this site gave the team.** This site's author sent the team links to the site's
+forecasts from before the blast and to earlier versions of this brief. The report thanks
+the author for "updated plume dispersion models." It also says one of the team's own members
+contributed to its plume modeling and mapping, and it credits the university's computing
+cluster and NOAA for HYSPLIT and the weather archive. So the air paths on its map appear
+to be the team's own HYSPLIT runs; the report does not say how far this site's material
+shaped them. Whether that material had any part in where the team sampled is not known
+here. Because of that, the team's map agreeing with this brief on direction should not
+be counted as a separate check. Its sampling and lab work are its own.
+
 ## Reproduce it
 
 From the repository root, with Python 3.10 or later:
@@ -1159,7 +1292,9 @@ Lab results from the ground and from the instruments in the analyzed-weather pat
 "What is needed now." Above all, the sampling times, flows and detection limits behind
 EPA's non-detect filter results at AS06 and AS12, its DustTrak
 record at AS06 for the morning of Nov. 25, and wipes of surfaces between about
-205° and 245° from the magazines out to 15 miles. Bulk soil samples probably can't: the
+205° and 245° from the magazines out to 15 miles, beyond the one site in the reruns' path
+that a University of Iowa team has reported ("What an independent team's surface samples
+show"). Bulk soil samples probably can't: the
 modeled lead on the ground is far less than soil already holds. Also an official
 statement of where the detonation was and where the plume traveled, and the monitors'
 model and detection limit.
@@ -1259,6 +1394,17 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   can be read without logging in; read here as a PDF sent to this site. Cites this
   analysis, links the site's map for a 9 a.m. blast and the Army's 26% case, and
   reproduces the site's HYSPLIT map.
+- University of Iowa research team, 2026: preliminary findings from its monitoring of the
+  Nov. 25, 2026 detonation. The report has no title of its own and opens "Summary and Key
+  Takeaways"; 19 pages with Figures 1 to 9 and Tables 1 to 3, dated Dec. 2, 2026,
+  12:00 p.m. CST. Team: D. Cwiertny, P. O'Shaughnessy, D. Latta, A. Adamcakova-Dodd,
+  R. Simmer and J. Kacer, of the university's Center for Health Effects of Environmental
+  Contamination and Environmental Health Sciences Research Center, and E. Haque of John
+  Jay College. Posted by IIHR ("Lead Azide Detonation Monitoring Results") at
+  https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results, which links it as
+  "Download full report" (that page checked in a copy saved Dec. 2, 2026, 7:28 p.m. CST);
+  read here in full as a PDF, Dec. 2, 2026. Its acknowledgements thank this site's author for plume dispersion
+  models.
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077,
   doi:10.1175/BAMS-D-14-00110.1.
@@ -1277,6 +1423,15 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 3, 2026, 12:55 a.m. CST: a University of Iowa team's preliminary findings of Dec. 2
+are in. Its wipes of plates at six sites were all below 0.233 µg/ft². One site is in the
+reruns' path, where the reruns put 13 and 18 µg/ft² for the 7% case; the others are along
+the forecast path. A new section, "What an independent team's surface samples show," with
+Table 16, sets the runs against the team's plates and says what the one point can and
+can't show. The abstract, the summary, "What is needed now" and the limits say so. The
+section and the limits also say what this site's author sent the team. No value in the
+earlier tables changed.*
 
 *Updated Dec. 2, 2026, 2:10 p.m. CST: the check of which weather-model cycle the site's forecast
 came from now tests the 14Z cycle and each level on its own, for both saved forecasts. The

@@ -1,0 +1,21 @@
+{
+ "source": "University of Iowa research team, 2026 (see the brief's Sources)",
+ "report_time": "Dec. 2, 2026, 12:00 p.m. CST",
+ "how_placed": "Read by eye from Figure 1 of the report, shown as an image 1323 pixels wide: each site's green circle, the blast marker, and the 10-mile scale bar. The report says the figure gives 'reasonable approximations' of the sites, to protect the people who gave access. As a check, EPA's monitor AS01 read the same way is 3.6 miles at 230 degrees from the blast marker; from EPA's own coordinates it is 3.6 miles at 232 degrees.",
+ "blast_px": [743, 72],
+ "px_per_10_miles": 189,
+ "uncertain_km": 1.0,
+ "wipe_limit_ugft2": 0.233,
+ "wipe_method": "GhostWipe of an 11 x 14 inch plexiglass plate, analyzed by Eurofins by ICP-MS (NIOSH Method 9102); reporting limit 0.00162 ug/in2",
+ "dish_method": "polystyrene Petri dish left open, leached with 2% nitric acid, analyzed by ICP-MS at the University of Iowa (EPA Method 200.8, modified)",
+ "sites": {
+  "10": {"px": [690, 149], "plates": true, "wipe_after": "< 0.233", "dish_ugft2": 0.061, "dish_ugft2_day": 0.070, "dish_flag": "", "note": "about 20 hours out; also particle monitors, soil by XRF, and dust particles under an electron microscope"},
+  "11": {"px": [679, 113], "plates": true, "wipe_after": "< 0.233", "dish_ugft2": 0.070, "dish_ugft2_day": 0.081, "dish_flag": "", "note": "about 20 hours out; also particle monitors, soil by XRF, dust particles, and a high-volume air filter still being analyzed"},
+  "13": {"px": [596, 172], "plates": true, "wipe_after": "< 0.233", "dish_ugft2": 0.0084, "dish_ugft2_day": 0.037, "dish_flag": "J"},
+  "14": {"px": [561, 196], "plates": true, "wipe_after": "< 0.233", "dish_ugft2": 0.012, "dish_ugft2_day": 0.078, "dish_flag": "J"},
+  "15": {"px": [455, 302], "plates": true, "wipe_after": "< 0.233", "dish_ugft2": 0.018, "dish_ugft2_day": 0.099, "dish_flag": ""},
+  "2": {"px": [750, 267], "plates": true, "wipe_after": "< 0.233", "dish_ugft2": 0.017, "dish_ugft2_day": 0.061, "dish_flag": "", "note": "the team's reference site, off the path"},
+  "4": {"px": [644, 314], "plates": false, "note": "a particle monitor only"},
+  "18": {"px": [549, 302], "plates": false, "note": "a particle monitor only"}
+ }
+}
