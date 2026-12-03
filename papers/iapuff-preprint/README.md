@@ -41,8 +41,9 @@ full ORCID URL, and there are no line numbers. It fails while any `\tbc{...}` is
   (`make_map_picker.archived_runs`), with each deposition scheme, and the forecast case
   from the 8:36 a.m. (`c9f8e59`) and 9:05 a.m. (`182e5e9`) pulls with each commit's own
   code, as git worktrees (a shallow clone needs `git fetch --depth=200 origin main`).
-  Tables 2, 4 and 6 and the deposition and air numbers in Sections 4 and 5 are
-  `measure.py`'s output. Monitor values and the one-at-a-time tests come from
+  Tables 2, 4 and 7 and the deposition and air numbers in Sections 4 and 5 are
+  `measure.py`'s output. Monitor values, the one-at-a-time tests and Table 6 (the
+  University of Iowa plate sites) come from
   `scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/numbers.json`.
 
 Figures and tables are numbered by LaTeX in order of appearance and cited with `\ref`.

@@ -51,16 +51,19 @@ contributions:
   input, across four cases from 7\% to 100\%.
 \item
   A post-event rerun on archived weather, compared with an independent
-  HYSPLIT simulation, with the Army's published zones, and with the
-  locations and readings of EPA's continuous monitors.
+  HYSPLIT simulation, with the Army's published zones, with the
+  locations and readings of EPA's continuous monitors, and with an
+  independent team's preliminary surface samples.
 \item
   Public release of the code, saved weather inputs and outputs.
 \end{enumerate}
 
-Version 1 is posted before the model has been compared with deposition
-measurements. Section 4 reports what the publicly available monitoring
-does and does not show; a quantitative comparison with wipe and soil
-data is left for a later version.
+Version 1 includes a first comparison with deposition measurements:
+preliminary plate wipes from an independent University of Iowa team
+(Section~\ref{independent-surface-samples}). Section 4 also reports what
+the other publicly available monitoring does and does not show. A fuller
+comparison, with EPA's results and further independent sampling, is left
+for a later version.
 
 \hypertarget{event-and-source-term}{%
 \section{Event and source term}\label{event-and-source-term}}
@@ -310,7 +313,7 @@ its Pasquill--Gifford curves and not to its turbulence option. It is
 borrowed here as a deliberate choice to keep the cloud about 0.7 times
 as wide, which raises concentrations along the path and lengthens the
 high-concentration zones. The physically consistent alternative for
-hourly means is a 60-minute basis; its effect is reported in Section 4.
+hourly means is a 60-minute basis; its effect is reported in Section~\ref{tracer-experiments}.
 
 \hypertarget{gravitational-settling}{%
 \subsection{Gravitational settling}\label{gravitational-settling}}
@@ -724,7 +727,9 @@ readings at AS01 are informative only if the cloud reached it.
 The near-zero readings are therefore consistent with two different
 explanations that the available data cannot separate: very little lead
 became airborne, or the cloud passed south of the monitors. They neither
-validate the model nor constrain the airborne fraction. The analyzed
+validate the model nor constrain the airborne fraction. Independent
+plate wipes bear on the choice between them
+(Section~\ref{independent-surface-samples}). The analyzed
 weather is itself a model product. Surface stations disagree with one
 another, and observations at Burlington airport are closer to the
 forecast direction (Iowa Environmental Mesonet 2026).
@@ -752,7 +757,102 @@ the 7\% case the model adds about 0.04 to 0.05 mg/kg to the top 2.5 cm
 (1 in) of soil, and about 0.6 to 0.8 mg/kg if all the lead became
 airborne, against an Iowa background with a median of 22 mg/kg and a
 range of 8 to 49 mg/kg in 91 USGS samples (EPA, undated). Surface wipe
-samples are the measurement that could distinguish the cases.
+samples are the measurement that could distinguish the cases, and the
+first are discussed next.
+
+\hypertarget{independent-surface-samples}{%
+\subsection{Independent surface samples}\label{independent-surface-samples}}
+
+A University of Iowa team monitored air, soil, settled dust and surfaces
+at 14 sites before and after the detonation and posted preliminary
+findings on December 2 (University of Iowa research team 2026). At six
+sites it set out an 11 by 14 inch plexiglass plate, wiped it before and
+after the blast, and had the wipes analyzed by a commercial laboratory
+(ICP-MS, NIOSH Method 9102). Beside each plate an open polystyrene dish
+was leached with 2\% nitric acid and analyzed at the university (ICP-MS,
+EPA Method 200.8, modified). Every wipe taken after the blast was below
+the reporting limit of 2.5 µg/m² (0.233 µg/ft²). The dishes held 0.09 to
+0.75 µg/m² (0.008 to 0.070 µg/ft²); per day of exposure they agreed
+within a factor of three at every site, including the team's reference
+site away from the path, and the team attributes them to background
+dust. Electron microscopy of settled dust at two sites found no lead in
+3,990 particles.
+
+The team's map gives the sites only approximately, to protect the people
+who gave access. They were placed here by reading that map, with an
+allowance of 1 km. Read the same way, EPA's monitor AS01 falls at 230°
+against 232° from its coordinates, and the distances the team reports
+for four of its sites agree with the map within 0.2 km.
+Table~\ref{tab:uiowa} gives the modeled deposition at each plate site
+for the 7\% case.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{The University of Iowa team's plate sites, nearest first:
+modeled lead on the ground 8 hours after the blast for the 7\% case, in
+µg/m², at the placed point and (lowest to highest within 1 km), and the
+team's measurements. Model values are from the project's
+monitor-placement analysis; ``an.'' is analyzed or archived HRRR
+weather, ``fc.'' the forecast. Dish values marked * were detected below
+the team's quantitation limit. Divide by 10.76 for
+µg/ft².\label{tab:uiowa}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllllll@{}}
+\toprule
+Site & Distance, & IAPUFF, & HYSPLIT, & HYSPLIT, an., & HYSPLIT, & Wipe after & Dish \\
+ & bearing & an. & an. & KBLT 1, 115 m top & fc. & the blast & \\
+\midrule
+11 & 6.5 km, 237° & 0.011 (0--17) & 0.28 (0--15) & 0 (0--0) & 80 (13--140) & $<$ 2.5 & 0.75 \\
+10 & 8.0 km, 215° & 200 (110--240) & 140 (81--200) & 22 (0--650) & 5.6 (0.93--34) & $<$ 2.5 & 0.66 \\
+13 & 15 km, 236° & 0 (0--0) & 0.40 (0--2.3) & 0 (0--0) & 37 (26--47) & $<$ 2.5 & 0.09* \\
+2 & 17 km, 178° & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & $<$ 2.5 & 0.18 \\
+14 & 19 km, 236° & 0 (0--0) & 0.030 (0--0.80) & 0 (0--0) & 31 (23--39) & $<$ 2.5 & 0.13* \\
+15 & 31 km, 231° & 0.0008 (0--0.004) & 0.025 (0--0.32) & 0 (0--0) & 19 (13--22) & $<$ 2.5 & 0.19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Only Site 10, about 8 km out at 215°, lies on the analyzed-weather path.
+IAPUFF puts about 200 µg/m² (18 µg/ft²) there and HYSPLIT about 140
+µg/m² (13 µg/ft²), 56 or more times the wipe reporting limit. The lowest
+value either model gives within 1 km is 32 times the limit, and within 2
+km about 6 times. If the modeled path and amounts are right at that
+point, and the plate collected what the ground received, the wipe
+implies that less than about 0.1\% of the lead became airborne (0.09\%
+from IAPUFF, 0.12\% from HYSPLIT), against 7\% in the lowest case. The
+team's fine-particle monitor there read about 7 to 14 µg/m³ through the
+morning without a peak, whereas the runs give 5-minute lead peaks of 63
+to 112 µg/m³; a peak of that size would probably have stood out, though
+how those instruments respond to lead particles was not worked out.
+HYSPLIT with the KBLT 1 scheme and a 115 m cloud top, the combination
+that also puts no lead at the EPA monitors
+(Section~\ref{uncertainty-and-sensitivity}), still gives 22 µg/m² at
+Site 10, about nine times the limit, but anywhere from 0 to 650 µg/m²
+within 1 km.
+
+Sites 11, 13, 14 and 15 lie along 231° to 237°, the forecast path and
+the line of EPA's monitors, where the post-event runs deposit almost
+nothing. HYSPLIT on the forecast weather puts 80 and 37 µg/m² at Sites
+11 and 13, so the wipes there do not fit the 7\% case on the forecast
+path either. The dishes at Sites 14 and 15 were out only about four
+hours from about 06:30 CST and may have been collected while a cloud on
+that path was still passing.
+
+At the one place that tests it, these results favor a small airborne
+fraction over a cloud that passed south of the monitors. They do not
+show what came down elsewhere along the analyzed path: the report shows
+no plates on that path beyond Site 10, and its two other sites there
+have particle monitors only. Three cautions apply. The sites are placed
+from an approximate map, and modeled deposition changes several-fold
+within a kilometer across the path. A smooth plate collects fine
+particles less efficiently than rough ground, by an amount not estimated
+here. And while the team's measurements are independent of this work,
+its plume mapping may not be: the author shared the forecasts and the
+monitor-placement analysis with the team, whose report thanks him for
+plume dispersion models. The team describes its results as preliminary,
+with air filters, laboratory soil analyses and further dishes still to
+come, and presumes that most of the lead stayed on or near the plant's
+grounds, where it could not sample.
 
 \hypertarget{cloud-height}{%
 \subsection{Cloud height}\label{cloud-height}}
@@ -877,7 +977,8 @@ and 120 km (16.4, 35.6, 52.2 and 74.5 mi) for the four cases, against
 concentrations within 7\% of the analyzed-weather values. The footprint
 on analyzed weather is 7 to 22\% larger in area. What the directional
 error changed is which places lie under the cloud, and it moved the
-modeled cloud off the line of continuous monitors (Section 4.4).
+modeled cloud off the line of continuous monitors
+(Section~\ref{epa-continuous-monitors}).
 
 \begin{figure}
 \hypertarget{fig:wind}{%
@@ -914,7 +1015,9 @@ from the project's monitor-placement analysis.}\label{fig:sensitivity}
 scale linearly with this input, which spans a factor of 14 across the
 four cases and may in reality lie below the lowest. Reach to a fixed
 threshold varies by a factor of about 4.6 (Table~\ref{tab:results}).
-Nothing in the public record yet narrows this range.
+The first independent plate wipes suggest that the fraction lies below
+the lowest case, but rest on a single point
+(Section~\ref{independent-surface-samples}).
 
 \textbf{Wind direction.} Forecast and analyzed HRRR differ by about 15°
 in transport direction. Near the plant, where the cloud is narrow, a few
@@ -934,7 +1037,7 @@ reach.
 \textbf{Cloud height and vertical distribution.} Placing the lead in the
 upper half of the cloud gives 0.7 µg/m³ at AS01, and in the lower half
 0.043 µg/m³. Lower cloud tops of 115 m and 61 m move the cloud edge
-south (Section 4.6).
+south (Section~\ref{cloud-height}).
 
 \textbf{Turbulence scheme.} HYSPLIT's vertical mixing option (KBLT) has
 a large effect at the cloud edge: 0.66 µg/m³ at AS01 with option 3,
@@ -983,8 +1086,8 @@ defensible range and is planned.
 The model shows where lead would have gone, and in what amounts, if a
 stated fraction of it became airborne. It does not show that lead
 reached any place. The four cases differ by more than an order of
-magnitude in amount, and the public record does not yet say which, if
-any, is close to the truth.
+magnitude in amount, and the public record does not yet establish
+which, if any, is close to the truth.
 
 The comparison with monitoring is the most practical finding. The
 continuous monitors were placed along the forecast path, and four
@@ -995,6 +1098,14 @@ lead are accurate as descriptions of the readings, but the readings
 cannot by themselves show that little lead was released. Filter sites
 south of the monitor line, and surface wipe samples along the 210° to
 220° axis, are better placed to test the release.
+
+The first such sample points in the same direction as the official
+readings, for a different reason. At the one independent plate site on
+the analyzed path, the wipe was more than 50 times below what both
+models deposit there in the lowest case. If that holds along the path,
+far less than 7\% of the lead left the site as fine particles. One
+approximately located point cannot establish that; plates along 205° to
+225°, including beyond 15 km, would.
 
 \hypertarget{limitations}{%
 \subsection{Limitations}\label{limitations}}
@@ -1019,6 +1130,10 @@ south of the monitor line, and surface wipe samples along the 210° to
 \item
   The comparison with HYSPLIT is not independent in its source term or
   meteorology.
+\item
+  The only comparison with deposition measurements is a single plate
+  site, placed from an approximate map, and plate collection efficiency
+  was not estimated.
 \item
   The work has not been reviewed by anyone outside the project.
   Automated reviews by AI systems found several errors, which were
@@ -1062,9 +1177,10 @@ reports no measurements of the release.
 \hypertarget{future-work}{%
 \subsection{Future work}\label{future-work}}
 
-When EPA publishes filter detection limits and wipe results, and as
-independent sampling becomes available, the modeled deposition field can
-be compared with measurements. With enough measurements the airborne
+When EPA publishes filter detection limits and wipe results, and as the
+University of Iowa team and other independent groups report further
+sampling, the modeled deposition field can be compared with measurements
+at many points. With enough measurements the airborne
 fraction and release height could be estimated by Bayesian inversion,
 with the source term in Table~\ref{tab:source} as the prior. That
 comparison will be posted as version 2.
@@ -1093,6 +1209,11 @@ comparison will be posted as version 2.
   Bulk soil sampling cannot distinguish the cases against Iowa
   background levels. Filter results with stated detection limits, and
   surface wipes along the analyzed path, can.
+\item
+  At the one independent plate site on the analyzed path, preliminary
+  wipes were more than 50 times below the lowest case's modeled
+  deposition, which favors an airborne fraction well below 7\%. More
+  points along 205° to 225° are needed to confirm it.
 \item
   These are model estimates for assumed releases. They are not
   measurements and are not a basis for health or safety decisions, for
@@ -1155,8 +1276,10 @@ led by Dr.~David Cwiertny, Director of the Center for Health Effects of
 Environmental Contamination, with Dr.~O'Shaughnessy. The Blue Shirt
 Justice League has agreed to this collaboration being disclosed, and
 the University of Iowa team's preliminary report acknowledges the
-author's plume dispersion models (University of Iowa 2026). Sampling by these groups may be used to evaluate the model in
-a later version of this paper.
+author's plume dispersion models (University of Iowa research team 2026). The University of Iowa team's preliminary results are compared
+with the model in Section~\ref{independent-surface-samples}; its
+measurements are its own, but its plume mapping may have drawn on
+material the author shared.
 
 \textbf{Use of AI tools.} The model's code, analysis scripts and figures
 were written with Claude (Anthropic), an AI system, under the author's
