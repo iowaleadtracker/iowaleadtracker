@@ -1406,7 +1406,7 @@ CHANGES = [
             "The middle case is now 26% of the lead airborne, labeled &ldquo;U.S. Army "
             "mitigated&rdquo;: the emission factor of 0.26 in "
             "the Army&rsquo;s Nov. 24 &ldquo;Mitigated 0.26&rdquo; plume maps (U.S. Army "
-            "2026, Nov. 24 maps), instead of the 20% upper-bound precedent from a Department "
+            "2026c), instead of the 20% upper-bound precedent from a Department "
             "of Energy handbook."
         ),
     ),

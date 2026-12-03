@@ -1,0 +1,52 @@
+% Supplement S1: the model's full change log. Build with `make supplement`, which first
+% writes supplement-log.tex from the site's change log (scripts/supplement.py).
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\parskip}{0.4em}
+\newcommand{\refentry}{\par\noindent\hangindent=1.5em\hangafter=1}
+\setlist[description]{style=nextline,leftmargin=0pt,itemsep=0.5em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Non-peer reviewed preprint submitted to EarthArXiv}
+\fancyhead[R]{\small Galoso: IAPUFF, Supplement S1}
+\fancyfoot[C]{\small S\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\hypersetup{pdftitle={Supplement S1: IAPUFF change log},pdfauthor={Fredrick Galoso}}
+
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}
+{\Large\bfseries Supplement S1: Change log\par}
+\vspace{0.6em}
+to \emph{IAPUFF: an open Gaussian puff model of lead from the 2026 Iowa Army Ammunition
+Plant lead azide detonation}\par
+\vspace{0.3em}
+Fredrick Galoso, Iowa Lead Tracker, independent researcher, Iowa, USA\\
+\small ORCID: \url{https://orcid.org/0009-0003-6156-8628} \quad
+Correspondence: \href{mailto:fred@iowaleadtracker.com}{fred@iowaleadtracker.com}
+\end{center}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{This is a
+non-peer reviewed preprint submitted to EarthArXiv.} All lead amounts are model
+estimates for assumed releases, not measurements, and must not be used to decide whether
+a place is safe.}}
+
+\medskip
+\noindent Every change to the model, its settings, its sources and the Iowa Lead Tracker
+maps from first publication on November 20, 2026, newest first, as published on the
+site's Methodology and References page. Dates are Central time. Section 3.9 of the paper
+summarizes the changes that affect results. The code at each change is in the public
+repository (\url{https://github.com/iowaleadtracker/iowaleadtracker}); the version the
+paper uses is archived at \url{https://doi.org/10.5281/zenodo.24777341}. The sources
+the log cites are listed after it.
+
+\input{supplement-log}
+\end{document}
