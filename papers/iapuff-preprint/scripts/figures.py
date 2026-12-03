@@ -353,7 +353,8 @@ def air_vs_distance(runs: Path, out: Path) -> None:
     for (case, name), col in zip(CASES, SEQ, strict=True):
         r = load(runs / f"arch_{case}.html")
         dist = np.hypot(r["x"], r["y"])
-        peak = [r["air"][(dist >= b - 1) & (dist < b + 1)].max(initial=np.nan) for b in rings]
+        # the largest value in each 2 km ring; np.max(initial=nan) would return nan for all
+        peak = [np.nanmax(r["air"][(dist >= b - 1) & (dist < b + 1)], initial=0.0) for b in rings]
         ax.plot(rings, peak, color=col, lw=2)
         ax.annotate(
             name,
