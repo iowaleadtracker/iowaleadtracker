@@ -19,6 +19,9 @@ Needs TeX Live with XeLaTeX, TikZ and the TeX Gyre fonts (`texlive-xetex`,
 `make final` follows EarthArXiv's rules for a self-formatted preprint: every page carries
 the header "Non-peer reviewed preprint submitted to EarthArXiv", the first page gives the
 full ORCID URL, and there are no line numbers. It fails while any `\tbc{...}` is left.
+Once the paper is submitted to a journal, set `\journalname` in `main.tex`: EarthArXiv
+asks that the header then also name the journal, and the build adds "also submitted to
+..." to the header and the first-page notice.
 
 ## Files
 

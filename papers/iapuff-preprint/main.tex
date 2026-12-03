@@ -44,12 +44,18 @@
 \setlength{\parskip}{0.4em}
 \pagestyle{fancy}
 \fancyhf{}
+% EarthArXiv asks that the header also name the journal once the paper is submitted to one.
+% Leave empty until then; for example \renewcommand{\journalname}{Atmospheric Environment}.
+\newcommand{\journalname}{}
+\newcommand{\ifjournal}[2]{\if\relax\detokenize\expandafter{\journalname}\relax#2\else#1\fi}
+\newcommand{\journalnote}{\ifjournal{; also submitted to \journalname}{}}
 \iffinal
-  \fancyhead[L]{\small Non-peer reviewed preprint submitted to EarthArXiv}
+  \fancyhead[L]{\small Non-peer reviewed preprint submitted to EarthArXiv\journalnote}
 \else
   \fancyhead[L]{\small Working draft, not peer reviewed}
 \fi
-\fancyhead[R]{\small Galoso: IAPUFF lead dispersion model}
+% the running title gives way to the journal statement, which needs the whole header
+\fancyhead[R]{\ifjournal{}{\small Galoso: IAPUFF lead dispersion model}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -67,7 +73,7 @@ Ammunition Plant lead azide detonation}
 
 \begin{center}
 \fbox{\parbox{0.92\linewidth}{\small\textbf{This is a non-peer reviewed preprint\iffinal{}
-submitted to EarthArXiv\fi.}
+submitted to EarthArXiv\journalnote\fi.}
 Version 1, with a first comparison against one independent team's preliminary
 surface samples; most sampling results are not yet public. All lead amounts are model estimates for assumed releases, not
 measurements, and must not be used to decide whether a place is safe.}}
