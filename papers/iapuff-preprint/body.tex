@@ -504,6 +504,33 @@ sources it cites, is on the Methodology and References page of
 in the archived release (\url{https://doi.org/10.5281/zenodo.24777341}),
 in \texttt{scenarios/iowa-aap-lead-azide/works\_cited.py}.
 
+\hypertarget{use-of-ai-tools}{%
+\subsection{Use of AI tools}\label{use-of-ai-tools}}
+
+This work used Claude Code, Anthropic's AI coding agent, which runs
+Anthropic's Claude language models, from November to December 2026,
+under the author's direction. It was used in four ways. Code: it wrote
+most of the model code, the analysis scripts and the figure scripts to
+the author's specifications. The author chose the methods, parameter
+values and sources, and reviewed the code, and the repository's commit
+history records the assistance. Analysis: it ran the model and the
+comparisons in Sections~\ref{model-evaluation} and~\ref{results}, and
+proposed checks and analyses, some of which shaped the paper's
+arguments. \tbc{name which arguments or conclusions it influenced (for
+example the analyzed-weather comparison with the monitor placement), and
+say whether you or Claude Code ran HYSPLIT (Section~\ref{independent-model})}
+The author decided which analyses to include and what they show. Review:
+it was asked to look for errors in the code and the analysis. Writing:
+it drafted this manuscript from the author's code, data, notes and
+direction, and revised it at the author's request. To verify the work,
+every model number in the text and tables was regenerated from the
+archived release with the scripts in the data and code statement and
+found to match, and \tbc{say what you personally reviewed and checked:
+for example that you read and edited the whole text, checked each
+reference against its source, and checked each number against the model
+output}. No AI tool is an author of this work, and the author is
+responsible for all of its content.
+
 \hypertarget{model-evaluation}{%
 \section{Model evaluation}\label{model-evaluation}}
 
@@ -804,7 +831,13 @@ the modeled path. That test is the main planned addition for version 2.
 EPA also reports that 114 soil samples at 57 locations were within or
 below background (EPA Press Office 2026c) and that 64 post-detonation
 water samples showed no detections associated with the blast (EPA Press
-Office 2026a). The soil result does not discriminate between cases. In
+Office 2026a). On December 3 it added more than 40 water samples and
+said that only four samples from three locations had detectable lead,
+all well below its action level of 15 µg/L (15 ppb) for drinking water
+systems, which it attributed to lead already in the environment and to
+sampling variability rather than the detonation; it did not say which
+four (EPA Press Office 2026d). This paper does not analyze the water
+results. The soil result does not discriminate between cases. In
 the 7\% case IAPUFF and HYSPLIT (on its own grid) add about 0.04 and
 0.05 mg/kg to the top 2.5 cm (1 in) of soil at their highest points,
 assuming a soil density of 1.3 g/cm³, and about 0.6 and 0.8 mg/kg if all
@@ -1366,11 +1399,7 @@ with the model in Section~\ref{independent-surface-samples}; its
 measurements are its own, but its plume mapping may have drawn on
 material the author shared.
 
-\textbf{Use of AI tools.} The model's code, analysis scripts and figures
-were written with Claude (Anthropic), an AI system, under the author's
-direction; the author specified the methods, directed the work, and
-reviewed all of the code. The repository's commit history records this
-assistance. Claude was also used to review the analysis for errors and
-to draft this manuscript from the author's code, data and direction. The
-author checked all content, including every number against the model
-output, and is responsible for it. AI is not an author of this work.
+\textbf{Use of AI tools.} Described in Section~\ref{use-of-ai-tools}:
+Claude Code (Anthropic) was used to write code, run analyses, review for
+errors and draft the text, under the author's direction. AI is not an
+author of this work.

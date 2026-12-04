@@ -83,6 +83,21 @@ posting.
       sworn affidavit of November 20, 2026 (Eighth Circuit No. 26-3374).
 - [x] ORCID record shows education and current affiliation, with the correspondence
       email (checked December 4, 2026).
+- [x] AI disclosure moved into Methods (Section 3.10), as AGU requires ("in the Materials
+      and Methods (or similar section)", with "which AI tool was used and how it was
+      used"), covering what Wiley's guidelines ask: purpose, whether it influenced key
+      arguments or conclusions, and how the author reviewed and verified it.
+- [ ] Fill the two `\tbc` items in Section 3.10: which arguments the AI tool influenced,
+      who ran HYSPLIT, and what the author personally reviewed and checked.
+- [ ] Wiley's guidelines say AI is "an additional tool in their writing process, not a
+      replacement for their own expertise and judgement", and that the final text must
+      reflect the author's "own expertise, voice, and originality": read and edit the
+      whole text, the abstract, introduction, discussion and conclusions above all.
+- [ ] Wiley requires that the AI provider gain no rights over the content, "including the
+      right to 'train'" on it: check the Claude account's model-training setting.
+- [ ] Read ESS Open Archive's posting guidelines and GeoHealth's author guidelines (AI,
+      abstract length, Key Points, Plain Language Summary, Open Research section); both
+      sites refuse automated readers, so they have not been checked here.
 - [ ] Set the date in `main.tex` to the submission day, run `make essoar`, and read the
       PDF once more.
 - [ ] Post `iapuff-essoar.pdf` to ESS Open Archive under an atmospheric sciences or
