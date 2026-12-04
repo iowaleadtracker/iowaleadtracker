@@ -27,7 +27,8 @@ clean:
 	latexmk -C -jobname=main-final main.tex
 	latexmk -C supplement.tex
 	latexmk -C -jobname=main-essoar main.tex
-	rm -f supplement-log.tex iapuff-eartharxiv.pdf iapuff-essoar.pdf
+	rm -rf supplement-log.tex iapuff-eartharxiv.pdf iapuff-essoar.pdf arxiv-src arxiv-test \
+	  iapuff-arxiv-src.tar.gz iapuff-arxiv.pdf
 
 # The file to post on ESS Open Archive: the final paper alone, naming that server, with
 # the change log linked rather than appended.
@@ -37,4 +38,17 @@ iapuff-essoar.pdf: main.tex abstract.tex body.tex references.tex schematic.tex $
 	  -usepretex='\def\finalbuild{}\def\essoarbuild{}' main.tex
 	cp main-essoar.pdf $@
 
-.PHONY: clean final supplement eartharxiv essoar
+# arXiv takes LaTeX source, not a PDF made from it, and compiles it with pdfLaTeX:
+# iapuff-arxiv-src.tar.gz is the file to upload, and iapuff-arxiv.pdf is the test
+# compile of that same bundle, to check before uploading.
+arxiv: iapuff-arxiv-src.tar.gz iapuff-arxiv.pdf
+iapuff-arxiv-src.tar.gz: main.tex abstract.tex body.tex references.tex schematic.tex \
+  scripts/arxiv.py $(wildcard figures/*.png)
+	python3 scripts/arxiv.py arxiv-src
+	tar -czf $@ -C arxiv-src .
+iapuff-arxiv.pdf: iapuff-arxiv-src.tar.gz
+	rm -rf arxiv-test && mkdir arxiv-test && tar -xzf $< -C arxiv-test
+	cd arxiv-test && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+	cp arxiv-test/main.pdf $@
+
+.PHONY: clean final supplement eartharxiv essoar arxiv

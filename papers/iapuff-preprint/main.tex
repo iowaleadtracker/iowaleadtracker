@@ -1,11 +1,19 @@
 % IAPUFF preprint. Build with `make` (working draft: line numbers, open items in red) or
 % `make final` (the version to post: no line numbers, EarthArXiv header, and the build
-% stops if any \tbc{} is left) or `make essoar` (the same for ESS Open Archive, with the
-% change log linked instead of appended). latexmk -xelatex in this folder.
+% stops if any \tbc{} is left), `make essoar` (the same for ESS Open Archive, with the
+% change log linked instead of appended) or `make arxiv` (arXiv's source bundle, which
+% compiles with pdfLaTeX). latexmk -xelatex in this folder.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{fontspec}
-\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\else % pdfLaTeX, as arXiv compiles: the same TeX Gyre Termes, from Type 1 fonts
+  \usepackage[T1]{fontenc}
+  \usepackage{tgtermes}
+  \usepackage{textcomp}
+\fi
 \usepackage{amsmath,amssymb}
 \usepackage{newunicodechar}
 \newunicodechar{σ}{\ensuremath{\sigma}}
@@ -42,10 +50,11 @@
   \newcommand{\tbc}[1]{\textcolor{red!70!black}{\textbf{[TO CONFIRM: #1]}}}
 \fi
 % The preprint server the final build names, and whether Supplement S1 follows the paper
-% (EarthArXiv takes one PDF only) or is linked (ESS Open Archive).
+% (EarthArXiv takes one PDF only) or is linked (ESS Open Archive, arXiv).
 \newcommand{\preprintserver}{EarthArXiv}
 \newif\ifsupplement\supplementtrue
 \ifdefined\essoarbuild\renewcommand{\preprintserver}{ESS Open Archive}\supplementfalse\fi
+\ifdefined\arxivbuild\renewcommand{\preprintserver}{arXiv}\supplementfalse\fi
 \newcommand{\refentry}{\par\noindent\hangindent=1.5em\hangafter=1}
 \setlength{\parskip}{0.4em}
 \pagestyle{fancy}
