@@ -87,8 +87,10 @@ posting.
       and Methods (or similar section)", with "which AI tool was used and how it was
       used"), covering what Wiley's guidelines ask: purpose, whether it influenced key
       arguments or conclusions, and how the author reviewed and verified it.
-- [ ] Fill the two `\tbc` items in Section 3.10: which arguments the AI tool influenced,
-      who ran HYSPLIT, and what the author personally reviewed and checked.
+- [x] Section 3.10's open items: the author ran HYSPLIT and checked every number in the
+      text and tables against the model output (December 4, 2026).
+- [ ] If you also check the references against their sources, or edit the text yourself,
+      add that to Section 3.10's verification sentence.
 - [ ] Wiley's guidelines say AI is "an additional tool in their writing process, not a
       replacement for their own expertise and judgement", and that the final text must
       reflect the author's "own expertise, voice, and originality": read and edit the
