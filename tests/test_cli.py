@@ -193,7 +193,7 @@ def test_the_saved_epa_sites_load() -> None:
         url = s["readings"]["xact"]["url"]
         assert url.startswith("https://experience.arcgis.com/experience/00329268")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
-    posted = {"xact", "water", "cassette", "soil"}
+    posted = {"xact", "water", "water_earlier", "cassette", "soil"}
     for s in out["sites"]:  # every instrument has an entry; results from these four only
         assert set(s["readings"]) == set(s["instruments"])
         assert all(r is None for i, r in s["readings"].items() if i not in posted)
@@ -217,10 +217,16 @@ def test_the_saved_epa_sites_load() -> None:
     assert {x["when"] for x in lab} == {"pre", "post"}
     assert all(r["posted"] == sum(x["when"] == "post" for x in r.get("lab", [])) for r in soil)
     assert all(r["max"] is None for r in soil)  # soil doesn't label the map
-    # EPA's water results, one per sample, each listed with its result as posted
+    # EPA's water lab results (Dec. 2): a number in µg/L, a flag (or none), a date, Pre or
+    # Post and raw or finished for each sample; only the lab's results, no text ones
     water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
     assert water
-    assert all(r["unit"] == "µg/L" and r["samples"] for r in water)
+    assert all(r["unit"] == "µg/L" and r["samples"] == [] and r["lab"] for r in water)
+    lab = [x for r in water for x in r["lab"]]
+    assert {x["flag"] for x in lab} <= {"", "U", "UB", "UJ"}
+    assert {x["activity"] for x in lab} <= {"raw", "finished"}
+    assert all(r["posted"] == sum(x["when"] == "post" for x in r["lab"]) for r in water)
+    assert all(r["max"] is None for r in water)  # water labels the map by aboveMax, not max
     assert "not model estimates" in out["note"]
     # filled only once results are posted, in EPA's colors: one per kind, two breaks for lead;
     # below 32 µg/m³ a neutral gray, not EPA's green, so the map doesn't read as "safe"
@@ -232,6 +238,23 @@ def test_the_saved_epa_sites_load() -> None:
     }
     assert fills["lead"]["breaks"][1]["color"] == "#ffee00"  # EPA's yellow at or above
     assert fills["water"] == {"color": "#0000ff"}
+
+
+def test_the_saved_epa_sites_keep_epas_earlier_water_results() -> None:
+    """EPA's earlier water results stay where its current map has no location.
+
+    They are text results with times, all after the blast.
+    """
+    root = Path(__file__).resolve().parent.parent
+    path = root / "scenarios" / "iowa-aap-lead-azide" / "epa_sites.json"
+    out = puff._reference_sites(argparse.Namespace(reference_sites=str(path)))
+    assert out is not None
+    earlier = [s["readings"]["water_earlier"] for s in out["sites"] if s["kind"] == "water_earlier"]
+    assert earlier
+    assert all(r["before"] == 0 and r["pending"] == 0 for r in earlier)
+    samples = [x for r in earlier for x in r["samples"]]
+    assert all(x["t"] >= "2026-11-25T15:00Z" and x["result"] for x in samples)
+    assert out["kinds"]["water_earlier"]["note"]
 
 
 def test_site_boundary_is_checked(tmp_path: Path) -> None:

@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 3, 2026, 12:55 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 4, 2026, 1:30 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -162,8 +162,16 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   (EPA 2026d).
 - **Water results have been posted.** EPA says it has released results for 64 water
   samples taken after the detonation, from drinking water sources and recreational
-  waters, with no detections of lead associated with the detonation (EPA 2026e). This
-  brief has not worked out what water samples could show about where a cloud went.
+  waters, with no detections of lead associated with the detonation (EPA 2026e). On Dec. 3
+  it added more than 40 samples and said only four samples from three locations had
+  detectable lead, all well below its action level of 15 ppb, which it put down to lead
+  already in the environment and to sampling variability, not the detonation; it did not
+  say which four (EPA 2026g). Its posted table gives every result flagged U or UJ as
+  1 µg/L (1 ppb). Nine results are above that, at six locations; five are from after the
+  blast, all in water EPA labels "raw," at three public water systems 21 to 34 miles from
+  the plant at 194° to 198°: Nauvoo (1.1 and 1.81 µg/L), Keokuk (2.54) and Warsaw (1.02
+  and 1.1), on Nov. 26 and 27. The other four are from before it (EPA 2026h). This brief
+  has not worked out what water samples could show about where a cloud went.
 
 **2. Results from the instruments already in the analyzed-weather path.** EPA's site list
 has 43 sites. Besides the nearest continuous lead monitor, eight of them are places where a
@@ -1369,6 +1377,19 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   hours after the controlled detonation," all "non-detect for lead"; and of the
   counts of 1,632 samples before the detonation and 1,697 after, as of 5:45 p.m. CT
   Nov. 29. It gives no sampling method or detection limit.
+- EPA, 2026g: New data set: EPA releases robust water data set following Army's controlled
+  detonation of lead azide in Iowa. News release, Dec. 3, 2026,
+  https://www.epa.gov/newsreleases/new-data-set-epa-releases-robust-water-data-set-following-armys-controlled-detonation
+  (retrieved Dec. 4, 2026). Source of "Only four samples from three locations registered
+  detectable levels of lead," "well below EPA's current lead action level of 15 parts per
+  billion (ppb)," and "the data set indicates that there was no deposition of lead in
+  water." It names no place or amount.
+- EPA, 2026h: Iowa Army Ammunition Plant response data viewer, public layers
+  `Water_Sampling_Locations` and `Prioirty_Water_Sample_Results` (EPA's spelling), on its
+  v6 web map, posted Dec. 2, 2026 (retrieved Dec. 4, 2026; preliminary data). One lab
+  result per water sample, in µg/L, with EPA's flag (none, U, UB or UJ, which it doesn't
+  define), its date, raw or finished water, and whether EPA counts it as before or after
+  the detonation. Saved for the site's map in `scenarios/iowa-aap-lead-azide/epa_sites.json`.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
@@ -1423,6 +1444,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 4, 2026, 1:30 a.m. CST: "What is needed now" gives EPA's Dec. 3 water data set
+(EPA 2026g): what EPA says of it, and what its posted table shows (EPA 2026h). Nine results
+are above the 1 µg/L EPA gives every result flagged U or UJ; five, from after the blast,
+are in water EPA labels "raw," at the Nauvoo, Keokuk and Warsaw water systems, 21 to 34 miles from
+the plant at 194° to 198°. No model was rerun and no table changed.*
 
 *Updated Dec. 3, 2026, 12:55 a.m. CST: a University of Iowa team's preliminary findings of Dec. 2
 are in. Its wipes of plates at six sites were all below 0.233 µg/ft². One site is in the

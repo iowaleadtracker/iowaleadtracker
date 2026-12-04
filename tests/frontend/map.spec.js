@@ -405,6 +405,73 @@ test("a soil site lists EPA's lab results: amount, flag, date and before or afte
   expect(errors).toEqual([]);
 });
 
+test("a water site lists EPA's lab results: amount, flag or none, raw or finished, before or after", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's water locations and lab table (Dec. 2)
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const spot = sites.sites.find((s) => s.kind === "water");
+  spot.id = "Keokuk Municipal Water Works (IA5640019)";
+  spot.readings.water = { unit: "µg/L", posted: 2, zero: 0, before: 1, pending: 0, flagged: 2, flagNames: ["U", "UB", "UJ"],
+    max: null, maxBefore: null, last: null, samples: [], labMax: { v: 2.54, date: "2026-11-26" },
+    floor: 1, above: 1, aboveMax: { v: 2.54, date: "2026-11-26", when: "post", flag: "" },
+    lab: [{ id: "W-01", at: "IA5640019", date: "2026-11-22", when: "pre", v: 1, flag: "U", activity: "raw" },
+      { id: "W-02", at: "IA5640019", date: "2026-11-25", when: "post", v: 1, flag: "UB", activity: "finished" },
+      { id: "W-03", at: "IA5640019", date: "2026-11-26", when: "post", v: 2.54, flag: "", activity: "raw" }] };
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", spot.id);
+  await expect(detail.locator(".insthead").first()).toHaveText(sites.instruments.water.name);
+  await expect(detail).toContainText("3 lab results: 2 labeled post-detonation by EPA, 1 pre-detonation, with dates and no times");
+  await expect(detail).not.toContainText("collected since the blast");
+  await expect(detail.locator("dt", { hasText: "Flagged U, UB or UJ by EPA" }).locator("+ dd")).toContainText("2 of 3");
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  const above = detail.locator("dt", { hasText: "Results above 1 µg/L" }).locator("+ dd");
+  await expect(above).toContainText("1 of 3");
+  await expect(above).toContainText("highest: 2.54 µg/L");
+  await expect(above).toContainText("Nov. 26, after the blast, no flag");
+  // the same as the "not flagged" line, which water leaves out
+  await expect(detail.locator("dt", { hasText: "Highest lab result labeled post-detonation" })).toHaveCount(0);
+  await expect(detail.locator(".samples")).toHaveCount(1);   // no text results: only the lab's
+  const lab = detail.locator(".samples.lab");
+  await expect(lab).toContainText("W-01 IA5640019, Nov. 22, raw water, pre-detonation per EPA: 1 µg/L, flagged U");
+  await expect(lab).toContainText("W-02 IA5640019, Nov. 25, finished water, post-detonation per EPA: 1 µg/L, flagged UB");
+  await expect(lab).toContainText("W-03 IA5640019, Nov. 26, raw water, post-detonation per EPA: 2.54 µg/L, no flag");
+  await expect(detail).not.toContainText("Army's published detection limit");   // that one is for lead in air
+  // filled in EPA's blue (results EPA labels post-detonation), solid: nothing pending
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.water.fill.color);
+  expect(await detail.locator(".sitehead svg path").getAttribute("stroke-dasharray")).toBeNull();
+  // the key says what a water site's number means
+  await page.locator("#siteclose").click();
+  await expect(page.locator("#legsites")).toContainText("Water sites labeled with a number (1): a lab result above 1 µg/L, the value EPA gives every result it flags U or UJ.");
+  expect(errors).toEqual([]);
+});
+
+test("EPA's earlier water results are their own kind, and the key says their color isn't EPA's", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's earlier water layer, at spots its map dropped
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const water = sites.sites.find((s) => s.kind === "water");
+  sites.kinds.water_earlier = { label: "Water sampling location, EPA's earlier results", shape: "circle", instrument: "water_earlier",
+    fill: { color: "#a9b4f5" }, note: "pale blue: not shown on EPA's map since Dec. 2" };
+  sites.instruments.water_earlier = { name: "Water sample, EPA's earlier results", shape: "circle", text: "From EPA's earlier water layer." };
+  sites.sites.push({ id: "SW-72, SW-72-FD", lat: water.lat + 0.05, lon: water.lon, kind: "water_earlier", instruments: ["water_earlier"],
+    readings: { water_earlier: { unit: "µg/L", posted: 2, zero: 0, before: 0, nondetect: 2, pending: 0, max: null, maxBefore: null, last: null, first: "2026-11-25T18:00Z",
+      samples: [{ id: "SW-72", t: "2026-11-25T18:00Z", result: "NON DETECT", status: "nd" }, { id: "SW-72-FD", t: "2026-11-25T18:30Z", result: "NON DETECT", status: "nd" }] } } });
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const key = page.locator("#legsites");
+  await expect(key).toContainText("except gray where EPA uses green and where noted");
+  await expect(key).toContainText("Water sampling location, EPA's earlier results, results posted (pale blue: not shown on EPA's map since Dec. 2)");
+  await expect(key.locator("optgroup[label=\"Water sampling location, EPA's earlier results\"] option")).toHaveText(["SW-72, SW-72-FD"]);
+  await page.selectOption("#sitepick", "SW-72, SW-72-FD");
+  const detail = page.locator("#legsite");
+  await expect(detail.locator(".insthead").first()).toHaveText("Water sample, EPA's earlier results");
+  await expect(detail).toContainText("2 collected since the blast, 0 before it");
+  await expect(detail.locator(".samples")).toContainText("SW-72-FD");
+  await expect(detail.locator(".samples")).toContainText("NON DETECT");
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe("#a9b4f5");
+  expect(errors).toEqual([]);
+});
+
 test("an air cassette result without a time says what EPA labels it, and gives no limit", async ({ page }) => {
   // the shape tools/refresh_epa.py writes for EPA's air cassette layer (no time, no unit)
   const data = fixture("forecast"), sites = data.meta.sites;

@@ -1042,32 +1042,40 @@ const headline = (s) => resultOf(s, mainInst(s));
 // Lab results posted one per sample (EPA's water, air cassette and soil layers): counts, then each
 // sample as posted, with its text result ("NON DETECT") as EPA wrote it. No detection limit is
 // published for them. Air cassette results come without a time ("during" counts them): each
-// says what EPA labels it instead. Soil also has EPA's table of lab results (r.lab): a number
-// for each sample, EPA's flag as posted (EPA doesn't define the flags), a date without a
-// time, and whether EPA counts the sample as before or after the blast.
+// says what EPA labels it instead. Soil and water have EPA's tables of lab results (r.lab): a
+// number for each sample, EPA's flag as posted (EPA doesn't define the flags; water's can be
+// blank), a date without a time, whether EPA counts the sample as before or after the blast,
+// and for water EPA's word for it ("raw" or "finished"). r.flagNames lists the flags counted
+// in r.flagged; r.labMax is the highest post-detonation result without one of them.
 function labResultsDl(r) {
   const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
   const lab = Array.isArray(r.lab) && r.lab.length ? r.lab : null;
   const plural = (n, w) => `${esc(n)} ${w}${n === 1 ? "" : "s"}`;
+  const flags = (Array.isArray(r.flagNames) && r.flagNames.length ? r.flagNames : ["U", "UJ"]).map(esc);
+  const flagWords = flags.length > 1 ? `${flags.slice(0, -1).join(", ")} or ${flags[flags.length - 1]}` : flags[0];
+  const labCounts = lab ? `${plural(lab.length, "lab result")}: ${esc(r.posted)} labeled post-detonation by EPA, ${esc(r.before || 0)} pre-detonation, with dates and no times` : "";
   // soil results come with no time and no word on which were taken before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
     : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet") +
-      (lab ? `<br>${plural(lab.length, "lab result")}: ${esc(r.posted)} labeled post-detonation by EPA, ${esc(r.before || 0)} pre-detonation, with dates and no times` : "")
-    : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
+      (lab ? `<br>${labCounts}` : "")
+    : lab ? labCounts : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
   return `<dl><dt>Results posted</dt><dd>${counts}</dd>` +
     (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
     (r.background ? `<dt>Posted as &ldquo;within or below background&rdquo;</dt><dd>${esc(r.background)} of ${esc(done.length)}</dd>` : "") +
     (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
-    (lab && r.labMax ? `<dt>Highest lab result labeled post-detonation</dt><dd>${esc(r.labMax.v)} ${u}<br><span class="muted">${fmtDay(r.labMax.date)}</span></dd>` : "") +
-    (lab ? `<dt>Flagged U or UJ by EPA</dt><dd>${esc(r.flagged || 0)} of ${esc(lab.length)}<br><span class="muted">EPA doesn&rsquo;t say what its flags mean</span></dd>` : "") +
+    // (water says the same with its line below: results above the value EPA gives U and UJ)
+    (lab && r.labMax && !Number.isFinite(r.floor) ? `<dt>Highest lab result labeled post-detonation, not flagged ${flagWords}</dt><dd>${esc(r.labMax.v)} ${u}<br><span class="muted">${fmtDay(r.labMax.date)}</span></dd>` : "") +
+    // water: results above the value EPA gives its U- and UJ-flagged ones, and the highest
+    (lab && Number.isFinite(r.floor) ? `<dt>Results above ${esc(r.floor)} ${u}</dt><dd>${esc(r.above || 0)} of ${esc(lab.length)}${r.aboveMax ? `<br>highest: ${esc(r.aboveMax.v)} ${u}<br><span class="muted">${fmtDay(r.aboveMax.date)}, ${r.aboveMax.when === "pre" ? "before" : "after"} the blast, ${r.aboveMax.flag ? `flagged ${esc(r.aboveMax.flag)}` : "no flag"}</span>` : ""}</dd>` : "") +
+    (lab ? `<dt>Flagged ${flagWords} by EPA</dt><dd>${esc(r.flagged || 0)} of ${esc(lab.length)}<br><span class="muted">EPA doesn&rsquo;t say what its flags mean</span></dd>` : "") +
     // soil: the sample was taken and its result is pending; water: the sample is still to come
     (r.pending ? (r.untimed != null ? `<dt>Results pending</dt><dd>${esc(r.pending)}</dd>` : `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>`) : "") +
     // with the lab's results EPA cites a range for the region (in the description above)
     (r.background ? `<dt>Background level</dt><dd>${lab ? "EPA gives a range for the region, none for this location" : "not published by EPA"}</dd>` : "") +
     "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
-    `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>` +
-    (lab ? `<p class="inst samples lab">${lab.map((x) => `${esc(x.id || "Sample")} <span class="muted">${esc(x.at || "")}, ${fmtDay(x.date)}, ${x.when === "post" ? "post-detonation" : "pre-detonation"} per EPA</span>: ${esc(x.v)} ${u}, flagged ${esc(x.flag)}`).join("<br>")}</p>` : "");
+    (r.samples.length ? `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>` : "") +
+    (lab ? `<p class="inst samples lab">${lab.map((x) => `${esc(x.id || "Sample")} <span class="muted">${esc(x.at || "")}, ${fmtDay(x.date)}, ${x.activity ? `${esc(x.activity)} water, ` : ""}${x.when === "post" ? "post-detonation" : "pre-detonation"} per EPA</span>: ${esc(x.v)} ${u}, ${x.flag ? `flagged ${esc(x.flag)}` : "no flag"}`).join("<br>")}</p>` : "");
 }
 function resultsDl(r, inst) {
   if (Array.isArray(r.samples)) return labResultsDl(r);
@@ -1088,10 +1096,19 @@ function resultsDl(r, inst) {
 function fillKey() {
   const filled = kindsInOrder().filter(([k]) => SITES.sites.some((s) => s.kind === k && siteFill(s)));
   if (!filled.length) return '<div class="lz muted" style="font-size:11.5px">Outlined: no results posted since the blast.</div>';
-  return '<div class="lz muted" style="font-size:11.5px">Filled: results posted since the blast, in the colors EPA&rsquo;s map uses, except gray where EPA uses green. Outlined: none yet.</div>' +
+  // a kind whose color isn't EPA's says so in its own line (its note)
+  const noted = filled.some(([, v]) => v.note);
+  return `<div class="lz muted" style="font-size:11.5px">Filled: results posted since the blast, in the colors EPA&rsquo;s map uses, except gray where EPA uses green${noted ? " and where noted" : ""}. Outlined: none yet.</div>` +
     filled.map(([, v]) => (v.fill.breaks
       ? v.fill.breaks.map((b) => `<div class="lz">${shapeSvg(v.shape, b.color)}<span>${esc(v.label)}, highest result ${esc(b.label || "")}</span></div>`).join("")
-      : `<div class="lz">${shapeSvg(v.shape, v.fill.color)}<span>${esc(v.label)}, results posted</span></div>`)).join("");
+      : `<div class="lz">${shapeSvg(v.shape, v.fill.color)}<span>${esc(v.label)}, results posted${v.note ? ` (${esc(v.note)})` : ""}</span></div>`)).join("");
+}
+// The key's line for labeled water sites: only when one has a result above the value EPA
+// gives its U- and UJ-flagged results.
+function aboveKey() {
+  const rs = SITES.sites.map(headline).filter((r) => r && r.aboveMax && Number.isFinite(r.floor));
+  if (!rs.length) return "";
+  return `<div class="lz muted" style="font-size:11.5px">Water sites labeled with a number (${rs.length}): a lab result above ${esc(rs[0].floor)} ${esc(rs[0].unit || "")}, the value EPA gives every result it flags U or UJ. Each shows its highest from after the blast, or else from before it (&ldquo;before&rdquo;).</div>`;
 }
 // The key's line for dotted outlines: only when a site has a result pending, with the
 // symbols of the kinds that do and how many sites.
@@ -1109,7 +1126,7 @@ function siteLegend() {
     const n = {}; for (const s of SITES.sites) n[s.kind] = (n[s.kind] || 0) + 1;
     $("legsites").innerHTML = kindsInOrder().filter(([k]) => n[k]).map(([k, v]) =>
       `<div class="lz">${shapeSvg(v.shape)}<span>${esc(v.label)} (${n[k]})</span></div>`).join("") +
-      fillKey() + pendingKey() +
+      fillKey() + pendingKey() + aboveKey() +
       (labelUnits().length ? `<div class="lz muted" style="font-size:11.5px">Labels: highest result since the blast${labelUnits().length === 1 ? ", " + esc(labelUnits()[0]) : ""}. Tap a site for details.</div>`
         : '<div class="lz muted" style="font-size:11.5px">Tap a site for details.</div>') +
       // the same details without a pointer: pick a site by name, and the map centers on it
@@ -1215,6 +1232,9 @@ function drawSites() {
   const cands = [];
   for (const { s, shape, p: [x, y] } of pts) {
     const r = headline(s), v = r && r.max ? r.max.v : null;
+    // water: its highest lab result above the value EPA gives U- and UJ-flagged results
+    const a = v == null && r && r.aboveMax && Number.isFinite(r.aboveMax.v) ? r.aboveMax : null;
+    if (a) { cands.push({ s, x, y, text: `${s.id && s === siteSel ? `${s.id} · ` : ""}${a.v} ${r.unit || ""}${a.when === "pre" ? " before" : ""}`, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : 1e6 + a.v }); continue; }
     const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && s === siteSel ? s.id : "";
     // results in air (µg/m³) first, then other units (water, µg/L): values in different units
     // can't be ranked against each other
