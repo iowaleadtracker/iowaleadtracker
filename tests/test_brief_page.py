@@ -946,6 +946,18 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     assert works_cited_has("new-lab-results-epa-provides-public-update")
     assert "HYSPLIT 5.4.2" in readme
     assert "HYSPLIT 5.4," not in readme
+    # EPA's Dec. 3 water data set: what EPA says, and its posted table's numbers, which
+    # are the saved epa_sites.json's
+    assert "only four samples from three locations had detectable lead" in readme
+    assert "- EPA, 2026g: New data set: EPA releases robust water data set" in readme
+    saved = json.loads((brief_page.README.parents[2] / "epa_sites.json").read_text())
+    rs = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
+    above = [x for r in rs for x in r["lab"] if x["v"] > r["floor"]]
+    post = sorted(x["v"] for x in above if x["when"] == "post")
+    assert (len(above), len({x["at"] for x in above}), len(post)) == (9, 6, 5)
+    assert post == [1.02, 1.1, 1.1, 1.81, 2.54]
+    assert "Nine results are above that, at six locations; five are from after the" in readme
+    assert "Nauvoo (1.1 and 1.81 µg/L), Keokuk (2.54) and Warsaw (1.02 and 1.1)" in readme
 
 
 def works_cited_has(fragment: str) -> bool:

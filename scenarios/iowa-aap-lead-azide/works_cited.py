@@ -282,6 +282,22 @@ REFERENCES = [
         "https://www.epa.gov/newsreleases/new-data-set-epa-affirms-commitment-transparency-publicly-releases-initial-soil"
     )
     + ".",
+    # read in full 4 December 2026: "EPA is supplementing the 64 water samples released on
+    # November 28, 2026, with more than 40 additional samples", "the data set indicates that
+    # there was no deposition of lead in water as a result of the controlled detonation",
+    # "Only four samples from three locations registered detectable levels of lead", "well
+    # below EPA's current lead action level of 15 parts per billion (ppb)", "attributable to
+    # background levels of lead in the environment that existed prior to the controlled
+    # detonation and inherent variability in sampling results"; a non-detect "represents the
+    # lowest level at which the testing can reliably measure and report lead". It names no
+    # place, amount or flag, and doesn't say which four samples it means.
+    "EPA Press Office, 2026f: New data set: EPA releases robust water data set following "
+    "Army&rsquo;s controlled detonation of lead azide in Iowa. News release, U.S. Environmental "
+    "Protection Agency, 3 December 2026, accessed 4 December 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-data-set-epa-releases-robust-water-data-set-following-armys-controlled-detonation"
+    )
+    + ".",
     "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
     "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
     "Agency, accessed 25 November 2026, "
@@ -893,6 +909,25 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 4",
+        (
+            "EPA replaced the water results on its map with a table of lab results for 50 "
+            "water locations (EPA Press Office 2026f). On the maps, a water site&rsquo;s "
+            "details now list each result as EPA posted it: the amount in &micro;g/L, "
+            "EPA&rsquo;s flag or none, the date, raw or finished water, and whether EPA counts "
+            "it as before or after the blast. EPA gives every result it flags U or UJ as 1 "
+            "&micro;g/L; the six sites with a result above that are labeled with their "
+            "highest, from after the blast where there is one. EPA says only four samples "
+            "from three locations had detectable lead, all below its action level, without "
+            "saying which. EPA&rsquo;s map no longer shows its earlier results at 30 water "
+            "sites, all non-detects from after the blast; the maps keep them, labeled as "
+            "EPA&rsquo;s earlier results. The About box, the summary and the questions now give "
+            "EPA&rsquo;s Dec. 3 water data set, and the "
+            + _a(ANALYSIS_PATH, "preliminary analysis")
+            + " says what its table shows. The modeled maps did not change."
+        ),
+    ),
     (
         "Dec. 3",
         (

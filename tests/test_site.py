@@ -1122,10 +1122,13 @@ def test_about_box_leads_with_official_links() -> None:
     assert fs.CBS2_RESUME_URL in lead
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
-    assert len(lead.split()) < 110  # short: the details are in Methodology
+    # short: the details are in Methodology (115 since EPA's Dec. 3 water clause)
+    assert len(lead.split()) < 115
     # each of EPA's reports since the blast, in a clause, and what is still to come
-    for url in (fs.EPA_WATER_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
+    # (water: EPA's Dec. 3 data set, which supersedes its Nov. 28 first results)
+    for url in (fs.EPA_WATER_DATA_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
         assert url in lead
+    assert "lead in 4 of 100-plus water samples, under its action level" in lead
     assert "non-detects on all 61 air filters" in lead
     assert "soil within background at 57 locations" in lead
     assert "tap water, dust and soil at structures are still to come" in lead
@@ -1235,7 +1238,8 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert "safe" not in fs.EPA_WATER.lower()
     assert fs.EPA_WATER in fs.AFTER_BLAST
     assert fs.EPA_WATER_URL not in fs.BLAST_STATUS_HTML  # header kept short (Dec. 1)
-    assert fs.EPA_WATER_URL in fs.about_time_html("X")
+    assert fs.EPA_WATER_URL not in fs.about_time_html("X")  # Dec. 3's data set there instead
+    assert fs.EPA_WATER_DATA_URL in fs.about_time_html("X")
     assert any(
         r.startswith("EPA Press Office, 2026a:") and fs.EPA_WATER_URL in r
         for r in works_cited.REFERENCES
@@ -1294,6 +1298,40 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     assert fs.EPA_VIEWER_URL in fs.time_note_html("X")
     assert any(r.startswith("EPA Region 7, 2026:") for r in works_cited.REFERENCES)
     assert any(r.startswith("New York Times, 2026:") for r in works_cited.REFERENCES)
+
+
+def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
+    """EPA's Dec. 3 water data set: its words attributed, the counts from its own table."""
+    saved = json.loads((site.HERE / "epa_sites.json").read_text())
+    found = fs.EPA_WATER_DATA_FOUND
+    assert ("Dec. 3", found) in fs.AFTER_BLAST_ITEMS
+    assert found in fs.EPA_WATER
+    waters = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
+    above = [x for r in waters for x in r["lab"] if x["v"] > r["floor"]]
+    at = {x["at"] for x in above}
+    post = [x for x in above if x["when"] == "post"]
+    counts = (len(above), len(at), len(post), len({x["at"] for x in post}))
+    assert counts == fs.EPA_WATER_DATA_COUNTS
+    n, places, after, _ = counts
+    assert f"In its own table, {n} results at {places} locations are above 1 part per" in found
+    assert (
+        f"{after} of them, all in water it labels \u201craw,\u201d are from after the blast"
+        in found
+    )
+    assert all(x["activity"] == "raw" for x in post)
+    names = [s["id"] for s in saved["sites"] if s["kind"] == "water"]
+    for x_at, town in (("IA5640019", "Keokuk"), ("IL0670500", "Nauvoo"), ("IL0670650", "Warsaw")):
+        assert x_at in {x["at"] for x in post}
+        assert any(town in nm and x_at in nm for nm in names)
+        assert town in found
+    assert "only four samples from three locations had detectable lead" in found
+    assert "It hasn't said which four." in found
+    assert "safe" not in found.lower()
+    assert (fs.EPA_WATER_DATA_CITE, fs.EPA_WATER_DATA_URL) in fs.NAMED_SOURCES
+    assert any(
+        r.startswith("EPA Press Office, 2026f:") and fs.EPA_WATER_DATA_URL in r
+        for r in works_cited.REFERENCES
+    )
 
 
 def test_window_words_match_the_blast_times() -> None:
