@@ -423,15 +423,14 @@ test("a water site lists EPA's lab results: amount, flag or none, raw or finishe
   await expect(detail.locator(".insthead").first()).toHaveText(sites.instruments.water.name);
   await expect(detail).toContainText("3 lab results: 2 labeled post-detonation by EPA, 1 pre-detonation, with dates and no times");
   await expect(detail).not.toContainText("collected since the blast");
-  const top = detail.locator("dt", { hasText: "Highest lab result labeled post-detonation, not flagged U, UB or UJ" }).locator("+ dd");
-  await expect(top).toContainText("2.54 µg/L");
-  await expect(top).toContainText("Nov. 26");
   await expect(detail.locator("dt", { hasText: "Flagged U, UB or UJ by EPA" }).locator("+ dd")).toContainText("2 of 3");
   await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
   const above = detail.locator("dt", { hasText: "Results above 1 µg/L" }).locator("+ dd");
   await expect(above).toContainText("1 of 3");
-  await expect(above).toContainText("highest after the blast: 2.54 µg/L, Nov. 26, no flag");
-  await expect(above).toContainText("EPA gives every result it flags U or UJ as 1 µg/L");
+  await expect(above).toContainText("highest: 2.54 µg/L");
+  await expect(above).toContainText("Nov. 26, after the blast, no flag");
+  // the same as the "not flagged" line, which water leaves out
+  await expect(detail.locator("dt", { hasText: "Highest lab result labeled post-detonation" })).toHaveCount(0);
   await expect(detail.locator(".samples")).toHaveCount(1);   // no text results: only the lab's
   const lab = detail.locator(".samples.lab");
   await expect(lab).toContainText("W-01 IA5640019, Nov. 22, raw water, pre-detonation per EPA: 1 µg/L, flagged U");

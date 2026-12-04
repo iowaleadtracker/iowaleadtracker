@@ -922,7 +922,10 @@ CHANGES = [
             "from three locations had detectable lead, all below its action level, without "
             "saying which. EPA&rsquo;s map no longer shows its earlier results at 30 water "
             "sites, all non-detects from after the blast; the maps keep them, labeled as "
-            "EPA&rsquo;s earlier results. The modeled maps did not change."
+            "EPA&rsquo;s earlier results. The About box, the summary and the questions now give "
+            "EPA&rsquo;s Dec. 3 water data set, and the "
+            + _a(ANALYSIS_PATH, "preliminary analysis")
+            + " says what its table shows. The modeled maps did not change."
         ),
     ),
     (

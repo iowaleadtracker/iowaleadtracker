@@ -1064,9 +1064,10 @@ function labResultsDl(r) {
     (r.nondetect ? `<dt>Posted as &ldquo;non detect&rdquo;</dt><dd>${esc(r.nondetect)} of ${esc(done.length)}</dd>` : "") +
     (r.background ? `<dt>Posted as &ldquo;within or below background&rdquo;</dt><dd>${esc(r.background)} of ${esc(done.length)}</dd>` : "") +
     (r.max ? `<dt>Highest since the blast</dt><dd>${fmtReading(r.max.v)} ${u}<br><span class="muted">${fmtWhen(r.max.t)}</span></dd>` : "") +
-    (lab && r.labMax ? `<dt>Highest lab result labeled post-detonation, not flagged ${flagWords}</dt><dd>${esc(r.labMax.v)} ${u}<br><span class="muted">${fmtDay(r.labMax.date)}</span></dd>` : "") +
+    // (water says the same with its line below: results above the value EPA gives U and UJ)
+    (lab && r.labMax && !Number.isFinite(r.floor) ? `<dt>Highest lab result labeled post-detonation, not flagged ${flagWords}</dt><dd>${esc(r.labMax.v)} ${u}<br><span class="muted">${fmtDay(r.labMax.date)}</span></dd>` : "") +
     // water: results above the value EPA gives its U- and UJ-flagged ones, and the highest
-    (lab && Number.isFinite(r.floor) ? `<dt>Results above ${esc(r.floor)} ${u}</dt><dd>${esc(r.above || 0)} of ${esc(lab.length)}${r.aboveMax ? `<br><span class="muted">highest${r.aboveMax.when === "pre" ? " before the blast" : " after the blast"}: ${esc(r.aboveMax.v)} ${u}, ${fmtDay(r.aboveMax.date)}${r.aboveMax.flag ? `, flagged ${esc(r.aboveMax.flag)}` : ", no flag"}</span>` : ""}<br><span class="muted">EPA gives every result it flags U or UJ as ${esc(r.floor)} ${u}</span></dd>` : "") +
+    (lab && Number.isFinite(r.floor) ? `<dt>Results above ${esc(r.floor)} ${u}</dt><dd>${esc(r.above || 0)} of ${esc(lab.length)}${r.aboveMax ? `<br>highest: ${esc(r.aboveMax.v)} ${u}<br><span class="muted">${fmtDay(r.aboveMax.date)}, ${r.aboveMax.when === "pre" ? "before" : "after"} the blast, ${r.aboveMax.flag ? `flagged ${esc(r.aboveMax.flag)}` : "no flag"}</span>` : ""}</dd>` : "") +
     (lab ? `<dt>Flagged ${flagWords} by EPA</dt><dd>${esc(r.flagged || 0)} of ${esc(lab.length)}<br><span class="muted">EPA doesn&rsquo;t say what its flags mean</span></dd>` : "") +
     // soil: the sample was taken and its result is pending; water: the sample is still to come
     (r.pending ? (r.untimed != null ? `<dt>Results pending</dt><dd>${esc(r.pending)}</dd>` : `<dt>Still to come</dt><dd>${esc(r.pending)} sample${r.pending > 1 ? "s" : ""}</dd>`) : "") +
