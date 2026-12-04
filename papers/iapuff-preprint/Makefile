@@ -26,6 +26,15 @@ clean:
 	latexmk -C main.tex
 	latexmk -C -jobname=main-final main.tex
 	latexmk -C supplement.tex
-	rm -f supplement-log.tex iapuff-eartharxiv.pdf
+	latexmk -C -jobname=main-essoar main.tex
+	rm -f supplement-log.tex iapuff-eartharxiv.pdf iapuff-essoar.pdf
 
-.PHONY: clean final supplement eartharxiv
+# The file to post on ESS Open Archive: the final paper alone, naming that server, with
+# the change log linked rather than appended.
+essoar: iapuff-essoar.pdf
+iapuff-essoar.pdf: main.tex abstract.tex body.tex references.tex schematic.tex $(wildcard figures/*.png)
+	latexmk -xelatex -interaction=nonstopmode -halt-on-error -jobname=main-essoar \
+	  -usepretex='\def\finalbuild{}\def\essoarbuild{}' main.tex
+	cp main-essoar.pdf $@
+
+.PHONY: clean final supplement eartharxiv essoar

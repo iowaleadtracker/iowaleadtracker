@@ -35,7 +35,10 @@ asks that the header then also name the journal, and the build adds "also submit
   (`works_cited.CHANGES` and `REFERENCES`) with `scripts/supplement.py`, then builds
   `supplement.pdf`. `make eartharxiv` joins the final paper and the supplement into
   `iapuff-eartharxiv.pdf`, the one file to post (EarthArXiv takes supplements only as
-  links to other hosts).
+  links to other hosts). `make essoar` builds `iapuff-essoar.pdf` for ESS Open Archive
+  instead: the final paper alone, naming that server in its header and cover note, with
+  Section 3.9 linking the change log (the site and the archived release) rather than
+  appending it.
 - `figures/`: Figures 1 and 5 to 10, drawn by `scripts/figures.py`. Figures 3 and 4 are
   read straight from `docs/turbulence/`.
 - `scripts/`: rebuild every model number and figure from saved weather only:
