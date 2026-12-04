@@ -93,8 +93,9 @@ posting.
       replacement for their own expertise and judgement", and that the final text must
       reflect the author's "own expertise, voice, and originality": read and edit the
       whole text, the abstract, introduction, discussion and conclusions above all.
-- [ ] Wiley requires that the AI provider gain no rights over the content, "including the
-      right to 'train'" on it: check the Claude account's model-training setting.
+- [x] Wiley requires that the AI provider gain no rights over the content, "including the
+      right to 'train'" on it: the Claude account's "Help improve our AI models" setting
+      (use of chats and coding sessions for training) is off (checked December 4, 2026).
 - [ ] Read ESS Open Archive's posting guidelines and GeoHealth's author guidelines (AI,
       abstract length, Key Points, Plain Language Summary, Open Research section); both
       sites refuse automated readers, so they have not been checked here.
