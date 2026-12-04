@@ -1,8 +1,12 @@
 # IAPUFF preprint: working draft
 
-The manuscript describing the model behind iowaleadtracker.com, for posting to
-EarthArXiv. It is a working draft: not peer reviewed, not yet posted, and not part of the
-site build.
+The manuscript describing the model behind iowaleadtracker.com, for posting to ESS Open
+Archive (AGU's preprint server) and then submitting to AGU's GeoHealth. It is a working
+draft: not peer reviewed, not yet posted, and not part of the site build.
+
+EarthArXiv declined version 1 (Preprint #16467) on December 4, 2026, as better suited to
+an environmental science server, and named ESS Open Archive among them. A preprint server
+in AGU's own community also suits the journal planned.
 
 ## Build
 
@@ -10,18 +14,20 @@ site build.
 cd papers/iapuff-preprint
 make            # working draft: line numbers, open items in red; writes main.pdf
 make final      # version to post: writes main-final.pdf; stops on any open item
+make essoar     # the same, copied to iapuff-essoar.pdf, the file to upload
 make clean
 ```
 
 Needs TeX Live with XeLaTeX, TikZ and the TeX Gyre fonts (`texlive-xetex`,
 `texlive-pictures`, `tex-gyre`). Both PDFs are git-ignored.
 
-`make final` follows EarthArXiv's rules for a self-formatted preprint: every page carries
-the header "Non-peer reviewed preprint submitted to EarthArXiv", the first page gives the
-full ORCID URL, and there are no line numbers. It fails while any `\tbc{...}` is left.
-Once the paper is submitted to a journal, set `\journalname` in `main.tex`: EarthArXiv
-asks that the header then also name the journal, and the build adds "also submitted to
-..." to the header and the first-page notice.
+`make final` builds the version to post: every page carries the header "Non-peer
+reviewed preprint submitted to ESS Open Archive", the first page gives the full ORCID URL
+and the not-peer-reviewed notice, and there are no line numbers. It fails while any
+`\tbc{...}` is left. Set the date in `main.tex` to the day the version is submitted. The
+change log is linked (Section 3.9), not appended. Once the paper is submitted to a
+journal, set `\journalname` in `main.tex`: the build adds "also submitted to ..." to the
+header and the first-page notice.
 
 ## Files
 
@@ -30,16 +36,12 @@ asks that the header then also name the journal, and the build adds "also submit
 - `abstract.tex`, `body.tex`: the text, sections 1 to 8 and the declarations.
 - `references.tex`: the reference list, author-year, written by hand.
 - `schematic.tex`: Figure 2, the model outline, in TikZ.
-- `supplement.tex`: Supplement S1, the full change log (Section 3.9), with the sources it
-  cites. `make supplement` writes `supplement-log.tex` from the site's own log
-  (`works_cited.CHANGES` and `REFERENCES`) with `scripts/supplement.py`, then builds
-  `supplement.pdf`. `make eartharxiv` joins the final paper and the supplement into
-  `iapuff-eartharxiv.pdf`, the one file to post (EarthArXiv takes supplements only as
-  links to other hosts). `make essoar` builds `iapuff-essoar.pdf` for ESS Open Archive
-  instead: the final paper alone, naming that server in its header and cover note, with
-  Section 3.9 linking the change log (the site and the archived release) rather than
-  appending it. `make arxiv` does the same for arXiv, which takes LaTeX source rather than
-  a PDF made from it and compiles with pdfLaTeX: `scripts/arxiv.py` stages the sources and
+- `supplement.tex`: Supplement S1, the full change log (Section 3.9) as a separate PDF,
+  with the sources it cites, for a journal's supporting information. `make supplement`
+  writes `supplement-log.tex` from the site's own log (`works_cited.CHANGES` and
+  `REFERENCES`) with `scripts/supplement.py`, then builds `supplement.pdf`.
+- `make arxiv`, if the paper goes to arXiv instead (for example a software paper): arXiv
+  takes LaTeX source rather than a PDF made from it and compiles with pdfLaTeX: `scripts/arxiv.py` stages the sources and
   the figures they use into `iapuff-arxiv-src.tar.gz` (the file to upload), and the
   target compiles a copy of that bundle with pdfLaTeX into `iapuff-arxiv.pdf` to check
   first. Under pdfLaTeX the paper uses the same TeX Gyre Termes from Type 1 fonts.
@@ -79,9 +81,14 @@ posting.
 - [ ] Optional courtesy: send Dr. Thomas and Dr. Kroutil the final acknowledgment
       paragraph. Dr. Kroutil gave his roles in writing; Dr. Thomas's come from his
       sworn affidavit of November 20, 2026 (Eighth Circuit No. 26-3374).
-- [ ] ORCID record: EarthArXiv requires the profile to show education and current
-      affiliation, with an email that matches the submitting account.
-- [ ] Run `make final` and read the PDF once more.
+- [x] ORCID record shows education and current affiliation, with the correspondence
+      email (checked December 4, 2026).
+- [ ] Set the date in `main.tex` to the submission day, run `make essoar`, and read the
+      PDF once more.
+- [ ] Post `iapuff-essoar.pdf` to ESS Open Archive under an atmospheric sciences or
+      GeoHealth subject, with CC BY 4.0, and link the Zenodo DOI.
+- [ ] Once posted, add the preprint DOI to `CITATION.cff` and the repository README, and
+      give it in the GeoHealth submission.
 
 Done for this draft: sources for the explosive energy (Meyer et al. 2002) and particle
 density (NOAA CAMEO Chemicals), the Holtslag and van Ulden reference, the scripts behind

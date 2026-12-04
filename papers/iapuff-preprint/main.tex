@@ -1,8 +1,7 @@
 % IAPUFF preprint. Build with `make` (working draft: line numbers, open items in red) or
-% `make final` (the version to post: no line numbers, EarthArXiv header, and the build
-% stops if any \tbc{} is left), `make essoar` (the same for ESS Open Archive, with the
-% change log linked instead of appended) or `make arxiv` (arXiv's source bundle, which
-% compiles with pdfLaTeX). latexmk -xelatex in this folder.
+% `make final` (the version to post on ESS Open Archive: no line numbers, that server's
+% header, and the build stops if any \tbc{} is left) or `make arxiv` (arXiv's source
+% bundle, which compiles with pdfLaTeX). latexmk -xelatex in this folder.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{iftex}
@@ -49,12 +48,9 @@
 \else
   \newcommand{\tbc}[1]{\textcolor{red!70!black}{\textbf{[TO CONFIRM: #1]}}}
 \fi
-% The preprint server the final build names, and whether Supplement S1 follows the paper
-% (EarthArXiv takes one PDF only) or is linked (ESS Open Archive, arXiv).
-\newcommand{\preprintserver}{EarthArXiv}
-\newif\ifsupplement\supplementtrue
-\ifdefined\essoarbuild\renewcommand{\preprintserver}{ESS Open Archive}\supplementfalse\fi
-\ifdefined\arxivbuild\renewcommand{\preprintserver}{arXiv}\supplementfalse\fi
+% The preprint server the final build names: ESS Open Archive, or arXiv for `make arxiv`.
+\newcommand{\preprintserver}{ESS Open Archive}
+\ifdefined\arxivbuild\renewcommand{\preprintserver}{arXiv}\fi
 \newcommand{\refentry}{\par\noindent\hangindent=1.5em\hangafter=1}
 \setlength{\parskip}{0.4em}
 \pagestyle{fancy}
@@ -80,8 +76,9 @@ Ammunition Plant lead azide detonation}
 \small Iowa Lead Tracker, independent researcher, Iowa, USA\\
 \small ORCID: \url{https://orcid.org/0009-0003-6156-8628}\\
 \small Correspondence: \href{mailto:fred@iowaleadtracker.com}{fred@iowaleadtracker.com}}
-% The final build carries the posting date of the version, not the day it was built.
-\iffinal\date{Version 1 \quad \ifsupplement December 3, 2026\else December 4, 2026\fi}\else\date{Working draft, version 1 \quad \today}\fi
+% The final build carries the posting date of the version, not the day it was built:
+% set it to the day the version is submitted.
+\iffinal\date{Version 1 \quad December 4, 2026}\else\date{Working draft, version 1 \quad \today}\fi
 
 \begin{document}
 \maketitle
