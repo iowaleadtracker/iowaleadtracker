@@ -439,6 +439,32 @@ test("a water site lists EPA's lab results: amount, flag or none, raw or finishe
   expect(errors).toEqual([]);
 });
 
+test("EPA's earlier water results are their own kind, and the key says their color isn't EPA's", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's earlier water layer, at spots its map dropped
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const water = sites.sites.find((s) => s.kind === "water");
+  sites.kinds.water_earlier = { label: "Water sampling location, EPA's earlier results", shape: "circle", instrument: "water_earlier",
+    fill: { color: "#a9b4f5" }, note: "pale blue: not shown on EPA's map since Dec. 2" };
+  sites.instruments.water_earlier = { name: "Water sample, EPA's earlier results", shape: "circle", text: "From EPA's earlier water layer." };
+  sites.sites.push({ id: "SW-72, SW-72-FD", lat: water.lat + 0.05, lon: water.lon, kind: "water_earlier", instruments: ["water_earlier"],
+    readings: { water_earlier: { unit: "µg/L", posted: 2, zero: 0, before: 0, nondetect: 2, pending: 0, max: null, maxBefore: null, last: null, first: "2026-11-25T18:00Z",
+      samples: [{ id: "SW-72", t: "2026-11-25T18:00Z", result: "NON DETECT", status: "nd" }, { id: "SW-72-FD", t: "2026-11-25T18:30Z", result: "NON DETECT", status: "nd" }] } } });
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const key = page.locator("#legsites");
+  await expect(key).toContainText("except gray where EPA uses green and where noted");
+  await expect(key).toContainText("Water sampling location, EPA's earlier results, results posted (pale blue: not shown on EPA's map since Dec. 2)");
+  await expect(key.locator("optgroup[label=\"Water sampling location, EPA's earlier results\"] option")).toHaveText(["SW-72, SW-72-FD"]);
+  await page.selectOption("#sitepick", "SW-72, SW-72-FD");
+  const detail = page.locator("#legsite");
+  await expect(detail.locator(".insthead").first()).toHaveText("Water sample, EPA's earlier results");
+  await expect(detail).toContainText("2 collected since the blast, 0 before it");
+  await expect(detail.locator(".samples")).toContainText("SW-72-FD");
+  await expect(detail.locator(".samples")).toContainText("NON DETECT");
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe("#a9b4f5");
+  expect(errors).toEqual([]);
+});
+
 test("an air cassette result without a time says what EPA labels it, and gives no limit", async ({ page }) => {
   // the shape tools/refresh_epa.py writes for EPA's air cassette layer (no time, no unit)
   const data = fixture("forecast"), sites = data.meta.sites;

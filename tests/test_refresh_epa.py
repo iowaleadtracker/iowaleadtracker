@@ -94,6 +94,7 @@ def test_sites_get_a_kind_by_what_they_can_say_about_lead() -> None:
         "filter": "cassette",
         "soil": "soil",
         "water": "water",
+        "water_earlier": "water_earlier",
     }
     for s in out["sites"]:
         assert out["kinds"][s["kind"]]["instrument"] in s["instruments"]
@@ -200,8 +201,8 @@ def test_water_sites_are_circles_one_per_spot_with_each_lab_result(
     """EPA's water locations: one circle per spot, each sample's lab result listed."""
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB)
     w = {s["id"]: s for s in out["sites"] if s["kind"] == "water"}
-    spot = "206, Keokuk Municipal Water Works (IA5640019)"
-    assert sorted(w) == ["143", spot]  # none in the Atlantic
+    spot = "recreational water (206), Keokuk Municipal Water Works (IA5640019)"
+    assert sorted(w) == ["recreational water (143)", spot]  # none in the Atlantic
     assert "left out water location MO9" in capsys.readouterr().err
     r = w[spot]["readings"]["water"]
     assert r["unit"] == "µg/L"
@@ -218,12 +219,13 @@ def test_water_sites_are_circles_one_per_spot_with_each_lab_result(
         ("W-4", "IA5640019", "2026-11-25", "post", "", "finished"),
         ("W-3", "IA5640019", "2026-11-26", "post", "", "raw"),
     ]
-    r = w["143"]["readings"]["water"]
+    r = w["recreational water (143)"]["readings"]["water"]
     assert (r["posted"], r["before"], r["flagged"], r["labMax"]) == (1, 1, 2, None)
     assert out["kinds"]["water"]["shape"] == "circle"
     assert out["kinds"]["water"]["label"] == "Water sampling location"
     # the circle is water's alone: no instrument in another kind's details uses it
-    assert [k for k, i in out["instruments"].items() if i.get("shape") == "circle"] == ["water"]
+    circles = [k for k, i in out["instruments"].items() if i.get("shape") == "circle"]
+    assert circles == ["water", "water_earlier"]
     # the details say what was tested for (EPA's release) and that no detection limit is given
     assert "total lead" in out["instruments"]["water"]["text"]
     assert "detection limit" in out["instruments"]["water"]["text"]
@@ -261,6 +263,99 @@ def test_the_saved_file_passes_the_maps_checks_with_water_results(tmp_path: Path
     path.write_text(epa.dumps(data), encoding="utf-8")
     ns = argparse.Namespace(reference_sites=str(path))
     assert puff._reference_sites(ns) is not None
+
+
+def _earlier(sample: str, when: str | None, lat: float, lon: float, result: str) -> dict:
+    """Return a record of EPA's earlier water layer (IAAAP_Water_Sampling_Locations)."""
+    return {
+        "attributes": {
+            "External_Sample_Number": sample,
+            "Latitude": lat,
+            "Longitude": lon,
+            "Date_Collected": _ms(when) if when else None,
+            "Results_Text": result,
+            "Result_Units": "ug/L" if when else None,
+        },
+        "geometry": {"x": lon, "y": lat},
+    }
+
+
+# The layer's times are Iowa clock times (CST) stored as UTC (epa.WATER_CLOCK), so these are
+# written as EPA stores them: "12:00" is noon CST, 18:00Z, after the 9 a.m. blast.
+EARLIER = [
+    _earlier("SW-72-", "2026-11-25 12:00", 39.51, -91.84, "NON DETECT"),  # not in the new layers
+    _earlier("SW-72-FD", "2026-11-25 12:30", 39.51, -91.84, "NON DETECT"),  # same spot
+    _earlier("SW-143-", "2026-11-25 13:00", 40.70, -92.40, "NON DETECT"),  # location 143: new
+    _earlier("", None, 40.80, -91.20, "Pending Sampling on 11/28/26"),  # no result: left out
+    _earlier("SW-99-", "2026-11-25 14:00", 34.3798, -74.9871, "NON DETECT"),  # in the Atlantic
+]
+
+
+def test_earlier_water_results_stay_where_the_new_layers_have_no_location(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """EPA's earlier water results are kept, as their own kind, at spots EPA's map dropped."""
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB, water_earlier=EARLIER)
+    [e] = [s for s in out["sites"] if s["kind"] == "water_earlier"]
+    assert e["id"] == "SW-72, SW-72-FD"
+    assert e["instruments"] == ["water_earlier"]
+    r = e["readings"]["water_earlier"]
+    counts = (r["unit"], r["posted"], r["before"], r["nondetect"], r["pending"])
+    assert counts == ("µg/L", 2, 0, 2, 0)
+    assert [(x["id"], x["t"], x["result"]) for x in r["samples"]] == [
+        ("SW-72", "2026-11-25T18:00Z", "NON DETECT"),  # CST clock time, read as such
+        ("SW-72-FD", "2026-11-25T18:30Z", "NON DETECT"),
+    ]
+    assert "earlier water results before the blast" not in capsys.readouterr().err
+    kind, inst = out["kinds"]["water_earlier"], out["instruments"]["water_earlier"]
+    assert kind["label"] == "Water sampling location, EPA's earlier results"
+    assert kind["fill"]["color"] != out["kinds"]["water"]["fill"]["color"]
+    assert "not shown on EPA's map since Dec. 2" in kind["note"]
+    assert "EPA's earlier water layer, which its map showed until Dec. 2" in inst["text"]
+    assert "EPA hasn't said why" in inst["text"]
+    assert "detection limit" in inst["text"]
+    assert "each is \u201cNON DETECT\u201d" in inst["text"]
+    assert (
+        "This map also keeps EPA's earlier results at 1 water sampling spot that EPA's map no "
+        "longer shows." in out["note"]
+    )
+    # without the earlier layer, nothing about it
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB)
+    assert not any(s["kind"] == "water_earlier" for s in out["sites"])
+    assert "earlier results" not in out["note"]
+
+
+def test_earlier_water_results_the_map_cant_show_stop_the_refresh(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(ValueError, match="unknown water result"):
+        epa.earlier_water_sites([_earlier("SW-1-", "2026-11-25 16:00", 40.7, -91.4, "lab")], set())
+    with pytest.raises(ValueError, match="no time"):
+        epa.earlier_water_sites([_earlier("SW-1-", None, 40.7, -91.4, "NON DETECT")], set())
+    for text in ("nan", "inf"):
+        with pytest.raises(ValueError, match="unknown water result"):
+            epa.water_result(text)
+    # 8 a.m. CST comes before the blast, which EPA says none of these do: warned
+    epa.earlier_water_sites([_earlier("SW-1-", "2026-11-25 08:00", 40.7, -91.4, "ND")], set())
+    assert "earlier water results before the blast, check WATER_CLOCK: SW-1" in (
+        capsys.readouterr().err
+    )
+    assert epa.earlier_location("SW-146-FD") == "146"
+    assert epa.earlier_location("") == ""
+
+
+def test_the_saved_file_passes_the_maps_checks_with_earlier_water_results(
+    tmp_path: Path,
+) -> None:
+    data = epa.summarize(
+        SITES, READINGS, SOIL, NOW, WATER, water_lab=WATER_LAB, water_earlier=EARLIER
+    )
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(data), encoding="utf-8")
+    ns = argparse.Namespace(reference_sites=str(path))
+    out = puff._reference_sites(ns)
+    assert out is not None
+    assert out["kinds"]["water_earlier"]["note"] == data["kinds"]["water_earlier"]["note"]
 
 
 def test_soil_says_before_the_blast_until_a_later_sample() -> None:

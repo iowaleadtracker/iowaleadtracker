@@ -1312,6 +1312,8 @@ def _site_layers(data: Json) -> Json:
             "shape": str(v["shape"]),
             **({"instrument": str(v["instrument"])} if "instrument" in v else {}),
             **({"fill": _site_fill(v["fill"])} if "fill" in v else {}),
+            # where its fill isn't the source's own color, the key says why
+            **({"note": str(v["note"])} if "note" in v else {}),
         }
         for k, v in data["kinds"].items()
     }

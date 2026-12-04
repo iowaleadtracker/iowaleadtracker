@@ -193,7 +193,7 @@ def test_the_saved_epa_sites_load() -> None:
         url = s["readings"]["xact"]["url"]
         assert url.startswith("https://experience.arcgis.com/experience/00329268")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
-    posted = {"xact", "water", "cassette", "soil"}
+    posted = {"xact", "water", "water_earlier", "cassette", "soil"}
     for s in out["sites"]:  # every instrument has an entry; results from these four only
         assert set(s["readings"]) == set(s["instruments"])
         assert all(r is None for i, r in s["readings"].items() if i not in posted)
@@ -238,6 +238,23 @@ def test_the_saved_epa_sites_load() -> None:
     }
     assert fills["lead"]["breaks"][1]["color"] == "#ffee00"  # EPA's yellow at or above
     assert fills["water"] == {"color": "#0000ff"}
+
+
+def test_the_saved_epa_sites_keep_epas_earlier_water_results() -> None:
+    """EPA's earlier water results stay where its current map has no location.
+
+    They are text results with times, all after the blast.
+    """
+    root = Path(__file__).resolve().parent.parent
+    path = root / "scenarios" / "iowa-aap-lead-azide" / "epa_sites.json"
+    out = puff._reference_sites(argparse.Namespace(reference_sites=str(path)))
+    assert out is not None
+    earlier = [s["readings"]["water_earlier"] for s in out["sites"] if s["kind"] == "water_earlier"]
+    assert earlier
+    assert all(r["before"] == 0 and r["pending"] == 0 for r in earlier)
+    samples = [x for r in earlier for x in r["samples"]]
+    assert all(x["t"] >= "2026-11-25T15:00Z" and x["result"] for x in samples)
+    assert out["kinds"]["water_earlier"]["note"]
 
 
 def test_site_boundary_is_checked(tmp_path: Path) -> None:
