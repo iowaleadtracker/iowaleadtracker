@@ -412,6 +412,7 @@ test("a water site lists EPA's lab results: amount, flag or none, raw or finishe
   spot.id = "Keokuk Municipal Water Works (IA5640019)";
   spot.readings.water = { unit: "µg/L", posted: 2, zero: 0, before: 1, pending: 0, flagged: 2, flagNames: ["U", "UB", "UJ"],
     max: null, maxBefore: null, last: null, samples: [], labMax: { v: 2.54, date: "2026-11-26" },
+    floor: 1, above: 1, aboveMax: { v: 2.54, date: "2026-11-26", when: "post", flag: "" },
     lab: [{ id: "W-01", at: "IA5640019", date: "2026-11-22", when: "pre", v: 1, flag: "U", activity: "raw" },
       { id: "W-02", at: "IA5640019", date: "2026-11-25", when: "post", v: 1, flag: "UB", activity: "finished" },
       { id: "W-03", at: "IA5640019", date: "2026-11-26", when: "post", v: 2.54, flag: "", activity: "raw" }] };
@@ -427,6 +428,10 @@ test("a water site lists EPA's lab results: amount, flag or none, raw or finishe
   await expect(top).toContainText("Nov. 26");
   await expect(detail.locator("dt", { hasText: "Flagged U, UB or UJ by EPA" }).locator("+ dd")).toContainText("2 of 3");
   await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  const above = detail.locator("dt", { hasText: "Results above 1 µg/L" }).locator("+ dd");
+  await expect(above).toContainText("1 of 3");
+  await expect(above).toContainText("highest after the blast: 2.54 µg/L, Nov. 26, no flag");
+  await expect(above).toContainText("EPA gives every result it flags U or UJ as 1 µg/L");
   await expect(detail.locator(".samples")).toHaveCount(1);   // no text results: only the lab's
   const lab = detail.locator(".samples.lab");
   await expect(lab).toContainText("W-01 IA5640019, Nov. 22, raw water, pre-detonation per EPA: 1 µg/L, flagged U");
@@ -436,6 +441,9 @@ test("a water site lists EPA's lab results: amount, flag or none, raw or finishe
   // filled in EPA's blue (results EPA labels post-detonation), solid: nothing pending
   expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.water.fill.color);
   expect(await detail.locator(".sitehead svg path").getAttribute("stroke-dasharray")).toBeNull();
+  // the key says what a water site's number means
+  await page.locator("#siteclose").click();
+  await expect(page.locator("#legsites")).toContainText("Water sites labeled with a number (1): a lab result above 1 µg/L, the value EPA gives every result it flags U or UJ.");
   expect(errors).toEqual([]);
 });
 

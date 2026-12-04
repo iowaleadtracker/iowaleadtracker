@@ -219,7 +219,12 @@ def test_water_sites_are_circles_one_per_spot_with_each_lab_result(
         ("W-4", "IA5640019", "2026-11-25", "post", "", "finished"),
         ("W-3", "IA5640019", "2026-11-26", "post", "", "raw"),
     ]
+    # every result above the 1 µg/L EPA gives U-flagged ones is counted, flagged or not; the
+    # label is the highest after the blast (W-6, 7.5, flagged UB), never hidden by one before
+    assert (r["floor"], r["above"]) == (1, 4)
+    assert r["aboveMax"] == {"v": 7.5, "date": "2026-11-25", "when": "post", "flag": "UB"}
     r = w["recreational water (143)"]["readings"]["water"]
+    assert (r["above"], r["aboveMax"]) == (0, None)
     assert (r["posted"], r["before"], r["flagged"], r["labMax"]) == (1, 1, 2, None)
     assert out["kinds"]["water"]["shape"] == "circle"
     assert out["kinds"]["water"]["label"] == "Water sampling location"
@@ -230,6 +235,27 @@ def test_water_sites_are_circles_one_per_spot_with_each_lab_result(
     assert "total lead" in out["instruments"]["water"]["text"]
     assert "detection limit" in out["instruments"]["water"]["text"]
     assert "only the one continuous lead monitor and 2 water sampling spots have" in out["note"]
+
+
+def test_a_water_site_is_labeled_by_its_highest_after_the_blast_else_before(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A result from after the blast is never hidden behind a higher one from before it."""
+    lab = [
+        _water_lab("143", "W-1", "11/22/2026", "Pre", 7.54, ""),
+        _water_lab("143", "W-2", "11/26/2026", "Post", 1.02, ""),
+        _water_lab("IA5640019", "W-3", "11/22/2026", "Pre", 1.62, ""),
+        _water_lab("IA5640019", "W-4", "11/26/2026", "Post", 1, "U"),
+    ]
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER[:2], water_lab=lab)
+    w = {s["id"]: s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"}
+    assert w["recreational water (143)"]["aboveMax"]["v"] == 1.02  # after, though 7.54 before
+    keokuk = w["Keokuk Municipal Water Works (IA5640019)"]
+    assert keokuk["aboveMax"] == {"v": 1.62, "date": "2026-11-22", "when": "pre", "flag": ""}
+    assert "U or UJ differ" not in capsys.readouterr().err
+    lab.append(_water_lab("143", "W-5", "11/26/2026", "Post", 0.5, "UJ"))
+    epa.summarize(SITES, READINGS, [], NOW, WATER[:2], water_lab=lab)
+    assert "water results flagged U or UJ differ ([0.5, 1.0])" in capsys.readouterr().err
 
 
 def test_water_results_the_map_cant_show_stop_the_refresh() -> None:
@@ -405,6 +431,11 @@ def test_the_water_description_and_note_follow_the_data() -> None:
     assert "\u201craw\u201d or \u201cfinished\u201d" in text
     assert "flags some results U or UB and leaves others without a flag" in text  # as posted
     assert "up to about half a mile from where the water was taken" in text  # two decimals
+    # the line results are counted above, how many, and what EPA says, attributed
+    assert "flags U or UJ as 1 µg/L. 4 results are above that, at 1 location;" in text
+    assert "only four samples from three locations had detectable lead" in text
+    assert "it hasn't said which samples it counted (EPA, Dec. 3)" in text
+    assert "safe" not in text.lower()
     exact = [_water("143", 40.6312, -92.5201)]
     text = epa.summarize(SITES, READINGS, [], NOW, exact, water_lab=WATER_LAB[:2])
     text = text["instruments"]["water"]["text"]

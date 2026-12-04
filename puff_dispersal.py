@@ -1263,7 +1263,17 @@ def _site_result(r: Json) -> Json:
         # lab results, one per sample (EPA's water layer): optional counts and a list
         and all(
             k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
-            for k in ("before", "nondetect", "pending", "during", "untimed", "background")
+            for k in ("before", "nondetect", "pending", "during", "untimed", "background", "above")
+        )
+        # water: the line its results are counted above, and the highest above it
+        and ("floor" not in r or _is_number(r["floor"]))
+        and (
+            r.get("aboveMax") is None
+            or (
+                isinstance(r["aboveMax"], dict)
+                and _is_number(r["aboveMax"].get("v"))
+                and r["aboveMax"].get("when") in ("pre", "post")
+            )
         )
         and r.get("during", 0) <= r["posted"]
         and (

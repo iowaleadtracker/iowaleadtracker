@@ -412,6 +412,14 @@ WATER_TYPES = {"SW": "recreational water", "PW": "public water supply"}
 WATER_LAB_FLAGS = ("", "U", "UB", "UJ")
 WATER_LAB_UNIT = "ug/L"
 WATER_ACTIVITY = {"RAW": "raw", "FINISHED": "finished"}
+#: The flags whose results set the line a site is noted above: EPA's table gives every
+#: result flagged U or UJ as 1 µg/L (Dec. 4: 136 of them), and every other result is above
+#: that. EPA doesn't define the flags; its Dec. 3 release says a non-detect "represents the
+#: lowest level at which the testing can reliably measure and report lead" and that "only
+#: four samples from three locations registered detectable levels of lead" (EPA Press Office
+#: 2026f in works_cited), without saying which. So the map notes every result above that
+#: line, with its flag, rather than calling any of them detections.
+WATER_FLOOR_FLAGS = ("U", "UJ")
 
 
 def water_location(ft: dict[str, Any]) -> tuple[str, float, float, str]:
@@ -483,6 +491,10 @@ def water_sites(
             msg = f"water lab result {sample['id']} is for {loc}, which EPA doesn't list"
             raise ValueError(msg)
         lab.setdefault(loc, []).append(sample)
+    floors = {x["v"] for xs in lab.values() for x in xs if x["flag"] in WATER_FLOOR_FLAGS}
+    if len(floors) > 1:
+        warn(f"water results flagged U or UJ differ ({sorted(floors)}): check WATER_FLOOR_FLAGS")
+    floor = max(floors) if floors else None
     out = []
     for (lat, lon), found in spots.items():
         here = sorted(found)
@@ -505,10 +517,34 @@ def water_sites(
                         "samples": [],
                     }
                     | lab_counts(samples, WATER_LAB_FLAGS, "")
+                    | above_floor(samples, floor)
                 },
             }
         )
     return sorted(out, key=lambda s: (-s["readings"]["water"]["posted"], s["id"]))
+
+
+def above_floor(samples: list[dict[str, Any]], floor: float | None) -> dict[str, Any]:
+    """Return how many of a spot's results are above ``floor``, and the highest of them.
+
+    ``floor`` is the value EPA's table gives its U- and UJ-flagged results
+    (WATER_FLOOR_FLAGS); with none, nothing. ``aboveMax`` gives the highest one EPA counts as
+    after the blast, else the highest before it (the first, if tied): its amount, date, flag
+    and whether it is before or after the blast. A result from after the blast is never
+    hidden behind a higher one from before.
+    """
+    if floor is None:
+        return {}
+    above = sorted(
+        (x for x in samples if x["v"] > floor),
+        key=lambda x: (x["when"] != "post", -x["v"], x["date"], x["id"]),
+    )
+    top = above[0] if above else None
+    return {
+        "floor": floor,
+        "above": len(above),
+        "aboveMax": {k: top[k] for k in ("v", "date", "when", "flag")} if top else None,
+    }
 
 
 def water_text(water: list[dict[str, Any]], locations: list[dict[str, Any]]) -> str:
@@ -530,6 +566,22 @@ def water_text(water: list[dict[str, Any]], locations: list[dict[str, Any]]) -> 
     )
     if flags:
         text += f" It flags some results {named} and leaves others without a flag."
+    rs = [s["readings"]["water"] for s in water if s["readings"]["water"].get("floor")]
+    if rs:
+        floor = f"{rs[0]['floor']:g} µg/L"
+        n, places = sum(r["above"] for r in rs), sum(r["above"] > 0 for r in rs)
+        text += (
+            f" It gives every result it flags U or UJ as {floor}. {n} result"
+            f"{'s are' if n != 1 else ' is'} above that, at {places} location"
+            f"{'s' * (places != 1)}; on the map each such location is labeled with its "
+            "highest from after the blast, or, where none is, its highest from before it, "
+            "marked \u201cbefore\u201d. EPA says "
+            "only four samples from three locations had detectable lead, all well below its "
+            "action level of 15 parts per billion (15 µg/L) for drinking water, and that "
+            "where lead was found it came from levels already in the environment before the "
+            "blast and from differences between samples, not from the blast; it hasn't said "
+            "which samples it counted (EPA, Dec. 3)."
+        )
     rounded = all(
         round(v, 2) == v
         for ft in locations
