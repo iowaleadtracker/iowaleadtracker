@@ -217,10 +217,16 @@ def test_the_saved_epa_sites_load() -> None:
     assert {x["when"] for x in lab} == {"pre", "post"}
     assert all(r["posted"] == sum(x["when"] == "post" for x in r.get("lab", [])) for r in soil)
     assert all(r["max"] is None for r in soil)  # soil doesn't label the map
-    # EPA's water results, one per sample, each listed with its result as posted
+    # EPA's water lab results (Dec. 2): a number in µg/L, a flag (or none), a date, Pre or
+    # Post and raw or finished for each sample; only the lab's results, no text ones
     water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
     assert water
-    assert all(r["unit"] == "µg/L" and r["samples"] for r in water)
+    assert all(r["unit"] == "µg/L" and r["samples"] == [] and r["lab"] for r in water)
+    lab = [x for r in water for x in r["lab"]]
+    assert {x["flag"] for x in lab} <= {"", "U", "UB", "UJ"}
+    assert {x["activity"] for x in lab} <= {"raw", "finished"}
+    assert all(r["posted"] == sum(x["when"] == "post" for x in r["lab"]) for r in water)
+    assert all(r["max"] is None for r in water)  # water doesn't label the map
     assert "not model estimates" in out["note"]
     # filled only once results are posted, in EPA's colors: one per kind, two breaks for lead;
     # below 32 µg/m³ a neutral gray, not EPA's green, so the map doesn't read as "safe"

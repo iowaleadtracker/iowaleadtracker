@@ -405,6 +405,40 @@ test("a soil site lists EPA's lab results: amount, flag, date and before or afte
   expect(errors).toEqual([]);
 });
 
+test("a water site lists EPA's lab results: amount, flag or none, raw or finished, before or after", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes for EPA's water locations and lab table (Dec. 2)
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const spot = sites.sites.find((s) => s.kind === "water");
+  spot.id = "Keokuk Municipal Water Works (IA5640019)";
+  spot.readings.water = { unit: "µg/L", posted: 2, zero: 0, before: 1, pending: 0, flagged: 2, flagNames: ["U", "UB", "UJ"],
+    max: null, maxBefore: null, last: null, samples: [], labMax: { v: 2.54, date: "2026-11-26" },
+    lab: [{ id: "W-01", at: "IA5640019", date: "2026-11-22", when: "pre", v: 1, flag: "U", activity: "raw" },
+      { id: "W-02", at: "IA5640019", date: "2026-11-25", when: "post", v: 1, flag: "UB", activity: "finished" },
+      { id: "W-03", at: "IA5640019", date: "2026-11-26", when: "post", v: 2.54, flag: "", activity: "raw" }] };
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", spot.id);
+  await expect(detail.locator(".insthead").first()).toHaveText(sites.instruments.water.name);
+  await expect(detail).toContainText("3 lab results: 2 labeled post-detonation by EPA, 1 pre-detonation, with dates and no times");
+  await expect(detail).not.toContainText("collected since the blast");
+  const top = detail.locator("dt", { hasText: "Highest lab result labeled post-detonation, not flagged U, UB or UJ" }).locator("+ dd");
+  await expect(top).toContainText("2.54 µg/L");
+  await expect(top).toContainText("Nov. 26");
+  await expect(detail.locator("dt", { hasText: "Flagged U, UB or UJ by EPA" }).locator("+ dd")).toContainText("2 of 3");
+  await expect(detail.locator("dt", { hasText: "Detection limit" }).locator("+ dd")).toHaveText("not published by EPA");
+  await expect(detail.locator(".samples")).toHaveCount(1);   // no text results: only the lab's
+  const lab = detail.locator(".samples.lab");
+  await expect(lab).toContainText("W-01 IA5640019, Nov. 22, raw water, pre-detonation per EPA: 1 µg/L, flagged U");
+  await expect(lab).toContainText("W-02 IA5640019, Nov. 25, finished water, post-detonation per EPA: 1 µg/L, flagged UB");
+  await expect(lab).toContainText("W-03 IA5640019, Nov. 26, raw water, post-detonation per EPA: 2.54 µg/L, no flag");
+  await expect(detail).not.toContainText("Army's published detection limit");   // that one is for lead in air
+  // filled in EPA's blue (results EPA labels post-detonation), solid: nothing pending
+  expect(await detail.locator(".sitehead svg path").getAttribute("fill")).toBe(sites.kinds.water.fill.color);
+  expect(await detail.locator(".sitehead svg path").getAttribute("stroke-dasharray")).toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test("an air cassette result without a time says what EPA labels it, and gives no limit", async ({ page }) => {
   // the shape tools/refresh_epa.py writes for EPA's air cassette layer (no time, no unit)
   const data = fixture("forecast"), sites = data.meta.sites;
