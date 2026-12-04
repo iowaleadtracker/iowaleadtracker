@@ -1234,7 +1234,7 @@ function drawSites() {
     const r = headline(s), v = r && r.max ? r.max.v : null;
     // water: its highest lab result above the value EPA gives U- and UJ-flagged results
     const a = v == null && r && r.aboveMax && Number.isFinite(r.aboveMax.v) ? r.aboveMax : null;
-    if (a) { cands.push({ s, x, y, text: `${a.v} ${r.unit || ""}${a.when === "pre" ? " before" : ""}`, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : 1e6 + a.v }); continue; }
+    if (a) { cands.push({ s, x, y, text: `${s.id && s === siteSel ? `${s.id} · ` : ""}${a.v} ${r.unit || ""}${a.when === "pre" ? " before" : ""}`, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : 1e6 + a.v }); continue; }
     const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && s === siteSel ? s.id : "";
     // results in air (µg/m³) first, then other units (water, µg/L): values in different units
     // can't be ranked against each other

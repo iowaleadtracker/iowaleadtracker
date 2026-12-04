@@ -1314,7 +1314,10 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     assert counts == fs.EPA_WATER_DATA_COUNTS
     n, places, after, _ = counts
     assert f"In its own table, {n} results at {places} locations are above 1 part per" in found
-    assert f"{after} of them, all in untreated water, are from after the blast" in found
+    assert (
+        f"{after} of them, all in water it labels \u201craw,\u201d are from after the blast"
+        in found
+    )
     assert all(x["activity"] == "raw" for x in post)
     names = [s["id"] for s in saved["sites"] if s["kind"] == "water"]
     for x_at, town in (("IA5640019", "Keokuk"), ("IL0670500", "Nauvoo"), ("IL0670650", "Warsaw")):

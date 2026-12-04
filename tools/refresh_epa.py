@@ -492,8 +492,9 @@ def water_sites(
             raise ValueError(msg)
         lab.setdefault(loc, []).append(sample)
     floors = {x["v"] for xs in lab.values() for x in xs if x["flag"] in WATER_FLOOR_FLAGS}
-    if len(floors) > 1:
-        warn(f"water results flagged U or UJ differ ({sorted(floors)}): check WATER_FLOOR_FLAGS")
+    if len(floors) > 1:  # the text and key say EPA gives them all one value
+        msg = f"water results flagged U or UJ differ ({sorted(floors)}): check WATER_FLOOR_FLAGS"
+        raise ValueError(msg)
     floor = max(floors) if floors else None
     out = []
     for (lat, lon), found in spots.items():
@@ -565,7 +566,9 @@ def water_text(water: list[dict[str, Any]], locations: list[dict[str, Any]]) -> 
         "\u201cfinished\u201d water without saying more."
     )
     if flags:
-        text += f" It flags some results {named} and leaves others without a flag."
+        unflagged = any(x["flag"] == "" for x in lab)
+        text += f" It flags {'some' if unflagged else 'its'} results {named}"
+        text += " and leaves others without a flag." if unflagged else "."
     rs = [s["readings"]["water"] for s in water if s["readings"]["water"].get("floor")]
     if rs:
         floor = f"{rs[0]['floor']:g} µg/L"
@@ -692,31 +695,36 @@ def earlier_water_sites(features: list[dict[str, Any]], current: set[str]) -> li
 
     One site per spot of the earlier layer, as the map showed it until Dec. 2, kind
     ``water_earlier``: its samples listed with their times and results as posted (text).
-    A spot is left out if any of its sample numbers names a location in ``current``, or if
-    it has no result (only placeholders for samples still to be taken), or beyond MAX_MILES.
+    Samples whose number names a location in ``current`` are left out; so is a spot with no
+    other result (only placeholders for samples still to be taken), or beyond MAX_MILES.
     """
     spots: dict[tuple[float, float], list[dict[str, Any]]] = {}
     units = set()
+    nowhere = []
     for ft in features:
         a = ft["attributes"]
         if a.get("Latitude") is None or a.get("Longitude") is None:
+            nowhere.append(a.get("External_Sample_Number") or "?")
             continue
         sample = water_sample(a)
         if sample["status"] != "pending":
             units.add((a.get("Result_Units") or "").strip())
         spots.setdefault((round(a["Latitude"], 5), round(a["Longitude"], 5)), []).append(sample)
+    if nowhere:
+        warn(f"left out {len(nowhere)} earlier water samples, no location: {', '.join(nowhere)}")
     if len(units) > 1:
         raise ValueError(f"the earlier water layer mixes units: {sorted(units)}")
     unit = (units.pop() if units else "ug/L").replace("ug/", "µg/")
     event_ms = EVENT.timestamp() * 1000
     out = []
-    for (lat, lon), samples in spots.items():
+    for (lat, lon), found in spots.items():
+        samples = [x for x in found if earlier_location(x["id"]) not in current]
         done = [x for x in samples if x["status"] != "pending"]
-        if (
-            not done
-            or any(earlier_location(x["id"]) in current for x in samples)
-            or miles_from_plant(lat, lon) > MAX_MILES
-        ):
+        if not done:
+            continue
+        if miles_from_plant(lat, lon) > MAX_MILES:
+            ids = ", ".join(x["id"] or "?" for x in done)
+            warn(f"left out earlier water results {ids}, more than {MAX_MILES:.0f} miles away")
             continue
         early = [x["id"] for x in done if x["_ms"] < event_ms]
         if early:  # EPA said every result in this layer is post-detonation

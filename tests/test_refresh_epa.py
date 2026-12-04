@@ -254,8 +254,27 @@ def test_a_water_site_is_labeled_by_its_highest_after_the_blast_else_before(
     assert keokuk["aboveMax"] == {"v": 1.62, "date": "2026-11-22", "when": "pre", "flag": ""}
     assert "U or UJ differ" not in capsys.readouterr().err
     lab.append(_water_lab("143", "W-5", "11/26/2026", "Post", 0.5, "UJ"))
-    epa.summarize(SITES, READINGS, [], NOW, WATER[:2], water_lab=lab)
-    assert "water results flagged U or UJ differ ([0.5, 1.0])" in capsys.readouterr().err
+    # the text and key say EPA gives every U or UJ result one value: stop if it doesn't
+    with pytest.raises(ValueError, match=r"flagged U or UJ differ \(\[0.5, 1.0\]\)"):
+        epa.summarize(SITES, READINGS, [], NOW, WATER[:2], water_lab=lab)
+
+
+def test_earlier_water_results_at_a_spot_keep_those_for_locations_the_new_layers_lack() -> None:
+    spot = [
+        _earlier("SW-137", "2026-11-25 12:00", 40.7, -91.4, "NON DETECT"),
+        _earlier("SW-78", "2026-11-25 12:30", 40.7, -91.4, "NON DETECT"),
+    ]
+    [e] = epa.earlier_water_sites(spot, {"137"})
+    assert e["id"] == "SW-78"
+    assert not epa.earlier_water_sites(spot, {"137", "78"})
+
+
+def test_the_water_description_says_unflagged_only_when_some_are() -> None:
+    lab = [_water_lab("143", "W-1", "11/26/2026", "Post", 1, "U")]
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER[:2], water_lab=lab)
+    text = out["instruments"]["water"]["text"]
+    assert "It flags its results U." in text
+    assert "without a flag" not in text
 
 
 def test_water_results_the_map_cant_show_stop_the_refresh() -> None:
@@ -440,7 +459,7 @@ def test_the_water_description_and_note_follow_the_data() -> None:
     text = epa.summarize(SITES, READINGS, [], NOW, exact, water_lab=WATER_LAB[:2])
     text = text["instruments"]["water"]["text"]
     assert "half a mile" not in text
-    assert "flags some results U and" in text
+    assert "It flags its results U." in text  # every result there is flagged
     # with nothing posted anywhere, the note says so plainly
     assert epa.posted_text([], []) == "None of the sites on EPA's map have posted results."
     note = epa.summarize(SITES, [], [], NOW)["note"]

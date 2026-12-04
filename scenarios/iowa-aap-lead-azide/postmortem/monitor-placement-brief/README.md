@@ -168,7 +168,7 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   already in the environment and to sampling variability, not the detonation; it did not
   say which four (EPA 2026g). Its posted table gives every result flagged U or UJ as
   1 µg/L (1 ppb). Nine results are above that, at six locations; five are from after the
-  blast, all in untreated ("raw") water at three public water systems 21 to 34 miles from
+  blast, all in water EPA labels "raw," at three public water systems 21 to 34 miles from
   the plant at 194° to 198°: Nauvoo (1.1 and 1.81 µg/L), Keokuk (2.54) and Warsaw (1.02
   and 1.1), on Nov. 26 and 27. The other four are from before it (EPA 2026h). This brief
   has not worked out what water samples could show about where a cloud went.
@@ -1448,7 +1448,7 @@ Newest first. Times are Central.
 *Updated Dec. 4, 2026, 1:30 a.m. CST: "What is needed now" gives EPA's Dec. 3 water data set
 (EPA 2026g): what EPA says of it, and what its posted table shows (EPA 2026h). Nine results
 are above the 1 µg/L EPA gives every result flagged U or UJ; five, from after the blast,
-are in untreated water at the Nauvoo, Keokuk and Warsaw water systems, 21 to 34 miles from
+are in water EPA labels "raw," at the Nauvoo, Keokuk and Warsaw water systems, 21 to 34 miles from
 the plant at 194° to 198°. No model was rerun and no table changed.*
 
 *Updated Dec. 3, 2026, 12:55 a.m. CST: a University of Iowa team's preliminary findings of Dec. 2

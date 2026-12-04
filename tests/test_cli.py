@@ -226,7 +226,7 @@ def test_the_saved_epa_sites_load() -> None:
     assert {x["flag"] for x in lab} <= {"", "U", "UB", "UJ"}
     assert {x["activity"] for x in lab} <= {"raw", "finished"}
     assert all(r["posted"] == sum(x["when"] == "post" for x in r["lab"]) for r in water)
-    assert all(r["max"] is None for r in water)  # water doesn't label the map
+    assert all(r["max"] is None for r in water)  # water labels the map by aboveMax, not max
     assert "not model estimates" in out["note"]
     # filled only once results are posted, in EPA's colors: one per kind, two breaks for lead;
     # below 32 µg/m³ a neutral gray, not EPA's green, so the map doesn't read as "safe"

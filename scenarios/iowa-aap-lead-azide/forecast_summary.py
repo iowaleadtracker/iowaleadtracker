@@ -722,9 +722,9 @@ EPA_WATER_DATA_FOUND = (
     "only four samples from three locations had detectable lead, all well below its action "
     "level of 15 parts per billion for drinking water, and that the data indicate the blast "
     "deposited no lead in water. It hasn't said which four. In its own table, 9 results at 6 "
-    "locations are above 1 part per billion, the value it gives every result flagged as not "
-    "detected; 5 of them, all in untreated water, are from after the blast, at the Keokuk, "
-    f"Nauvoo and Warsaw water systems ({EPA_WATER_DATA_CITE})."
+    "locations are above 1 part per billion, the value it gives every result it flags U or "
+    "UJ; 5 of them, all in water it labels \u201craw,\u201d are from after the blast, at the "
+    f"Keokuk, Nauvoo and Warsaw water systems ({EPA_WATER_DATA_CITE})."
 )
 EPA_WATER = (
     f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
