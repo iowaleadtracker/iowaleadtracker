@@ -1,10 +1,15 @@
 """Dispersion: Briggs sigma curves, puff growth, ground reflection and stability classes.
 
 Briggs (1973) rural curves as tabulated in Seinfeld and Pandis (2016); the Pasquill
-(1961) stability table as given by Turner (1970).
+(1961) stability table as given by Turner (1970); the tilted puff's settling and
+deposition against the exact solution of Ermak (1977), as given by Lushi and Stockie (2010).
 """
 
+from __future__ import annotations
+
+import itertools
 import math
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
@@ -25,6 +30,9 @@ from dispersal.dispersion import (
     grow_sigma,
     stability_class,
 )
+
+if TYPE_CHECKING:
+    from dispersal.types import FloatArray
 
 # Briggs (1973), open-country (rural) conditions, x in metres:
 #   sigma_y = a x (1 + 0.0001 x)^-1/2 for every class
@@ -105,6 +113,92 @@ def test_ground_factor_has_no_jump_at_the_well_mixed_switch() -> None:
         np.array([100.0]), np.array([WELL_MIXED_SIGMA_Z * lid * 0.999]), np.array([lid])
     )
     assert just_below[0] == pytest.approx(1 / lid, rel=0.02)
+
+
+def _ermak_airborne(h: float, k: float, t: float, v_s: float, v_d: float) -> float:
+    """Share of a unit puff still airborne after ``t`` s in Ermak's (1977) exact solution.
+
+    The solution of the advection-diffusion equation with constant vertical diffusivity
+    ``k``, settling at ``v_s``, and the ground condition ``k dC/dz + v_s C = v_d C``, where
+    ``v_d`` is the total deposition velocity, settling included; written for a puff
+    (``sigma^2 = 2 k t``) as Lushi and Stockie (2010, eqs. 8 and 9) give it, then
+    integrated over height.
+    """
+    s = math.sqrt(2 * k * t)
+    v_o = v_d - 0.5 * v_s
+    z = np.linspace(0.0, h + 12 * s, 4001)
+    log_pre = -v_s * (z - h) / (2 * k) - v_s**2 * s**2 / (8 * k**2)
+    images = np.exp(log_pre - (z - h) ** 2 / (2 * s**2)) + np.exp(
+        log_pre - (z + h) ** 2 / (2 * s**2)
+    )
+    b = (z + h) / (math.sqrt(2) * s) + v_o * s / (math.sqrt(2) * k)
+    a = v_o * (z + h) / k + v_o**2 * s**2 / (2 * k**2)
+    erfc_b = np.array([math.erfc(x) for x in b])
+    absorbed = math.sqrt(2 * math.pi) * v_o * s / k * np.exp(log_pre + a) * erfc_b
+    c = (images - absorbed) / (math.sqrt(2 * math.pi) * s)
+    return float(np.sum(c[1:] + c[:-1]) * 0.5 * (z[1] - z[0]))
+
+
+# Release height (m), vertical diffusivity (m2/s), settling velocity (m/s; about 3, 10 and
+# 19 um at the lead-azide preset's 9,500 kg/m3), and the rest of the deposition velocity (m/s).
+SETTLING_CASES = np.array(
+    list(
+        itertools.product((20.0, 100.0, 300.0), (1.0, 5.0, 20.0), (0.003, 0.03, 0.1), (0.0, 0.005))
+    )
+)
+SETTLING_TIMES = (3600.0, 14400.0)
+
+
+def _tilted_puff_deposited(*, with_settling: bool, dt: float = 120.0) -> dict[float, FloatArray]:
+    """Share deposited by the model's vertical step for every case in SETTLING_CASES.
+
+    The step in ``run_model``: grow sigma_z, sink the centre at v_s (stopping at the
+    ground), take the reflected ground factor, and remove ``1 - exp(-v_d g dt)`` of the
+    mass. It starts one step after release from the exact solution's airborne share.
+    """
+    h, k, v_s, v_t = SETTLING_CASES.T
+    v_d = v_t + (v_s if with_settling else 0.0)
+    m = np.array([_ermak_airborne(hi, ki, dt, vi, vi + ti) for hi, ki, vi, ti in SETTLING_CASES])
+    z = np.maximum(h - v_s * dt, 0.0)
+    t, out = dt, {}
+    while t < max(SETTLING_TIMES) - 1e-6:
+        t += dt
+        z = np.maximum(z - v_s * dt, 0.0)
+        g = ground_factor(z, np.sqrt(2 * k * t), np.full(len(z), np.inf))
+        m = m * np.exp(-v_d * g * dt)
+        out.update({when: 1.0 - m for when in SETTLING_TIMES if abs(t - when) < 1e-6})
+    return out
+
+
+def _exact_deposited() -> dict[float, FloatArray]:
+    return {
+        when: np.array(
+            [1.0 - _ermak_airborne(h, k, when, v_s, v_s + v_t) for h, k, v_s, v_t in SETTLING_CASES]
+        )
+        for when in SETTLING_TIMES
+    }
+
+
+def test_tilted_puff_deposits_as_the_exact_solution() -> None:
+    """Settling is counted once: the tilted puff with v_d including v_s matches Ermak (1977).
+
+    The ground reflection would return the settling flux to the air; the v_s in v_d is
+    what takes it out. Over 108 cases (1 and 4 hours) the share deposited is within 0.081
+    of the exact solution, with a median of 0.015 (MODEL.md, Limitations).
+    """
+    exact, model = _exact_deposited(), _tilted_puff_deposited(with_settling=True)
+    err = np.concatenate([np.abs(model[when] - exact[when]) for when in SETTLING_TIMES])
+    assert err.max() < 0.085
+    assert np.median(err) < 0.02
+
+
+def test_settling_belongs_in_the_deposition_velocity() -> None:
+    """Without v_s in v_d, the reflected puff keeps nearly all of its settling particles."""
+    exact, without = _exact_deposited(), _tilted_puff_deposited(with_settling=False)
+    _, _, v_s, v_t = SETTLING_CASES.T
+    settling_only = (v_t == 0) & (v_s >= 0.03)
+    for when in SETTLING_TIMES:
+        assert np.all(without[when][settling_only] < 0.3 * exact[when][settling_only])
 
 
 # Pasquill (1961) as tabulated by Turner (1970): rows are 10 m wind < 2, 2-3, 3-5, 5-6, > 6 m/s;

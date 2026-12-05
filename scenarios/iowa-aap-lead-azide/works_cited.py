@@ -349,6 +349,13 @@ REFERENCES = [
         "https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance"
     )
     + ".",
+    # closed access, not read: its solution with settling and a deposition condition at the
+    # ground is used as Lushi and Stockie (2010, eqs. 8 and 9) give it, and checked against
+    # the model's tilted puff in tests/test_dispersion.py (MODEL.md, Vertical)
+    "Ermak, D. L., 1977: An analytical model for air pollutant transport and deposition from a "
+    "point source. <i>Atmos. Environ.</i>, <b>11</b>, 231&ndash;237, "
+    + doi("10.1016/0004-6981(77)90140-8")
+    + ".",
     (
         "FEMA, 2026: Imminent Threat Alert: planned, controlled detonation at Iowa Army "
         "Ammunition Plant in Middletown Wed, Nov 25 at 9 AM. Wireless Emergency Alert, Federal "
@@ -411,6 +418,12 @@ REFERENCES = [
         "heres-how-army-plans-to-minimize-toxic-lead-dust-following-iowa-ammunitions-blast/"
     )
     + ".",
+    # read in the arXiv copy (0908.1589v1): eq. 8, the ground condition
+    # K dc/dz + W_set c = W_dep c with W_dep the whole deposition velocity, settling
+    # included; eq. 9, Ermak's (1977) solution with W_o = W_dep - W_set / 2
+    "Lushi, E., and J. M. Stockie, 2010: An inverse Gaussian plume approach for estimating "
+    "atmospheric pollutant emissions from multiple point sources. <i>Atmos. Environ.</i>, "
+    "<b>44</b>, 1097&ndash;1107, " + doi("10.1016/j.atmosenv.2009.11.039") + ".",
     "MACTEC Federal Programs, 2008: Emission factors developed based on Exploding Ordnance "
     "Emission Study Phase II Series 7 testing conducted at Aberdeen Proving Ground, Maryland. "
     "Draft background report, AP-42 5th ed., Chapter 15, U.S. Army Environmental Command and "
