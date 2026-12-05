@@ -462,6 +462,9 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             else:
                 st.sy[idx] = grow_sigma(st.sy[idx], cls, ds, SY_C, SY_K, SY_E)
                 st.sz[idx] = grow_sigma(st.sz[idx], cls, ds, SZ_C, SZ_K, SZ_E)
+            # Tilted puff: the centre sinks and stops at the ground. The reflected ground
+            # factor would return settled particles to the air, so v_d (below) includes
+            # settling to remove them: counted once (Ermak 1977; tests/test_dispersion.py).
             st.z[idx] = np.maximum(st.z[idx] - vs_all[idx] * dt_s, 0.0)
             lid = np.where(st.z[idx] <= blh, blh, np.inf)
             gz = ground_factor(st.z[idx], st.sz[idx], lid)

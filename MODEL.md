@@ -296,7 +296,14 @@ historical runs fall back to a power-law profile above 100 m.
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
 - **Vertical**: tilted puff (the centre sinks at the settling velocity), with image
   reflections at the ground and at the mixing height, becoming well mixed once
-  σz > 1.6 × mixing height.
+  σz > 1.6 × mixing height. Settling enters twice on purpose, and is counted once: the
+  ground reflection would send particles that settle onto the ground back into the air,
+  so the deposition velocity (below) includes settling to take them out. That is the
+  ground condition of Ermak's (1977) exact solution (as given by Lushi and Stockie 2010).
+  Against it, with constant diffusivity, release heights of 20–300 m and settling speeds
+  of 0.3–10 cm/s, the share deposited after 1 and 4 hours is within about 0.08 of the
+  released mass (median 0.015). Leaving settling out of the deposition velocity would
+  keep most settling particles in the air (`tests/test_dispersion.py`).
 - **Residual layer**: when the mixing height falls (usually around sunset), the share of
   each puff above the new top is moved to a residual layer (Stull 1988, ch. 1). It moves
   with the puff but neither deposits nor adds to ground-level air. When the mixing height
@@ -373,10 +380,12 @@ This is a screening tool, not a regulatory or emergency-response model:
 - neither spread method represents the wide, abrupt wind-direction swings of calm, stable
   nights (winds below about 1.5 m/s), which spread plumes across 50–150° of arc at
   Sagebrush; the site's ±5° direction view is far narrower;
-- settling is counted twice: the puff centre sinks at the settling velocity, and the
-  deposition velocity at the ground also includes it. This can remove somewhat too much
-  of the largest particles (10 µm, about 3 cm/s) near the source; for breathable sizes
-  the effect is negligible;
+- each puff keeps its Gaussian shape while the ground takes mass from its lower edge,
+  which is an approximation. Against Ermak's (1977) exact solution the share deposited
+  after 1 or 4 hours is off by up to about 0.08 of the released mass (see Vertical,
+  above), most where deposition is fast and vertical mixing weak, so lead can come down
+  somewhat nearer to or farther from the source than it should. Settling is not counted
+  twice, as an earlier version of this list said;
 - later studies (Petroff and Zhang 2010; Emerson et al. 2020) found that the Zhang et al.
   (2001) dry-deposition scheme overestimates deposition of fine particles and
   underestimates it for coarse ones; the deposition maps carry that uncertainty, and the

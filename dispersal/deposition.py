@@ -81,7 +81,9 @@ def deposition_velocity(
     ``v_d = v_g + 1 / (R_a + R_s)``: gravitational settling plus transfer through a
     neutral-stability aerodynamic resistance from the 10 m wind and a surface
     resistance from Brownian diffusion, impaction and interception. Arrays broadcast
-    together.
+    together. The model's puffs also sink at ``v_g``; the ``v_g`` here removes what
+    settles onto the ground, which the puff's ground reflection would otherwise return to
+    the air, so settling is counted once (Ermak 1977; see MODEL.md, Vertical).
 
     Parameters
     ----------
@@ -97,7 +99,8 @@ def deposition_velocity(
 
     References
     ----------
-    Zhang, Gong, Padro and Barrie (2001); Emerson et al. (2020).
+    Zhang, Gong, Padro and Barrie (2001); Emerson et al. (2020); Ermak (1977), as given
+    by Lushi and Stockie (2010).
     """
     z0, A, alpha, gamma = LAND_USE[land_use]
     if scheme not in DEPOSITION_SCHEMES:
