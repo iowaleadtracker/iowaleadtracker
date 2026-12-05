@@ -36,7 +36,6 @@ ignore = [
 ]
 "scenarios/**" = ["INP001"]  # stand-alone scripts, not a package
 "tools/**" = ["INP001"]
-"papers/**" = ["INP001"]  # stand-alone scripts behind each paper
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
