@@ -770,12 +770,40 @@ EPA_DEC5_FOUND = (
     "15 results at 10 locations are above 1 part per billion, the value it gives every "
     "result it flags U or UJ; 8 of them, all in water it labels \u201craw,\u201d are from "
     "after the blast, at the Hamilton, Keokuk, Nauvoo, Warsaw and Macomb water systems. "
-    "The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26  "
+    "The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26 "
     f"({EPA_DEC5_CITE})."
+)
+# Illinois EPA's news release of Dec. 2, 2026, "Illinois Continues to Push Federal Officials
+# for Sampling Data After Lead Azide Detonation in Iowa", read in full Dec. 6 (Illinois EPA
+# 2026 in works_cited.py): "the Illinois EPA has obtained little numeric sampling data or lab
+# documentation from the federal government indicating impacts to Illinois"; "The federal
+# government's public dashboard currently states that lead was not detected in Illinois above
+# background"; "Illinois EPA has requested additional details related to pre-and
+# post-detonation sampling conducted by federal officials. Until U.S. EPA shares the complete
+# data and laboratory results with state officials, Illinois will continue to push the
+# federal government"; "Each of the finalized Illinois samples indicate that lead levels are
+# within or below background. One sample, near Augusta, is still pending."; "U.S. EPA has not
+# announced when they will conclude sampling efforts". Its updates page
+# (epa.illinois.gov/iowa-plant-updates, last updated Dec. 3) adds nothing newer.
+ILLINOIS_EPA_URL = (
+    "https://epa.illinois.gov/about-us/illinois-epa-news/"
+    "il-continues-push-after-lead-azide-detonation.html"
+)
+ILLINOIS_EPA_CITE = "Illinois EPA, Dec. 2"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+ILLINOIS_EPA_FOUND = (
+    "Illinois EPA said every finalized sample in Illinois was within or below background, "
+    "with one near Augusta still pending, going by EPA\u2019s public dashboard. It said it "
+    "had \u201cobtained little numeric sampling data or lab documentation from the federal "
+    "government indicating impacts to Illinois,\u201d had asked EPA for more details of its "
+    "sampling before and after the blast, and would keep pressing until EPA shares the "
+    "complete data and lab results with the state. It said EPA hadn\u2019t announced when "
+    f"sampling would end ({ILLINOIS_EPA_CITE})."
 )
 EPA_WATER = (
     f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
-    f"{EPA_SOIL_FOUND} On Dec. 2, {EPA_SOIL_DATA_FOUND} On Dec. 3, {EPA_WATER_DATA_FOUND} "
+    f"{EPA_SOIL_FOUND} On Dec. 2, {EPA_SOIL_DATA_FOUND} {ILLINOIS_EPA_FOUND} "
+    f"On Dec. 3, {EPA_WATER_DATA_FOUND} "
     f"On Dec. 5, {EPA_DEC5_FOUND} "
     "Results for tap water, more soil, dust and other air samples are still to come."
 )
@@ -874,6 +902,7 @@ AFTER_BLAST_ITEMS = (
     ("Nov. 29", EPA_CASSETTE_FOUND),
     ("Nov. 30", EPA_SOIL_FOUND),
     ("Dec. 2", EPA_SOIL_DATA_FOUND),
+    ("Dec. 2", ILLINOIS_EPA_FOUND),
     ("Dec. 3", EPA_WATER_DATA_FOUND),
     ("Dec. 5", EPA_DEC5_FOUND),
 )
@@ -918,6 +947,7 @@ NAMED_SOURCES = (
     (EPA_SOIL_DATA_CITE, EPA_SOIL_DATA_URL),
     (EPA_WATER_DATA_CITE, EPA_WATER_DATA_URL),
     (EPA_DEC5_CITE, EPA_DEC5_URL),
+    (ILLINOIS_EPA_CITE, ILLINOIS_EPA_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
     ("Acting Secretary of the Army on X", SECARMY_URL),

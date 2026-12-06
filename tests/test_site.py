@@ -1360,6 +1360,26 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
         )
 
 
+def test_illinois_epas_statement_is_quoted_whole_and_attributed() -> None:
+    """Illinois EPA's Dec. 2 release: its own words, with the clause that qualifies them."""
+    found = fs.ILLINOIS_EPA_FOUND
+    assert ("Dec. 2", found) in fs.AFTER_BLAST_ITEMS
+    assert found in fs.EPA_WATER
+    assert found.startswith("Illinois EPA said")
+    # the quote keeps "indicating impacts to Illinois"; cut there, it would say more
+    assert (
+        "“obtained little numeric sampling data or lab documentation from the federal "
+        "government indicating impacts to Illinois,”" in found
+    )
+    assert "one near Augusta still pending" in found
+    assert found.endswith(f"({fs.ILLINOIS_EPA_CITE}).")
+    assert (fs.ILLINOIS_EPA_CITE, fs.ILLINOIS_EPA_URL) in fs.NAMED_SOURCES
+    assert any(
+        r.startswith("Illinois EPA, 2026:") and fs.ILLINOIS_EPA_URL in r
+        for r in works_cited.REFERENCES
+    )
+
+
 def test_window_words_match_the_blast_times() -> None:
     """The page's blast-time words match the times each site builds.
 

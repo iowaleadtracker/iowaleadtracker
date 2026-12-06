@@ -404,6 +404,14 @@ REFERENCES = [
         "https://automation.honeywell.com/us/en/products/gas-and-flame-detection/portables/multi-gas/arearae-pro-raemet-sensor"
     )
     + ".",
+    # Read in full 6 December 2026; quoted in forecast_summary.py (ILLINOIS_EPA_FOUND).
+    "Illinois EPA, 2026: Illinois continues to push federal officials for sampling data after "
+    "lead azide detonation in Iowa. News release, Illinois Environmental Protection Agency, "
+    "2 December 2026, accessed 6 December 2026, "
+    + _a(
+        "https://epa.illinois.gov/about-us/illinois-epa-news/il-continues-push-after-lead-azide-detonation.html"
+    )
+    + ".",
     "Iowa Environmental Mesonet, 2026: ASOS observations for Burlington (BRL), Fort Madison "
     "(FSW) and Mount Pleasant (MPZ), Iowa, 25 November 2026, 8:30&ndash;10:30 a.m. CST. Iowa "
     "State University, accessed 26 November 2026, "
@@ -957,7 +965,10 @@ CHANGES = [
             "release. They also say EPA has published no results from its particulate "
             "monitors (DustTrak), gas monitors (AreaRAE) or air canisters for volatile "
             "organic compounds (Summa), and that its viewer has a page for a new version the "
-            "public can&rsquo;t open yet. The "
+            "public can&rsquo;t open yet. The summary and the questions also give Illinois "
+            "EPA&rsquo;s Dec. 2 statement that it had obtained little numeric sampling data or "
+            "lab documentation from the federal government indicating impacts to Illinois "
+            "(Illinois EPA 2026). The "
             + _a(ANALYSIS_PATH, "preliminary analysis")
             + " says what EPA&rsquo;s table now shows. The modeled maps did not change."
         ),
