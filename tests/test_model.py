@@ -14,6 +14,7 @@ import pytest
 
 import puff_dispersal as puff
 import validate_explosion
+from dispersal import model
 from dispersal.met import build_met, rotated_met
 from dispersal.model import run_model
 from dispersal.source_term import FINE_CASES
@@ -135,9 +136,32 @@ def test_averages_never_exceed_the_peak() -> None:
 
 
 def test_matches_the_analytic_gaussian_puff() -> None:
-    """validate_explosion check 2: 5-layer cloud vs the closed form, beyond 5 km."""
-    worst = validate_explosion.check_analytic()
-    assert worst < validate_explosion.ANALYTIC_TOL
+    """validate_explosion check 2: 5-layer cloud vs the closed form, beyond 5 km.
+
+    The ratios are the ones in validation_output.txt and MODEL.md (0.89 to 1.00). The lid
+    is steady here; before the residual layer ignored rounding in it, moving a sliver of
+    each puff there and back marked the puffs as mixed through the layer, and the ratios
+    came out 0.99 to 1.08 where scipy was installed.
+    """
+    ratios = validate_explosion.check_analytic()
+    assert max(abs(r - 1) for r in ratios) < validate_explosion.ANALYTIC_TOL
+    assert ratios == pytest.approx([0.8912, 0.9454, 0.9722, 0.9918, 0.9957], abs=2e-4)
+
+
+def test_a_steady_lid_moves_nothing_to_the_residual_layer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check 2's run, with one wind and a steady lid, never holds mass in the residual layer."""
+    held = []
+    real_step = model._residual_layer_step
+
+    def spy(st: model.PuffState, *args: Any) -> Any:
+        out = real_step(st, *args)
+        held.append(float(np.max(st.mres)))
+        return out
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy)
+    validate_explosion.check_analytic()
+    assert held
+    assert max(held) == 0.0
 
 
 def test_validation_script_offline_checks_pass() -> None:

@@ -26,6 +26,7 @@ from dispersal.dispersion import (
     SZ_K,
     WELL_MIXED_SIGMA_Z,
     briggs,
+    erf,
     ground_factor,
     grow_sigma,
     stability_class,
@@ -89,6 +90,19 @@ def test_sigma_never_shrinks_when_air_stabilizes() -> None:
     wide = np.array([400.0])
     grown = grow_sigma(wide, np.array([5]), np.array([10.0]), SZ_C, SZ_K, SZ_E)
     assert grown[0] >= wide[0]
+
+
+def test_erf_is_the_built_in_approximation() -> None:
+    """The model's erf is Abramowitz and Stegun's 7.1.26 wherever it runs, never scipy's.
+
+    The two differ by up to 1.5e-7, and the model's numbers must not depend on whether
+    scipy happens to be installed (CI and the site build don't install it).
+    """
+    x = np.linspace(-6.0, 6.0, 2401)
+    err = np.abs(erf(x) - np.array([math.erf(v) for v in x]))
+    assert err.max() < 1.5e-7
+    assert err.max() > 1e-8  # an exact erf such as scipy's would be within 1e-15
+    assert np.array_equal(erf(-x), -erf(x))
 
 
 def test_ground_factor_no_lid() -> None:

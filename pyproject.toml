@@ -61,7 +61,7 @@ strict_equality = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["scipy.*"]  # optional: the model falls back to its own erf
+module = ["scipy.*"]  # analysis scripts under scenarios/ only; the hooks don't install it
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

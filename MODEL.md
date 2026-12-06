@@ -22,7 +22,7 @@ example map.
 ## Run it
 
 ```bash
-pip install numpy          # only dependency (scipy used if present, not required)
+pip install -r requirements.txt   # numpy, the only dependency
 
 python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
     --time 2024-06-01T08:00-06:00 --particle-mass 25ng --hours 24 -o denver.html
@@ -312,6 +312,10 @@ historical runs fall back to a power-law profile above 100 m.
   Gaussian under the lid it comes from the reflected Gaussian. Without this (the old
   behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
   night layer and overstates ground-level air and deposition downwind after sunset.
+  A fall of less than a billionth of the lid (a micrometre at 1 km) doesn't count, and a
+  share under a billionth of the puff stays in it: the mixing height is interpolated, so a
+  steady one can come out a rounding error lower than the step before, and residual mass
+  that mixes back down marks the whole puff as mixed through the layer.
   Simplification: the residual mass moves with the puff's own transport wind, not the
   wind at its height.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the

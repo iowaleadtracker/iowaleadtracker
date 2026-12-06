@@ -133,6 +133,22 @@ class _Budget:
     spray: float = 0.0
 
 
+# The residual-layer step acts on changes in the mixing height from one step to the next,
+# so it needs a floor below which a change is rounding, not weather. The lid is
+# interpolated in space and time, and where it holds steady the result can still differ
+# from the last step's in the last bits (about 1e-13 m at 800 m). A fall counts only when
+# it is more than this share of the lid: a micrometre at 1 km, far too little to matter
+# on a map and millions of times the rounding. A smaller fall isn't carried over to the
+# next step, so at most a micrometre a step goes unseen.
+LID_FALL_RTOL = 1e-9
+# A transfer to the residual layer smaller than this share of the puff's mass is left in
+# the puff. On its own it changes nothing on a map, but residual mass that later mixes
+# back down marks the whole puff as mixed through the layer, so a transfer made of
+# rounding error would switch the puff's ground factor from the Gaussian profile to
+# 1/depth.
+RESIDUAL_MIN_SHARE = 1e-9
+
+
 def _residual_layer_step(
     st: PuffState, idx: IntArray, blh: FloatArray, lid: FloatArray, gz: FloatArray
 ) -> FloatArray:
@@ -153,12 +169,12 @@ def _residual_layer_step(
     mi, dm, pl = st.m[idx], st.dmix[idx], st.plid[idx]
     lay = np.isfinite(dm)
     # puffs already mixed through the layer: uniform in [0, dm]
-    fall = lay & (blh < dm)
+    fall = lay & (blh < dm * (1.0 - LID_FALL_RTOL))
     to_res = np.where(fall, mi * (1.0 - blh / np.where(lay, dm, 1.0)), 0.0)
     res_lo = np.where(fall, blh, np.inf)
     res_hi = np.where(fall, dm, 0.0)
     # puffs still Gaussian under a lid that fell since the last step
-    gfall = (~lay) & np.isfinite(lid) & np.isfinite(pl) & (blh < pl)
+    gfall = (~lay) & np.isfinite(lid) & np.isfinite(pl) & (blh < pl * (1.0 - LID_FALL_RTOL))
     if gfall.any():
         s2 = math.sqrt(2) * st.sz[idx]
         zz = st.z[idx]
@@ -171,6 +187,7 @@ def _residual_layer_step(
         to_res = np.where(gfall, mi * (1.0 - keep), to_res)
         res_lo = np.where(gfall, blh, res_lo)
         res_hi = np.where(gfall, pl, res_hi)
+    to_res = np.where(to_res > RESIDUAL_MIN_SHARE * mi, to_res, 0.0)
     # residual mass mixes back down where the layer has grown into it
     mr, lo_r, hi_r = st.mres[idx], st.rbot[idx], st.rtop[idx]
     grow = (mr > 0) & (blh > lo_r)

@@ -14,7 +14,7 @@ works and its limits are in [`MODEL.md`](../MODEL.md); this file is about the co
 | `dispersion` | stability classes, Briggs sigma curves, puff growth, ground reflection, `erf` | `test_dispersion` |
 | `turbulence` | `--spread turbulence`: u*, L, w* (AERMET), sigma_v and sigma_w (CALPUFF), Draxler puff growth | `test_turbulence` |
 | `met` | Open-Meteo download and cache, the met field, transport winds | `test_model` |
-| `model` | the puff model (`run_model`) | `test_model`, `test_regression` |
+| `model` | the puff model (`run_model`), the residual layer | `test_model`, `test_residual_layer`, `test_regression` |
 | `grid` | puff records to hourly map fields, ensemble smear | `test_model`, `test_regression` |
 | `output` | packed fields, HYSPLIT files, the HTML page | `test_output` |
 
