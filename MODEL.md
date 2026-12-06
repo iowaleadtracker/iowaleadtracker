@@ -340,8 +340,8 @@ historical runs fall back to a power-law profile above 100 m.
 - the source term, checked against HotSpot's published examples;
 - that the 60-minute threat-zone metric always lies between the hourly mean and the
   peak, and that the HYSPLIT CONTROL file is structurally consistent;
-- the 5-layer cloud against an analytic Gaussian puff (within 11% at 5 km, within 3%
-  beyond 20 km);
+- the 5-layer cloud against an analytic Gaussian puff (within 8% from 5 to 80 km: 1%
+  under it at 5 km, 4–8% over it from 10 to 80 km);
 - mass conservation in real-weather runs (day and night);
 - sensitivity to the energy range;
 - the dry-deposition curve (lowest near 1 µm, never below settling, rising with wind)
