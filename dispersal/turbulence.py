@@ -52,7 +52,11 @@ BETA_M = 5.0  # stable-profile coefficient (EPA 2026, Eq. 12)
 THETA_STAR_0 = 0.09  # K, theta* = 0.09 (1 - 0.5 n^2) (EPA 2026, Eq. 16)
 MAX_HEAT_LOSS = 0.05  # m s-1 K, cap on theta* u* (EPA 2026, Eq. 21)
 L_NEUTRAL = -1e5  # m, start of the Monin-Obukhov iteration
-N_ITER = 12  # Monin-Obukhov iterations (L within 0.1% of converged down to 1 m/s in full sun)
+# The iteration stops once u* changes by no more than MO_RTOL of itself in a step. It
+# converges slowly in light wind under strong sun: up to 84 steps over forest and urban
+# ground at the 0.5 m/s floor (tests/test_turbulence.py). MO_MAX_ITER is only a backstop.
+MO_RTOL = 1e-12
+MO_MAX_ITER = 200
 
 # Turbulence minimums. sigma_w by stability class A-F as CALPUFF's SWMIN defaults
 # (Scire et al. 2000, Input Group 12); sigma_v as AERMOD's near-surface lower limit
@@ -153,11 +157,13 @@ def scaling(
     us = VON_KARMAN * u / ln_z
     ell = np.full_like(u, L_NEUTRAL)
     hh = np.maximum(h, 1e-3)
-    for _ in range(N_ITER):
+    for _ in range(MO_MAX_ITER):
         ell = -RHO_CP * t * us**3 / (VON_KARMAN * G * hh)
         zeta = np.clip(Z_REF / ell, -50.0, 0.0)
         zeta0 = np.clip(z0 / ell, -50.0, 0.0)
-        us = VON_KARMAN * u / (ln_z - psi_m(zeta) + psi_m(zeta0))
+        prev, us = us, VON_KARMAN * u / (ln_z - psi_m(zeta) + psi_m(zeta0))
+        if np.all(np.abs(us - prev) <= MO_RTOL * us):
+            break
     ell = -RHO_CP * t * us**3 / (VON_KARMAN * G * hh)  # consistent with the final u*
     w_star = np.cbrt(G * np.maximum(h, 0.0) * zi / (RHO_CP * t))
     # Stable: theta* method.

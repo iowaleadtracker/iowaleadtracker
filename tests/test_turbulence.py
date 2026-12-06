@@ -15,7 +15,10 @@ import numpy as np
 import pytest
 
 import puff_dispersal as puff
+from dispersal import turbulence
+from dispersal.deposition import LAND_USE
 from dispersal.turbulence import (
+    MO_MAX_ITER,
     SIGMA_V_MIN_DEFAULT,
     SIGMA_W_MIN,
     SYTDEP,
@@ -23,10 +26,12 @@ from dispersal.turbulence import (
     draxler_fy,
     draxler_fz,
     grow,
+    psi_m,
     scaling,
     sigma_vw,
     spread_weather,
 )
+from dispersal.types import FloatArray
 from tools import tracer_sigma_y as tracer
 
 from .conftest import STEADY, run_puff
@@ -99,6 +104,43 @@ def test_entrainment_layer_is_continuous() -> None:
     assert sw[0] == pytest.approx(sw[1], rel=1e-5)
     assert sw[2] == pytest.approx(sw[3], rel=1e-5)
     assert sw[4] > SIGMA_W_MIN[1]  # still turbulent in the entrainment layer above h
+
+
+def mo_residual(us: FloatArray, ell: FloatArray, u10: FloatArray, z0: float) -> FloatArray:
+    """How far daytime u* is from solving u* = k u / (ln(z/z0) - psi(z/L) + psi(z0/L)).
+
+    The equation the iteration in :func:`scaling` solves (EPA 2026, Eq. 6), with the
+    returned L, which already satisfies Eq. 8 for the returned u*.
+    """
+    u = np.maximum(u10, 0.5)
+    zeta, zeta0 = np.clip(10.0 / ell, -50.0, 0.0), np.clip(z0 / ell, -50.0, 0.0)
+    solved = 0.4 * u / (math.log(10.0 / z0) - psi_m(zeta) + psi_m(zeta0))
+    out: FloatArray = np.abs(us / solved - 1)
+    return out
+
+
+@pytest.mark.parametrize("land_use", sorted(LAND_USE))
+def test_daytime_u_star_and_l_are_converged(land_use: str) -> None:
+    """Light wind under strong sun converges too, on every surface.
+
+    It converges slowly there: twelve fixed steps, as before, left L up to 3.8% off over
+    forest and urban ground at the 0.5 m/s wind floor.
+    """
+    z0 = LAND_USE[land_use][0]
+    u10, sw = (a.ravel() for a in np.meshgrid([0.0, 0.5, 1.0, 2.0, 5.0], [200.0, 600.0, 1000.0]))
+    us, ell, ws = scaling(u10, sw, 0.0, 800.0, z0, 290.0)
+    assert (ws > 0).all()  # all daytime
+    assert np.max(mo_residual(us, ell, u10, z0)) < 1e-11
+
+
+def test_the_slowest_case_converges_well_inside_the_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forest at the wind floor in full sun converges within 90 steps (the cap is 200)."""
+    monkeypatch.setattr(turbulence, "MO_MAX_ITER", 90)
+    z0 = LAND_USE["forest"][0]
+    u10, sw = np.zeros(4), np.array([600.0, 800.0, 1000.0, 1200.0])
+    us, ell, _ = scaling(u10, sw, 0.0, 800.0, z0, 290.0)
+    assert np.max(mo_residual(us, ell, u10, z0)) < 1e-11
+    assert turbulence.MO_MAX_ITER < 200 == MO_MAX_ITER
 
 
 def test_wind_makes_the_day_more_neutral() -> None:
