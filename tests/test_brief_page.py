@@ -960,7 +960,7 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     assert "eight are from after the blast" in readme
     assert (
         "Hamilton (7.47 and 1.09 µg/L), Nauvoo (1.1 and 1.81), Keokuk (2.54) and Warsaw "
-        "(1.02 and 1.1), on Nov. 26 and 27, and Macomb (1.59)" in readme
+        "(1.02 and 1.1), on Nov. 26 and 27. The fifth is Macomb (1.59)" in readme
     )
     # EPA's Dec. 5 release: its conclusion quoted and attributed, what it hasn't posted
     assert '"was not a lead deposition event,"' in readme

@@ -942,8 +942,8 @@ CHANGES = [
     (
         "Dec. 6",
         (
-            "EPA added water results from 17 more public water systems and 13 more "
-            "recreational water locations, and said its scientists had concluded the blast "
+            "EPA added water results from 17 public water systems and 13 recreational "
+            "water locations, and said its scientists had concluded the blast "
             "was not a lead deposition event (EPA Press Office 2026g). The maps now show all 77 "
             "of EPA&rsquo;s water locations, placed as EPA now gives them, to four or more "
             "decimal places rather than two. In EPA&rsquo;s table, 15 results at 10 sites are "

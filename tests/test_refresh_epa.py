@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import io
 import json
 from typing import TYPE_CHECKING
 
@@ -319,9 +320,17 @@ def test_water_results_for_a_location_epa_doesnt_list_are_left_off_and_counted(
     assert not placed & {"W-7", "W-8"}
     assert (
         "EPA's table also has 2 results for location 47, which its list of locations doesn't "
-        "place, so they are not on this map; the highest is 7.54 µg/L, from before the blast."
-        in out["instruments"]["water"]["text"]
+        "place, so they are not on this map; 1 is above 1 µg/L, the highest 7.54 µg/L, from "
+        "before the blast." in out["instruments"]["water"]["text"]
     )
+    # only results above the U/UJ value count as a highest; an unplaced row's own U value
+    # doesn't stop the refresh, as it is never shown
+    flagged = [*WATER_LAB, _water_lab("47", "W-9", "11/25/2026", "Post", 0.5, "U")]
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=flagged)
+    text = out["instruments"]["water"]["text"]
+    assert "1 result for location 47, which its list of locations doesn't place, so it is" in text
+    assert "not on this map." in text
+    assert "the highest 0.5" not in text
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB)
     assert "doesn't place" not in out["instruments"]["water"]["text"]
 
@@ -421,6 +430,33 @@ def test_earlier_water_results_are_kept_as_saved_once_epa_makes_the_layer_privat
     assert not epa.saved_earlier_sites(path, {"72"})
     assert "left out saved earlier water spot SW-72, SW-72-FD" in capsys.readouterr().err
     assert epa.saved_earlier_sites(tmp_path / "missing.json", set()) == []
+
+
+def test_the_earlier_layer_is_called_private_only_when_epa_says_so(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An empty earlier layer is private only if EPA answers "Token Required"."""
+    saved = [{"id": "SW-72", "kind": "water_earlier"}]
+    assert epa.keep_earlier(saved, private=True) == saved
+    assert "earlier water layer is private: kept 1 saved spots" in capsys.readouterr().err
+    with pytest.raises(SystemExit, match="came back empty but isn't private"):
+        epa.keep_earlier(saved, private=False)  # gone or renamed: not "private"
+    with pytest.raises(SystemExit, match="no saved spots were found"):
+        epa.keep_earlier([], private=True)
+
+    for body, private in (
+        (b'{"error": {"code": 499, "message": "Token Required"}}', True),
+        (b'{"error": {"code": 400, "message": "Invalid URL"}}', False),
+        (b'{"count": 0}', False),
+    ):
+        monkeypatch.setattr(epa.urllib.request, "urlopen", lambda *_a, b=body, **_k: io.BytesIO(b))
+        assert epa.layer_private("https://example.test/query") is private
+
+    def offline(*_a: object, **_k: object) -> None:
+        raise OSError("offline")
+
+    monkeypatch.setattr(epa.urllib.request, "urlopen", offline)
+    assert epa.layer_private("https://example.test/query") is False
 
 
 def test_earlier_water_results_the_map_cant_show_stop_the_refresh(

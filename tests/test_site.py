@@ -1315,7 +1315,6 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     # EPA's conclusion, attributed to it, and what it hasn't published
     assert found.startswith("EPA said its scientists")
     assert "concluded the blast was not a lead deposition event" in found
-    assert "Its dust and tap-water results are not yet on its map," in found
     # nothing from its other air instruments (checked Dec. 6), and its private v7 viewer
     for word in ("(DustTrak)", "(AreaRAE)", "(Summa)"):
         assert word in found

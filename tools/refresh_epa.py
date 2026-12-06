@@ -472,10 +472,9 @@ def water_sites(
     Locations EPA puts at the same point share one spot, named by their IDs and names
     (water_location). ``readings["water"]`` has the counts of
     lab_counts (a result with no flag counts toward ``labMax``); ``samples`` is empty, as
-    EPA's table has no text results. A row for a location EPA doesn't list stops the
-    refresh. A row for a location EPA doesn't list is left out with a warning (unplaced_water
-    counts them for the description); locations beyond MAX_MILES, and their rows, are left
-    out.
+    EPA's table has no text results. A row for a location EPA doesn't list is left out
+    with a warning (unplaced_water counts them for the description); locations beyond
+    MAX_MILES, and their rows, are left out.
     """
     spots: dict[tuple[float, float], list[tuple[str, str]]] = {}
     ids = []
@@ -495,6 +494,7 @@ def water_sites(
         loc, sample = water_lab_sample(ft["attributes"])
         if loc not in ids:
             warn(f"left out water lab result {sample['id']}: location {loc} isn't on EPA's list")
+            continue
         lab.setdefault(loc, []).append(sample)
     floors = {x["v"] for xs in lab.values() for x in xs if x["flag"] in WATER_FLOOR_FLAGS}
     if len(floors) > 1:  # the text and key say EPA gives them all one value
@@ -618,15 +618,25 @@ def water_text(
         )
     if unplaced:
         n, at = len(unplaced), sorted({x["at"] for x in unplaced})
-        top = max(unplaced, key=lambda x: x["v"])
         where = ", ".join(at)
         text += (
             f" EPA's table also has {n} result{'s' * (n != 1)} for location"
             f"{'s' * (len(at) != 1)} {where}, which its list of locations doesn't place, so "
-            f"{'they are' if n != 1 else 'it is'} not on this map; the highest is "
-            f"{top['v']:g} µg/L, from {'after' if top['when'] == 'post' else 'before'} the "
-            "blast."
+            f"{'they are' if n != 1 else 'it is'} not on this map"
         )
+        # as for placed results (above_floor): only a result above the U/UJ value counts
+        line = rs[0]["floor"] if rs else None
+        above = [x for x in unplaced if line is not None and x["v"] > line]
+        if above:
+            top = max(above, key=lambda x: (x["when"] == "post", x["v"]))
+            flag = f", flagged {top['flag']}" if top["flag"] else ""
+            text += (
+                f"; {len(above)} {'is' if len(above) == 1 else 'are'} above {line:g} µg/L, "
+                f"the highest {top['v']:g} µg/L, from "
+                f"{'after' if top['when'] == 'post' else 'before'} the blast{flag}."
+            )
+        else:
+            text += "."
     rounded = all(
         round(v, 2) == v
         for ft in locations
@@ -792,6 +802,41 @@ EARLIER_WATER_PRIVATE = (
     " EPA has since made that layer private (by Dec. 6), so these are its results as this "
     "site saved them on Dec. 4."
 )
+
+
+def layer_private(query_url: str) -> bool:
+    """Return whether an ArcGIS layer answers that it needs a login ("Token Required").
+
+    A layer that was removed or renamed answers otherwise (or not at all): False.
+    """
+    q = urllib.parse.urlencode({"where": "1=1", "returnCountOnly": "true", "f": "json"})
+    try:
+        with urllib.request.urlopen(f"{query_url}?{q}", timeout=60) as r:  # noqa: S310
+            err = json.load(r).get("error") or {}
+    except (OSError, ValueError):
+        return False
+    return err.get("code") == TOKEN_REQUIRED or err.get("messageCode") == "GWM_0003"
+
+
+#: The code ArcGIS answers a layer that needs a login with ("Token Required").
+TOKEN_REQUIRED = 499
+
+
+def keep_earlier(saved: list[dict[str, Any]], *, private: bool) -> list[dict[str, Any]]:
+    """Return the saved earlier water spots to keep, or stop the refresh.
+
+    Only a layer that answers it needs a login is said to be private
+    (EARLIER_WATER_PRIVATE); one that is gone or renamed, or no saved spots to keep, stops
+    the refresh, so the map neither says what isn't checked nor drops the spots unnoticed.
+    """
+    if not private:
+        msg = f"EPA's {EARLIER_WATER} layer came back empty but isn't private: check it (READ)"
+        raise SystemExit(msg)
+    if not saved:
+        msg = f"EPA's {EARLIER_WATER} layer is private and no saved spots were found in {OUT.name}"
+        raise SystemExit(msg)
+    warn(f"EPA's earlier water layer is private: kept {len(saved)} saved spots from {OUT.name}")
+    return saved
 
 
 def saved_earlier_sites(path: Path, current: set[str]) -> list[dict[str, Any]]:
@@ -1521,12 +1566,9 @@ def download() -> dict[str, Any]:
     )
     saved = []
     if not water_earlier:  # private since Dec. 5 (EARLIER_WATER_PRIVATE)
+        url = f"{epa_fetch.SERVICES}/{EARLIER_WATER}/FeatureServer/0/query"
         current = {water_location(ft)[0] for ft in water}
-        saved = saved_earlier_sites(OUT, current)
-        warn(
-            f"EPA's earlier water layer can't be read: kept {len(saved)} saved spots "
-            f"from {OUT.name}"
-        )
+        saved = keep_earlier(saved_earlier_sites(OUT, current), private=layer_private(url))
     return summarize(
         sites,
         recs,
