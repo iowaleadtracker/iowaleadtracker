@@ -298,6 +298,23 @@ REFERENCES = [
         "https://www.epa.gov/newsreleases/new-data-set-epa-releases-robust-water-data-set-following-armys-controlled-detonation"
     )
     + ".",
+    # read in full 6 December 2026: EPA scientists "have concluded that the controlled
+    # detonation was not a lead deposition event, meaning the controlled detonation did not
+    # produce an increase of lead in air, soil, water, or dust outside of IAAAP", "after all
+    # air monitoring and sampling results came back as non-detect for lead"; "supplemental
+    # water data from 30 unique facilities or locations", "17 unique public water system
+    # facilities and 13 recreational water sample locations"; "One facility had a post
+    # detonation intake sample result slightly above non-detect"; "Three of the locations had
+    # a pre-controlled detonation sample result above non-detect"; "attributable to normal
+    # variation in sampling". It names no location or amount and releases no dust results.
+    "EPA Press Office, 2026g: EPA scientists conclude controlled detonation at Iowa Army "
+    "Ammunition Plant was not a lead deposition event, agency continues to release new data. "
+    "News release, U.S. Environmental Protection Agency, 5 December 2026, accessed 6 December "
+    "2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/epa-scientists-conclude-controlled-detonation-iowa-army-ammunition-plant-was-not-lead"
+    )
+    + ".",
     "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
     "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
     "Agency, accessed 25 November 2026, "
@@ -922,6 +939,26 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 6",
+        (
+            "EPA added water results from 17 more public water systems and 13 more "
+            "recreational water locations, and said its scientists had concluded the blast "
+            "was not a lead deposition event (EPA Press Office 2026g). The maps now show all 77 "
+            "of EPA&rsquo;s water locations, placed as EPA now gives them, to four or more "
+            "decimal places rather than two. In EPA&rsquo;s table, 15 results at 10 sites are "
+            "above 1 &micro;g/L; the highest from after the blast is 7.47 &micro;g/L in raw "
+            "water at Hamilton&rsquo;s water system on Nov. 26. EPA&rsquo;s table also has three "
+            "results for a location (47) its list of locations doesn&rsquo;t place, among them "
+            "the 7.54 &micro;g/L from before the blast it gave to Ottumwa until Dec. 5; they "
+            "aren&rsquo;t on the maps, and the water description says so. EPA has made its "
+            "earlier water layer private, so the maps keep its results at 30 sites as saved "
+            "on Dec. 4. The About box, the summary and the questions give EPA&rsquo;s Dec. 5 "
+            "release, and the "
+            + _a(ANALYSIS_PATH, "preliminary analysis")
+            + " says what EPA&rsquo;s table now shows. The modeled maps did not change."
+        ),
+    ),
     (
         "Dec. 4",
         (

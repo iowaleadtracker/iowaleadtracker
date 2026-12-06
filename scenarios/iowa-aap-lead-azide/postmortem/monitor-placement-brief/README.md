@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 4, 2026, 1:30 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 6, 2026, 11:40 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -166,12 +166,29 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   it added more than 40 samples and said only four samples from three locations had
   detectable lead, all well below its action level of 15 ppb, which it put down to lead
   already in the environment and to sampling variability, not the detonation; it did not
-  say which four (EPA 2026g). Its posted table gives every result flagged U or UJ as
-  1 µg/L (1 ppb). Nine results are above that, at six locations; five are from after the
-  blast, all in water EPA labels "raw," at three public water systems 21 to 34 miles from
-  the plant at 194° to 198°: Nauvoo (1.1 and 1.81 µg/L), Keokuk (2.54) and Warsaw (1.02
-  and 1.1), on Nov. 26 and 27. The other four are from before it (EPA 2026h). This brief
+  say which four (EPA 2026g). On Dec. 5 it added results from 17 public water systems and
+  13 recreational water locations, all non-detect or well below that level, and put the
+  few above non-detect down to normal variation in sampling (EPA 2026i). Its posted table
+  (77 locations, as of Dec. 6) gives every result flagged U or UJ as 1 µg/L (1 ppb).
+  Fifteen results at locations on its map are above that, at ten locations; eight are
+  from after the blast, all in water EPA labels "raw," at five public water systems: four
+  20 to 34 miles from the plant at 187° to 198°, Hamilton (7.47 and 1.09 µg/L), Nauvoo
+  (1.1 and 1.81), Keokuk (2.54) and Warsaw (1.02 and 1.1), on Nov. 26 and 27, and Macomb
+  (1.59), 40 miles out at 129°, on Nov. 30. Hamilton's 7.47 µg/L, about half of EPA's
+  action level, is the highest from after the blast. It wasn't in EPA's table early on
+  Dec. 4, when Hamilton was already on EPA's map, so Hamilton is not among the 17 new
+  systems the Dec. 5 release describes; the release names no location. The other seven are from before the blast. The table also has three results
+  for a location, 47, that its list of locations doesn't place; one is the 7.54 µg/L from
+  before the blast it gave to Ottumwa's water system until Dec. 5 (EPA 2026h). This brief
   has not worked out what water samples could show about where a cloud went.
+- **EPA has drawn a conclusion.** On Dec. 5 EPA said its scientists had concluded that
+  the blast "was not a lead deposition event," meaning it "did not produce an increase of
+  lead in air, soil, water, or dust outside of IAAAP," after all air monitoring and
+  sampling results came back non-detect for lead (EPA 2026i). It has not posted results
+  for dust or tap water; on its map those layers are still empty. Nothing in this brief
+  changes: the question it asks is whether the continuous monitors were where the cloud
+  went, and the lab results that could answer it, from the air cassettes on the reruns'
+  path and from surfaces along it, are the ones in this section.
 
 **2. Results from the instruments already in the analyzed-weather path.** EPA's site list
 has 43 sites. Besides the nearest continuous lead monitor, eight of them are places where a
@@ -1386,10 +1403,19 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   water." It names no place or amount.
 - EPA, 2026h: Iowa Army Ammunition Plant response data viewer, public layers
   `Water_Sampling_Locations` and `Prioirty_Water_Sample_Results` (EPA's spelling), on its
-  v6 web map, posted Dec. 2, 2026 (retrieved Dec. 4, 2026; preliminary data). One lab
+  v6 web map, posted Dec. 2, 2026, and updated Dec. 5 (retrieved Dec. 6, 2026;
+  preliminary data). One lab
   result per water sample, in µg/L, with EPA's flag (none, U, UB or UJ, which it doesn't
   define), its date, raw or finished water, and whether EPA counts it as before or after
   the detonation. Saved for the site's map in `scenarios/iowa-aap-lead-azide/epa_sites.json`.
+- EPA, 2026i: EPA scientists conclude controlled detonation at Iowa Army Ammunition Plant
+  was not a lead deposition event, agency continues to release new data. News release,
+  Dec. 5, 2026,
+  https://www.epa.gov/newsreleases/epa-scientists-conclude-controlled-detonation-iowa-army-ammunition-plant-was-not-lead
+  (retrieved Dec. 6, 2026). Source of "was not a lead deposition event," "did not produce
+  an increase of lead in air, soil, water, or dust outside of IAAAP," and of the
+  supplemental water data from "17 unique public water system facilities and 13
+  recreational water sample locations." It names no location or amount.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
@@ -1444,6 +1470,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 6, 2026, 11:40 a.m. CST: "What is needed now" gives EPA's Dec. 5 release (EPA
+2026i): its added water results and its conclusion that the blast was not a lead deposition
+event. EPA's table, as of Dec. 6 (EPA 2026h), now has 15 results above 1 µg/L at ten
+locations on its map; eight, from after the blast, are at the Hamilton, Nauvoo, Keokuk,
+Warsaw and Macomb water systems, the highest 7.47 µg/L at Hamilton. No model was rerun and
+no table changed.*
 
 *Updated Dec. 4, 2026, 1:30 a.m. CST: "What is needed now" gives EPA's Dec. 3 water data set
 (EPA 2026g): what EPA says of it, and what its posted table shows (EPA 2026h). Nine results

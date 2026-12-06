@@ -291,7 +291,6 @@ def test_water_results_the_map_cant_show_stop_the_refresh() -> None:
         ({"Result": None}, "not a number"),
         ({"Result": float("nan")}, "not a number"),
         ({"Pre_Post_Detonation": "Post"}, "labeled Post"),  # dated Nov. 22
-        ({"Location_ID": "999"}, "which EPA doesn't list"),
     ):
         with pytest.raises(ValueError, match=match):
             summarize(WATER, [{"attributes": row | change}])
@@ -299,6 +298,32 @@ def test_water_results_the_map_cant_show_stop_the_refresh() -> None:
         summarize([_water("1", 40.7, -91.4, "XX")], [])
     with pytest.raises(ValueError, match="repeat IDs"):
         summarize([_water("1", 40.7, -91.4), _water("1", 40.6, -91.4)], [])
+
+
+def test_water_results_for_a_location_epa_doesnt_list_are_left_off_and_counted(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """EPA's Dec. 5 table has results for location 47, which its locations layer lacks."""
+    lab = [
+        *WATER_LAB,
+        _water_lab("47", "W-7", "11/22/2026", "Pre", 7.54, ""),
+        _water_lab("47", "W-8", "11/25/2026", "Post", 1),
+    ]
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=lab)
+    assert "left out water lab result W-7: location 47 isn't on EPA's list" in (
+        capsys.readouterr().err
+    )
+    placed = {
+        x["id"] for s in out["sites"] if s["kind"] == "water" for x in s["readings"]["water"]["lab"]
+    }
+    assert not placed & {"W-7", "W-8"}
+    assert (
+        "EPA's table also has 2 results for location 47, which its list of locations doesn't "
+        "place, so they are not on this map; the highest is 7.54 µg/L, from before the blast."
+        in out["instruments"]["water"]["text"]
+    )
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB)
+    assert "doesn't place" not in out["instruments"]["water"]["text"]
 
 
 def test_the_saved_file_passes_the_maps_checks_with_water_results(tmp_path: Path) -> None:
@@ -368,6 +393,34 @@ def test_earlier_water_results_stay_where_the_new_layers_have_no_location(
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB)
     assert not any(s["kind"] == "water_earlier" for s in out["sites"])
     assert "earlier results" not in out["note"]
+
+
+def test_earlier_water_results_are_kept_as_saved_once_epa_makes_the_layer_private(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Since Dec. 5 EPA's earlier water layer asks for a login: keep the spots as saved."""
+    before = epa.summarize(
+        SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB, water_earlier=EARLIER
+    )
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(before), encoding="utf-8")
+    saved = epa.saved_earlier_sites(path, {"143"})
+    assert [s["id"] for s in saved] == ["SW-72, SW-72-FD"]
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB, earlier_saved=saved)
+    [e] = [s for s in out["sites"] if s["kind"] == "water_earlier"]
+    assert e == saved[0]
+    text = out["instruments"]["water_earlier"]["text"]
+    assert "EPA has since made that layer private (by Dec. 6)" in text
+    assert "as this site saved them on Dec. 4" in text
+    assert "each is \u201cNON DETECT\u201d" in text
+    assert (
+        "EPA has since made that layer private"
+        not in before["instruments"]["water_earlier"]["text"]
+    )
+    # a saved spot whose location EPA now lists is left out, with a warning
+    assert not epa.saved_earlier_sites(path, {"72"})
+    assert "left out saved earlier water spot SW-72, SW-72-FD" in capsys.readouterr().err
+    assert epa.saved_earlier_sites(tmp_path / "missing.json", set()) == []
 
 
 def test_earlier_water_results_the_map_cant_show_stop_the_refresh(
@@ -452,8 +505,11 @@ def test_the_water_description_and_note_follow_the_data() -> None:
     assert "up to about half a mile from where the water was taken" in text  # two decimals
     # the line results are counted above, how many, and what EPA says, attributed
     assert "flags U or UJ as 1 µg/L. 4 results are above that, at 1 location;" in text
-    assert "only four samples from three locations had detectable lead" in text
+    assert "only four samples from three locations in its data set then had detectable lead" in text
     assert "it hasn't said which samples it counted (EPA, Dec. 3)" in text
+    # EPA's Dec. 5 release: its words, attributed
+    assert "On Dec. 5 it added results from 17 public water systems and 13 recreational" in text
+    assert "says the blast did not raise lead in water (EPA, Dec. 5)" in text
     assert "safe" not in text.lower()
     exact = [_water("143", 40.6312, -92.5201)]
     text = epa.summarize(SITES, READINGS, [], NOW, exact, water_lab=WATER_LAB[:2])

@@ -704,31 +704,70 @@ EPA_SOIL_DATA_FOUND = (
 # of lead in the environment that existed prior to the controlled detonation and inherent
 # variability in sampling results"; "the data set indicates that there was no deposition of
 # lead in water". It names no place or amount and doesn't say which four samples it means.
-# The counts below are from EPA's table itself (Prioirty_Water_Sample_Results, read Dec. 4
-# by tools/refresh_epa.py), where every result flagged U or UJ is given as 1 ug/L (= ppb);
-# tests/test_site.py checks them against the saved epa_sites.json.
+# The counts in its table are given with EPA's Dec. 5 release (EPA_DEC5_FOUND), which added
+# to it.
 EPA_WATER_DATA_URL = (
     "https://www.epa.gov/newsreleases/"
     "new-data-set-epa-releases-robust-water-data-set-following-armys-controlled-detonation"
 )
 EPA_WATER_DATA_CITE = "EPA, Dec. 3"
-#: The numbers in EPA_WATER_DATA_FOUND from EPA's table: results above 1 µg/L, the
-#: locations they are at, those from after the blast, and the locations of those.
-EPA_WATER_DATA_COUNTS = (9, 6, 5, 3)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
 EPA_WATER_DATA_FOUND = (
     "EPA released a larger water data set, from drinking water sources and recreational "
     "waters. It says over 100 samples from before and after the blast found no lead, that "
     "only four samples from three locations had detectable lead, all well below its action "
     "level of 15 parts per billion for drinking water, and that the data indicate the blast "
-    "deposited no lead in water. It hasn't said which four. In its own table, 9 results at 6 "
-    "locations are above 1 part per billion, the value it gives every result it flags U or "
-    "UJ; 5 of them, all in water it labels \u201craw,\u201d are from after the blast, at the "
-    f"Keokuk, Nauvoo and Warsaw water systems ({EPA_WATER_DATA_CITE})."
+    f"deposited no lead in water. It hasn't said which four ({EPA_WATER_DATA_CITE})."
+)
+# EPA's news release of Dec. 5, 2026, "EPA Scientists Conclude Controlled Detonation at Iowa
+# Army Ammunition Plant Was Not a Lead Deposition Event, Agency Continues to Release New
+# Data", read in full Dec. 6 (EPA Press Office 2026g in works_cited.py): its scientists,
+# after "a thorough and robust scientific review of all air monitoring and sampling data",
+# "have concluded that the controlled detonation was not a lead deposition event, meaning
+# the controlled detonation did not produce an increase of lead in air, soil, water, or dust
+# outside of IAAAP", a conclusion made "after all air monitoring and sampling results came
+# back as non-detect for lead, coupled with their rigorous review of additional data from
+# other Earth mediums". It adds "supplemental water data from 30 unique facilities or
+# locations": "17 unique public water system facilities and 13 recreational water sample
+# locations", all non-detect or "significantly below EPA's current lead action level of 15
+# parts per billion (ppb)"; "One facility had a post detonation intake sample result
+# slightly above non-detect"; at "Three of the locations" a pre-detonation result was above
+# non-detect; it puts the differences down to "normal variation in sampling". It names no
+# location or amount, and releases no dust, tap-water or structure-soil results (EPA's map
+# has none on Dec. 6; its dust and tap-water layers are still empty placeholders).
+# The counts below are from EPA's table itself (Prioirty_Water_Sample_Results, read Dec. 6
+# by tools/refresh_epa.py), where every result flagged U or UJ is given as 1 ug/L (= ppb);
+# tests/test_site.py checks them against the saved epa_sites.json. EPA's table also has
+# results at two systems already on its map before Dec. 5, Hamilton and Nauvoo; Hamilton's
+# include 7.47 ug/L in raw water on Nov. 26, the highest after the blast in the table. The
+# release's description of its 17 systems doesn't say whether they are among them.
+EPA_DEC5_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "epa-scientists-conclude-controlled-detonation-iowa-army-ammunition-plant-was-not-lead"
+)
+EPA_DEC5_CITE = "EPA, Dec. 5"
+#: The numbers in EPA_DEC5_FOUND from EPA's table: results above 1 µg/L, the locations
+#: they are at, those from after the blast, and the locations of those.
+EPA_WATER_DATA_COUNTS = (15, 10, 8, 5)
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_DEC5_FOUND = (
+    "EPA said its scientists, after reviewing all of its air monitoring and sampling data, "
+    "concluded the blast was not a lead deposition event: that it did not raise lead in air, "
+    "soil, water or dust outside the plant. It said all its air monitoring and sampling "
+    "results were non-detect for lead. Its dust and tap-water results are not yet on its "
+    "map. It added water results from 17 public water "
+    "systems and 13 recreational water locations, all non-detect or well below its action "
+    "level, and put the few above non-detect down to normal variation in sampling. In its "
+    "own table, 15 results at 10 locations are above 1 part per billion, the value it gives "
+    "every result it flags U or UJ; 8 of them, all in water it labels \u201craw,\u201d are "
+    "from after the blast, at the Hamilton, Keokuk, Nauvoo, Warsaw and Macomb water "
+    "systems. The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26 "
+    f"({EPA_DEC5_CITE})."
 )
 EPA_WATER = (
     f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
     f"{EPA_SOIL_FOUND} On Dec. 2, {EPA_SOIL_DATA_FOUND} On Dec. 3, {EPA_WATER_DATA_FOUND} "
+    f"On Dec. 5, {EPA_DEC5_FOUND} "
     "Results for tap water, more soil, dust and other air samples are still to come."
 )
 # Airport observations at blast time (OBSERVED_WX).
@@ -827,6 +866,7 @@ AFTER_BLAST_ITEMS = (
     ("Nov. 30", EPA_SOIL_FOUND),
     ("Dec. 2", EPA_SOIL_DATA_FOUND),
     ("Dec. 3", EPA_WATER_DATA_FOUND),
+    ("Dec. 5", EPA_DEC5_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 # The page header's official line: only where the Army and EPA post their updates (Dec. 2).
@@ -868,6 +908,7 @@ NAMED_SOURCES = (
     (EPA_SOIL_CITE, EPA_SOIL_URL),
     (EPA_SOIL_DATA_CITE, EPA_SOIL_DATA_URL),
     (EPA_WATER_DATA_CITE, EPA_WATER_DATA_URL),
+    (EPA_DEC5_CITE, EPA_DEC5_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
     ("Acting Secretary of the Army on X", SECARMY_URL),
@@ -1310,7 +1351,7 @@ ARMY_MAPS_HEAD = "The Army\u2019s maps."
 
 
 #: The About box's short form of the time paragraph: the official word only, one clause
-#: for each report (the same counts as EPA_WATER_DATA_FOUND, EPA_CASSETTE_FOUND and
+#: for each report (the same counts as EPA_DEC5_FOUND, EPA_CASSETTE_FOUND and
 #: EPA_SOIL_DATA_FOUND, which give what each leaves out). The 4 p.m. readings, the
 #: evacuation and the Army's maps are in time_note (summary, questions, llms.txt) and under
 #: Methodology and References (methodology_time_html).
@@ -1319,10 +1360,10 @@ ABOUT_WHEN = (
     f"and said at 3 p.m. that air sensors reported no lead detection ({ARMY_3PM_CITE}). That "
     "evening Middletown\u2019s city clerk said agencies had confirmed normal activities could "
     "resume "
-    f"({CBS2_RESUME_CITE}). EPA since reported lead in 4 of 100-plus water samples, under its "
-    f"action level ({EPA_WATER_DATA_CITE}), non-detects on all 61 air filters "
-    f"({EPA_CASSETTE_CITE}), and soil within background at 57 locations "
-    f"({EPA_SOIL_DATA_CITE}); results for tap water, dust and soil at structures are still to "
+    f"({CBS2_RESUME_CITE}). EPA since reported non-detects on all 61 air filters "
+    f"({EPA_CASSETTE_CITE}), soil within background at 57 locations ({EPA_SOIL_DATA_CITE}) "
+    "and water under its action level, and said the blast was not a lead deposition event "
+    f"({EPA_DEC5_CITE}). Results for tap water, dust and soil at structures are still to "
     "come. Follow official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."

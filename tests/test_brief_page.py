@@ -954,10 +954,18 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     rs = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
     above = [x for r in rs for x in r["lab"] if x["v"] > r["floor"]]
     post = sorted(x["v"] for x in above if x["when"] == "post")
-    assert (len(above), len({x["at"] for x in above}), len(post)) == (9, 6, 5)
-    assert post == [1.02, 1.1, 1.1, 1.81, 2.54]
-    assert "Nine results are above that, at six locations; five are from after the" in readme
-    assert "Nauvoo (1.1 and 1.81 µg/L), Keokuk (2.54) and Warsaw (1.02 and 1.1)" in readme
+    assert (len(above), len({x["at"] for x in above}), len(post)) == (15, 10, 8)
+    assert post == [1.02, 1.09, 1.1, 1.1, 1.59, 1.81, 2.54, 7.47]
+    assert "Fifteen results at locations on its map are above that, at ten locations;" in readme
+    assert "eight are from after the blast" in readme
+    assert (
+        "Hamilton (7.47 and 1.09 µg/L), Nauvoo (1.1 and 1.81), Keokuk (2.54) and Warsaw "
+        "(1.02 and 1.1), on Nov. 26 and 27, and Macomb (1.59)" in readme
+    )
+    # EPA's Dec. 5 release: its conclusion quoted and attributed, what it hasn't posted
+    assert '"was not a lead deposition event,"' in readme
+    assert "It has not posted results for dust or tap water" in readme
+    assert "- EPA, 2026i: EPA scientists conclude controlled detonation" in readme
 
 
 def works_cited_has(fragment: str) -> bool:
