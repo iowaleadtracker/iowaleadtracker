@@ -295,15 +295,16 @@ historical runs fall back to a power-law profile above 100 m.
   turbulence`, growth from σv and σw at the puff instead (Draxler time functions, the
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
 - **Vertical**: tilted puff (the centre sinks at the settling velocity), with image
-  reflections at the ground and at the mixing height, becoming well mixed once
-  σz > 1.6 × mixing height. Settling enters twice on purpose, and is counted once: the
-  ground reflection would send particles that settle onto the ground back into the air,
-  so the deposition velocity (below) includes settling to take them out. That is the
-  ground condition of Ermak's (1977) exact solution (as given by Lushi and Stockie 2010).
-  Against it, with constant diffusivity, release heights of 20–300 m and settling speeds
-  of 0.3–10 cm/s, the share deposited after 1 and 4 hours is within about 0.08 of the
-  released mass (median 0.015). Leaving settling out of the deposition velocity would
-  keep most settling particles in the air (`tests/test_dispersion.py`).
+  reflections at the ground and at the mixing height (six on each side, enough for double
+  precision), becoming well mixed once σz > 1.6 × mixing height. Settling enters twice on
+  purpose, and is counted once: the ground reflection would send particles that settle
+  onto the ground back into the air, so the deposition velocity (below) includes settling
+  to take them out. That is the ground condition of Ermak's (1977) exact solution (as
+  given by Lushi and Stockie 2010). Against it, with constant diffusivity, release heights
+  of 20–300 m and settling speeds of 0.3–10 cm/s, the share deposited after 1 and 4 hours
+  is within about 0.08 of the released mass (median 0.015). Leaving settling out of the
+  deposition velocity would keep most settling particles in the air
+  (`tests/test_dispersion.py`).
 - **Residual layer**: when the mixing height falls (usually around sunset), the share of
   each puff above the new top is moved to a residual layer (Stull 1988, ch. 1). It moves
   with the puff but neither deposits nor adds to ground-level air. When the mixing height

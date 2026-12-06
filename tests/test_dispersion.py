@@ -107,12 +107,33 @@ def test_ground_factor_well_mixed_limit() -> None:
 
 
 def test_ground_factor_has_no_jump_at_the_well_mixed_switch() -> None:
-    """Just below the switch, the image sum already gives nearly 1 / lid."""
+    """Just below the switch, the image sum is within 7e-6 of 1 / lid at every height.
+
+    With two image pairs each side, as before December 2026, it was up to 0.4% off.
+    """
     lid = 800.0
-    just_below = ground_factor(
-        np.array([100.0]), np.array([WELL_MIXED_SIGMA_Z * lid * 0.999]), np.array([lid])
+    h = np.linspace(0.0, lid, 81)
+    sz = np.full(h.shape, WELL_MIXED_SIGMA_Z * lid * (1 - 1e-9))
+    just_below = ground_factor(h, sz, np.full(h.shape, lid))
+    assert np.abs(just_below * lid - 1).max() < 7e-6
+
+
+def test_ground_factor_matches_the_cosine_series() -> None:
+    """The image sum is the reflecting-walls solution to double precision, up to the switch.
+
+    Between a reflecting ground and lid, the same solution can be written as a cosine
+    series, (1 + 2 sum_k exp(-(k pi sz / lid)^2 / 2) cos(k pi h / lid)) / lid at the
+    ground, which converges quickly where the image sum converges slowly.
+    """
+    lid = 800.0
+    h, sz = (
+        a.ravel() for a in np.meshgrid(np.linspace(0, lid, 81), np.linspace(0.3, 1.6, 53) * lid)
     )
-    assert just_below[0] == pytest.approx(1 / lid, rel=0.02)
+    k = np.arange(1, 101)[:, None]
+    cosine = 1 + 2 * np.sum(
+        np.exp(-0.5 * (k * np.pi * sz / lid) ** 2) * np.cos(k * np.pi * h / lid), 0
+    )
+    assert np.abs(ground_factor(h, sz, np.full(h.shape, lid)) * lid / cosine - 1).max() < 1e-13
 
 
 def _ermak_airborne(h: float, k: float, t: float, v_s: float, v_d: float) -> float:
