@@ -734,7 +734,14 @@ EPA_WATER_DATA_FOUND = (
 # slightly above non-detect"; at "Three of the locations" a pre-detonation result was above
 # non-detect; it puts the differences down to "normal variation in sampling". It names no
 # location or amount, and releases no dust, tap-water or structure-soil results (EPA's map
-# has none on Dec. 6; its dust and tap-water layers are still empty placeholders).
+# has none on Dec. 6; its dust and tap-water layers are still empty placeholders). Nor has
+# EPA published any result from its DustTrak particulate monitors, AreaRAE gas monitors or
+# Summa canisters (for volatile organic compounds), all listed at its air sites: checked
+# Dec. 6 in all of EPA Region 7's public ArcGIS layers and viewers, epa.gov/IowaData and
+# its response site (response.epa.gov, site 17211), whose documents are permit materials.
+# Its viewer at epa.gov/IowaData (EPA_VIEWER_URL, updated Dec. 4) has a page named "Sample
+# Viewer v7" that embeds another viewer (item 0052497d33584e2da7aa3875e6145483) the public
+# can't open; EPA hasn't said what it will show.
 # The counts below are from EPA's table itself (Prioirty_Water_Sample_Results, read Dec. 6
 # by tools/refresh_epa.py), where every result flagged U or UJ is given as 1 ug/L (= ppb);
 # tests/test_site.py checks them against the saved epa_sites.json. EPA's table also has
@@ -752,16 +759,19 @@ EPA_WATER_DATA_COUNTS = (15, 10, 8, 5)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
 EPA_DEC5_FOUND = (
     "EPA said its scientists, after reviewing all of its air monitoring and sampling data, "
-    "concluded the blast was not a lead deposition event: that it did not raise lead in air, "
-    "soil, water or dust outside the plant. It said all its air monitoring and sampling "
-    "results were non-detect for lead. Its dust and tap-water results are not yet on its "
-    "map. It added water results from 17 public water "
-    "systems and 13 recreational water locations, all non-detect or well below its action "
-    "level, and put the few above non-detect down to normal variation in sampling. In its "
-    "own table, 15 results at 10 locations are above 1 part per billion, the value it gives "
-    "every result it flags U or UJ; 8 of them, all in water it labels \u201craw,\u201d are "
-    "from after the blast, at the Hamilton, Keokuk, Nauvoo, Warsaw and Macomb water "
-    "systems. The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26 "
+    "concluded the blast was not a lead deposition event: that it did not raise lead in "
+    "air, soil, water or dust outside the plant. It said all its air monitoring and "
+    "sampling results were non-detect for lead. Its dust and tap-water results are not yet "
+    "on its map, and it has published no results from its particulate monitors (DustTrak), "
+    "gas monitors (AreaRAE) or air canisters for volatile organic compounds (Summa). Its "
+    "viewer has a page for a new version that the public can\u2019t open yet. It added "
+    "water results from 17 public water systems and 13 recreational water locations, all "
+    "non-detect or well below its action level, and put the few above non-detect down to "
+    "normal variation in sampling. In its own table, 15 results at 10 locations are above 1"
+    " part per billion, the value it gives every result it flags U or UJ; 8 of them, all in"
+    " water it labels \u201craw,\u201d are from after the blast, at the Hamilton, Keokuk, "
+    "Nauvoo, Warsaw and Macomb water systems. The highest of those is 7.47 parts per "
+    "billion, at Hamilton on Nov. 26 "
     f"({EPA_DEC5_CITE})."
 )
 EPA_WATER = (

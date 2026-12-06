@@ -954,7 +954,10 @@ CHANGES = [
             "aren&rsquo;t on the maps, and the water description says so. EPA has made its "
             "earlier water layer private, so the maps keep its results at 30 sites as saved "
             "on Dec. 4. The About box, the summary and the questions give EPA&rsquo;s Dec. 5 "
-            "release, and the "
+            "release. They also say EPA has published no results from its particulate "
+            "monitors (DustTrak), gas monitors (AreaRAE) or air canisters for volatile "
+            "organic compounds (Summa), and that its viewer has a page for a new version the "
+            "public can&rsquo;t open yet. The "
             + _a(ANALYSIS_PATH, "preliminary analysis")
             + " says what EPA&rsquo;s table now shows. The modeled maps did not change."
         ),
