@@ -11,7 +11,7 @@ pytest                 # everything, including full model runs (about 10 s)
 | `test_source_term.py` | TNT equivalence and Church cloud height, incl. HotSpot's worked examples |
 | `test_particles.py` | slip correction and settling speed against published tables |
 | `test_deposition.py` | the shape of the dry-deposition and drop-collection curves |
-| `test_dispersion.py` | Briggs coefficients, puff growth, ground reflection, the stability table, settling with deposition against Ermak's (1977) exact solution, and the model's own `erf` |
+| `test_dispersion.py` | Briggs coefficients, puff growth, ground reflection, the stability table, settling with deposition against Ermak's (1977) exact solution, and `erf` to double precision |
 | `test_turbulence.py` | `--spread turbulence`: published formulas, minimums, growth, mass conservation, and σy against the Prairie Grass and Sagebrush tracer data in `data/tracer/` |
 | `test_model.py` | whole-model properties: mass conserved, linear in mass released, plume direction, analytic comparison (the ratios in `validation_output.txt`) |
 | `test_residual_layer.py` | the residual layer on one puff: a real fall moves the share above the new top, rounding in a steady lid moves nothing |

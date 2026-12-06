@@ -11,6 +11,7 @@ import math
 from typing import TYPE_CHECKING
 
 import numpy as np
+from scipy import special
 
 if TYPE_CHECKING:
     from .types import ArrayOrFloat, FloatArray, IntArray
@@ -169,17 +170,12 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
 
 
 def erf(v: FloatArray) -> FloatArray:
-    """Error function to about 1.5e-7, Abramowitz and Stegun (1964) formula 7.1.26.
+    """Error function, scipy's: accurate to double precision (about 1e-16).
 
-    The model always uses this one, even where scipy is installed: scipy's differs by up to
-    1.5e-7, and a run's numbers shouldn't depend on which packages happen to be installed.
-    NumPy has no erf of its own, and ``math.erf`` takes one number at a time.
+    NumPy has no erf of its own, and ``math.erf`` takes one number at a time. Until
+    December 2026, wherever scipy wasn't installed (CI and the site build among them), the
+    model used Abramowitz and Stegun's (1964) formula 7.1.26 instead: good only to 1.5e-7,
+    with no correct digits for arguments near zero.
     """
-    s = np.sign(v)
-    v = np.abs(v)
-    t = 1.0 / (1.0 + 0.3275911 * v)
-    p = t * (
-        0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
-    )
-    out: FloatArray = s * (1.0 - p * np.exp(-v * v))
+    out: FloatArray = special.erf(v)
     return out

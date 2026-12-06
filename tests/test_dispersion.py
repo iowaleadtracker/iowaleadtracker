@@ -92,16 +92,17 @@ def test_sigma_never_shrinks_when_air_stabilizes() -> None:
     assert grown[0] >= wide[0]
 
 
-def test_erf_is_the_built_in_approximation() -> None:
-    """The model's erf is Abramowitz and Stegun's 7.1.26 wherever it runs, never scipy's.
+def test_erf_is_accurate_to_double_precision() -> None:
+    """The model's erf (scipy's) matches the C library's to double precision.
 
-    The two differ by up to 1.5e-7, and the model's numbers must not depend on whether
-    scipy happens to be installed (CI and the site build don't install it).
+    The approximation it replaced, Abramowitz and Stegun's 7.1.26, was off by up to 1.5e-7,
+    and had no correct digits at all for arguments near zero.
     """
-    x = np.linspace(-6.0, 6.0, 2401)
-    err = np.abs(erf(x) - np.array([math.erf(v) for v in x]))
-    assert err.max() < 1.5e-7
-    assert err.max() > 1e-8  # an exact erf such as scipy's would be within 1e-15
+    x = np.concatenate([np.linspace(-6.0, 6.0, 2401), np.geomspace(1e-12, 1e-3, 50)])
+    exact = np.array([math.erf(v) for v in x])
+    assert np.abs(erf(x) - exact).max() < 1e-15
+    small = (x > 0) & (x < 1e-3)
+    assert np.abs(erf(x[small]) / exact[small] - 1).max() < 1e-15
     assert np.array_equal(erf(-x), -erf(x))
 
 

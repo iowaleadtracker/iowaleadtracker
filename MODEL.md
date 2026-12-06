@@ -22,7 +22,7 @@ example map.
 ## Run it
 
 ```bash
-pip install -r requirements.txt   # numpy, the only dependency
+pip install -r requirements.txt   # numpy and scipy
 
 python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
     --time 2024-06-01T08:00-06:00 --particle-mass 25ng --hours 24 -o denver.html

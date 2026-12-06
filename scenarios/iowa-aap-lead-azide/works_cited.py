@@ -611,6 +611,10 @@ REFERENCES = [
     "findings). University of Iowa Center for Health Effects of Environmental Contamination "
     "and Environmental Health Sciences Research Center, 2 December 2026, accessed 2 December "
     "2026, " + _a("https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results") + ".",
+    "Virtanen, P., and Coauthors, 2020: SciPy 1.0: Fundamental algorithms for scientific "
+    "computing in Python. <i>Nat. Methods</i>, <b>17</b>, 261&ndash;272, "
+    + doi("10.1038/s41592-019-0686-2")
+    + ".",
     "Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry "
     "deposition scheme for an atmospheric aerosol module. <i>Atmos. Environ.</i>, <b>35</b>, "
     "549&ndash;560, " + doi("10.1016/S1352-2310(00)00326-5") + ".",

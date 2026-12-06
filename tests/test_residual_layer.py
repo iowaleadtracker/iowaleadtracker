@@ -76,7 +76,7 @@ def test_a_real_fall_cuts_off_the_share_above_the_new_top(profile: str) -> None:
     st = puff(700.0, 200.0, mixed=mixed)
     step(st, 400.0)
     above = 0.5 if mixed else 1 - share_below(400.0, 700.0, 200.0) / share_below(LID, 700.0, 200.0)
-    assert st.mres[0] == pytest.approx(above, abs=1e-6)  # the model's erf is good to 1.5e-7
+    assert st.mres[0] == pytest.approx(above, rel=1e-12)
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
     assert (st.rbot[0], st.rtop[0]) == (400.0, LID)
     held = st.mres[0]

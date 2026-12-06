@@ -141,7 +141,7 @@ def test_matches_the_analytic_gaussian_puff() -> None:
     The ratios are the ones in validation_output.txt and MODEL.md (0.89 to 1.00). The lid
     is steady here; before the residual layer ignored rounding in it, moving a sliver of
     each puff there and back marked the puffs as mixed through the layer, and the ratios
-    came out 0.99 to 1.08 where scipy was installed.
+    came out 0.99 to 1.08 with scipy's erf.
     """
     ratios = validate_explosion.check_analytic()
     assert max(abs(r - 1) for r in ratios) < validate_explosion.ANALYTIC_TOL

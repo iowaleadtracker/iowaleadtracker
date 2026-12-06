@@ -44,6 +44,6 @@ repos:
         name: pytest (fast tests; run `pytest` for the full suite)
         entry: python -m pytest -m "not slow" -q
         language: python
-        additional_dependencies: ["numpy==2.5.5", "pytest==9.2.0"]
+        additional_dependencies: ["numpy==2.5.5", "scipy==1.18.1", "pytest==9.2.0"]
         pass_filenames: false
         types_or: [python, html, json, toml]
