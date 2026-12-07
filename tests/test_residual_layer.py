@@ -13,7 +13,13 @@ import math
 import numpy as np
 import pytest
 
-from dispersal.model import LID_RTOL, RESIDUAL_MIN_SHARE, PuffState, _residual_layer_step
+from dispersal.model import (
+    LID_RTOL,
+    RESIDUAL_MIN_SHARE,
+    PuffState,
+    _lid_over,
+    _residual_layer_step,
+)
 
 LID = 800.0  # last step's mixing height, m
 GZ = 1.0e-3  # stand-in for the Gaussian ground factor the step is handed, 1/m
@@ -212,3 +218,26 @@ def test_a_negligible_transfer_stays_in_the_puff() -> None:
         assert st.m[0] == 1.0
         assert st.mmix[0] == 0.0
         assert math.isnan(st.dmix[0])
+
+
+def test_a_puff_stays_under_a_lid_that_falls_below_its_centre() -> None:
+    """Once under the lid, a puff stays under it when the lid falls below its centre.
+
+    Its share above the new top then goes to the residual layer, the same share as the
+    profile gives just below the centre. Until December 2026 the puff counted as in the
+    free air instead, and none of it moved. A puff that wasn't under the lid the step
+    before (``plid`` NaN: released above it, or the residual layer off) is in the free air.
+    """
+    idx = np.array([0])
+    for z in (399.99, 400.01):
+        st = puff(z, 100.0)
+        lid = _lid_over(st, idx, np.array([400.0]))
+        assert lid[0] == 400.0
+        _residual_layer_step(st, idx, np.array([400.0]), lid)
+        above = 1 - share_below(400.0, z, 100.0) / share_below(LID, z, 100.0)
+        assert st.mres[0] == pytest.approx(above, rel=1e-12)
+        assert st.mres[0] == pytest.approx(0.5, abs=1e-4)  # half: the centre is at the new top
+    st = puff(400.01, 100.0)
+    st.plid[0] = np.nan
+    assert _lid_over(st, idx, np.array([400.0]))[0] == np.inf
+    assert _lid_over(puff(399.99, 100.0), idx, np.array([400.0]))[0] == 400.0

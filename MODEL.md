@@ -296,7 +296,9 @@ historical runs fall back to a power-law profile above 100 m.
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
 - **Vertical**: tilted puff (the centre sinks at the settling velocity), with image
   reflections at the ground and at the mixing height (six on each side, enough for double
-  precision), becoming well mixed once σz > 1.6 × mixing height. Settling enters twice on
+  precision), becoming well mixed once σz > 1.6 × mixing height. A puff whose centre is
+  above the mixing height is in the free air, with the ground reflection only, unless the
+  mixing height fell below it (see Residual layer). Settling enters twice on
   purpose, and is counted once: the ground reflection would send particles that settle
   onto the ground back into the air, so the deposition velocity (below) includes settling
   to take them out. That is the ground condition of Ermak's (1977) exact solution (as
@@ -313,7 +315,12 @@ historical runs fall back to a power-law profile above 100 m.
   the rest keeps its Gaussian profile until the puff fills the layer; each share deposits
   at its own rate. (Before December 2026 any return, however small, made the whole puff
   count as mixed through the layer.) The part of a mixed share above a new top is
-  1 − h_new/h_old; the Gaussian share's comes from the reflected Gaussian. Without this (the
+  1 − h_new/h_old; the Gaussian share's comes from the reflected Gaussian. That holds when
+  the new top falls below a puff's centre too: the puff stays under the lid, and what is
+  left of its Gaussian share is the Gaussian's lower part, whose density at the ground is
+  the whole puff's divided by the share below the lid, so the cut leaves the air at the
+  ground as it was. (Before December 2026 such a puff counted as in the free air and none
+  of it moved, while one centred just below the new top lost about half.) Without this (the
   old behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
   night layer and overstates ground-level air and deposition downwind after sunset.
   A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't

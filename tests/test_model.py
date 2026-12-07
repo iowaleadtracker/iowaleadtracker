@@ -202,6 +202,65 @@ def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPa
     assert max(s[1] for s in seen) <= 0.0
 
 
+def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lid falls from 800 m to 300 m over an hour, past a puff released at 450 m.
+
+    The puff's share above the top keeps going to the residual layer after the lid passes
+    its centre, and its air at the ground carries on as before: the step-to-step change
+    there is the same as in the steps before. After that, cutting off the top leaves the
+    air at the ground as it was, so it keeps in step with the whole puff's in the free air
+    (within 5%, as the puff grows). Until December 2026 the puff then counted as in
+    the free air: none of it moved any more (41% held aloft, instead of 68% by the end of
+    the fall), and its ground-level air fell by 46% in that one step. Reflecting the part
+    below the lid, as for a puff under it, would instead raise it by up to a third.
+    """
+    steady = dispersal_met._constant_wind_met
+
+    def falling(*args: Any) -> Any:
+        field = steady(*args)
+        field.f["blh"][1:] = 300.0  # from 800 m at the start to 300 m an hour later
+        return field
+
+    monkeypatch.setattr(dispersal_met, "_constant_wind_met", falling)
+    rows: list[tuple[float, float, float, float]] = []
+    real_step = model._residual_layer_step
+
+    def spy(st: model.PuffState, idx: Any, blh: Any, lid: Any) -> Any:
+        z, sz = float(st.z[idx][0]), float(st.sz[idx][0])
+        out = real_step(st, idx, blh, lid)
+        rows.append((float(blh[0]), z, float(st.mres[idx][0]), sz))
+        return out
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy)
+    runs: list[Any] = []
+    real_run = puff.run_model
+
+    def spy_run(*args: Any) -> Any:
+        out = real_run(*args)
+        runs.append(out[0])
+        return out
+
+    monkeypatch.setattr(puff, "run_model", spy_run)
+    argv = [*STEADY, "--hours", "2", "--release-duration", "0", "--release-height", "450"]
+    run_puff([*argv, "--particle-diameter", "1um"])
+    air = [float(r[4][0]) for r in runs[0] if r[4].any()]  # the air record of each step
+    assert len(air) == len(rows)
+    k = next(i for i, (blh, z, *_) in enumerate(rows) if z > blh)  # the lid passes the centre
+    assert 30 < k < 55
+    assert air[k] / air[k - 1] == pytest.approx(air[k - 1] / air[k - 2], abs=0.05)
+    end = 60  # the lid reaches 300 m
+    assert rows[end][0] == pytest.approx(300.0)
+    free = [
+        float(model.ground_factor(np.array([z]), np.array([sz]), np.array([np.inf]))[0])
+        for _, z, _, sz in rows[k : end + 1]
+    ]
+    in_step = np.array(air[k : end + 1]) / np.array(free)
+    assert in_step.max() / in_step.min() < 1.06
+    held_then, held_after_fall = rows[k - 1][2], rows[end][2]
+    assert held_then == pytest.approx(0.41, abs=0.01)
+    assert held_after_fall == pytest.approx(0.68, abs=0.01)
+
+
 def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, list[Any]]:
     """Log what each step of the next run computes; give each puff a mixed share at its first step.
 

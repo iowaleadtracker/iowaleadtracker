@@ -174,6 +174,25 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
     return result
 
 
+def ground_factor_below_lid(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
+    """Ground factor (1/m) of the part of a puff at height ``h`` below a lower ``lid``.
+
+    When the mixing height falls below a puff's centre, the part above it is cut off (the
+    residual layer), and what stays is the lower part of the ground-reflected Gaussian. Its
+    density at the ground, per unit of its own mass, is the whole puff's (no lid) divided
+    by the share of it below the lid, so the cut leaves the air at the ground as it was.
+    At ``h = lid`` this is :func:`ground_factor` under the lid to within 1e-4 for ``sz`` up
+    to half the lid, and within 4.5% up to 1.6 times it, where both switch to well mixed.
+    The share is written with erfc, which keeps its digits far out in the tail, where
+    erf's round to nothing.
+    """
+    s2 = math.sqrt(2) * sz
+    share = 0.5 * (special.erfc((h - lid) / s2) - special.erfc((h + lid) / s2))
+    free = ground_factor(h, sz, np.full(np.shape(sz), np.inf))
+    out: FloatArray = np.where(share > 0, free / np.where(share > 0, share, 1.0), 0.0)
+    return out
+
+
 def erf(v: FloatArray) -> FloatArray:
     """Error function, scipy's: accurate to double precision (about 1e-16).
 

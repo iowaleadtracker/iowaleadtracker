@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
+from scipy import integrate
 
 from dispersal.constants import CLASSES
 from dispersal.dispersion import (
@@ -28,6 +29,7 @@ from dispersal.dispersion import (
     briggs,
     erf,
     ground_factor,
+    ground_factor_below_lid,
     grow_sigma,
     stability_class,
 )
@@ -149,6 +151,58 @@ def test_ground_factor_matches_the_cosine_series() -> None:
         np.exp(-0.5 * (k * np.pi * sz / lid) ** 2) * np.cos(k * np.pi * h / lid), 0
     )
     assert np.abs(ground_factor(h, sz, np.full(h.shape, lid)) * lid / cosine - 1).max() < 1e-13
+
+
+def test_the_part_below_a_fallen_lid_keeps_the_air_at_the_ground() -> None:
+    """Cutting off the part of a puff above a lid under its centre leaves its air at the ground.
+
+    What stays is the lower part of the ground-reflected Gaussian; its share, checked here
+    by numerical integration, times its ground factor is the whole puff's ground factor.
+    """
+    lid = 300.0
+    for z, sz in itertools.product((310.0, 350.0, 450.0, 600.0), (25.0, 100.0, 250.0)):
+
+        def density(h: float, z: float = z, sz: float = sz) -> float:
+            return (math.exp(-0.5 * ((h - z) / sz) ** 2) + math.exp(-0.5 * ((h + z) / sz) ** 2)) / (
+                math.sqrt(2 * math.pi) * sz
+            )
+
+        share = integrate.quad(density, 0.0, lid, epsabs=0.0, epsrel=1e-13)[0]
+        whole = ground_factor(np.array([z]), np.array([sz]), np.array([np.inf]))[0]
+        part = ground_factor_below_lid(np.array([z]), np.array([sz]), np.array([lid]))[0]
+        assert share * part == pytest.approx(whole, rel=1e-9)
+
+
+def test_the_part_below_a_fallen_lid_meets_the_image_sum_at_the_lid() -> None:
+    """With its centre at the lid, the part below matches the puff reflected under the lid.
+
+    So a puff's ground factor doesn't jump as a falling lid passes its centre: to within 1e-4
+    while sigma_z is up to half the lid, 4.5% up to the well-mixed switch at 1.6 times it.
+    """
+    lid = 300.0
+    sz = np.linspace(0.05, WELL_MIXED_SIGMA_Z, 3000) * lid
+    at = np.full(sz.shape, lid)
+    under = ground_factor(at, sz, at)
+    part = ground_factor_below_lid(at, sz, at)
+    assert np.all(under > 0)
+    rel = np.abs(part / under - 1)
+    assert rel[sz <= 0.5 * lid].max() < 1e-4
+    assert rel.max() < 0.045
+
+
+def test_the_part_below_a_fallen_lid_far_out_in_the_tail() -> None:
+    """Far above the lid the ground factor falls away smoothly; it never blows up.
+
+    erf would round the share below the lid to nothing (or to rounding noise) about six
+    sigma out; erfc keeps it, and where everything underflows the result is 0, not NaN.
+    """
+    lid, sz = 300.0, 20.0
+    z = lid + np.linspace(0.0, 60.0, 601) * sz
+    g = ground_factor_below_lid(z, np.full(z.shape, sz), np.full(z.shape, lid))
+    assert np.all(np.isfinite(g))
+    assert np.all(np.diff(g) <= 0)
+    assert g[0] == pytest.approx(ground_factor(z[:1], np.array([sz]), np.array([lid]))[0], rel=1e-9)
+    assert g[-1] == 0.0
 
 
 def _ermak_airborne(h: float, k: float, t: float, v_s: float, v_d: float) -> float:

@@ -30,6 +30,7 @@ from .dispersion import (
     WELL_MIXED_SIGMA_Z,
     erf,
     ground_factor,
+    ground_factor_below_lid,
     grow_sigma,
 )
 from .met import MetField, transport_wind
@@ -90,7 +91,8 @@ class PuffState:
     off above a falling mixing height, held between ``rbot`` and ``rtop``. ``mmix`` is
     the share of ``m`` mixed evenly through the layer, to the depth ``dmix`` (NaN when
     there is none), and the rest of ``m`` keeps the puff's Gaussian profile. ``plid``
-    is last step's mixing height.
+    is last step's mixing height over a puff under it, NaN for a puff in the free air
+    above it (and for every puff without the residual layer).
     """
 
     x: FloatArray
@@ -166,7 +168,8 @@ def _residual_layer_step(
     Mass that mixes back down is mixed evenly through the layer it rejoins (``mmix``),
     and the rest of the puff keeps the profile it had, until the puff fills the layer
     and all of it counts as mixed. Each share is cut off by its own profile when the
-    lid falls.
+    lid falls, the Gaussian share also when the lid falls below its centre (see
+    :func:`_lid_over`).
 
     Updates ``st`` in place and returns the ground factor (1/m) of the mixed share for
     the active puffs, 0 where a puff has none; the Gaussian share's is
@@ -225,6 +228,21 @@ def _residual_layer_step(
     st.plid[idx] = np.where(np.isfinite(lid), blh, np.nan)
     out: FloatArray = np.where(np.isfinite(dm), 1.0 / np.where(np.isfinite(dm), dm, 1.0), 0.0)
     return out
+
+
+def _lid_over(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
+    """Return the mixing lid over each active puff, m: inf for a puff in the free air above it.
+
+    A puff whose centre is above the mixing height is in the free air, unless it was under
+    the lid the step before (``plid``, kept only with the residual layer on). Then the lid
+    has fallen below its centre: :func:`_residual_layer_step` moves the share above the
+    new top to the residual layer, and what stays, the puff's lower part, is under the new
+    lid (its ground factor is :func:`ground_factor_below_lid`'s). Until December 2026 such
+    a puff counted as in the free air and none of its Gaussian share moved, while a puff
+    centred just under the new top lost about half.
+    """
+    lid: FloatArray = np.where((st.z[idx] <= blh) | np.isfinite(st.plid[idx]), blh, np.inf)
+    return lid
 
 
 def _share_below(h: FloatArray, zz: FloatArray, s2: FloatArray) -> FloatArray:
@@ -500,11 +518,15 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             # factor would return settled particles to the air, so v_d (below) includes
             # settling to remove them: counted once (Ermak 1977; tests/test_dispersion.py).
             st.z[idx] = np.maximum(st.z[idx] - vs_all[idx] * dt_s, 0.0)
-            lid = np.where(st.z[idx] <= blh, blh, np.inf)
+            lid = _lid_over(st, idx, blh)
             # ground factors (1/m) of the Gaussian share and of the share mixed evenly
             # through the layer (residual mass that mixed back down, or all of a puff
-            # that fills the layer)
+            # that fills the layer). Of a puff whose centre the lid has fallen below, only
+            # the lower part of the Gaussian share is under it.
             gz = ground_factor(st.z[idx], st.sz[idx], lid)
+            cut = np.isfinite(lid) & (st.z[idx] > lid) & (st.sz[idx] <= WELL_MIXED_SIGMA_Z * lid)
+            if cut.any():
+                gz = np.where(cut, ground_factor_below_lid(st.z[idx], st.sz[idx], lid), gz)
             gzx = _residual_layer_step(st, idx, blh, lid) if resid else np.zeros(len(idx))
             if size_resolved:
                 u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))
