@@ -20,7 +20,9 @@ if TYPE_CHECKING:
 # Cunningham slip correction, Cc = 1 + Kn (A1 + A2 exp(-A3 / Kn)) with Kn = 2 lambda / d.
 # Cunningham (1910, p. 360) gives 1 + 1.63 Kn, less if gas molecules leave the particle in
 # random directions (p. 361), with his own mean free path; A1-A3 are the later empirical
-# fit as given in Seinfeld and Pandis (2016).
+# fit as given in Seinfeld and Pandis (2016) and used, checked, in the ISC3 models and
+# CALPUFF (EPA 1995, Vol. II, Eq. 1-85, p. 1-61; Scire et al. 2000, Eq. 2-251, p. 2-121),
+# which pair it with a mean free path of 0.065 um (see constants.py).
 CUNNINGHAM_A1 = 1.257
 
 
@@ -62,7 +64,8 @@ def cunningham_slip(d_p: float) -> float:
     References
     ----------
     Cunningham (1910), pp. 360-361 (checked against the original); coefficients as given
-    in Seinfeld and Pandis (2016).
+    in Seinfeld and Pandis (2016), and as in EPA (1995), Vol. II, Eq. 1-85, and Scire et
+    al. (2000), Eq. 2-251 (both checked).
     """
     kn = 2.0 * MFP_AIR / d_p
     return 1.0 + kn * (CUNNINGHAM_A1 + CUNNINGHAM_A2 * math.exp(-CUNNINGHAM_A3 / kn))

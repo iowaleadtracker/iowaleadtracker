@@ -414,9 +414,9 @@ REFERENCES = [
         + doi("10.1175/1520-0450(1965)004<0153:TVOHDP>2.0.CO;2")
         + ". (As given by Scire et al. 2000; not checked against the original.)"
     ),
-    "Homann, S. G., and F. Aluzzi, 2013: HotSpot health physics codes, version 3.0: User&rsquo;s "
-    "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, "
-    + _a("https://narac.llnl.gov/hotspot")
+    "Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User&rsquo;s "
+    "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, 27 August 2014, "
+    + _a("https://narac.llnl.gov/sites/narac/files/2024-02/HotSpot-UserGuide-3-0.pdf")
     + ".",
     "Honeywell, cited 2026: AreaRAE Pro RAEMet sensor. Product page, RAE Systems by "
     "Honeywell, accessed 28 November 2026, "
@@ -468,7 +468,11 @@ REFERENCES = [
     # included; eq. 9, Ermak's (1977) solution with W_o = W_dep - W_set / 2
     "Lushi, E., and J. M. Stockie, 2010: An inverse Gaussian plume approach for estimating "
     "atmospheric pollutant emissions from multiple point sources. <i>Atmos. Environ.</i>, "
-    "<b>44</b>, 1097&ndash;1107, " + doi("10.1016/j.atmosenv.2009.11.039") + ".",
+    "<b>44</b>, 1097&ndash;1107, "
+    + doi("10.1016/j.atmosenv.2009.11.039")
+    + ". Preprint: "
+    + _a("https://arxiv.org/abs/0908.1589", "arXiv:0908.1589")
+    + ".",
     "MACTEC Federal Programs, 2008: Emission factors developed based on Exploding Ordnance "
     "Emission Study Phase II Series 7 testing conducted at Aberdeen Proving Ground, Maryland. "
     "Draft background report, AP-42 5th ed., Chapter 15, U.S. Army Environmental Command and "
@@ -726,7 +730,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "halved for earth cover"
             ),
             (
-                "Church (1969), as used in HotSpot (Homann and Aluzzi 2013); "
+                "Church (1969), as used in HotSpot (Homann and Aluzzi 2014); "
                 "the halving is a screening assumption, not validated"
             ),
         ),
@@ -896,7 +900,7 @@ def method_intro(pct: dict[str, str]) -> str:
     return (
         "The map uses a Gaussian puff model, the same kind of model behind emergency-response "
         f"software such as {_a('https://narac.llnl.gov/hotspot', 'HotSpot')} (Homann and "
-        "Aluzzi 2013). A puff fits a one-time explosion "
+        "Aluzzi 2014). A puff fits a one-time explosion "
         "better than a model of a steady plume from a smokestack. The model tracks only the "
         "lead: lead azide "
         "is 71.1% lead by weight, so about 9,700 lb of it holds about 6,900 lb of lead. How "
@@ -987,7 +991,9 @@ CHANGES = [
             "apart from choices of its own that its code now notes: how it reads the "
             "stability class from sunshine, and at night in winds under 2 m/s, where Turner "
             "gives none; and one term in how falling drops catch the smallest particles, taken "
-            "from Seinfeld and Pandis (2016). The maps did not change."
+            "from Seinfeld and Pandis (2016). The cloud-height formula has been checked against "
+            "Church (1969) and the HotSpot guide, which is now dated 2014, as the copy linked "
+            "is; Lushi and Stockie (2010) now links to a free copy. The maps did not change."
         ),
     ),
     (

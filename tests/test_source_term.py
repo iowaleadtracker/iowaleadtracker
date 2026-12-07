@@ -1,7 +1,7 @@
 """Explosion source term: TNT equivalence and the Church cloud-top height.
 
 References: Church (1969), cloud rise from high-explosives detonations; Homann and
-Aluzzi (2013), HotSpot 3.0 user's guide, which uses ``H_top = 76 W^(1/4)`` (m, W in
+Aluzzi (2014), HotSpot 3.0 user's guide, which uses ``H_top = 76 W^(1/4)`` (m, W in
 pounds of TNT) and whose worked examples are checked in validate_explosion.py.
 """
 

@@ -15,7 +15,10 @@ if TYPE_CHECKING:
 
 
 # Church (1969) stabilised cloud-top height of a chemical detonation, as used in LLNL
-# HotSpot (Homann and Aluzzi 2013): H_top [m] = 76 * W^(1/4), W in pounds of TNT.
+# HotSpot (Homann and Aluzzi 2014): H_top [m] = 76 * W^(1/4), W in pounds of TNT. Checked
+# against both: Church recommends K = 76 and P = 1/4 (p. 14), fitted to 22 shots of 118 to
+# 2,800 lb (the two 500-ton shots fall within 10% of it), and expects heights within about
+# 20%; HotSpot gives the same formula (pp. 7-27 to 7-28).
 CHURCH_COEFF_M = 76.0
 
 
@@ -150,7 +153,10 @@ def explosion_source(
 
     The cloud top follows Church (1969), as used by LLNL HotSpot for chemical
     explosives: ``H_top [m] = 76 * W**0.25`` with ``W`` the TNT equivalent in pounds,
-    on an energy basis (1 kg TNT = 4.184 MJ). With several simultaneous shots at one
+    on an energy basis (1 kg TNT = 4.184 MJ). Church also converts by energy, by the
+    ratio of the heats of explosion (pp. 13-14), but takes TNT's as 1080 cal/g
+    (4.52 MJ/kg); on that basis ``W`` would be 7.4% smaller and the cloud top 1.9% lower.
+    With several simultaneous shots at one
     place the material is the total, but the cloud height comes from ONE shot's charge,
     since each charge lofts its own cloud.
 
@@ -175,7 +181,8 @@ def explosion_source(
 
     References
     ----------
-    Church (1969); Homann and Aluzzi (2013), HotSpot 3.0 user's guide.
+    Church (1969), Conclusion, p. 14, and pp. 13-14 (checked against the original);
+    Homann and Aluzzi (2014), HotSpot 3.0 user's guide, pp. 7-27 to 7-28 (checked).
     """
     energy_j = mass_kg * specific_mj_per_kg * 1e6
     tnt_kg = energy_j / (TNT_MJ_PER_KG * 1e6)

@@ -17,7 +17,7 @@ Data in ``tests/data/tracer/`` (see its README):
 Schemes: ``briggs`` (this model's original curves; Prairie Grass classes from L and z0,
 which were not recorded), ``turbulence`` (:mod:`dispersal.turbulence`'s growth function,
 stepped as in the model, with travel time x/u from the 10 m wind as the model transports
-at 10 m or higher), and AERMOD's sigma_y formula (EPA 2026, Eq. 77) for reference.
+at 10 m or higher), and AERMOD's sigma_y formula (EPA 2026a, Eq. 77) for reference.
 """
 
 from __future__ import annotations
@@ -43,8 +43,8 @@ from dispersal.turbulence import (
 
 DATA = Path(__file__).resolve().parents[1] / "tests" / "data" / "tracer"
 SAGEBRUSH_ZI = {"1": 1250.0, "2": 1110.0, "3": 865.0, "4": 2030.0, "5": 1150.0}  # Table 18
-AERMOD_ALPHA = 78.0  # EPA (2026), Eq. 78, near-surface release
-AERMOD_P = 0.3  # EPA (2026), Eq. 77
+AERMOD_ALPHA = 78.0  # EPA (2026a), Eq. 78, near-surface release
+AERMOD_P = 0.3  # EPA (2026a), Eq. 77
 STEP_S = 5.0  # growth step for the turbulence scheme, s
 # Class-centre 1/L = a + b log10 z0 for classes A-F (after Golder 1972, as tabulated in
 # Seinfeld and Pandis 2016); only for the Briggs class at Prairie Grass.
@@ -78,7 +78,7 @@ def _wind_at(u: float, z_from: float, z_to: float, z0: float, obukhov: float) ->
     """Move a wind speed between heights with the Monin-Obukhov log profile.
 
     Unstable: Businger-Dyer psi_m (as in :func:`dispersal.turbulence.scaling`); stable:
-    psi_m = -5 z/L (EPA 2026, Eq. 12).
+    psi_m = -5 z/L (EPA 2026a, Eq. 12).
     """
 
     def prof(z: float) -> float:
@@ -192,7 +192,7 @@ def sigma_y_turbulence(
 
 
 def sigma_y_aermod(c: Case) -> float:
-    """Return AERMOD's sigma_y for a near-surface release (EPA 2026, Eqs. 38 to 41, 77 and 78).
+    """Return AERMOD's sigma_y for a near-surface release (EPA 2026a, Eqs. 38 to 41, 77 and 78).
 
     With the lowest measured wind, nearest the plume (AERMOD uses the wind at plume height).
     """

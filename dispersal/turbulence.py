@@ -5,7 +5,7 @@ step, each puff grows at a rate set by the turbulence at its height:
 
 1. friction velocity u*, Obukhov length L and convective velocity w* from the 10 m
    wind, shortwave radiation, cloud cover, air temperature and mixing height, by the
-   methods of AERMOD's meteorological preprocessor (EPA 2026, Sec. 3);
+   methods of AERMOD's meteorological preprocessor (EPA 2026a, Sec. 3);
 2. the crosswind and vertical turbulence sigma_v and sigma_w from CALPUFF's similarity
    formulas (Scire et al. 2000, Eqs. 2-52 to 2-64), with minimum values;
 3. puff growth sigma_y = sigma_v t f_y(t) and sigma_z = sigma_w t f_z(t) with Draxler's
@@ -37,20 +37,21 @@ if TYPE_CHECKING:
 
     from .types import ArrayOrFloat, BoolArray, FloatArray, IntArray
 
-# Energy balance (EPA 2026, AERMOD Model Formulation, Eqs. 2 and 3; Holtslag and van Ulden).
+# Energy balance (EPA 2026a, AERMOD Model Formulation, Eqs. 2 and 3, after Holtslag and van
+# Ulden 1983, which has not been checked against the original).
 C1_RN = 5.31e-13  # W m-2 K-6, clear-sky incoming longwave coefficient
 C2_RN = 60.0  # W m-2, cloud term
 C3_RN = 0.12  # soil heat flux / net radiation coefficient
 SIGMA_SB = 5.67e-8  # W m-2 K-4, Stefan-Boltzmann constant
 RHO_CP = 1.2 * 1004.0  # J m-3 K-1, air density times specific heat
-H_FRACTION = 0.9  # H = 0.9 Rn / (1 + 1/Bo): ground heat flux G = 0.1 Rn (EPA 2026, Eq. 2)
+H_FRACTION = 0.9  # H = 0.9 Rn / (1 + 1/Bo): ground heat flux G = 0.1 Rn (EPA 2026a, Eq. 2)
 ALBEDO = 0.2  # assumed, midday value for harvested cropland
 BOWEN = 1.0  # assumed Bowen ratio for moist late-autumn fields (sensitivity in TURBULENCE.md)
 T_AIR_DEFAULT = 288.15  # K, ICAO standard atmosphere; used when no temperature is available
 Z_REF = 10.0  # m, height of the reference wind
-BETA_M = 5.0  # stable-profile coefficient (EPA 2026, Eq. 12)
-THETA_STAR_0 = 0.09  # K, theta* = 0.09 (1 - 0.5 n^2) (EPA 2026, Eq. 16)
-MAX_HEAT_LOSS = 0.05  # m s-1 K, cap on theta* u* (EPA 2026, Eq. 21)
+BETA_M = 5.0  # stable-profile coefficient (EPA 2026a, Eq. 12)
+THETA_STAR_0 = 0.09  # K, theta* = 0.09 (1 - 0.5 n^2) (EPA 2026a, Eq. 16)
+MAX_HEAT_LOSS = 0.05  # m s-1 K, cap on theta* u* (EPA 2026a, Eq. 21)
 L_NEUTRAL = -1e5  # m, start of the Monin-Obukhov iteration
 # The iteration stops once u* changes by no more than MO_RTOL of itself in a step. It
 # converges slowly in light wind under strong sun: up to 84 steps over forest and urban
@@ -60,7 +61,7 @@ MO_MAX_ITER = 200
 
 # Turbulence minimums. sigma_w by stability class A-F as CALPUFF's SWMIN defaults
 # (Scire et al. 2000, Input Group 12); sigma_v as AERMOD's near-surface lower limit
-# (EPA 2026, Eq. 115), used here at all heights (AERMOD itself uses 0.5 m/s above the
+# (EPA 2026a, Eq. 115), used here at all heights (AERMOD itself uses 0.5 m/s above the
 # mixed layer).
 SIGMA_V_MIN_DEFAULT = 0.2  # m/s
 SIGMA_W_MIN = np.array([0.20, 0.12, 0.08, 0.06, 0.03, 0.016])  # m/s
@@ -97,7 +98,7 @@ def psi_m(zeta: FloatArray) -> FloatArray:
 
     References
     ----------
-    EPA (2026), AERMOD Model Formulation, Eq. 7.
+    EPA (2026a), AERMOD Model Formulation, Eq. 7.
     """
     mu = (1.0 - 16.0 * zeta) ** 0.25
     out: FloatArray = (
@@ -140,15 +141,15 @@ def scaling(
 
     References
     ----------
-    EPA (2026), AERMOD Model Formulation, Sec. 3 (Eqs. 2 to 16 and 21).
+    EPA (2026a), AERMOD Model Formulation, Sec. 3 (Eqs. 2 to 16 and 21).
     """
     u_in, sw_, n_in, zi, t = np.broadcast_arrays(
         *(np.asarray(v, float) for v in (u10, sw, cloud, mixing_height, t_air))
     )
     u = np.maximum(u_in, 0.5)
     n = np.clip(n_in / 100.0, 0.0, 1.0)
-    # "+ c2 n" as in Holtslag and van Ulden and AERMOD's critical-angle Eq. 5; the printed
-    # AERMOD Eq. 3 shows "- c2 n" (see TURBULENCE.md).
+    # "+ c2 n": AERMOD's critical-angle Eq. 5 follows from Eq. 3 only with "+ c2 n", though
+    # the printed Eq. 3 shows "- c2 n" (see TURBULENCE.md).
     rn = ((1 - ALBEDO) * sw_ + C1_RN * t**6 - SIGMA_SB * t**4 + C2_RN * n) / (1 + C3_RN)
     day = rn > 0
     ln_z = math.log(Z_REF / z0)

@@ -68,7 +68,7 @@ def test_day_is_unstable_and_night_is_stable() -> None:
 def test_stable_friction_velocity_at_the_critical_wind() -> None:
     """At u = u_cr the stable quadratic's root vanishes: u* = C_D u_cr / 2.
 
-    Below u_cr, u* scales with u / u_cr (EPA 2026, Eqs. 12 to 15).
+    Below u_cr, u* scales with u / u_cr (EPA 2026a, Eqs. 12 to 15).
     """
     t, z0, th = 280.0, 0.02, 0.09  # clear night: theta* = 0.09
     cd = 0.4 / math.log(10.0 / z0)
@@ -79,7 +79,7 @@ def test_stable_friction_velocity_at_the_critical_wind() -> None:
 
 
 def test_night_heat_loss_is_capped() -> None:
-    """theta* u* <= 0.05 m/s K (EPA 2026, Eq. 21): L = T u*^2 / (k g theta*) with the cap."""
+    """theta* u* <= 0.05 m/s K (EPA 2026a, Eq. 21): L = T u*^2 / (k g theta*) with the cap."""
     t = 280.0
     us, ell, _ = scaling(np.array([12.0]), 0.0, 0.0, 300.0, 0.02, t)
     theta_capped = 0.05 / us[0]
@@ -109,7 +109,7 @@ def test_entrainment_layer_is_continuous() -> None:
 def mo_residual(us: FloatArray, ell: FloatArray, u10: FloatArray, z0: float) -> FloatArray:
     """How far daytime u* is from solving u* = k u / (ln(z/z0) - psi(z/L) + psi(z0/L)).
 
-    The equation the iteration in :func:`scaling` solves (EPA 2026, Eq. 6), with the
+    The equation the iteration in :func:`scaling` solves (EPA 2026a, Eq. 6), with the
     returned L, which already satisfies Eq. 8 for the returned u*.
     """
     u = np.maximum(u10, 0.5)

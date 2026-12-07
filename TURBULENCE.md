@@ -126,8 +126,9 @@ From the weather at the puff: 10 m wind u, shortwave radiation, cloud cover n (f
   rather than AERMET's cloud-based estimate of it:
   R_n = [(1 − r) R + c1 T⁶ − σ T⁴ + c2 n] / (1 + c3), with c1 = 5.31×10⁻¹³ W m⁻² K⁻⁶,
   c2 = 60 W m⁻², c3 = 0.12, albedo r = 0.2 (assumed for harvested cropland). The printed
-  AERMOD formulation shows "− c2 n"; its critical-angle equation and Holtslag and van
-  Ulden's original use "+ c2 n", as here.
+  AERMOD formulation shows "− c2 n" (Eq. 3), but its critical-angle equation (Eq. 5), which
+  sets Eq. 3 to zero, follows from it only with "+ c2 n", as used here. Holtslag and van
+  Ulden's (1983) original has not been checked.
 - **Day** (R_n > 0): sensible heat flux H = 0.9 R_n / (1 + 1/Bo), Bowen ratio Bo = 1
   (assumed for moist late-autumn fields); u\* and L by Monin–Obukhov iteration,
   u\* = k u / [ln(z/z0) − Ψm(z/L) + Ψm(z0/L)], L = −ρc_p T u\*³ / (k g H) (eqs. 6–8),
@@ -650,6 +651,10 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for
   travel periods of one hour or longer. *J. Appl. Meteor.*, **4**, 153–156. (Not checked
   against the original.)
+- Holtslag, A. A. M., and A. P. van Ulden, 1983: A simple scheme for daytime estimates of
+  the surface fluxes from routine weather data. *J. Climate Appl. Meteor.*, **22**,
+  517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2. (Not checked against the
+  original.)
 - Irwin, J. S., 1983: Estimating plume dispersion—A comparison of several sigma schemes.
   *J. Climate Appl. Meteor.*, **22**, 92–114. (Abstract only.)
 - NOAA ARL, 2016: Project Sagebrush Phase 2 (technical memorandum),
