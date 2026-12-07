@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import types
 from typing import Any
 
+import numpy as np
 import pytest
+from scipy.linalg import solve_banded
 
 import puff_dispersal as puff
 from dispersal import met, units
@@ -97,3 +100,51 @@ STEADY = [
     *("--dt", "60"),
     *("--grid", "120"),
 ]
+
+
+def column_under_a_falling_lid(
+    z: float, steps: list[tuple[float, float]], dz: float = 1.0
+) -> list[tuple[float, float]]:
+    """Work out a puff's profile directly on a grid, to check the model's cuts against.
+
+    ``steps`` gives the lid and sigma_z at each step. At the first the profile is a
+    Gaussian at ``z`` reflected at the ground, with whatever is above the lid cut off.
+    At each later step it spreads by that step's growth in sigma_z squared (the heat
+    equation, Crank-Nicolson on cells ``dz`` deep, at most 2 dz^2 of it at a time) between
+    the ground and the last lid, both reflecting, and whatever is above the new lid is
+    cut off. Returns, after each step, the share cut off so far and the density at the
+    ground (1/m). On 1 m cells these are within 1e-4 of the puff, and 0.4% of the
+    density once it is over 1e-6 of the well-mixed one, of the same on cells half as
+    deep; further out in the tail the density is off by up to 20%.
+    """
+    lid, sz = steps[0]
+    top = max(lid for lid, _ in steps)
+    y = np.arange(0.0, top, dz) + 0.5 * dz
+    p = np.exp(-0.5 * ((y - z) / sz) ** 2) + np.exp(-0.5 * ((y + z) / sz) ** 2)
+    p /= p.sum() * dz
+    held = float(p[y >= lid].sum() * dz)
+    p[y >= lid] = 0.0
+    out = [(held, float(p[0]))]
+    for new_lid, new_sz in steps[1:]:
+        k_dt = 0.5 * max(new_sz**2 - sz**2, 0.0)  # diffusivity times time: sigma^2 / 2
+        n = int(np.searchsorted(y, lid))  # the cells under the last lid
+        sub = max(1, math.ceil(k_dt / (2 * dz * dz)))
+        r = 0.5 * (k_dt / sub) / (dz * dz)
+        bands = np.zeros((3, n))
+        bands[0, 1:], bands[1, :], bands[2, :-1] = -r, 1 + 2 * r, -r
+        bands[1, 0] = bands[1, -1] = 1 + r  # no flux through the ground or the lid
+        q = p[:n]
+        for _ in range(sub):
+            rhs = (1 - 2 * r) * q
+            rhs[1:] += r * q[:-1]
+            rhs[:-1] += r * q[1:]
+            rhs[0] += r * q[0]
+            rhs[-1] += r * q[-1]
+            q = solve_banded((1, 1), bands, rhs)
+        p[:n] = q
+        if new_lid < lid:
+            held += float(p[y >= new_lid].sum() * dz)
+            p[y >= new_lid] = 0.0
+        lid, sz = new_lid, new_sz
+        out.append((held, float(p[0])))
+    return out

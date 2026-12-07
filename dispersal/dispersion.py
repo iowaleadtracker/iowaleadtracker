@@ -51,6 +51,9 @@ WELL_MIXED_SIGMA_Z = 1.6
 # the lid, this many on each side. Six reach double precision (within 3e-15) all the way up
 # to sigma_z = 1.6 lid; two, as before December 2026, were off by up to 0.4% there.
 LID_IMAGES = 6
+# A virtual cut (matching_cut) is searched for in at most this many steps of regula
+# falsi; the permit map at 9:00 needs 9 at most (2 to 9 per search).
+MATCH_STEPS = 60
 
 
 # Pasquill (1961) stability classes as tabulated by Turner (1970). Rows: 10 m wind bands
@@ -222,6 +225,20 @@ def share_below(top: FloatArray, h: FloatArray, sz: FloatArray, ref: FloatArray)
     return out
 
 
+def _wall_images(lid: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Offsets ``2 n lid`` of the images a spreading puff makes between the ground and ``lid``.
+
+    ``LID_IMAGES`` each way, with weights; under no lid (inf) only the puff itself counts.
+    Shapes (..., 2 LID_IMAGES + 1).
+    """
+    n = np.arange(-LID_IMAGES, LID_IMAGES + 1)
+    lid = np.asarray(lid, float)[..., None]
+    finite = np.isfinite(lid)
+    c = np.where(finite, 2 * n * np.where(finite, lid, 0.0), 0.0)
+    weight = np.where(finite | (n == 0), 1.0, 0.0) * np.ones_like(c)
+    return c, weight
+
+
 def ground_factor_cut(
     h: FloatArray,
     sz: FloatArray,
@@ -248,8 +265,7 @@ def ground_factor_cut(
     to 15% for a puff cut just under the switch, whose part below the cut isn't even yet.
     """
     a, wt = _image_centres(h, ref)  # (..., K): the start's images
-    n = np.arange(-LID_IMAGES, LID_IMAGES + 1)
-    c = 2 * n * np.asarray(lid)[..., None]  # (..., N): the walls' images
+    c, cw = _wall_images(lid)  # (..., N): the walls' images
     s = np.asarray(sz)[..., None, None]
     sc = np.asarray(sz_cut)[..., None, None]
     w2 = np.maximum(s**2 - sc**2, 1e-24 * s**2)
@@ -259,7 +275,7 @@ def ground_factor_cut(
     tau = sc * np.sqrt(w2) / s
     dens = np.exp(-0.5 * ((aa - cc) / s) ** 2) / (math.sqrt(2 * math.pi) * s)
     inside = phi_between(-mu / tau, (np.asarray(top)[..., None, None] - mu) / tau)
-    total = np.sum(wt[..., :, None] * dens * inside, axis=(-2, -1))
+    total = np.sum(wt[..., :, None] * cw[..., None, :] * dens * inside, axis=(-2, -1))
     kept = share_below(top, h, sz_cut, ref)
     g = 2.0 * total / np.where(kept > 0, kept, 1.0)
     mixed = spread_since_cut(sz, sz_cut) > WELL_MIXED_SIGMA_Z * np.asarray(lid)
@@ -271,6 +287,161 @@ def spread_since_cut(sz: FloatArray, sz_cut: FloatArray) -> FloatArray:
     """Return how far a puff cut at sigma_z ``sz_cut`` has spread since, m: sqrt(sz² - sz_cut²)."""
     out: FloatArray = np.sqrt(np.maximum(np.asarray(sz) ** 2 - np.asarray(sz_cut) ** 2, 0.0))
     return out
+
+
+# Gauss-Legendre nodes for share_above_cut, per piece of the start it integrates over
+_GL_NODES, _GL_WEIGHTS = np.polynomial.legendre.leggauss(24)
+
+
+def share_above_cut(
+    new_top: FloatArray,
+    h: FloatArray,
+    sz: FloatArray,
+    sz_cut: FloatArray,
+    ref: FloatArray,
+    top: FloatArray,
+    lid: FloatArray,
+) -> FloatArray:
+    """Share above ``new_top`` (below ``lid``) of a cut puff's profile, as it has spread since.
+
+    The profile is :func:`ground_factor_cut`'s: the start, the profile :func:`share_below`
+    describes cut off above ``top``, spread by ``w`` between the ground and ``lid``. A part
+    of the start at height x ends above ``new_top`` with the probability the walls' images
+    give, so the share is that probability averaged over the start: an integral over x,
+    done with 24 Gauss-Legendre nodes in each of five pieces, split around the start's
+    peak, at ``new_top`` and 9 w above it; from below ``new_top - 9 w`` nothing reaches
+    it. Up to the spread at which the puff counts as mixed (1.6 times the lid), it agrees
+    with adaptive quadrature to 1e-10 of the puff (tests/test_dispersion.py).
+    """
+    h, sz, sz_cut, ref, top, lid, new_top = (
+        np.asarray(v, float) for v in (h, sz, sz_cut, ref, top, lid, new_top)
+    )
+    w = np.maximum(spread_since_cut(sz, sz_cut), 1e-12 * sz)
+    x0 = np.maximum(new_top - 9.0 * w, 0.0)
+    x1 = np.maximum(top, x0)
+    ends = [x0, new_top, new_top + 9.0 * w, h - 6.0 * sz_cut, h + 6.0 * sz_cut, x1]
+    cuts = np.sort(np.stack([np.clip(e, x0, x1) for e in ends], axis=-1), axis=-1)
+    mid, half = 0.5 * (cuts[..., 1:] + cuts[..., :-1]), 0.5 * (cuts[..., 1:] - cuts[..., :-1])
+    x = (mid[..., None] + half[..., None] * _GL_NODES).reshape(*mid.shape[:-1], -1)
+    weight = (half[..., None] * _GL_WEIGHTS).reshape(*mid.shape[:-1], -1)
+    a, wt = _image_centres(h, ref)
+    start = np.sum(
+        wt[..., None, :]
+        * np.exp(-0.5 * ((x[..., :, None] - a[..., None, :]) / sz_cut[..., None, None]) ** 2),
+        axis=-1,
+    ) / (math.sqrt(2 * math.pi) * sz_cut[..., None])
+    c, cw = _wall_images(lid)
+    xx, cc, ww = x[..., :, None], c[..., None, :], w[..., None, None]
+    t, ll = new_top[..., None, None], lid[..., None, None]
+    up = phi_between((t - xx - cc) / ww, (ll - xx - cc) / ww)
+    down = phi_between((t + xx - cc) / ww, (ll + xx - cc) / ww)
+    reach = np.sum(cw[..., None, :] * (up + down), axis=-1)
+    kept = share_below(top, h, sz_cut, ref)
+    total = np.sum(weight * start * reach, axis=-1)
+    out: FloatArray = np.clip(total / np.where(kept > 0, kept, 1.0), 0.0, 1.0)
+    return out
+
+
+def matching_cut(
+    h: FloatArray,
+    sz: FloatArray,
+    sz_cut: FloatArray,
+    ref: FloatArray,
+    last_lid: FloatArray,
+    top_max: FloatArray,
+    lid: FloatArray,
+    target: FloatArray,
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Find a virtual cut (its height, sigma_z and lid then) with the ground factor ``target``.
+
+    A puff cut again, after it has spread since its last cut (at sigma_z ``sz_cut``, under
+    ``ref``) under ``last_lid``, has a profile no single cut describes. What stays below the
+    new cut is described as one: the profile :func:`share_below` gives for some lid, cut
+    at some height when its sigma_z was some value, and spread since to ``sz`` under
+    ``lid`` (:func:`ground_factor_cut`), chosen to give the ground factor the cut leaves.
+    The choice runs along one path, and the first match on it is taken, so that a small
+    cut changes the description a little:
+
+    1. the last cut, lower than ``top_max`` (the lower the cut, the nearer the ground what
+       is left): the shape it had, with less on top;
+    2. cut at ``top_max``, its sigma_z rising from the last cut's to ``sz``: less and less
+       spread since, for what was just cut off sharply;
+    3. cut at ``top_max`` just now, reflected under a lid moving from ``ref`` to
+       ``last_lid`` (evenly in 1/lid): the profile as the last lid folded it;
+    4. that, lower than ``top_max``.
+
+    This is the virtual-source idea the puff's growth uses (Scire et al. 2000, Sec. 2.2):
+    the profile's further spread depends on where it is now, not on how it got there.
+    Each leg is searched in 8 steps, then by regula falsi to 1e-13 of the ground factor
+    (or to ``MATCH_STEPS`` steps); the cuts go down to as low as
+    the profile reaches (25 sigma_z below its centre). A target off the path takes the
+    point searched that comes nearest. Returns the height of the cut, its sigma_z and its
+    lid.
+    """
+    h, sz, sz_cut, ref, last_lid, top_max, lid, target = (
+        np.asarray(v, float) for v in (h, sz, sz_cut, ref, last_lid, top_max, lid, target)
+    )
+    hi = np.log(top_max)
+    lo_old = np.log(np.clip(h - 25.0 * sz_cut, 1e-6 * top_max, 0.5 * top_max))
+    lo_now = np.log(np.clip(h - 25.0 * sz, 1e-6 * top_max, 0.5 * top_max))
+    inv_old, inv_last = 1.0 / ref, 1.0 / last_lid
+
+    def at(s: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray]:
+        """Return the cut (log height, sigma_z, lid) at a point 0..4 along the path."""
+        s = np.asarray(s, float)
+
+        def leg(i: int) -> FloatArray:
+            out: FloatArray = np.clip(s - i, 0.0, 1.0)
+            return out
+
+        log_top = np.where(
+            s < 1,
+            lo_old[..., None] + leg(0) * (hi - lo_old)[..., None],
+            hi[..., None] + leg(3) * (lo_now - hi)[..., None],
+        )
+        g = sz_cut[..., None] + leg(1) * (sz - sz_cut)[..., None]
+        inv = inv_old[..., None] + leg(2) * (inv_last - inv_old)[..., None]
+        with np.errstate(divide="ignore"):
+            r = np.where(inv > 0, 1.0 / np.where(inv > 0, inv, 1.0), np.inf)
+        return log_top, g, r
+
+    def miss(s: FloatArray) -> FloatArray:
+        log_top, g, r = at(s)
+        f = ground_factor_cut(h[..., None], sz[..., None], g, r, np.exp(log_top), lid[..., None])
+        out: FloatArray = np.log(np.maximum(f, 1e-300) / np.maximum(target, 1e-300)[..., None])
+        return out
+
+    grid = np.linspace(0.0, 4.0, 33)
+    m = miss(np.broadcast_to(grid, (*h.shape, grid.size)))
+    # a match at a point searched (to rounding), or between two
+    hit = np.abs(m) <= 1e-12
+    change = (m[..., :-1] * m[..., 1:] <= 0) | hit[..., :-1]
+    found = change.any(axis=-1)
+    first = np.argmax(change, axis=-1)
+    on_point = np.take_along_axis(hit, first[..., None], axis=-1)[..., 0]
+    a, b = grid[first], grid[first + 1]
+    m_a = np.take_along_axis(m, first[..., None], axis=-1)[..., 0]
+    m_b = np.take_along_axis(m, first[..., None] + 1, axis=-1)[..., 0]
+    # regula falsi, Illinois variant: the root stays between a and b, and halving the
+    # value at the end kept twice keeps the search from closing in from one side only
+    done = ~found | on_point
+    for _ in range(MATCH_STEPS):
+        done |= (np.abs(m_b) <= 1e-13) | (np.abs(b - a) <= 1e-13)
+        if done.all():
+            break
+        slope = m_b - m_a
+        c = np.where(slope != 0, b - m_b * (b - a) / np.where(slope != 0, slope, 1.0), b)
+        c = np.clip(c, np.minimum(a, b), np.maximum(a, b))
+        m_c = miss(c[..., None])[..., 0]
+        cross = m_c * m_b < 0
+        a = np.where(done, a, np.where(cross, b, a))
+        m_a = np.where(done, m_a, np.where(cross, m_b, 0.5 * m_a))
+        b = np.where(done, b, c)
+        m_b = np.where(done, m_b, m_c)
+    nearest = grid[np.argmin(np.abs(m), axis=-1)]
+    s = np.where(found, np.where(on_point, grid[first], b), nearest)
+    log_top, g, r = at(s[..., None])
+    return np.minimum(np.exp(log_top[..., 0]), top_max), g[..., 0], r[..., 0]
 
 
 def erf(v: FloatArray) -> FloatArray:

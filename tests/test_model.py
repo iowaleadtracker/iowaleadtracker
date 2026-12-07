@@ -6,7 +6,6 @@ basis), the plume goes where the wind blows, and the numerics agree with the
 closed-form Gaussian puff (Seinfeld and Pandis 2016; Turner 1970).
 """
 
-import itertools
 import math
 from collections.abc import Callable
 from typing import Any
@@ -22,7 +21,7 @@ from dispersal.met import build_met, rotated_met
 from dispersal.model import run_model
 from dispersal.source_term import FINE_CASES
 
-from .conftest import STEADY, run_puff
+from .conftest import STEADY, column_under_a_falling_lid, run_puff
 
 pytestmark = pytest.mark.slow
 
@@ -151,26 +150,32 @@ def test_matches_the_analytic_gaussian_puff() -> None:
     assert ratios == pytest.approx([0.8912, 0.9454, 0.9722, 0.9918, 0.9957], abs=2e-4)
 
 
-def test_a_steady_lid_moves_nothing_to_the_residual_layer(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Check 2's run, with one wind and a steady lid, moves nothing after the release.
+def test_a_steady_lid_cuts_its_puffs_only_at_release(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check 2's run, with one wind and a steady lid, cuts its puffs only at release.
 
     At release the top layer (555 m, sigma_z then about 70 m) has 3e-4 of itself above the
-    800 m lid, which goes to the residual layer. After that the lid holds, and nothing
-    more is cut; the held mass only settles back, by a few parts in a million.
+    800 m lid, and the one below it 1e-7: that goes to the residual layer. After that the
+    lid holds, and no puff's held mass grows; it only settles back, by under 1e-4 of it.
     """
-    held = []
+    held, total = [], []
     real_step = model._residual_layer_step
 
     def spy(st: model.PuffState, *args: Any) -> Any:
         out = real_step(st, *args)
-        held.append(float(np.max(st.mres / np.maximum(st.m + st.mres, 1e-300))))
+        held.append(st.mres.copy())
+        total.append(st.m + st.mres)
         return out
 
     monkeypatch.setattr(model, "_residual_layer_step", spy)
     validate_explosion.check_analytic()
-    assert 0 < held[0] < 5e-4
-    assert all(b <= a for a, b in itertools.pairwise(held))
-    assert held[-1] > 0.999 * held[0]
+    h, m = np.array(held), np.array(total)
+    share = h[0] / m[0]
+    assert share[-1] == pytest.approx(2.75e-4, rel=0.01)
+    assert share[-2] == pytest.approx(9.3e-8, rel=0.01)
+    assert np.all(share[:-2] == 0.0)
+    assert np.all(np.diff(h, axis=0) <= 0.0)
+    cut = h[0] > 0
+    assert np.all(h[-1][cut] > 0.9998 * h[0][cut])
 
 
 def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -214,13 +219,14 @@ def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.M
 
     The puff's share above the top keeps going to the residual layer after the lid passes
     its centre, and its air at the ground carries on as before: the step-to-step change
-    there is the same as in the steps before. Each cut leaves the air at the ground as it
-    was, and here it keeps within 6% of in step with the whole puff's in the free air. How
-    close it stays depends on the case: the part kept after a cut doesn't grow back as
-    the puff spreads, so a puff released higher, which the lid passes sooner, drifts
-    further below. Until a fix in December 2026 the puff then counted as in the free air:
-    none of it moved any more (41% held aloft, instead of 69% by the end of the fall),
-    and its ground-level air fell by 46% in that one step.
+    there is the same as in the steps before. Against a direct solution of the same
+    spread on a 1 m grid (:func:`tests.conftest.column_under_a_falling_lid`), the share
+    held aloft is at most 0.027 too high, and the air at the ground (once it is over 1e-3
+    of the well-mixed air) between 5.1% too low and 0.05% too high. Once the lid holds, the
+    top of the part kept sinks with the particles. Before the fixes of December 2026 the
+    puff counted as in the free air once the lid passed its centre, and nothing more of
+    it moved; then each later cut took one of two profiles near its own, and the share
+    held was up to 0.050 too low and the air up to 11.6% too high.
     """
     steady = dispersal_met._constant_wind_met
 
@@ -230,43 +236,38 @@ def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.M
         return field
 
     monkeypatch.setattr(dispersal_met, "_constant_wind_met", falling)
-    rows: list[tuple[float, float, float, float]] = []
+    rows: list[tuple[float, ...]] = []
     real_step = model._residual_layer_step
 
     def spy(st: model.PuffState, idx: Any, blh: Any) -> Any:
-        z, sz = float(st.z[idx][0]), float(st.sz[idx][0])
-        out = real_step(st, idx, blh)
-        rows.append((float(blh[0]), z, float(st.mres[idx][0]), sz))
-        return out
+        z, sz, top = float(st.z[idx][0]), float(st.sz[idx][0]), float(st.gtop[idx][0])
+        gzx = real_step(st, idx, blh)
+        gz = model._gaussian_ground_factor(st, idx, blh)
+        m, mx, mres = st.m[idx][0], st.mmix[idx][0], st.mres[idx][0]
+        air = float((m - mx) * gz[0] + mx * gzx[0])
+        rows.append((float(blh[0]), z, sz, top, mres / (m + mres), air / (m + mres)))
+        return gzx
 
     monkeypatch.setattr(model, "_residual_layer_step", spy)
-    runs: list[Any] = []
-    real_run = puff.run_model
-
-    def spy_run(*args: Any) -> Any:
-        out = real_run(*args)
-        runs.append(out[0])
-        return out
-
-    monkeypatch.setattr(puff, "run_model", spy_run)
     argv = [*STEADY, "--hours", "2", "--release-duration", "0", "--release-height", "450"]
     run_puff([*argv, "--particle-diameter", "1um"])
-    air = [float(r[4][0]) for r in runs[0] if r[4].any()]  # the air record of each step
-    assert len(air) == len(rows)
-    k = next(i for i, (blh, z, *_) in enumerate(rows) if z > blh)  # the lid passes the centre
+    lid, z, sz, top, held, air = (np.array(v) for v in zip(*rows, strict=True))
+    k = int(np.argmax(z > lid))  # the lid passes the centre
     assert 30 < k < 55
     assert air[k] / air[k - 1] == pytest.approx(air[k - 1] / air[k - 2], abs=0.05)
-    end = 60  # the lid reaches 300 m
-    assert rows[end][0] == pytest.approx(300.0)
-    free = [
-        float(model.ground_factor(np.array([z]), np.array([sz]), np.array([np.inf]))[0])
-        for _, z, _, sz in rows[k : end + 1]
-    ]
-    in_step = np.array(air[k : end + 1]) / np.array(free)
-    assert in_step.max() / in_step.min() < 1.07
-    held_then, held_after_fall = rows[k - 1][2], rows[end][2]
-    assert held_then == pytest.approx(0.43, abs=0.01)
-    assert held_after_fall == pytest.approx(0.69, abs=0.01)
+    direct = column_under_a_falling_lid(float(z[0]), list(zip(lid, sz, strict=True)))
+    off = held - [d[0] for d in direct]
+    ratio = air / [d[1] for d in direct]
+    seen = np.array([d[1] for d in direct]) * lid > 1e-3
+    assert off.min() > -0.001
+    assert off.max() < 0.03
+    assert ratio[seen].min() > 0.94
+    assert ratio[seen].max() < 1.002
+    end = 60  # the lid reaches 300 m, and holds
+    assert lid[end] == pytest.approx(300.0)
+    assert np.all(lid[end:] == lid[end])
+    assert z[end] - z[-1] > 0.1
+    assert np.diff(top[end + 1 :]) == pytest.approx(np.diff(z[end + 1 :]), abs=1e-9)
 
 
 def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, list[Any]]:

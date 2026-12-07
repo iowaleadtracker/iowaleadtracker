@@ -9,20 +9,25 @@ lid is interpolated, so a steady lid can still come out a rounding error lower o
 than last step's. That must move nothing.
 """
 
+import itertools
 import math
 
 import numpy as np
 import pytest
 
+from dispersal.dispersion import ground_factor_cut, share_above_cut
 from dispersal.model import (
     LID_RTOL,
     RES_DZ,
     RESIDUAL_MIN_SHARE,
+    SETTLED_TOP_MIN,
     PuffState,
     _gaussian_ground_factor,
     _lid_over,
     _residual_layer_step,
+    _settled_top,
 )
+from tests.conftest import column_under_a_falling_lid
 
 LID = 800.0  # last step's mixing height, m
 ONE = np.array([0])
@@ -206,7 +211,8 @@ def test_each_share_is_cut_off_by_its_own_profile() -> None:
 
     The mixed share loses 1 - h_new/h_old of itself, the Gaussian share what lies above the
     new top in its profile: here, not yet spread since its first cut (same sigma_z), the
-    profile under the first lid cut off at 400 m. Both join the residual layer.
+    profile under the first lid cut off at 400 m. Both join the residual layer, and what
+    stays of the Gaussian share is that profile cut at 300 m.
     """
     st = puff(300.0, 100.0)
     step(st, 400.0)
@@ -221,7 +227,7 @@ def test_each_share_is_cut_off_by_its_own_profile() -> None:
     assert st.m[0] - st.mmix[0] == pytest.approx(mg - from_gaussian, rel=1e-12)
     assert st.mres[0] == pytest.approx(held + from_mixed + from_gaussian, rel=1e-12)
     assert held_between(st) == pytest.approx((300.0, LID), abs=1e-9)
-    assert (st.gtop[0], st.gsz[0], st.gref[0]) == (300.0, 100.0, LID)
+    assert (st.gtop[0], st.gsz[0], st.gref[0]) == pytest.approx((300.0, 100.0, LID), rel=1e-12)
 
 
 def test_a_puff_that_fills_the_layer_is_all_mixed() -> None:
@@ -292,6 +298,55 @@ def test_a_cut_leaves_the_air_at_the_ground_as_it_was(new_top: float) -> None:
     assert after == pytest.approx(before, rel=1e-12)
 
 
+def test_a_lid_falling_above_the_last_cut_still_cuts_the_spread_profile() -> None:
+    """A puff cut at 400 m spreads up under a lid that rose to 600 m; the lid falls to 500 m.
+
+    The Gaussian share has spread above its old cut since, and loses what is above 500 m
+    (:func:`share_above_cut`), 9% of the puff here, besides a sixth of the mixed share;
+    the air at the ground stays what it was. Until December 2026 only a lid below the
+    last cut cut the Gaussian share, so this one lost none of it.
+    """
+    st = puff(300.0, 100.0)
+    step(st, 400.0)
+    st.sz[0] = 200.0
+    lid = 600.0
+    before = air(st, step(st, lid), lid)
+    mg, mx, held = st.m[0] - st.mmix[0], st.mmix[0], st.mres[0]
+    spread = (st.sz[0], st.gsz[0], st.gref[0], st.gtop[0])
+    assert spread == (200.0, 100.0, LID, 400.0)
+    lid = 500.0
+    after = air(st, step(st, lid), lid)
+    args = (lid, 300.0, *spread[:3], spread[3], 600.0)
+    above = float(share_above_cut(*(np.array([v]) for v in args))[0])
+    assert mg * above > 0.08
+    assert st.mres[0] - held == pytest.approx(mg * above + mx / 6, rel=1e-12)
+    assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
+    assert after == pytest.approx(before, rel=1e-9)
+    assert held_between(st)[0] == pytest.approx(lid, abs=1e-9)
+
+
+def test_a_cut_top_sinks_with_its_particles() -> None:
+    """The top of a cut profile sinks as far as its centre, down to 1 m; never cut stays so.
+
+    The whole profile sinks with its particles, and the residual layer above with it. Kept
+    where it was cut, the top would leave a smaller and smaller part of the profile: for a
+    puff at 75 m (sigma_z 25 m) cut at 65 m, 0.69 times the air at the ground once it had
+    sunk 10 m, 0.44 times after 30 m. That was so until December 2026.
+    """
+    tops = np.array([np.inf, 65.0, 65.0, 65.0, 0.5])
+    sank = np.array([10.0, 10.0, 64.5, 80.0, 3.0])
+    expected = [np.inf, 55.0, SETTLED_TOP_MIN, SETTLED_TOP_MIN, 0.5]  # a top under 1 m stays
+    assert _settled_top(tops, sank).tolist() == expected
+    for sunk, sz, ratio in ((10.0, 26.0, 0.69), (30.0, 27.0, 0.44)):  # grown as it sank
+        z = 75.0 - sunk
+        top = float(_settled_top(np.array([65.0]), np.array([sunk]))[0])
+        stayed, settled = (
+            float(ground_factor_cut(*(np.array([v]) for v in (z, sz, 25.0, np.inf, t, 65.0)))[0])
+            for t in (65.0, top)
+        )
+        assert stayed / settled == pytest.approx(ratio, abs=0.01)
+
+
 def test_a_puff_released_above_the_lid_is_cut_at_release() -> None:
     """At release, whatever of a puff is above the lid goes to the residual layer.
 
@@ -340,29 +395,39 @@ def test_a_rising_lid_returns_the_mass_cut_off_a_little_at_a_time(
     assert st.mres[0] == pytest.approx(1 - image_share(500.0, 400.0, 50.0, ref=math.inf), rel=1e-6)
 
 
-def test_a_wobbling_lid_pumps_nothing_down() -> None:
-    """A lid wobbling by 10 m under a residual layer leaves the masses all but as they were.
+@pytest.mark.parametrize(
+    ("z", "sz", "profile"),
+    [(700.0, 200.0, "mixed"), (700.0, 200.0, "gaussian"), (450.0, 50.0, "gaussian")],
+)
+def test_a_wobbling_lid_mixes_down_less_than_one_bin(z: float, sz: float, profile: str) -> None:
+    """A lid wobbling by 10 m mixes down less than the 20 m bin it wobbles in, then nothing.
 
     The lid falls from 800 m to 400 m, then wobbles between 410 and 400 m twenty times.
-    Each fall cuts a band off the mixed share and each rise returns it, from the bins the
-    residual mass is held in. Within a 20 m bin the mass is taken as even, so the first
-    wobbles move a little of the bin's mass that was above 410 m; then it settles. Until
-    December 2026 the residual mass was held evenly through 400-800 m, and each wobble
-    brought down 1/40 of it more than it cut.
+    Each rise mixes what it returns through the layer, and each fall cuts off the layer's
+    share above 400 m. A mixed share is as dense as the mass it held above, so nothing
+    moves (1e-9 of the puff). A Gaussian share held more there, in the bin from 400 to
+    420 m, and 95% of that comes down over the first ten wobbles: 1.5% of the puff at
+    700 m (sigma_z 200 m), 11% at 450 m (50 m). After that, a wobble moves under 1e-7.
+    Until December 2026 the residual mass was held evenly through 400-800 m, and each
+    wobble brought down 1/40 of it more than it cut.
     """
-    st = puff(700.0, 200.0, mixed=True)
+    mixed = profile == "mixed"
+    st = puff(z, sz, mixed=mixed)
     step(st, 400.0)
-    held = st.mres[0]
+    held, in_bin = st.mres[0], st.rm[0][round(400.0 / RES_DZ)]
     for _ in range(20):
         step(st, 410.0)
         step(st, 400.0)
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-14)
-    # at most about half of one bin's share (1/80 of the 0.5 held) moves for good
-    assert abs(st.mres[0] - held) < 0.004
-    before = state(st)
+    brought_down = held - st.mres[0]
+    if mixed:
+        assert abs(brought_down) < 1e-8
+    else:
+        assert 0.9 * in_bin < brought_down < in_bin
+    before = st.mres[0]
     step(st, 410.0)
     step(st, 400.0)
-    assert st.mres[0] == pytest.approx(before[2], rel=1e-9)
+    assert abs(st.mres[0] - before) < 1e-7
 
 
 def test_residual_mass_settles_back_into_the_layer() -> None:
@@ -380,3 +445,88 @@ def test_residual_mass_settles_back_into_the_layer() -> None:
     assert st.mres[0] == pytest.approx(0.75 * held, rel=1e-8)
     assert held_between(st) == pytest.approx((400.0, LID - 100.0), abs=1e-6)
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
+
+
+@pytest.mark.slow
+def test_second_cuts_leave_the_air_at_the_ground_as_it_was() -> None:
+    """A puff cut, spread since and cut again keeps its air at the ground, to 2e-9.
+
+    3,456 puffs at 30-600 m (sigma_z 10-150 m), released under a lid of 80-900 m (or under
+    it a step before), grow by 1.05-3 times while the lid rises by up to 3 times, then the
+    lid falls by 0.1-50%. The 2,376 the first lid cut are cut again; mass is conserved. The
+    air is compared where it is over 1e-6 of the puff's well-mixed air, and where it is
+    less, it changes by under 1e-15 of that. Until December 2026 such a second cut took a
+    profile near the puff's own, and the air changed by up to 3 times in one step.
+    """
+    grid = itertools.product(
+        (30.0, 100.0, 250.0, 600.0),
+        (10.0, 50.0, 150.0),
+        (80.0, 200.0, 450.0, 900.0),
+        (1.05, 1.5, 3.0),
+        (1.0, 1.5, 3.0),
+        (0.999, 0.95, 0.7, 0.5),
+        (False, True),
+    )
+    z, sz, lid, grow, rise, drop, released = np.array(list(grid)).T
+    n = len(z)
+    st = PuffState.initial(
+        {"t": np.zeros(n), "z": z.copy(), "sy": np.full(n, 100.0), "sz": sz.copy()}
+    )
+    st.m[:], st.released[:] = 1.0, True
+    st.plid[:] = np.where(released > 0, 2000.0, st.plid)
+    every = np.arange(n)
+
+    def air_now(blh: np.ndarray) -> np.ndarray:
+        gzx = _residual_layer_step(st, every, blh)
+        gz = _gaussian_ground_factor(st, every, blh)
+        out: np.ndarray = (st.m - st.mmix) * gz + st.mmix * gzx
+        return out
+
+    air_now(lid)
+    cut = np.isfinite(st.gtop)
+    st.sz[:] = sz * grow
+    before = air_now(lid * rise)
+    mass = st.m + st.mres
+    after = air_now(lid * rise * drop)
+    assert cut.sum() == 2376
+    assert np.abs(st.m + st.mres - mass).max() < 1e-15
+    seen = cut & (before * lid * rise > 1e-6)
+    assert seen.sum() > 2000
+    assert np.abs(after[seen] / before[seen] - 1).max() < 2e-9
+    assert (np.abs(after - before) * lid * rise)[cut & ~seen].max() < 1e-15
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("steps", [15, 60, 240])
+def test_a_falling_lid_keeps_close_to_a_direct_solution(steps: int) -> None:
+    """The lid falls from 800 m to 300 m past a puff at 450 m, in ``steps`` steps.
+
+    sigma_z grows from 27 m to 275 m as the lid falls (sigma_z squared evenly in time),
+    and on for half as long again under the lid at 300 m. A cut puff's profile is
+    described by one cut, so each later cut takes a little too much: against the direct
+    solution (:func:`tests.conftest.column_under_a_falling_lid`), the share held aloft is
+    up to 0.031 too high and the air at the ground (where it is over 1e-3 of the
+    well-mixed air) up to 6% too low. That doesn't grow as the steps get shorter: 0.019
+    and 4% in 15 steps, 0.030 and 6% in 60, 0.031 and 6% in 240.
+    """
+    t = np.arange(steps * 3 // 2 + 1) / steps
+    sz = np.sqrt(27.0**2 + (275.0**2 - 27.0**2) * t)
+    lid = np.where(t < 1, 800.0 + (300.0 - 800.0) * t, 300.0)
+    st = PuffState.initial(
+        {"t": np.zeros(1), "z": np.array([450.0]), "sy": np.array([100.0]), "sz": sz[:1]}
+    )
+    st.m[0], st.released[0], st.plid[0] = 1.0, True, 800.0
+    held, got = [], []
+    for blh, s in zip(lid, sz, strict=True):
+        st.sz[0] = s
+        got.append(air(st, step(st, blh), blh))
+        held.append(st.mres[0])
+        assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-14)
+    direct = column_under_a_falling_lid(450.0, list(zip(lid, sz, strict=True)))
+    off = np.array(held) - [d[0] for d in direct]
+    ratio = np.array(got) / [d[1] for d in direct]
+    seen = np.array([d[1] for d in direct]) * lid > 1e-3
+    assert min(off) > -0.001
+    assert max(off) < (0.02 if steps == 15 else 0.032)
+    assert min(ratio[seen]) > (0.959 if steps == 15 else 0.94)
+    assert max(ratio[seen]) < 1.0001

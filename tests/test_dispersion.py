@@ -31,7 +31,9 @@ from dispersal.dispersion import (
     ground_factor,
     ground_factor_cut,
     grow_sigma,
+    matching_cut,
     phi_between,
+    share_above_cut,
     share_below,
     stability_class,
 )
@@ -299,6 +301,168 @@ def test_a_cut_puff_far_out_in_the_tail() -> None:
         0
     ] == pytest.approx(whole, rel=1e-9)
     assert g[-1] == 0.0
+
+
+def test_a_cut_puff_under_no_lid_spreads_into_the_free_air() -> None:
+    """Under no lid (inf) only the ground reflects a cut puff; it doesn't come out NaN.
+
+    The same as under a lid too far up to reach. Before December 2026 the lid's images,
+    at 2 n lid, made inf - inf there.
+    """
+    for z, sz, sz_cut, top in itertools.product(
+        (0.0, 300.0), (150.0, 400.0), (100.0,), (250.0, 450.0)
+    ):
+        free = _cut(z, sz, sz_cut, math.inf, top, math.inf)
+        assert math.isfinite(free)
+        assert free == pytest.approx(_cut(z, sz, sz_cut, math.inf, top, 1e9), rel=1e-12)
+
+
+def _above_by_quadrature(
+    new_top: float, z: float, sz: float, sz_cut: float, ref: float, top: float, lid: float
+) -> float:
+    """Return the share above ``new_top`` of a cut puff spread since, integrated.
+
+    The start below ``top``, spread by w between the ground and ``lid``, reaches between
+    ``new_top`` and ``lid`` from height y with the probability the image sum gives there.
+    """
+    w = math.sqrt(sz**2 - sz_cut**2)
+    s2 = math.sqrt(2) * w
+
+    def reach(y: float) -> float:
+        out = 0.0
+        for n in range(-30, 31):
+            for x in (y + 2 * n * lid, -y + 2 * n * lid):
+                out += 0.5 * (math.erf((lid - x) / s2) - math.erf((new_top - x) / s2))
+        return out
+
+    def start(y: float) -> float:
+        return _start(y, z, sz_cut, ref)
+
+    near = (new_top - 9 * w, new_top, new_top + 9 * w, z - 6 * sz_cut, z, z + 6 * sz_cut)
+    points = sorted({min(max(p, 0.0), top) for p in near} - {0.0, top})
+    kept = integrate.quad(start, 0.0, top, epsabs=0.0, epsrel=1e-13, limit=200)[0]
+    spread = integrate.quad(
+        lambda y: start(y) * reach(y),
+        0.0,
+        top,
+        epsabs=1e-16,
+        epsrel=1e-11,
+        limit=500,
+        points=points,
+    )[0]
+    return float(spread / kept)
+
+
+def _above(*args: float) -> float:
+    return float(share_above_cut(*(np.array([v]) for v in args))[0])
+
+
+def _spread_cuts() -> list[tuple[float, ...]]:
+    """Cut puffs spread since, and new tops below their cut, as the model meets them.
+
+    (new_top, z, sz, sz_cut, ref, top, lid): a few chosen by hand, then 40 at random with
+    the spread since the cut short of where the puff counts as mixed (1.6 lids).
+    """
+    cases: list[tuple[float, ...]] = [
+        (172.5, 100.0, 79.17, 25.0, math.inf, 65.0, 174.2),  # the lid back down near the top
+        (170.8, 100.0, 79.31, 79.17, 174.2, 172.5, 172.5),  # cut again a step later
+        (396.0, 400.0, 50.2, 50.0, 800.0, 400.0, 400.0),  # hardly spread since
+        (300.0, 300.0, 100.0, 99.9, 800.0, 400.0, 600.0),
+        (100.0, 50.0, 300.0, 5.0, math.inf, 60.0, 400.0),  # a sharp cut, far spread since
+        (300.0, 600.0, math.hypot(300.0, 1.0), 300.0, math.inf, 1000.0, 1000.0),  # far below
+        (500.0, 450.0, math.hypot(200.0, 0.3), 200.0, 900.0, 900.0, 900.0),
+        (40.0, 30.0, 60.0, 10.0, math.inf, 45.0, 50.0),
+    ]
+    rng = np.random.default_rng(7)
+    while len(cases) < 48:
+        lid = rng.uniform(50.0, 1500.0)
+        top = rng.uniform(0.2, 1.0) * lid
+        sz_cut = rng.uniform(0.01, 1.2) * lid
+        sz = sz_cut * rng.choice([1.000001, 1.0001, 1.01, 1.1, 1.5, 3.0])
+        ref = max(top, lid * rng.uniform(1.0, 2.0)) if rng.random() < 0.5 else math.inf
+        case = (
+            rng.uniform(0.3, 0.999) * top,
+            rng.uniform(0.0, 1.3) * lid,
+            sz,
+            sz_cut,
+            ref,
+            top,
+            lid,
+        )
+        if math.sqrt(sz**2 - sz_cut**2) < WELL_MIXED_SIGMA_Z * lid:
+            cases.append(case)
+    return cases
+
+
+def test_the_share_above_a_new_top_matches_quadrature() -> None:
+    """:func:`share_above_cut` against adaptive quadrature: within 1e-10 of the puff.
+
+    It counted 6e-4 of the puff too much while it split the integral only at the peak and
+    the new top, for a puff hardly spread since its cut and cut again far below it.
+    """
+    for case in _spread_cuts():
+        assert _above(*case) == pytest.approx(_above_by_quadrature(*case), rel=0, abs=1e-10)
+    z, sz, sz_cut, ref, top, lid = 100.0, 79.0, 25.0, math.inf, 65.0, 174.2
+    assert _above(1e-9, z, sz, sz_cut, ref, top, lid) == pytest.approx(1.0, abs=1e-9)
+    assert _above(lid, z, sz, sz_cut, ref, top, lid) == 0.0
+    # just above the ground, the share below is the ground factor times the height
+    eps = 1e-3
+    below = 1 - _above(eps, z, sz, sz_cut, ref, top, lid)
+    assert below / eps == pytest.approx(_cut(z, sz, sz_cut, ref, top, lid), rel=1e-5)
+
+
+def test_a_virtual_cut_gives_the_ground_factor_asked_for() -> None:
+    """:func:`matching_cut` finds a cut whose ground factor is the target, to 1e-9.
+
+    The target is what a cut by a lid ``drop`` times lower leaves (the ground factor over
+    the share kept), as the model asks for it: along the path, a cut at its first leg
+    (the last cut lower), at its second or third (cut just now), and at its last.
+    """
+    legs = set()
+    for drop in (0.999, 0.9, 0.6):
+        for new_top, z, sz, sz_cut, ref, top, lid in _spread_cuts()[:24]:
+            cut = new_top * drop
+            kept = 1 - _above(cut, z, sz, sz_cut, ref, top, lid)
+            if kept < 1e-6:
+                continue
+            target = _cut(z, sz, sz_cut, ref, top, lid) / kept
+            top_max = min(cut, ref)
+            got = matching_cut(
+                *(np.array([v]) for v in (z, sz, sz_cut, ref, lid, top_max, cut, target))
+            )
+            t, g, r = (float(v[0]) for v in got)
+            assert _cut(z, sz, g, r, t, cut) == pytest.approx(target, rel=1e-9)
+            legs.add((t < top_max * (1 - 1e-9), g == sz_cut, g == sz))
+    assert len(legs) >= 3
+
+
+def test_a_virtual_cut_of_a_puff_not_spread_since_is_the_cut() -> None:
+    """With no spread since its cut, the part a lower lid leaves is that profile cut there."""
+    z, sz, ref, top = 300.0, 100.0, 800.0, 400.0
+    kept = share_below(np.array([300.0]), np.array([z]), np.array([sz]), np.array([ref]))[0]
+    target = _cut(z, sz, sz, ref, 300.0, 300.0)
+    got = matching_cut(*(np.array([v]) for v in (z, sz, sz, ref, top, 300.0, 300.0, target)))
+    assert tuple(float(v[0]) for v in got) == pytest.approx((300.0, sz, ref), rel=1e-12)
+    assert kept > 0
+
+
+def test_a_target_off_the_path_takes_a_cut_on_it() -> None:
+    """A ground factor no cut on the path gives takes a cut on it that comes near.
+
+    Too high: one at least as high as the cut at the top, before or after spreading;
+    too low: one at least as low.
+    """
+    z, sz, sz_cut, ref, last, cut = 100.0, 80.0, 25.0, math.inf, 174.2, 170.0
+    corners = [_cut(z, sz, sz_cut, ref, cut, cut), _cut(z, sz, sz, ref, cut, cut)]
+    corners.append(_cut(z, sz, sz, last, cut, cut))
+    for target in (1e30, 1e-30):
+        got = matching_cut(*(np.array([v]) for v in (z, sz, sz_cut, ref, last, cut, cut, target)))
+        t, g, r = (float(v[0]) for v in got)
+        assert 0 < t <= cut
+        assert sz_cut <= g <= sz
+        assert last <= r
+        f = _cut(z, sz, g, r, t, cut)
+        assert f >= max(corners) if target > 1 else f <= min(corners)
 
 
 def test_phi_between_keeps_its_digits_in_both_tails() -> None:

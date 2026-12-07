@@ -402,7 +402,8 @@ Reading these:
   (0.57× to 2.0×).
 - **Uptake by the grass doesn't explain the far arcs.** Beyond Sawford's finding at
   100 m, the grass removes tracer in proportion to the air at the ground, and the
-  measured CY/Q is 2–8 times higher in stable runs than in unstable ones at each arc. So
+  median measured CY/Q is 2–8 times higher in stable runs than in unstable ones at each
+  arc (geometric means 1.8–12 times). So
   uptake would lower the stable runs' far arcs most. Yet from 50 to 800 m the ratio
   rises 1.5 times in stable runs and 4 times in unstable ones.
 - **Near the ground the measured plume spreads between two models.** In near-neutral
@@ -610,12 +611,14 @@ residual layer from the release on, and settles there (MODEL.md, Vertical and Re
 layer). On the stable evening the top of the mixed layer is about 65 m up and the cloud
 reaches about 250 m, so about three quarters of the lead starts out held aloft. With both
 changes, peak air at hours 2 and 3 is 1.6× and 1.4× HYSPLIT's with Zhang's speeds (1.4× and
-1.2× above) and 1.4× and 1.2× with Emerson's (1.2× and 1.0×). Air above PAC-1 is 0.9× with
-Zhang's speeds (1.0×). Ground above 5 µg/ft² is 1.0× with Zhang's and 0.9× with Emerson's
-(0.8× and 0.8×), and ground above 100 µg/ft² with Emerson's is 1.1× (1.6×). The higher peaks
-come from lead held aloft at the release mixing back down. Its settling is what keeps the
-zones at 0.9–1.1× HYSPLIT's: with settling turned off in the residual layer, the zones with
-Zhang's speeds would be 0.75–0.94×. The daytime ratios round the same.
+1.2× above) and 1.4× and 1.2× with Emerson's (1.2× and 1.0×). Ground above 5 µg/ft² is 1.0×
+with Zhang's and 0.9× with Emerson's (0.8× and 0.8×), and peak air at hour 5 with Zhang's is
+330 µg/m³, 3.4× (263 µg/m³, 2.7×). The higher peaks come from lead held aloft at the release
+mixing back down. With Zhang's speeds the lead deposited by hour 5 is 0.76× HYSPLIT's, and
+0.41× with settling turned off in the residual layer; the zones are 0.95–1.13× HYSPLIT's,
+and 0.89–1.12× without that settling. Ground above 100 µg/ft² with Emerson's speeds is 1.6×
+(1.6×), but from 28 to 44 miles out the most on the ground is 97–114 µg/ft², so a change of
+a tenth there moves that zone's end by over 10 miles. The daytime ratios round the same.
 
 ## Sensitivity
 

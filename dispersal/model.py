@@ -32,6 +32,8 @@ from .dispersion import (
     ground_factor,
     ground_factor_cut,
     grow_sigma,
+    matching_cut,
+    share_above_cut,
     share_below,
     spread_since_cut,
 )
@@ -169,6 +171,8 @@ LID_RTOL = 1e-9
 # the puff: it changes nothing on a map, and a residual layer made of rounding error
 # would only make work for every later step.
 RESIDUAL_MIN_SHARE = 1e-9
+# The lowest a cut profile's top sinks to, m (see :func:`_settled_top`).
+SETTLED_TOP_MIN = 1.0
 # The residual layer is held by height, in bins this deep (m) up to RES_TOP (m) above the
 # ground; mass cut off higher is kept in the top bin, with its true bounds. A bin keeps
 # the bounds of the mass in it, so mass cut off and mixed back down by a lid that wobbles
@@ -321,13 +325,17 @@ def _cut_gaussian(
     The share is cut when a puff is released (its profile then the ground-reflected
     Gaussian) and when the lid has fallen since the last step. A puff never cut has, under
     a lid, the Gaussian reflected between the ground and that lid (:func:`ground_factor`'s
-    profile), so its cut is exact. A puff cut before has spread since from its cut profile
-    (:func:`ground_factor_cut`), which isn't a profile the next cut can start from, so it
-    is cut as one of two that is: the cut profile as it would be at today's sigma_z, or
-    the Gaussian under the last lid as if never cut, whichever has the air at the ground
-    nearer the spread profile's. The profile kept is the one cut, below the new top: the
-    air at the ground stays what that profile had, whether the lid falls just above the
-    puff's centre or just below it.
+    profile), so its cut is exact, and what stays is that profile below the new lid.
+
+    A puff cut before has spread since from its cut profile (:func:`ground_factor_cut`),
+    up toward the last lid. The share of that profile above the new lid is cut off
+    (:func:`share_above_cut`), even where the lid stays above the last cut. What stays
+    isn't a profile one cut describes, so it is described as one cut at a virtual height
+    and time that gives the air at the ground it had (:func:`matching_cut`).
+    Either way the cut leaves the air at the ground as it was, however far the lid falls
+    and wherever against the puff's centre. Until December 2026 a puff cut before was
+    cut as one of two profiles near its own, the nearer at the ground, and a cut could
+    change the air at the ground by up to 3 times in one step.
     """
     n = len(idx)
     z, sz, pl = st.z[idx], st.sz[idx], st.plid[idx]
@@ -341,35 +349,50 @@ def _cut_gaussian(
     pl, first = pl[act], first[act]
     # the profile cut: the ground-reflected Gaussian at release, else under the last lid
     ref = np.where(first, np.inf, pl)
-    top = ref.copy()
+    kept = np.clip(share_below(lid, z, sz, ref) / share_below(ref, z, sz, ref), 0.0, 1.0)
     gtop, gsz, gref = st.gtop[k], st.gsz[k], st.gref[k]
     spread = ~first & np.isfinite(gtop)
     if spread.any():
         s = spread
-        now = ground_factor_cut(z[s], sz[s], gsz[s], gref[s], gtop[s], pl[s])
-        as_cut = ground_factor(z[s], sz[s], gref[s]) / np.maximum(
-            share_below(gtop[s], z[s], sz[s], gref[s]), 1e-300
-        )
-        uncut = ground_factor(z[s], sz[s], pl[s])
-        tiny = 1e-300
-        use_cut = np.abs(np.log((as_cut + tiny) / (now + tiny))) <= np.abs(
-            np.log((uncut + tiny) / (now + tiny))
-        )
-        # spread past 1.6 times the lid it was cut under, the cut profile is even below
-        # that lid, and its images no longer reach far enough to describe it
-        use_cut &= np.isinf(gref[s]) | (sz[s] <= WELL_MIXED_SIGMA_Z * gref[s])
-        ref[s] = np.where(use_cut, gref[s], pl[s])
-        top[s] = np.where(use_cut, gtop[s], pl[s])
-    new_top = np.minimum(lid, top)
-    whole = share_below(top, z, sz, ref)
-    kept = np.clip(share_below(new_top, z, sz, ref) / np.maximum(whole, 1e-300), 0.0, 1.0)
+        above = share_above_cut(lid[s], z[s], sz[s], gsz[s], gref[s], gtop[s], pl[s])
+        kept[s] = 1.0 - above
     res = mg[act] * (1.0 - kept)
     moves = res > RESIDUAL_MIN_SHARE * mi[act]
     if moves.any():
         c = moves
-        _add_band(st, k[c], new_top[c], top[c], res[c], (z[c], sz[c], ref[c]))
-        st.gtop[k[c]], st.gsz[k[c]], st.gref[k[c]] = new_top[c], sz[c], ref[c]
+        # what is cut off is held by the shape of the profile under the last lid
+        _add_band(st, k[c], lid[c], ref[c], res[c], (z[c], sz[c], ref[c]))
+        # a profile never cut is cut at the lid now; one cut before keeps its own shape
+        # and is cut lower, where the air at the ground stays what it was
+        new_top, new_sz, new_ref = lid.copy(), sz.copy(), ref.copy()
+        again = c & spread
+        if again.any():
+            a = again
+            now = ground_factor_cut(z[a], sz[a], gsz[a], gref[a], gtop[a], pl[a])
+            target = now / np.maximum(kept[a], 1e-300)
+            top_max = np.minimum(lid[a], gref[a])
+            new_top[a], new_sz[a], new_ref[a] = matching_cut(
+                z[a], sz[a], gsz[a], gref[a], pl[a], top_max, lid[a], target
+            )
+        st.gtop[k[c]], st.gsz[k[c]], st.gref[k[c]] = new_top[c], new_sz[c], new_ref[c]
     out[act] = np.where(moves, res, 0.0)
+    return out
+
+
+def _settled_top(gtop: FloatArray, sank: FloatArray) -> FloatArray:
+    """Return the top of each cut profile once its particles have sunk ``sank`` m.
+
+    The whole profile sinks with its centre (the tilted puff), and the residual layer above
+    it sinks as fast, so the cut stays where it was against both. A top that would sink
+    to the ground stays at 1 m: what is left is then a thin layer that deposits within
+    minutes. Until December 2026 the top stayed where it was cut while the centre sank, so
+    what was kept was the lower and lower part of the profile: for a puff at 75 m (sigma_z
+    25 m) cut at 65 m, 0.69 times the air at the ground once it had sunk 10 m (about 6
+    minutes for 10 micrometre lead oxide), 0.44 times after 30 m.
+    """
+    out: FloatArray = np.where(
+        np.isfinite(gtop), np.maximum(gtop - sank, np.minimum(gtop, SETTLED_TOP_MIN)), gtop
+    )
     return out
 
 
@@ -669,7 +692,10 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             # Tilted puff: the centre sinks and stops at the ground. The reflected ground
             # factor would return settled particles to the air, so v_d (below) includes
             # settling to remove them: counted once (Ermak 1977; tests/test_dispersion.py).
-            st.z[idx] = np.maximum(st.z[idx] - vs_all[idx] * dt_s, 0.0)
+            z_was = st.z[idx]
+            st.z[idx] = np.maximum(z_was - vs_all[idx] * dt_s, 0.0)
+            # a cut profile's top sinks with its centre (inf, never cut, stays inf)
+            st.gtop[idx] = _settled_top(st.gtop[idx], z_was - st.z[idx])
             # the residual layer's mass settles too, until the lid is above it
             st.rset[idx] += vs_all[idx] * dt_s
             lid = _lid_over(st, idx, blh, residual=resid)

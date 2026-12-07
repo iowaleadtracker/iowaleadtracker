@@ -321,10 +321,22 @@ historical runs fall back to a power-law profile above 100 m.
   (at release, at the ground only). What stays is that profile below the cut, so a cut
   leaves the air at the ground as it was, wherever it falls against the puff's centre.
   From then on the part kept spreads between the ground and the lid, by the heat
-  equation's exact solution for that start, and counts as mixed through the layer once it
-  has spread by 1.6 × the mixing height since the cut. Cut again, a puff is first taken as
-  whichever of two profiles a cut can start from has the air at the ground nearer its
-  own: its cut profile at today's σz, or the Gaussian under the last lid as if never cut.
+  equation's exact solution for that start, sinks with its particles (its top as well as
+  its centre), and counts as mixed through the layer once it has spread by 1.6 × the
+  mixing height since the cut. Cut again, a puff loses the share of that spread profile
+  above the new lid (`share_above_cut` in `dispersal/dispersion.py`, worked out
+  numerically to 1e-10 of the puff), even if the lid stays above the last cut. What stays
+  is described as one cut at a virtual height, σz and lid that gives the air at the
+  ground it had (`matching_cut`, the virtual-source idea of the puff's growth), so a
+  second cut leaves the air at the ground as it was too: on a grid of 2,376 such cuts it
+  changed by under 2e-9 (`tests/test_residual_layer.py`). One cut doesn't describe the
+  profile's shape near its top, though, so each later cut takes a little too much.
+  Against a direct solution on a 1 m grid, for a lid falling from 800 to 300 m in an hour
+  past a puff at 450 m, the share held aloft comes out up to 0.03 of the puff too high
+  and the air at the ground up to 6% too low, and that doesn't grow as the steps get
+  shorter (`tests/test_model.py`, `tests/test_residual_layer.py`); with the two-profile
+  rule before (below), the share held was up to 0.05 too low and the air up to 12% too
+  high.
   Without the residual layer (the old behavior, `--no-residual-layer`), a falling lid
   folds the whole puff into the shallow night layer and overstates ground-level air and
   deposition downwind after sunset. (Until December 2026 a puff released above the
@@ -333,7 +345,12 @@ historical runs fall back to a power-law profile above 100 m.
   new top reflected under it, which took a third of that air when the lid fell 5 m above
   a puff's centre and none 5 m below; and the residual mass was held evenly through one
   slab per puff, from its lowest cut to its highest, so a rising lid brought the wrong
-  share of it down, a lid wobbling under it pumped mass down, and it never settled.)
+  share of it down, a lid wobbling under it pumped mass down, and it never settled. Until
+  December 2026, too, a puff cut again was taken as whichever of two profiles near its
+  own had the air at the ground nearer its own, which could still change that air by up
+  to 3 times in one step and cut nothing while the lid stayed above the last cut; and
+  the top of the part kept stayed where it was cut while its centre sank, so for 10 µm
+  particles 0.7 times the air at the ground after they had sunk 10 m.)
   A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
   count, and a share under a billionth of the puff stays in it: the mixing height is
   interpolated, so a steady one can come out a rounding error off the step before.
