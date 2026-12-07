@@ -3,9 +3,9 @@
 When the mixing height falls, the share of a puff above the new top is cut off from the
 ground until the layer grows back into it (Stull 1988). The step works on the change in
 the lid between steps, and the lid is interpolated, so a steady lid can still come out a
-rounding error lower than last step's. That must move nothing: mass that goes to the
-residual layer and later mixes back down marks the whole puff as mixed through the layer,
-which changes its ground factor from the Gaussian profile to 1/depth.
+rounding error lower or higher than last step's. That must move nothing: mass that goes to
+the residual layer and later mixes back down marks the whole puff as mixed through the
+layer, which changes its ground factor from the Gaussian profile to 1/depth.
 """
 
 import math
@@ -13,7 +13,7 @@ import math
 import numpy as np
 import pytest
 
-from dispersal.model import LID_FALL_RTOL, RESIDUAL_MIN_SHARE, PuffState, _residual_layer_step
+from dispersal.model import LID_RTOL, RESIDUAL_MIN_SHARE, PuffState, _residual_layer_step
 
 LID = 800.0  # last step's mixing height, m
 GZ = 1.0e-3  # stand-in for the Gaussian ground factor the step is handed, 1/m
@@ -87,9 +87,43 @@ def test_a_real_fall_cuts_off_the_share_above_the_new_top(profile: str) -> None:
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
 
 
+@pytest.mark.parametrize("profile", ["gaussian", "mixed"])
+@pytest.mark.parametrize("noise", [-1e-10, -1e-15, -1e-16, 1e-16, 1e-15, 1e-13, 1e-10])
+def test_rounding_after_a_real_fall_moves_nothing_back(profile: str, noise: float) -> None:
+    """Once a residual layer exists, a lid a rounding error off its new top moves nothing.
+
+    A lid a rounding error higher used to return that sliver of the residual layer to the
+    puff, which marked a Gaussian puff as mixed and multiplied its ground factor by 2.5.
+    """
+    mixed = profile == "mixed"
+    st = puff(700.0, 200.0, mixed=mixed)
+    step(st, 400.0)
+    before = (st.m[0], st.mres[0], st.rbot[0], st.rtop[0])
+    g = step(st, 400.0 * (1 + noise))
+    assert (st.m[0], st.mres[0], st.rbot[0], st.rtop[0]) == before
+    assert math.isnan(st.dmix[0]) != mixed
+    assert g == (1.0 / (400.0 * (1 + noise)) if mixed else GZ)
+
+
+def test_a_fall_under_the_tolerance_moves_nothing_even_at_the_lid() -> None:
+    """The lid tolerance, not the mass floor, is what ignores a sub-micrometre fall.
+
+    A narrow puff centred on the lid has enough mass at the top that even half the
+    tolerance, 0.4 micrometres, would move 3e-8 of it, well over the mass floor. A fall of
+    twice the tolerance moves its share.
+    """
+    for rel, moves in ((0.5 * LID_RTOL, False), (2 * LID_RTOL, True)):
+        new_top = LID * (1 - rel)
+        above = 1 - share_below(new_top, LID, 10.0) / share_below(LID, LID, 10.0)
+        assert above > 10 * RESIDUAL_MIN_SHARE
+        st = puff(LID, 10.0)
+        step(st, new_top)
+        assert st.mres[0] == (pytest.approx(above, rel=1e-6) if moves else 0.0)
+
+
 def test_a_small_real_fall_still_counts() -> None:
     """A fall of 0.8 mm is far above the tolerance (0.8 µm at 800 m) and moves its share."""
-    assert LID_FALL_RTOL * LID < 1e-6
+    assert LID_RTOL * LID < 1e-6
     st = puff(700.0, 200.0, mixed=True)
     step(st, LID - 8e-4)
     assert st.mres[0] == pytest.approx(1e-6, rel=1e-6)

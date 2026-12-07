@@ -22,7 +22,7 @@ script:
 The model itself is in the ``dispersal`` package, one module per topic; this file
 parses the options, runs the weather models and ensemble members, and writes the page.
 
-Requires Python 3.10+ and numpy.
+Requires Python 3.10+, numpy and scipy (requirements.txt).
 
 Example
 -------

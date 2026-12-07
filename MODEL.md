@@ -312,10 +312,10 @@ historical runs fall back to a power-law profile above 100 m.
   Gaussian under the lid it comes from the reflected Gaussian. Without this (the old
   behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
   night layer and overstates ground-level air and deposition downwind after sunset.
-  A fall of less than a billionth of the lid (a micrometre at 1 km) doesn't count, and a
-  share under a billionth of the puff stays in it: the mixing height is interpolated, so a
-  steady one can come out a rounding error lower than the step before, and residual mass
-  that mixes back down marks the whole puff as mixed through the layer.
+  A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
+  count, and a share under a billionth of the puff stays in it: the mixing height is
+  interpolated, so a steady one can come out a rounding error off the step before, and
+  residual mass that mixes back down marks the whole puff as mixed through the layer.
   Simplification: the residual mass moves with the puff's own transport wind, not the
   wind at its height.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the
