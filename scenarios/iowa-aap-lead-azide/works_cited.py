@@ -954,6 +954,29 @@ CHANGES = [
     (
         "Dec. 7",
         (
+            "One rule for the air above the mixed layer. Any part of a puff above the top of "
+            "the mixed layer is now held in the residual layer: from the start, for the part "
+            "of the cloud that rises above the layer, and whenever the layer sinks. It is held "
+            "at the heights where it was cut off, settles as its particles fall, and mixes "
+            "back down when the mixed layer grows up to it. Before, a puff that started above "
+            "the layer stayed in the open air until the layer grew past its middle, and then "
+            "the lead near the ground nearly doubled in one step; lead held aloft was spread "
+            "evenly through one band, so the wrong share of it came back down, and it never "
+            "settled; and when the layer sank to just above the middle of a puff, the lead "
+            "near the ground dropped by as much as a third in one step. On the Wednesday to "
+            "Friday page, the maps that run past sunset (11 a.m. and noon Wednesday, Nov. 25, "
+            "and 9:30 a.m. Friday, Nov. 27) show more lead on the ground far downwind in the "
+            "evening, up to 40% more in places, as the lead held aloft now settles. On the map "
+            "for 8:30 a.m. Friday, the top of the mixed layer was just above the top of the "
+            "cloud, so part of the cloud is now held aloft at first: in the first hour there "
+            "is up to about a fifth less lead in the air 4 to 11 miles from the plant, and "
+            "more within 3 miles of it, where there is little. The other maps change by at "
+            "most two steps of their color scale, in a few places."
+        ),
+    ),
+    (
+        "Dec. 7",
+        (
             "Four corrections to the model. The turbulence near the ground "
             "(Monin&ndash;Obukhov scaling) is now worked out until the answer stops changing, "
             "not in a fixed 12 rounds. Each puff&rsquo;s reflections off the ground and the top "

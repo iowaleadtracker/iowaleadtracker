@@ -296,9 +296,10 @@ historical runs fall back to a power-law profile above 100 m.
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
 - **Vertical**: tilted puff (the centre sinks at the settling velocity), with image
   reflections at the ground and at the mixing height (six on each side, enough for double
-  precision), becoming well mixed once σz > 1.6 × mixing height. A puff whose centre is
-  above the mixing height is in the free air, with the ground reflection only, unless the
-  mixing height fell below it (see Residual layer). Settling enters twice on
+  precision), becoming well mixed once σz > 1.6 × mixing height. Every puff is under the
+  mixing height, and whatever of it is above is in the residual layer (below); without
+  the residual layer (`--no-residual-layer`), a puff whose centre is above the mixing
+  height is in the free air, with the ground reflection only. Settling enters twice on
   purpose, and is counted once: the ground reflection would send particles that settle
   onto the ground back into the air, so the deposition velocity (below) includes settling
   to take them out. That is the ground condition of Ermak's (1977) exact solution (as
@@ -307,27 +308,37 @@ historical runs fall back to a power-law profile above 100 m.
   is within about 0.08 of the released mass (median 0.015). Leaving settling out of the
   deposition velocity would keep most settling particles in the air
   (`tests/test_dispersion.py`).
-- **Residual layer**: when the mixing height falls (usually around sunset), the share of
-  each puff above the new top is moved to a residual layer (Stull 1988, ch. 1). It moves
-  with the puff but neither deposits nor adds to ground-level air. When the mixing height
-  grows back into it, the overlapping share mixes down again, evenly through the layer it
-  rejoins; rain still washes it out. That mass is kept as a mixed share of the puff, and
-  the rest keeps its Gaussian profile until the puff fills the layer; each share deposits
-  at its own rate. (Before December 2026 any return, however small, made the whole puff
-  count as mixed through the layer.) The part of a mixed share above a new top is
-  1 − h_new/h_old; the Gaussian share's comes from the reflected Gaussian. That holds when
-  the new top falls below a puff's centre too: the puff stays under the lid, and what is
-  left of its Gaussian share is the Gaussian's lower part, whose density at the ground is
-  the whole puff's divided by the share below the lid, so the cut leaves the air at the
-  ground as it was. (Before December 2026 such a puff counted as in the free air and none
-  of it moved, while one centred just below the new top lost about half.) Without this (the
-  old behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
-  night layer and overstates ground-level air and deposition downwind after sunset.
+- **Residual layer**: whatever of a puff is above the mixing height is cut off from the
+  ground and moved to a residual layer (Stull 1988, ch. 1): when the puff is released, and
+  whenever the mixing height falls (usually around sunset). It is held where it was cut,
+  by height in 20 m bins up to 5 km, moves with the puff and settles with its particles,
+  but neither deposits nor adds to ground-level air; rain still washes it out. Whatever of
+  it the mixing height grows back up to, or that settles below it, mixes down again,
+  evenly through the layer it rejoins. That mass is kept as a mixed share of the puff,
+  and the rest keeps its profile until the puff fills the layer; each share deposits at
+  its own rate. The part of a mixed share above a new top is 1 − h_new/h_old. The
+  Gaussian share is cut by its profile: the Gaussian reflected at the ground and the lid
+  (at release, at the ground only). What stays is that profile below the cut, so a cut
+  leaves the air at the ground as it was, wherever it falls against the puff's centre.
+  From then on the part kept spreads between the ground and the lid, by the heat
+  equation's exact solution for that start, and counts as mixed through the layer once it
+  has spread by 1.6 × the mixing height since the cut. Cut again, a puff is first taken as
+  whichever of two profiles a cut can start from has the air at the ground nearer its
+  own: its cut profile at today's σz, or the Gaussian under the last lid as if never cut.
+  Without the residual layer (the old behavior, `--no-residual-layer`), a falling lid
+  folds the whole puff into the shallow night layer and overstates ground-level air and
+  deposition downwind after sunset. (Until December 2026 a puff released above the
+  mixing height stayed whole in the free air until the lid rose past its centre, which
+  then nearly doubled its air at the ground in one step; a cut left the part below the
+  new top reflected under it, which took a third of that air when the lid fell 5 m above
+  a puff's centre and none 5 m below; and the residual mass was held evenly through one
+  slab per puff, from its lowest cut to its highest, so a rising lid brought the wrong
+  share of it down, a lid wobbling under it pumped mass down, and it never settled.)
   A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
   count, and a share under a billionth of the puff stays in it: the mixing height is
   interpolated, so a steady one can come out a rounding error off the step before.
   Simplification: the residual mass moves with the puff's own transport wind, not the
-  wind at its height.
+  wind at its height, and doesn't spread up or down while it is held.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the
   size-resolved scheme of Zhang et al. (2001): settling plus transfer through the air
   and onto the surface by Brownian diffusion, impaction and interception. It depends

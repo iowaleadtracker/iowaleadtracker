@@ -30,8 +30,10 @@ from .dispersion import (
     WELL_MIXED_SIGMA_Z,
     erf,
     ground_factor,
-    ground_factor_below_lid,
+    ground_factor_cut,
     grow_sigma,
+    share_below,
+    spread_since_cut,
 )
 from .met import MetField, transport_wind
 from .turbulence import AVERAGING_DEFAULT_MIN, SIGMA_V_MIN_DEFAULT, T_AIR_DEFAULT, sigma_vw
@@ -87,12 +89,16 @@ def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatAr
 class PuffState:
     """Positions, sizes and masses of every puff during a run (arrays over puffs).
 
-    ``m`` is the ground-coupled mass. With the residual layer on, ``mres`` is mass cut
-    off above a falling mixing height, held between ``rbot`` and ``rtop``. ``mmix`` is
-    the share of ``m`` mixed evenly through the layer, to the depth ``dmix`` (NaN when
-    there is none), and the rest of ``m`` keeps the puff's Gaussian profile. ``plid``
-    is last step's mixing height over a puff under it, NaN for a puff in the free air
-    above it (and for every puff without the residual layer).
+    ``m`` is the ground-coupled mass. ``mmix`` is the share of ``m`` mixed evenly through
+    the layer, to the depth ``dmix`` (NaN when there is none), and the rest of ``m`` keeps
+    the puff's Gaussian profile. Once the lid has cut that profile, ``gtop`` is the height
+    it was cut at, ``gsz`` its sigma_z then and ``gref`` the lid it was reflected under
+    (inf: the ground only); ``gtop`` is inf for a profile never cut. ``plid`` is last
+    step's mixing height, NaN before a puff's first step.
+
+    With the residual layer on, ``mres`` is the mass cut off above the lid, held by height
+    in ``RES_DZ`` bins: ``rm`` the mass in each, between ``rlo`` and ``rhi``. All three
+    ride on the puff's settling: a height there is ``rset`` above the air's.
     """
 
     x: FloatArray
@@ -105,14 +111,20 @@ class PuffState:
     dmix: FloatArray
     plid: FloatArray
     mres: FloatArray
-    rbot: FloatArray
-    rtop: FloatArray
     mmix: FloatArray
+    gtop: FloatArray
+    gsz: FloatArray
+    gref: FloatArray
+    rm: FloatArray
+    rlo: FloatArray
+    rhi: FloatArray
+    rset: FloatArray
 
     @classmethod
-    def initial(cls, puffs: dict[str, FloatArray]) -> PuffState:
+    def initial(cls, puffs: dict[str, FloatArray], *, residual: bool = True) -> PuffState:
         """Unreleased puffs at the source with their starting heights and sizes."""
         n = len(puffs["t"])
+        bins = RES_BINS if residual else 0
         return cls(
             x=np.zeros(n),
             y=np.zeros(n),
@@ -124,9 +136,14 @@ class PuffState:
             dmix=np.full(n, np.nan),
             plid=np.full(n, np.nan),
             mres=np.zeros(n),
-            rbot=np.full(n, np.inf),
-            rtop=np.zeros(n),
             mmix=np.zeros(n),
+            gtop=np.full(n, np.inf),
+            gsz=np.full(n, np.nan),
+            gref=np.full(n, np.inf),
+            rm=np.zeros((n, bins)),
+            rlo=np.full((n, bins), np.inf),
+            rhi=np.full((n, bins), -np.inf),
+            rset=np.zeros(n),
         )
 
 
@@ -146,30 +163,37 @@ class _Budget:
 # rise into the residual layer, counts only when it is more than this share of the lid: a
 # micrometre at 1 km, far too little to matter on a map and millions of times the
 # rounding. A smaller fall isn't carried over to the next step, so at most a micrometre a
-# step goes unseen; a smaller rise is, since the residual layer's bottom stays put.
+# step goes unseen; a smaller rise is, since the residual mass stays where it was cut.
 LID_RTOL = 1e-9
 # A transfer to the residual layer smaller than this share of the puff's mass is left in
 # the puff: it changes nothing on a map, and a residual layer made of rounding error
-# would only have its bottom decide when later real transfers mix back down.
+# would only make work for every later step.
 RESIDUAL_MIN_SHARE = 1e-9
+# The residual layer is held by height, in bins this deep (m) up to RES_TOP (m) above the
+# ground; mass cut off higher is kept in the top bin, with its true bounds. A bin keeps
+# the bounds of the mass in it, so mass cut off and mixed back down by a lid that wobbles
+# within a bin goes back as it came; 20 m is a few steps of an evening's fall.
+RES_DZ = 20.0
+RES_TOP = 5000.0
+RES_BINS = round(RES_TOP / RES_DZ)
 
 
-def _residual_layer_step(
-    st: PuffState, idx: IntArray, blh: FloatArray, lid: FloatArray
-) -> FloatArray:
+def _residual_layer_step(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
     """Move mass between the mixed layer and the residual layer for one step.
 
-    When the mixing height falls (around sunset), the share of a puff above the new
-    top is cut off from the ground: it rides along with the puff but neither deposits
-    nor adds to ground-level air until the mixing height grows back up into it. Rain
-    still washes it out. Without this, a falling lid would fold the whole puff into
-    the shallow night layer and overstate ground levels downwind.
+    Every puff is under the lid ``blh``. Whatever of it is above the lid is cut off from
+    the ground: when it is released, and whenever the lid falls below where the puff has
+    spread (around sunset). The cut-off mass is held where it was cut, by height
+    (:data:`RES_DZ` bins), rides along with the puff and settles with it, but neither
+    deposits nor adds to ground-level air; rain still washes it out. Whatever of it the
+    lid has grown back up to (or the mass has settled down to) mixes back down. Without
+    this, a falling lid would fold the whole puff into the shallow night layer and
+    overstate ground levels downwind.
 
     Mass that mixes back down is mixed evenly through the layer it rejoins (``mmix``),
     and the rest of the puff keeps the profile it had, until the puff fills the layer
-    and all of it counts as mixed. Each share is cut off by its own profile when the
-    lid falls, the Gaussian share also when the lid falls below its centre (see
-    :func:`_lid_over`).
+    and all of it counts as mixed. Each share is cut by its own profile: the mixed share
+    evenly, the Gaussian share by :func:`_cut_gaussian`.
 
     Updates ``st`` in place and returns the ground factor (1/m) of the mixed share for
     the active puffs, 0 where a puff has none; the Gaussian share's is
@@ -179,91 +203,204 @@ def _residual_layer_step(
     ----------
     Stull (1988), the residual layer.
     """
-    mi, mx, dm, pl = st.m[idx], st.mmix[idx], st.dmix[idx], st.plid[idx]
-    mg = mi - mx
+    mi, mx, dm = st.m[idx], st.mmix[idx], st.dmix[idx]
+    back = _residual_return(st, idx, blh)
+    # the mixed share: even in [0, dm]
     lay = np.isfinite(dm)
-    # the mixed share: uniform in [0, dm]
-    fall = lay & (blh < dm * (1.0 - LID_RTOL))
-    res_x = np.where(fall, mx * (1.0 - blh / np.where(lay, dm, 1.0)), 0.0)
-    res_g = np.zeros(len(idx))
-    res_lo = np.where(fall, blh, np.inf)
-    res_hi = np.where(fall, dm, 0.0)
-    # the Gaussian share, under a lid that fell since the last step
-    gfall = (mg > 0) & np.isfinite(lid) & np.isfinite(pl) & (blh < pl * (1.0 - LID_RTOL))
-    if gfall.any():
-        s2 = math.sqrt(2) * st.sz[idx]
-        zz = st.z[idx]
-        keep = np.clip(
-            _share_below(blh, zz, s2)
-            / np.maximum(_share_below(np.where(gfall, pl, blh), zz, s2), 1e-30),
-            0.0,
-            1.0,
-        )
-        res_g = np.where(gfall, mg * (1.0 - keep), 0.0)
-        res_lo = np.where(gfall, blh, res_lo)
-        res_hi = np.where(gfall, np.maximum(pl, res_hi), res_hi)
-    to_res = res_x + res_g
-    moves = to_res > RESIDUAL_MIN_SHARE * mi
-    to_res = np.where(moves, to_res, 0.0)
-    res_x = np.where(moves, res_x, 0.0)
-    # residual mass mixes back down where the layer has grown into it
-    mr, lo_r, hi_r = st.mres[idx], st.rbot[idx], st.rtop[idx]
-    grow = (mr > 0) & (blh > lo_r * (1.0 + LID_RTOL))
-    back = np.where(grow, mr * np.clip((blh - lo_r) / np.maximum(hi_r - lo_r, 1.0), 0.0, 1.0), 0.0)
-    r_left = mr - back
-    lo_after = np.where(grow, np.minimum(np.maximum(lo_r, blh), hi_r), lo_r)
-    has_new = to_res > 0
-    st.rbot[idx] = np.where(
-        has_new, np.where(r_left > 0, np.minimum(lo_after, res_lo), res_lo), lo_after
+    res_x = np.where(
+        lay & (blh < dm * (1.0 - LID_RTOL)), mx * (1.0 - blh / np.where(lay, dm, 1.0)), 0.0
     )
-    st.rtop[idx] = np.where(has_new, np.maximum(np.where(r_left > 0, hi_r, 0.0), res_hi), hi_r)
-    st.mres[idx] = r_left + to_res
-    st.m[idx] = mi - to_res + back
+    res_x = np.where(res_x > RESIDUAL_MIN_SHARE * mi, res_x, 0.0)
+    cut = res_x > 0
+    if cut.any():
+        _add_band(st, idx[cut], blh[cut], dm[cut], res_x[cut], None)
+    res_g = _cut_gaussian(st, idx, blh, mi - mx, mi)
+    st.m[idx] = mi - res_x - res_g + back
     # mass that mixes back down joins the mixed share, and all the coupled mass counts as
-    # mixed through the layer once the puff fills it
-    mixed_now = np.isfinite(lid) & (st.sz[idx] > WELL_MIXED_SIGMA_Z * lid)
+    # mixed through the layer once the puff fills it: a puff cut by the lid, once it has
+    # spread that far since (see :func:`ground_factor_cut`)
+    sz, gtop = st.sz[idx], st.gtop[idx]
+    spread = np.where(np.isfinite(gtop), spread_since_cut(sz, st.gsz[idx]), sz)
+    mixed_now = spread > WELL_MIXED_SIGMA_Z * blh
     st.mmix[idx] = np.where(mixed_now, st.m[idx], np.minimum(mx - res_x + back, st.m[idx]))
+    if mixed_now.any():
+        k = idx[mixed_now]
+        st.gtop[k], st.gsz[k], st.gref[k] = np.inf, np.nan, np.inf
     dm = np.where(lay | mixed_now | (back > 0), blh, np.nan)
     st.dmix[idx] = dm
-    st.plid[idx] = np.where(np.isfinite(lid), blh, np.nan)
+    st.plid[idx] = blh
     out: FloatArray = np.where(np.isfinite(dm), 1.0 / np.where(np.isfinite(dm), dm, 1.0), 0.0)
     return out
 
 
-def _lid_over(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
+def _residual_return(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
+    """Take out of the residual layer the mass the lid ``blh`` is now above; return it, kg.
+
+    Within a bin the mass is spread evenly between its bounds, so a lid partway through
+    a bin takes the share below it and leaves the bin's bottom at the lid.
+    """
+    back = np.zeros(len(idx))
+    has = st.mres[idx] > 0
+    if not has.any():
+        return back
+    k = idx[has]
+    # the lid in the residual mass's frame, which rides on the puff's settling
+    level = (blh[has] * (1.0 - LID_RTOL) + st.rset[k])[:, None]
+    rm, lo, hi = st.rm[k], st.rlo[k], st.rhi[k]
+    held = rm > 0
+    full = held & (hi <= level)
+    part = held & ~full & (lo < level)
+    share = np.where(full, 1.0, 0.0)
+    share = np.where(part, (level - lo) / np.where(part, hi - lo, 1.0), share)
+    out = rm * share
+    st.rm[k] = np.where(full, 0.0, rm - out)
+    st.rlo[k] = np.where(full, np.inf, np.where(part, level, lo))
+    st.rhi[k] = np.where(full, -np.inf, hi)
+    st.mres[k] = st.rm[k].sum(axis=1)
+    back[has] = out.sum(axis=1)
+    return back
+
+
+def _add_band(
+    st: PuffState,
+    k: IntArray,
+    lo: FloatArray,
+    hi: FloatArray,
+    mass: FloatArray,
+    profile: tuple[FloatArray, FloatArray, FloatArray] | None,
+) -> None:
+    """Add ``mass`` (kg) cut off between heights ``lo`` and ``hi`` to puffs ``k``'s residual layer.
+
+    It is spread over the bins as ``profile`` has it: ``(h, sz, ref)`` for the share of a
+    reflected Gaussian (:func:`share_below`; ``hi`` may be inf), ``None`` for evenly.
+    """
+    top = hi
+    if profile is not None:
+        h, sz, ref = profile
+        top = np.where(np.isfinite(hi), hi, np.maximum(lo, h + 8.0 * sz))
+    rset = st.rset[k]
+    s_lo, s_hi = lo + rset, top + rset
+    b_lo = np.clip(np.floor(s_lo / RES_DZ), 0, RES_BINS - 1).astype(int)
+    b_hi = np.clip(np.floor(s_hi / RES_DZ), 0, RES_BINS - 1).astype(int)
+    j = np.arange(int((b_hi - b_lo).max()) + 1)
+    b = b_lo[:, None] + j
+    valid = b <= b_hi[:, None]
+    b = np.minimum(b, RES_BINS - 1)
+    p_lo = np.where(j == 0, s_lo[:, None], np.maximum(s_lo[:, None], b * RES_DZ))
+    last = b == b_hi[:, None]
+    p_hi = np.where(last, s_hi[:, None], np.minimum(s_hi[:, None], (b + 1) * RES_DZ))
+    p_lo, p_hi = np.where(valid, p_lo, s_hi[:, None]), np.where(valid, p_hi, s_hi[:, None])
+    if profile is None:
+        part = p_hi - p_lo
+    else:
+        # the share of each piece; the last reaches to hi, which may be above ``top``
+        y_hi = np.where(last & valid, hi[:, None], p_hi - rset[:, None])
+        below = share_below(
+            np.stack([p_lo - rset[:, None], y_hi]), h[:, None], sz[:, None], ref[:, None]
+        )
+        part = np.maximum(below[1] - below[0], 0.0)
+    part = np.where(valid, part, 0.0)
+    total = part.sum(axis=1)
+    # a band too thin (or too far out in a tail) to weigh goes into its first bin
+    part = np.where((total > 0)[:, None], part, np.where(j == 0, 1.0, 0.0))
+    add = mass[:, None] * part / np.where(total > 0, total, 1.0)[:, None]
+    put = valid & (add > 0)
+    rows = np.broadcast_to(k[:, None], b.shape)[put]
+    cols = b[put]
+    np.add.at(st.rm, (rows, cols), add[put])
+    np.minimum.at(st.rlo, (rows, cols), p_lo[put])
+    np.maximum.at(st.rhi, (rows, cols), p_hi[put])
+    st.mres[k] = st.rm[k].sum(axis=1)
+
+
+def _cut_gaussian(
+    st: PuffState, idx: IntArray, blh: FloatArray, mg: FloatArray, mi: FloatArray
+) -> FloatArray:
+    """Cut off the Gaussian share above the lid ``blh``; return the mass cut off, kg.
+
+    The share is cut when a puff is released (its profile then the ground-reflected
+    Gaussian) and when the lid has fallen since the last step. A puff never cut has, under
+    a lid, the Gaussian reflected between the ground and that lid (:func:`ground_factor`'s
+    profile), so its cut is exact. A puff cut before has spread since from its cut profile
+    (:func:`ground_factor_cut`), which isn't a profile the next cut can start from, so it
+    is cut as one of two that is: the cut profile as it would be at today's sigma_z, or
+    the Gaussian under the last lid as if never cut, whichever has the air at the ground
+    nearer the spread profile's. The profile kept is the one cut, below the new top: the
+    air at the ground stays what that profile had, whether the lid falls just above the
+    puff's centre or just below it.
+    """
+    n = len(idx)
+    z, sz, pl = st.z[idx], st.sz[idx], st.plid[idx]
+    first = np.isnan(pl)
+    fell = ~first & (blh < np.where(first, 0.0, pl) * (1.0 - LID_RTOL))
+    act = (mg > 0) & (first | fell)
+    out = np.zeros(n)
+    if not act.any():
+        return out
+    k, z, sz, lid = idx[act], z[act], sz[act], blh[act]
+    pl, first = pl[act], first[act]
+    # the profile cut: the ground-reflected Gaussian at release, else under the last lid
+    ref = np.where(first, np.inf, pl)
+    top = ref.copy()
+    gtop, gsz, gref = st.gtop[k], st.gsz[k], st.gref[k]
+    spread = ~first & np.isfinite(gtop)
+    if spread.any():
+        s = spread
+        now = ground_factor_cut(z[s], sz[s], gsz[s], gref[s], gtop[s], pl[s])
+        as_cut = ground_factor(z[s], sz[s], gref[s]) / np.maximum(
+            share_below(gtop[s], z[s], sz[s], gref[s]), 1e-300
+        )
+        uncut = ground_factor(z[s], sz[s], pl[s])
+        tiny = 1e-300
+        use_cut = np.abs(np.log((as_cut + tiny) / (now + tiny))) <= np.abs(
+            np.log((uncut + tiny) / (now + tiny))
+        )
+        # spread past 1.6 times the lid it was cut under, the cut profile is even below
+        # that lid, and its images no longer reach far enough to describe it
+        use_cut &= np.isinf(gref[s]) | (sz[s] <= WELL_MIXED_SIGMA_Z * gref[s])
+        ref[s] = np.where(use_cut, gref[s], pl[s])
+        top[s] = np.where(use_cut, gtop[s], pl[s])
+    new_top = np.minimum(lid, top)
+    whole = share_below(top, z, sz, ref)
+    kept = np.clip(share_below(new_top, z, sz, ref) / np.maximum(whole, 1e-300), 0.0, 1.0)
+    res = mg[act] * (1.0 - kept)
+    moves = res > RESIDUAL_MIN_SHARE * mi[act]
+    if moves.any():
+        c = moves
+        _add_band(st, k[c], new_top[c], top[c], res[c], (z[c], sz[c], ref[c]))
+        st.gtop[k[c]], st.gsz[k[c]], st.gref[k[c]] = new_top[c], sz[c], ref[c]
+    out[act] = np.where(moves, res, 0.0)
+    return out
+
+
+def _lid_over(st: PuffState, idx: IntArray, blh: FloatArray, *, residual: bool) -> FloatArray:
     """Return the mixing lid over each active puff, m: inf for a puff in the free air above it.
 
-    A puff whose centre is above the mixing height is in the free air, unless it was under
-    the lid the step before (``plid``, kept only with the residual layer on). Then the lid
-    has fallen below its centre: :func:`_residual_layer_step` moves the share above the
-    new top to the residual layer, and what stays, the puff's lower part, is under the new
-    lid (its ground factor is :func:`ground_factor_below_lid`'s). Until December 2026 such
-    a puff counted as in the free air and none of its Gaussian share moved, while a puff
-    centred just under the new top lost about half.
+    With the residual layer on, every puff is under the lid: whatever of it is above the
+    lid is in the residual layer (:func:`_residual_layer_step`). Without it, a puff whose
+    centre is above the mixing height is in the free air. Until December 2026 that held
+    with the residual layer on too, for a puff released above the lid: it stayed whole
+    in the free air, and a lid rising past its centre doubled the air at the ground in a
+    step, while a puff the lid had fallen below lost its top to the residual layer.
     """
-    lid: FloatArray = np.where((st.z[idx] <= blh) | np.isfinite(st.plid[idx]), blh, np.inf)
+    lid: FloatArray = np.where(residual | (st.z[idx] <= blh), blh, np.inf)
     return lid
 
 
 def _gaussian_ground_factor(st: PuffState, idx: IntArray, lid: FloatArray) -> FloatArray:
     """Return the ground factor (1/m) of each active puff's Gaussian share under ``lid``.
 
-    :func:`ground_factor`'s, with the images reflected under a finite lid. Of a puff whose
-    centre the lid has fallen below (see :func:`_lid_over`), only the lower part of the
-    Gaussian is under the lid, and the factor is :func:`ground_factor_below_lid`'s.
+    :func:`ground_factor`'s, with the images reflected under a finite lid. Of a puff the
+    lid has cut (``gtop`` finite, :func:`_cut_gaussian`), only the part below the cut is
+    left, spreading since between the ground and the lid: :func:`ground_factor_cut`'s.
     """
     z, sz = st.z[idx], st.sz[idx]
     gz = ground_factor(z, sz, lid)
-    cut = np.isfinite(lid) & (z > lid) & (sz <= WELL_MIXED_SIGMA_Z * lid)
+    cut = np.isfinite(st.gtop[idx])
     if cut.any():
-        gz = np.where(cut, ground_factor_below_lid(z, sz, lid), gz)
+        k = idx[cut]
+        gz[cut] = ground_factor_cut(z[cut], sz[cut], st.gsz[k], st.gref[k], st.gtop[k], lid[cut])
     return gz
-
-
-def _share_below(h: FloatArray, zz: FloatArray, s2: FloatArray) -> FloatArray:
-    """Share of a ground-reflected Gaussian (center zz, sqrt(2) sigma = s2) between 0 and h."""
-    out: FloatArray = 0.5 * (erf((h - zz) / s2) + erf((h + zz) / s2))
-    return out
 
 
 @dataclass
@@ -488,8 +625,8 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
 
     puffs = build_puffs(a, bins)
     rel_times, m0, vs_all, pm_all = puffs["t"], puffs["m0"], puffs["vs"], puffs["pm"]
-    st = PuffState.initial(puffs)
     resid = getattr(a, "residual_layer", True)
+    st = PuffState.initial(puffs, residual=resid)
     budget = _Budget()
     rho_of = getattr(a, "rho_of", {})
     rho_all = np.array([rho_of.get(pm_, a.density) for pm_ in pm_all])
@@ -533,12 +670,14 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             # factor would return settled particles to the air, so v_d (below) includes
             # settling to remove them: counted once (Ermak 1977; tests/test_dispersion.py).
             st.z[idx] = np.maximum(st.z[idx] - vs_all[idx] * dt_s, 0.0)
-            lid = _lid_over(st, idx, blh)
-            # ground factors (1/m) of the Gaussian share and of the share mixed evenly
-            # through the layer (residual mass that mixed back down, or all of a puff
-            # that fills the layer)
+            # the residual layer's mass settles too, until the lid is above it
+            st.rset[idx] += vs_all[idx] * dt_s
+            lid = _lid_over(st, idx, blh, residual=resid)
+            # ground factors (1/m) of the share mixed evenly through the layer (residual
+            # mass that mixed back down, or all of a puff that fills the layer) and of the
+            # Gaussian share, as the residual-layer step leaves them
+            gzx = _residual_layer_step(st, idx, blh) if resid else np.zeros(len(idx))
             gz = _gaussian_ground_factor(st, idx, lid)
-            gzx = _residual_layer_step(st, idx, blh, lid) if resid else np.zeros(len(idx))
             if size_resolved:
                 u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))
                 vd_now = deposition_velocity(
@@ -595,8 +734,10 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             st.m[idx] = mm - lost
             st.mmix[idx] = np.minimum(mx - lost_x, st.m[idx])
             if resid and np.any(kw > 0):
-                washed = st.mres[idx] * (1.0 - np.exp(-kw * dt_s))
-                st.mres[idx] -= washed
+                held = st.mres[idx]
+                st.rm[idx] *= np.exp(-kw * dt_s)[:, None]
+                st.mres[idx] = st.rm[idx].sum(axis=1)
+                washed = held - st.mres[idx]
                 budget.wet += float(washed.sum())
                 # washed-out residual lead lands under the puff like other wet deposition
                 records.append(

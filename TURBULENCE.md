@@ -474,6 +474,18 @@ across a rounding step: peak air at hour 2 becomes 1.5× HYSPLIT's with Zhang's 
 (1.4× above), and at hours 2 and 3 with Emerson's, 1.3× and 1.1× (1.2× and 1.0×). Every
 other ratio rounds the same.
 
+Also since December 2026, whatever is above the top of the mixed layer is held in the
+residual layer from the release on, and settles there (MODEL.md, Vertical and Residual
+layer). On the stable evening the top of the mixed layer is about 65 m up and the cloud
+reaches about 250 m, so about three quarters of the lead starts out held aloft. With both
+changes, peak air at hours 2 and 3 is 1.6× and 1.4× HYSPLIT's with Zhang's speeds (1.4× and
+1.2× above) and 1.4× and 1.2× with Emerson's (1.2× and 1.0×). Air above PAC-1 is 0.9× with
+Zhang's speeds (1.0×). Ground above 5 µg/ft² is 1.0× with Zhang's and 0.9× with Emerson's
+(0.8× and 0.8×), and ground above 100 µg/ft² with Emerson's is 1.1× (1.6×). The higher peaks
+come from lead held aloft at the release mixing back down. Its settling is what keeps the
+zones at 0.9–1.1× HYSPLIT's: with settling turned off in the residual layer, the zones with
+Zhang's speeds would be 0.75–0.94×. The daytime ratios round the same.
+
 ## Sensitivity
 
 | Setting | Effect (from the tables above unless noted) |

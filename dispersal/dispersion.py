@@ -174,22 +174,102 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
     return result
 
 
-def ground_factor_below_lid(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
-    """Ground factor (1/m) of the part of a puff at height ``h`` below a lower ``lid``.
+def phi_between(lo: FloatArray, hi: FloatArray) -> FloatArray:
+    """Return the standard normal probability between ``lo`` and ``hi`` (lo <= hi).
 
-    When the mixing height falls below a puff's centre, the part above it is cut off (the
-    residual layer), and what stays is the lower part of the ground-reflected Gaussian. Its
-    density at the ground, per unit of its own mass, is the whole puff's (no lid) divided
-    by the share of it below the lid, so the cut leaves the air at the ground as it was.
-    At ``h = lid`` this is :func:`ground_factor` under the lid to within 1e-4 for ``sz`` up
-    to half the lid, and within 4.5% up to 1.6 times it, where both switch to well mixed.
-    The share is written with erfc, which keeps its digits far out in the tail, where
-    erf's round to nothing.
+    Written with erfc on the side away from zero, so a sliver far out in either tail keeps
+    its digits instead of being the difference of two numbers next to 1.
     """
-    s2 = math.sqrt(2) * sz
-    share = 0.5 * (special.erfc((h - lid) / s2) - special.erfc((h + lid) / s2))
-    free = ground_factor(h, sz, np.full(np.shape(sz), np.inf))
-    out: FloatArray = np.where(share > 0, free / np.where(share > 0, share, 1.0), 0.0)
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    up, down = lo >= 0, hi <= 0
+    # both ends in the upper tail: Q(lo) - Q(hi); both in the lower: Q(-hi) - Q(-lo);
+    # across zero: 1 - Q(hi) - Q(-lo), with Q(v) = erfc(v / sqrt 2) / 2
+    e1 = special.erfc(np.where(up, lo, np.where(down, -hi, hi)) / math.sqrt(2))
+    e2 = special.erfc(np.where(up, hi, -lo) / math.sqrt(2))
+    out: FloatArray = np.where(up | down, 0.5 * (e1 - e2), 1.0 - 0.5 * (e1 + e2))
+    return out
+
+
+def _image_centres(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Centres and weights of a ground-reflected puff's images under a lid ``ref``.
+
+    A puff at height ``h`` reflected at the ground and, under a finite ``ref``, between the
+    ground and that lid (``LID_IMAGES`` each way): centres ``+-h + 2 m ref``. Without a lid
+    only ``+-h`` count (weight 0 for the rest). Shapes (..., 2 (2 LID_IMAGES + 1)).
+    """
+    m = np.arange(-LID_IMAGES, LID_IMAGES + 1)
+    finite = np.isfinite(ref)[..., None]
+    shift = 2 * m * np.where(finite, np.asarray(ref)[..., None], 0.0)
+    shift = np.where(finite, shift, 0.0)
+    weight = np.where(finite | (m == 0), 1.0, 0.0)
+    h = np.asarray(h)[..., None]
+    centres = np.concatenate([h + shift, -h + shift], axis=-1)
+    weights = np.concatenate([weight, weight], axis=-1) * np.ones_like(centres)
+    return centres, weights
+
+
+def share_below(top: FloatArray, h: FloatArray, sz: FloatArray, ref: FloatArray) -> FloatArray:
+    """Share of a puff's vertical profile between the ground and ``top``.
+
+    The profile is the puff at height ``h`` (sigma ``sz``) reflected at the ground and,
+    under a finite ``ref``, between the ground and that lid, as :func:`ground_factor` sums
+    it (``top`` <= ``ref``); with ``ref`` infinite, the ground-reflected Gaussian.
+    """
+    a, w = _image_centres(h, ref)
+    s = np.asarray(sz)[..., None]
+    t = np.asarray(top)[..., None]
+    out: FloatArray = np.sum(w * phi_between(-a / s, (t - a) / s), axis=-1)
+    return out
+
+
+def ground_factor_cut(
+    h: FloatArray,
+    sz: FloatArray,
+    sz_cut: FloatArray,
+    ref: FloatArray,
+    top: FloatArray,
+    lid: FloatArray,
+) -> FloatArray:
+    """Ground factor (1/m) of a puff whose top was cut off, as it has spread since.
+
+    At the cut (sigma_z ``sz_cut``), the puff's profile, the one :func:`share_below`
+    describes for ``ref`` (the lid it was under, or none), lost everything above ``top``.
+    Since then it has spread by ``w = sqrt(sz^2 - sz_cut^2)`` between the ground and the
+    lid ``lid`` (>= ``top``), both of which reflect. That is the heat equation's exact
+    solution for this start: each image of the start, cut at ``top``, convolved with the
+    walls' images. Every term is a Gaussian times the share of a narrower Gaussian on
+    ``[0, top]``. Right at the cut it is the profile's density at the ground divided by
+    its share below ``top`` (the cut leaves the air at the ground as it was); as ``w``
+    grows it tends to the image sum under ``lid`` (:func:`ground_factor`) and to
+    ``1/lid``; with nothing cut off (``top = ref = lid``) it is the image sum exactly.
+    Once ``w > 1.6 lid`` it is ``1/lid``: the result is the image sum of width ``w`` from
+    each height in the start, averaged over the start, and each of those is then within
+    7e-6 of ``1/lid`` (:func:`ground_factor`). Switching on ``sz`` instead would jump by up
+    to 15% for a puff cut just under the switch, whose part below the cut isn't even yet.
+    """
+    a, wt = _image_centres(h, ref)  # (..., K): the start's images
+    n = np.arange(-LID_IMAGES, LID_IMAGES + 1)
+    c = 2 * n * np.asarray(lid)[..., None]  # (..., N): the walls' images
+    s = np.asarray(sz)[..., None, None]
+    sc = np.asarray(sz_cut)[..., None, None]
+    w2 = np.maximum(s**2 - sc**2, 1e-24 * s**2)
+    aa = a[..., :, None]
+    cc = c[..., None, :]
+    mu = (aa * w2 + cc * sc**2) / s**2
+    tau = sc * np.sqrt(w2) / s
+    dens = np.exp(-0.5 * ((aa - cc) / s) ** 2) / (math.sqrt(2 * math.pi) * s)
+    inside = phi_between(-mu / tau, (np.asarray(top)[..., None, None] - mu) / tau)
+    total = np.sum(wt[..., :, None] * dens * inside, axis=(-2, -1))
+    kept = share_below(top, h, sz_cut, ref)
+    g = 2.0 * total / np.where(kept > 0, kept, 1.0)
+    mixed = spread_since_cut(sz, sz_cut) > WELL_MIXED_SIGMA_Z * np.asarray(lid)
+    out: FloatArray = np.where(mixed, 1.0 / np.asarray(lid), np.where(kept > 0, g, 0.0))
+    return out
+
+
+def spread_since_cut(sz: FloatArray, sz_cut: FloatArray) -> FloatArray:
+    """Return how far a puff cut at sigma_z ``sz_cut`` has spread since, m: sqrt(sz² - sz_cut²)."""
+    out: FloatArray = np.sqrt(np.maximum(np.asarray(sz) ** 2 - np.asarray(sz_cut) ** 2, 0.0))
     return out
 
 
