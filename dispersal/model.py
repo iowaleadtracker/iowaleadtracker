@@ -87,8 +87,10 @@ class PuffState:
     """Positions, sizes and masses of every puff during a run (arrays over puffs).
 
     ``m`` is the ground-coupled mass. With the residual layer on, ``mres`` is mass cut
-    off above a falling mixing height, held between ``rbot`` and ``rtop``; ``dmix`` is
-    the depth the coupled mass is mixed through and ``plid`` last step's mixing height.
+    off above a falling mixing height, held between ``rbot`` and ``rtop``. ``mmix`` is
+    the share of ``m`` mixed evenly through the layer, to the depth ``dmix`` (NaN when
+    there is none), and the rest of ``m`` keeps the puff's Gaussian profile. ``plid``
+    is last step's mixing height.
     """
 
     x: FloatArray
@@ -103,6 +105,7 @@ class PuffState:
     mres: FloatArray
     rbot: FloatArray
     rtop: FloatArray
+    mmix: FloatArray
 
     @classmethod
     def initial(cls, puffs: dict[str, FloatArray]) -> PuffState:
@@ -121,6 +124,7 @@ class PuffState:
             mres=np.zeros(n),
             rbot=np.full(n, np.inf),
             rtop=np.zeros(n),
+            mmix=np.zeros(n),
         )
 
 
@@ -143,15 +147,13 @@ class _Budget:
 # step goes unseen; a smaller rise is, since the residual layer's bottom stays put.
 LID_RTOL = 1e-9
 # A transfer to the residual layer smaller than this share of the puff's mass is left in
-# the puff. On its own it changes nothing on a map, but residual mass that later mixes
-# back down marks the whole puff as mixed through the layer, so a transfer made of
-# rounding error would switch the puff's ground factor from the Gaussian profile to
-# 1/depth.
+# the puff: it changes nothing on a map, and a residual layer made of rounding error
+# would only have its bottom decide when later real transfers mix back down.
 RESIDUAL_MIN_SHARE = 1e-9
 
 
 def _residual_layer_step(
-    st: PuffState, idx: IntArray, blh: FloatArray, lid: FloatArray, gz: FloatArray
+    st: PuffState, idx: IntArray, blh: FloatArray, lid: FloatArray
 ) -> FloatArray:
     """Move mass between the mixed layer and the residual layer for one step.
 
@@ -161,21 +163,30 @@ def _residual_layer_step(
     still washes it out. Without this, a falling lid would fold the whole puff into
     the shallow night layer and overstate ground levels downwind.
 
-    Updates ``st`` in place and returns the ground factor (1/m) for the active puffs.
+    Mass that mixes back down is mixed evenly through the layer it rejoins (``mmix``),
+    and the rest of the puff keeps the profile it had, until the puff fills the layer
+    and all of it counts as mixed. Each share is cut off by its own profile when the
+    lid falls.
+
+    Updates ``st`` in place and returns the ground factor (1/m) of the mixed share for
+    the active puffs, 0 where a puff has none; the Gaussian share's is
+    :func:`ground_factor`'s.
 
     References
     ----------
     Stull (1988), the residual layer.
     """
-    mi, dm, pl = st.m[idx], st.dmix[idx], st.plid[idx]
+    mi, mx, dm, pl = st.m[idx], st.mmix[idx], st.dmix[idx], st.plid[idx]
+    mg = mi - mx
     lay = np.isfinite(dm)
-    # puffs already mixed through the layer: uniform in [0, dm]
+    # the mixed share: uniform in [0, dm]
     fall = lay & (blh < dm * (1.0 - LID_RTOL))
-    to_res = np.where(fall, mi * (1.0 - blh / np.where(lay, dm, 1.0)), 0.0)
+    res_x = np.where(fall, mx * (1.0 - blh / np.where(lay, dm, 1.0)), 0.0)
+    res_g = np.zeros(len(idx))
     res_lo = np.where(fall, blh, np.inf)
     res_hi = np.where(fall, dm, 0.0)
-    # puffs still Gaussian under a lid that fell since the last step
-    gfall = (~lay) & np.isfinite(lid) & np.isfinite(pl) & (blh < pl * (1.0 - LID_RTOL))
+    # the Gaussian share, under a lid that fell since the last step
+    gfall = (mg > 0) & np.isfinite(lid) & np.isfinite(pl) & (blh < pl * (1.0 - LID_RTOL))
     if gfall.any():
         s2 = math.sqrt(2) * st.sz[idx]
         zz = st.z[idx]
@@ -185,10 +196,13 @@ def _residual_layer_step(
             0.0,
             1.0,
         )
-        to_res = np.where(gfall, mi * (1.0 - keep), to_res)
+        res_g = np.where(gfall, mg * (1.0 - keep), 0.0)
         res_lo = np.where(gfall, blh, res_lo)
-        res_hi = np.where(gfall, pl, res_hi)
-    to_res = np.where(to_res > RESIDUAL_MIN_SHARE * mi, to_res, 0.0)
+        res_hi = np.where(gfall, np.maximum(pl, res_hi), res_hi)
+    to_res = res_x + res_g
+    moves = to_res > RESIDUAL_MIN_SHARE * mi
+    to_res = np.where(moves, to_res, 0.0)
+    res_x = np.where(moves, res_x, 0.0)
     # residual mass mixes back down where the layer has grown into it
     mr, lo_r, hi_r = st.mres[idx], st.rbot[idx], st.rtop[idx]
     grow = (mr > 0) & (blh > lo_r * (1.0 + LID_RTOL))
@@ -202,12 +216,14 @@ def _residual_layer_step(
     st.rtop[idx] = np.where(has_new, np.maximum(np.where(r_left > 0, hi_r, 0.0), res_hi), hi_r)
     st.mres[idx] = r_left + to_res
     st.m[idx] = mi - to_res + back
-    # coupled mass counts as mixed through the layer once the puff fills it
+    # mass that mixes back down joins the mixed share, and all the coupled mass counts as
+    # mixed through the layer once the puff fills it
     mixed_now = np.isfinite(lid) & (st.sz[idx] > WELL_MIXED_SIGMA_Z * lid)
+    st.mmix[idx] = np.where(mixed_now, st.m[idx], np.minimum(mx - res_x + back, st.m[idx]))
     dm = np.where(lay | mixed_now | (back > 0), blh, np.nan)
     st.dmix[idx] = dm
     st.plid[idx] = np.where(np.isfinite(lid), blh, np.nan)
-    out: FloatArray = np.where(np.isfinite(dm), 1.0 / np.where(np.isfinite(dm), dm, 1.0), gz)
+    out: FloatArray = np.where(np.isfinite(dm), 1.0 / np.where(np.isfinite(dm), dm, 1.0), 0.0)
     return out
 
 
@@ -485,9 +501,11 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             # settling to remove them: counted once (Ermak 1977; tests/test_dispersion.py).
             st.z[idx] = np.maximum(st.z[idx] - vs_all[idx] * dt_s, 0.0)
             lid = np.where(st.z[idx] <= blh, blh, np.inf)
+            # ground factors (1/m) of the Gaussian share and of the share mixed evenly
+            # through the layer (residual mass that mixed back down, or all of a puff
+            # that fills the layer)
             gz = ground_factor(st.z[idx], st.sz[idx], lid)
-            if resid:
-                gz = _residual_layer_step(st, idx, blh, lid, gz)
+            gzx = _residual_layer_step(st, idx, blh, lid) if resid else np.zeros(len(idx))
             if size_resolved:
                 u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))
                 vd_now = deposition_velocity(
@@ -501,11 +519,16 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             else:
                 vd_now = vd_all[idx]
             kd = vd_now * gz
+            kdx = vd_now * gzx
             kw = a.scavenging * pr
             inv_mass = 1.0 / pm_all[idx]
             zeros = np.zeros(len(idx))
             if spray and t + dt_s > spray.t_on and t < spray.t_off:
                 cap = _spray_capture(spray, st, idx, u, v, t, dt_s)
+                held = st.m[idx]
+                st.mmix[idx] -= cap * np.where(
+                    held > 0, st.mmix[idx] / np.where(held > 0, held, 1.0), 0.0
+                )
                 st.m[idx] -= cap
                 budget.spray += float(cap.sum())
                 budget.wet += float(cap.sum())
@@ -513,11 +536,16 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
                 records.append(
                     (hour, zeros, zeros, np.full(len(idx), spray.half), zeros, cap, inv_mass, False)
                 )
-            mm = st.m[idx]
-            lost = mm * (1.0 - np.exp(-(kd + kw) * dt_s))
-            frac_dry = np.where(kd + kw > 0, kd / np.maximum(kd + kw, 1e-30), 1.0)
-            budget.dry += float(np.sum(lost * frac_dry))
-            budget.wet += float(np.sum(lost * (1 - frac_dry)))
+            # each share is depleted at its own rate
+            mm, mx = st.m[idx], st.mmix[idx]
+            mg = mm - mx
+            lost_g = mg * (1.0 - np.exp(-(kd + kw) * dt_s))
+            lost_x = mx * (1.0 - np.exp(-(kdx + kw) * dt_s))
+            lost = lost_g + lost_x
+            dry_g = np.where(kd + kw > 0, kd / np.maximum(kd + kw, 1e-30), 1.0)
+            dry_x = np.where(kdx + kw > 0, kdx / np.maximum(kdx + kw, 1e-30), 1.0)
+            budget.dry += float(np.sum(lost_g * dry_g + lost_x * dry_x))
+            budget.wet += float(np.sum(lost_g * (1 - dry_g) + lost_x * (1 - dry_x)))
             # Concentration uses mid-step mass; deposition is what fell this step.
             records.append(
                 (
@@ -525,13 +553,14 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
                     st.x[idx].copy(),
                     st.y[idx].copy(),
                     st.sy[idx].copy(),
-                    (mm - 0.5 * lost) * gz * dt_s,
+                    ((mg - 0.5 * lost_g) * gz + (mx - 0.5 * lost_x) * gzx) * dt_s,
                     lost,
                     inv_mass,
                     (step + 1) % steps_per_hour == 0,
                 )
             )
             st.m[idx] = mm - lost
+            st.mmix[idx] = np.minimum(mx - lost_x, st.m[idx])
             if resid and np.any(kw > 0):
                 washed = st.mres[idx] * (1.0 - np.exp(-kw * dt_s))
                 st.mres[idx] -= washed

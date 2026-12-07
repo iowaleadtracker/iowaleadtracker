@@ -1,11 +1,11 @@
 """The residual-layer step on one puff (``dispersal.model._residual_layer_step``).
 
 When the mixing height falls, the share of a puff above the new top is cut off from the
-ground until the layer grows back into it (Stull 1988). The step works on the change in
-the lid between steps, and the lid is interpolated, so a steady lid can still come out a
-rounding error lower or higher than last step's. That must move nothing: mass that goes to
-the residual layer and later mixes back down marks the whole puff as mixed through the
-layer, which changes its ground factor from the Gaussian profile to 1/depth.
+ground until the layer grows back into it (Stull 1988). Mass that mixes back down is mixed
+through the layer it rejoins (ground factor 1/depth), and the rest of the puff keeps its
+Gaussian profile until the puff fills the layer. The step works on the change in the lid
+between steps, and the lid is interpolated, so a steady lid can still come out a rounding
+error lower or higher than last step's. That must move nothing.
 """
 
 import math
@@ -35,13 +35,23 @@ def puff(z: float, sz: float, *, mixed: bool = False) -> PuffState:
         mres=np.zeros(1),
         rbot=np.full(1, np.inf),
         rtop=np.zeros(1),
+        mmix=one.copy() if mixed else np.zeros(1),
     )
 
 
 def step(st: PuffState, blh: float) -> float:
-    """One step under mixing height ``blh`` (the puff is below it); return the ground factor."""
+    """One step under mixing height ``blh`` (the puff is below it).
+
+    Returns the ground factor of the puff's mixed share (0 if it has none).
+    """
     h = np.array([blh])
-    return float(_residual_layer_step(st, np.array([0]), h, h, np.array([GZ]))[0])
+    return float(_residual_layer_step(st, np.array([0]), h, h)[0])
+
+
+def ground(st: PuffState, gzx: float) -> float:
+    """Return the whole puff's ground factor: each share's, weighted by its mass."""
+    m, mx = st.m[0], st.mmix[0]
+    return float(((m - mx) * GZ + mx * gzx) / m)
 
 
 def share_below(h: float, z: float, sz: float) -> float:
@@ -62,11 +72,12 @@ def test_rounding_in_a_steady_lid_moves_nothing(profile: str, noise: float) -> N
     mixed = profile == "mixed"
     st = puff(700.0, 200.0, mixed=mixed)
     for blh in (LID * (1 - noise), LID):
-        g = step(st, blh)
+        gzx = step(st, blh)
         assert st.mres[0] == 0.0
         assert st.m[0] == 1.0
+        assert st.mmix[0] == (1.0 if mixed else 0.0)
         assert math.isnan(st.dmix[0]) != mixed
-        assert g == (1.0 / blh if mixed else GZ)
+        assert gzx == (1.0 / blh if mixed else 0.0)
 
 
 @pytest.mark.parametrize("profile", ["gaussian", "mixed"])
@@ -78,13 +89,19 @@ def test_a_real_fall_cuts_off_the_share_above_the_new_top(profile: str) -> None:
     above = 0.5 if mixed else 1 - share_below(400.0, 700.0, 200.0) / share_below(LID, 700.0, 200.0)
     assert st.mres[0] == pytest.approx(above, rel=1e-12)
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
+    assert st.mmix[0] == (st.m[0] if mixed else 0.0)
     assert (st.rbot[0], st.rtop[0]) == (400.0, LID)
     held = st.mres[0]
     # the layer grows halfway back into the residual layer: half of it mixes back down,
-    # and the puff counts as mixed through the layer from then on
+    # mixed through the layer, and the rest of the puff keeps its profile
     assert step(st, 600.0) == 1.0 / 600.0
     assert st.mres[0] == pytest.approx(held / 2, rel=1e-12)
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
+    if mixed:
+        assert st.mmix[0] == st.m[0]
+    else:
+        assert st.mmix[0] == pytest.approx(held / 2, rel=1e-12)
+        assert st.m[0] - st.mmix[0] == pytest.approx(1 - held, rel=1e-12)
 
 
 @pytest.mark.parametrize("profile", ["gaussian", "mixed"])
@@ -92,17 +109,70 @@ def test_a_real_fall_cuts_off_the_share_above_the_new_top(profile: str) -> None:
 def test_rounding_after_a_real_fall_moves_nothing_back(profile: str, noise: float) -> None:
     """Once a residual layer exists, a lid a rounding error off its new top moves nothing.
 
-    A lid a rounding error higher used to return that sliver of the residual layer to the
-    puff, which marked a Gaussian puff as mixed and multiplied its ground factor by 2.5.
+    Before the tolerance, a lid a rounding error higher returned that sliver of the
+    residual layer to the puff, which then marked a Gaussian puff as mixed and multiplied
+    its ground factor by 2.5.
     """
     mixed = profile == "mixed"
     st = puff(700.0, 200.0, mixed=mixed)
     step(st, 400.0)
-    before = (st.m[0], st.mres[0], st.rbot[0], st.rtop[0])
-    g = step(st, 400.0 * (1 + noise))
-    assert (st.m[0], st.mres[0], st.rbot[0], st.rtop[0]) == before
+    before = (st.m[0], st.mres[0], st.rbot[0], st.rtop[0], st.mmix[0])
+    gzx = step(st, 400.0 * (1 + noise))
+    assert (st.m[0], st.mres[0], st.rbot[0], st.rtop[0], st.mmix[0]) == before
     assert math.isnan(st.dmix[0]) != mixed
-    assert g == (1.0 / (400.0 * (1 + noise)) if mixed else GZ)
+    assert gzx == (1.0 / (400.0 * (1 + noise)) if mixed else 0.0)
+
+
+def test_a_small_return_mixes_only_what_returns() -> None:
+    """A real but tiny return changes the puff's ground factor in proportion to its mass.
+
+    Before, any return marked the whole puff as mixed through the layer: here its ground
+    factor would have gone from GZ to 1/400 m, 2.5 times as much, for a millionth of the
+    residual layer.
+    """
+    st = puff(300.0, 100.0)
+    step(st, 400.0)
+    held, kept = st.mres[0], st.m[0]
+    gzx = step(st, 400.0 * (1 + 1e-6))
+    back = held * 400e-6 / (LID - 400.0)
+    assert st.mmix[0] == pytest.approx(back, rel=1e-9)
+    assert st.m[0] - st.mmix[0] == pytest.approx(kept, rel=1e-15)
+    assert gzx == 1.0 / (400.0 * (1 + 1e-6))
+    share = st.mmix[0] / st.m[0]
+    assert share < 1e-6
+    assert ground(st, gzx) == pytest.approx(GZ + share * (gzx - GZ), rel=1e-12)
+    assert ground(st, gzx) / GZ - 1 < 2e-6
+
+
+def test_each_share_is_cut_off_by_its_own_profile() -> None:
+    """When the lid falls again, each share loses its own part above the new top.
+
+    The mixed share loses 1 - h_new/h_old of itself, the Gaussian share what lies above the
+    new top in its profile, and both join the residual layer.
+    """
+    st = puff(300.0, 100.0)
+    step(st, 400.0)
+    step(st, 600.0)
+    mx, mg, held = st.mmix[0], st.m[0] - st.mmix[0], st.mres[0]
+    assert 0 < mx < st.m[0]
+    step(st, 300.0)
+    from_mixed = mx * (1 - 300.0 / 600.0)
+    from_gaussian = mg * (1 - share_below(300.0, 300.0, 100.0) / share_below(600.0, 300.0, 100.0))
+    assert st.mmix[0] == pytest.approx(mx - from_mixed, rel=1e-12)
+    assert st.m[0] - st.mmix[0] == pytest.approx(mg - from_gaussian, rel=1e-12)
+    assert st.mres[0] == pytest.approx(held + from_mixed + from_gaussian, rel=1e-12)
+    assert (st.rbot[0], st.rtop[0]) == (300.0, LID)
+
+
+def test_a_puff_that_fills_the_layer_is_all_mixed() -> None:
+    """Once sigma_z passes 1.6 times the lid, the Gaussian share counts as mixed too."""
+    st = puff(300.0, 100.0)
+    step(st, 400.0)
+    step(st, 600.0)
+    assert 0 < st.mmix[0] < st.m[0]
+    st.sz[0] = 1.7 * 600.0
+    assert step(st, 600.0) == 1.0 / 600.0
+    assert st.mmix[0] == st.m[0]
 
 
 def test_a_fall_under_the_tolerance_moves_nothing_even_at_the_lid() -> None:
@@ -137,7 +207,8 @@ def test_a_negligible_transfer_stays_in_the_puff() -> None:
     assert 1 - share_below(400.0, 0.0, 60.0) < RESIDUAL_MIN_SHARE
     st = puff(0.0, 60.0)
     for blh in (400.0, LID):
-        assert step(st, blh) == GZ
+        assert step(st, blh) == 0.0
         assert st.mres[0] == 0.0
         assert st.m[0] == 1.0
+        assert st.mmix[0] == 0.0
         assert math.isnan(st.dmix[0])

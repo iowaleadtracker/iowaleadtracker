@@ -308,15 +308,17 @@ historical runs fall back to a power-law profile above 100 m.
 - **Residual layer**: when the mixing height falls (usually around sunset), the share of
   each puff above the new top is moved to a residual layer (Stull 1988, ch. 1). It moves
   with the puff but neither deposits nor adds to ground-level air. When the mixing height
-  grows back into it, the overlapping share mixes down again; rain still washes it out.
-  For a well-mixed puff the share above the new top is 1 − h_new/h_old; for a puff still
-  Gaussian under the lid it comes from the reflected Gaussian. Without this (the old
-  behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
+  grows back into it, the overlapping share mixes down again, evenly through the layer it
+  rejoins; rain still washes it out. That mass is kept as a mixed share of the puff, and
+  the rest keeps its Gaussian profile until the puff fills the layer; each share deposits
+  at its own rate. (Before December 2026 any return, however small, made the whole puff
+  count as mixed through the layer.) The part of a mixed share above a new top is
+  1 − h_new/h_old; the Gaussian share's comes from the reflected Gaussian. Without this (the
+  old behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
   night layer and overstates ground-level air and deposition downwind after sunset.
   A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
   count, and a share under a billionth of the puff stays in it: the mixing height is
-  interpolated, so a steady one can come out a rounding error off the step before, and
-  residual mass that mixes back down marks the whole puff as mixed through the layer.
+  interpolated, so a steady one can come out a rounding error off the step before.
   Simplification: the residual mass moves with the puff's own transport wind, not the
   wind at its height.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the

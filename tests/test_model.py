@@ -14,6 +14,7 @@ import pytest
 
 import puff_dispersal as puff
 import validate_explosion
+from dispersal import met as dispersal_met
 from dispersal import model
 from dispersal.met import build_met, rotated_met
 from dispersal.model import run_model
@@ -162,6 +163,42 @@ def test_a_steady_lid_moves_nothing_to_the_residual_layer(monkeypatch: pytest.Mo
     validate_explosion.check_analytic()
     assert held
     assert max(held) == 0.0
+
+
+def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lid falls from 800 m to 300 m over an hour and grows back over the next.
+
+    Mass is conserved, with dry and wet removal from both shares of a puff. Residual mass
+    that mixes back down joins a mixed share, and the rest of the puff keeps its profile,
+    so some puffs end up partly mixed; the mixed share never exceeds the puff.
+    """
+    steady = dispersal_met._constant_wind_met
+
+    def dipping(*args: Any) -> Any:
+        field = steady(*args)
+        field.f["blh"][2] = 300.0  # hour 2 of the run
+        return field
+
+    monkeypatch.setattr(dispersal_met, "_constant_wind_met", dipping)
+    seen: list[tuple[float, float, int]] = []
+    real_step = model._residual_layer_step
+
+    def spy(st: model.PuffState, *args: Any) -> Any:
+        out = real_step(st, *args)
+        partly = (st.mmix > 0) & (st.mmix < st.m)
+        seen.append((float(np.max(st.mres)), float(np.max(st.mmix - st.m)), int(partly.sum())))
+        return out
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy)
+    argv = [*STEADY, "--hours", "4", "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
+    _, out = run_puff(argv)
+    for hour in out["hours"]:
+        total = hour["airborne"] + hour["dry"] + hour["wet"]
+        assert total == pytest.approx(hour["released"], rel=1e-9)
+    assert budget(out)["wet"] > 0
+    assert max(s[0] for s in seen) > 0  # the dip moved mass to the residual layer
+    assert max(s[2] for s in seen) > 0  # and some of it came back as a mixed share
+    assert max(s[1] for s in seen) <= 0.0
 
 
 def test_validation_script_offline_checks_pass() -> None:
