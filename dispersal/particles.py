@@ -17,8 +17,10 @@ if TYPE_CHECKING:
     from .types import FloatArray
 
 
-# Cunningham slip correction, Cc = 1 + Kn (A1 + A2 exp(-A3 / Kn)) with Kn = 2 lambda / d:
-# the empirical coefficients as given in Seinfeld and Pandis (2016).
+# Cunningham slip correction, Cc = 1 + Kn (A1 + A2 exp(-A3 / Kn)) with Kn = 2 lambda / d.
+# Cunningham (1910, p. 360) gives 1 + 1.63 Kn, less if gas molecules leave the particle in
+# random directions (p. 361), with his own mean free path; A1-A3 are the later empirical
+# fit as given in Seinfeld and Pandis (2016).
 CUNNINGHAM_A1 = 1.257
 
 
@@ -51,9 +53,16 @@ def cunningham_slip(d_p: float) -> float:
 
     ``Cc = 1 + Kn (1.257 + 0.4 exp(-1.1 / Kn))`` with Knudsen number ``Kn = 2 lambda / d_p``.
 
+    Cunningham (1910, p. 360) derived the factor as ``1 + 1.63 l / a`` for a sphere of
+    radius ``a`` (``l / a`` is ``Kn``), with ``l`` the mean free path as he defines it from
+    the viscosity, and 1/2 to 2/3 of the correction if molecules leave the surface in
+    random directions (p. 361). The coefficients here are not his but the later empirical
+    fit.
+
     References
     ----------
-    Cunningham (1910); coefficients as given in Seinfeld and Pandis (2016).
+    Cunningham (1910), pp. 360-361 (checked against the original); coefficients as given
+    in Seinfeld and Pandis (2016).
     """
     kn = 2.0 * MFP_AIR / d_p
     return 1.0 + kn * (CUNNINGHAM_A1 + CUNNINGHAM_A2 * math.exp(-CUNNINGHAM_A3 / kn))

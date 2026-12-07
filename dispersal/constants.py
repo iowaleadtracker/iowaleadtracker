@@ -17,7 +17,7 @@ MU_AIR = 1.81e-5  # Pa s, dynamic viscosity of air near 15-20 C
 MFP_AIR = 0.068e-6  # m, mean free path of air molecules near room temperature
 
 
-MU_WATER = 1.0e-3  # Pa s, dynamic viscosity of water (for Slinn's viscosity ratio)
+MU_WATER = 1.0e-3  # Pa s, dynamic viscosity of water (for the drop collection efficiency)
 
 
 RHO_WATER = 1000.0  # kg/m3

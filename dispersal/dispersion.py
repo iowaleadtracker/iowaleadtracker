@@ -18,7 +18,10 @@ if TYPE_CHECKING:
 
 
 # Briggs (1973) rural dispersion curves, sigma = c * x * (1 + k x)^e (x in m), for
-# Pasquill classes A-F, as tabulated in Seinfeld and Pandis (2016).
+# Pasquill classes A-F, as tabulated in Seinfeld and Pandis (2016). Checked against Briggs:
+# his App. D (p. 38) gives the half-widths R, which he sets at 1.25 sigma (p. 50), so c is
+# his coefficient divided by 1.25 and rounded to two decimals (class F's sz, 0.016, is
+# not rounded); k and e are his.
 SY_C = np.array([0.22, 0.16, 0.11, 0.08, 0.06, 0.04])
 
 
@@ -50,7 +53,8 @@ DEFAULT_BLH = np.array([1500.0, 1200.0, 1000.0, 800.0, 400.0, 200.0])
 
 
 # Once sigma_z exceeds 1.6 times the mixing height, the puff is taken as uniformly mixed
-# between the ground and the lid (a standard screening-model criterion).
+# between the ground and the lid: the ISC3 models' criterion (EPA 1995, User's Guide for
+# the ISC3 Dispersion Models, Vol. II, EPA-454/B-95-003b, Sec. 1.1.6.1, Eq. 1-51, p. 1-33).
 WELL_MIXED_SIGMA_Z = 1.6
 # Below that, the ground factor sums images of the puff reflected between the ground and
 # the lid, this many on each side. Six reach double precision (within 3e-15) all the way up
@@ -58,10 +62,17 @@ WELL_MIXED_SIGMA_Z = 1.6
 LID_IMAGES = 6
 
 
-# Pasquill (1961) stability classes as tabulated by Turner (1970). Rows: 10 m wind bands
-# split at WIND_BANDS (m/s). Day columns: strong, moderate, slight insolation. Night
-# columns: cloudy (>= 50 %), clear. Turner's half classes (A-B, B-C, C-D) are resolved here
-# to the more unstable class. Overcast skies (>= 90 %) are neutral (D) day and night.
+# Pasquill (1961) stability classes as tabulated by Turner (1970), Table 3-1, p. 6 (checked
+# against the original). Rows: 10 m wind bands split at WIND_BANDS (m/s). Day columns:
+# strong, moderate, slight insolation. Night columns: cloudy (>= 50 %), clear; Turner's are
+# thinly overcast or >= 4/8 low cloud, and <= 3/8 cloud. Overcast skies (>= 90 % here) are
+# neutral (D) day and night, as in Turner. These choices are the model's, not Turner's:
+# his half classes (A-B, B-C, C-D) are resolved to the more unstable class; at night he
+# gives no class below 2 m/s (p. 7: estimates there are "nearly impossible"), and E and F
+# are used as for 2-3 m/s; and the day and insolation thresholds below are set on
+# shortwave radiation, where Turner goes by the sun's height (strong above 60 degrees and
+# slight at 15-35 degrees with clear skies, lowered by cloud) and counts the hour after
+# sunrise and the hour before sunset as night (p. 6).
 WIND_BANDS = [2.0, 3.0, 5.0, 6.0]
 
 
@@ -71,13 +82,13 @@ DAY_TABLE = np.array([[0, 0, 1], [0, 1, 2], [1, 1, 2], [2, 2, 3], [2, 3, 3]])
 NIGHT_TABLE = np.array([[4, 5], [4, 5], [3, 4], [3, 3], [3, 3]])
 
 
-DAYTIME_SW = 10.0  # W/m2: sun up
+DAYTIME_SW = 10.0  # W/m2: sun up (assumed here, not from Turner)
 
 
-STRONG_SW = 600  # W/m2 of shortwave radiation for "strong" insolation
+STRONG_SW = 600  # W/m2 of shortwave radiation for "strong" insolation (assumed here)
 
 
-MODERATE_SW = 300
+MODERATE_SW = 300  # W/m2 for "moderate" (assumed here)
 
 
 NIGHT_CLOUDY = 50  # % cloud cover
@@ -104,7 +115,7 @@ def stability_class(u: ArrayOrFloat, sw: ArrayOrFloat, cloud: ArrayOrFloat) -> I
 
     References
     ----------
-    Pasquill (1961); Turner (1970).
+    Pasquill (1961); Turner (1970), Table 3-1, p. 6.
     """
     u = np.asarray(u, float)
     sw = np.asarray(sw)
@@ -122,7 +133,8 @@ def briggs(c: ArrayOrFloat, k: ArrayOrFloat, e: ArrayOrFloat, x: ArrayOrFloat) -
 
     References
     ----------
-    Briggs (1973); Seinfeld and Pandis (2016).
+    Briggs (1973), App. D, p. 38, and p. 50 (checked against the original); Seinfeld and
+    Pandis (2016).
     """
     out: FloatArray = c * x * (1.0 + k * x) ** e
     return out
@@ -174,9 +186,16 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
     puff is taken as uniformly mixed, ``1 / lid``: the full image sum is then within
     7e-6 of that.
 
+    The image sum and the switch at 1.6 are the ISC3 models' (checked against EPA 1995),
+    which write the images as an infinite series and drop the lid images for classes E
+    and F; here they are kept for every class. Turner (1970) gives the ground reflection
+    only.
+
     References
     ----------
-    Turner (1970); Seinfeld and Pandis (2016).
+    Turner (1970), Eq. 3.1, p. 5; EPA (1995), User's Guide for the ISC3 Dispersion Models,
+    Vol. II, EPA-454/B-95-003b, Sec. 1.1.6.1, Eqs. 1-50 and 1-51, pp. 1-32 to 1-33;
+    Seinfeld and Pandis (2016).
     """
     out = np.zeros_like(sz)
     for n in range(-LID_IMAGES, LID_IMAGES + 1):

@@ -195,13 +195,16 @@ REFERENCES = [
     + ".",
     (
         "Briggs, G. A., 1973: Diffusion estimation for small emissions. ATDL Contribution File "
-        "No. 79, Atmospheric Turbulence and Diffusion Laboratory, NOAA."
+        "No. 79, Atmospheric Turbulence and Diffusion Laboratory, NOAA. Preliminary draft, "
+        "TID-28289, " + _a("https://www.osti.gov/biblio/5118833") + "."
     ),
     "Church, H. W., 1969: Cloud rise from high-explosives detonations. Sandia Laboratories "
     "Rep. SC-RR-68-903, " + _a("https://www.osti.gov/biblio/4798257") + ".",
     (
         "Cunningham, E., 1910: On the velocity of steady fall of spherical particles through fluid "
-        "medium. <i>Proc. Roy. Soc. London</i>, <b>83A</b>, 357&ndash;365."
+        "medium. <i>Proc. Roy. Soc. London</i>, <b>83A</b>, 357&ndash;365, "
+        + doi("10.1098/rspa.1910.0024")
+        + "."
     ),
     "Deliso, M., and J. M. Volack, 2026: Army postpones plan to detonate nearly 10,000 pounds of "
     "lead azide until Monday. ABC News, 19 November 2026, "
@@ -537,7 +540,7 @@ REFERENCES = [
     (
         "Slinn, W. G. N., 1984: Precipitation scavenging. <i>Atmospheric Science and Power "
         "Production</i>, D. Randerson, Ed., DOE/TIC-27601, U.S. Department of Energy, "
-        "466&ndash;532. "
+        "466&ndash;532, " + _a("https://www.osti.gov/biblio/6503687") + ". "
         "(Also cited as 1983.)"
     ),
     "Stein, A. F., R. R. Draxler, G. D. Rolph, B. J. B. Stunder, M. D. Cohen, and F. Ngan, 2015: "
@@ -978,8 +981,13 @@ CHANGES = [
             "AERMOD model for how the turbulence near the ground is worked out from the "
             "forecast (EPA 2026a), and Draxler (1976) and Heffter (1965) for the growth "
             "formulas CALPUFF takes from them. Before, only CALPUFF was named. The "
-            "Army&rsquo;s emergency permit is now cited as EPA (2026b). The maps did not "
-            "change."
+            "Army&rsquo;s emergency permit is now cited as EPA (2026b). Cunningham (1910), "
+            "Turner (1970), Briggs (1973) and Slinn (1984) have now been checked against the "
+            "originals, and the works cited link to three of them. The model follows them, "
+            "apart from choices of its own that its code now notes: how it reads the "
+            "stability class from sunshine, and at night in winds under 2 m/s, where Turner "
+            "gives none; and one term in how falling drops catch the smallest particles, taken "
+            "from Seinfeld and Pandis (2016). The maps did not change."
         ),
     ),
     (

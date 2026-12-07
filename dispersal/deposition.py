@@ -1,7 +1,7 @@
 """Removal at the ground and by water drops.
 
 Size-resolved dry deposition after Zhang et al. (2001); drop collection efficiency after
-Slinn (1984), as given in Seinfeld and Pandis (2016).
+Slinn (1984), Fig. 11.5, with the interception term as given in Seinfeld and Pandis (2016).
 """
 
 from __future__ import annotations
@@ -131,6 +131,15 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
     The sum of Brownian diffusion, interception and inertial impaction terms
     (impaction only above the critical Stokes number), capped at 1.
 
+    Checked against Slinn (1984), Fig. 11.5, p. 475: the same diffusion and impaction
+    terms, Reynolds number on the drop radius, ``Pe = Re Sc``, Stokes number
+    ``tau (V_t - v_p) / R`` and critical Stokes number. Slinn writes the interception term
+    ``4 phi [f + (1 + 2 Re^0.5) phi]`` with ``f`` the drop's peak internal circulation
+    speed over its fall speed, which depends on the ratio of the viscosities of water
+    and air (p. 474); here ``f = mu_air / mu_water``, as in Seinfeld and Pandis (2016).
+    For the lead preset's particles (9,500 kg/m3) and 0.5-2 mm drops, ``4 phi f`` is
+    8-28% of the efficiency at 0.3-1 um and at most 0.1% from 1.5 um up.
+
     Parameters
     ----------
     d_p, rho_p
@@ -142,7 +151,7 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
 
     References
     ----------
-    Slinn (1984), as given in Seinfeld and Pandis (2016).
+    Slinn (1984), Fig. 11.5, p. 475, and p. 474; Seinfeld and Pandis (2016).
     """
     _, u_t, _ = particle_properties(RHO_WATER * math.pi * drop_d**3 / 6.0, RHO_WATER)  # drop
     _, v_p, _ = particle_properties(rho_p * math.pi * d_p**3 / 6.0, rho_p)
