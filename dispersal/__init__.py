@@ -10,4 +10,8 @@ met          weather download, cache and the gridded met field
 model        the puff model itself
 grid         gridding puff records into hourly map fields
 output       packed fields, HYSPLIT files and the HTML map
+
+References
+----------
+Zhang, Gong, Padro and Barrie (2001); Slinn (1984).
 """

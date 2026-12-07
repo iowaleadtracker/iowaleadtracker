@@ -2,6 +2,10 @@
 
 The cloud top follows Church (1969) as used in LLNL HotSpot, and the starting cloud is
 HotSpot's; energy converts to TNT equivalent at 4.184 MJ/kg.
+
+References
+----------
+Church (1969); Homann and Aluzzi (2014), HotSpot 3.0 user's guide.
 """
 
 from __future__ import annotations
@@ -29,10 +33,9 @@ CHURCH_EXPONENT = 0.25
 # 7-28, checked): the material at five heights, as fractions of the cloud top, with these
 # shares of it. Each starts with a vertical sigma of 0.2 x the cloud top and a horizontal
 # sigma of half the cloud radius, which HotSpot takes as 0.2 x the cloud top. The guide says
-# the shares are based on experiments ("Green Field") with "100+ pounds" of high explosive
-# (p. 3-5); the report it cites for them (Sharon et al. 2010) has not been checked. HotSpot
-# also lowers the cloud in its first 2 minutes, while it rises (p. 7-28); the model starts
-# it at its full height.
+# the shares are based on experiments with "100+ pounds" of high explosive (p. 3-5), the
+# Green Field tests (Sharon et al. 2010, as cited by HotSpot). HotSpot also lowers the cloud
+# in its first 2 minutes, while it rises (p. 7-28); the model starts it at its full height.
 HOTSPOT_CLOUD_HEIGHTS = (0.0, 0.2, 0.4, 0.6, 0.8)
 
 

@@ -2,6 +2,10 @@
 
 Release, transport, growth, settling, the residual layer (Stull 1988), dry and wet
 deposition, spray removal, and the hourly mass budget.
+
+References
+----------
+Stull (1988), the residual layer.
 """
 
 from __future__ import annotations
@@ -54,6 +58,10 @@ def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatAr
     holding 4, 16, 25, 35 and 20% of the material, each with a vertical sigma of 0.2 x the
     top and a horizontal sigma of ``--cloud-radius-frac`` x the top. Other releases are a
     train of puffs at ``--release-height`` over ``--release-duration``.
+
+    References
+    ----------
+    Church (1969); Homann and Aluzzi (2014), HotSpot 3.0 user's guide, pp. 7-27 to 7-28.
     """
     dt_s = a.dt
     if a.explosion:

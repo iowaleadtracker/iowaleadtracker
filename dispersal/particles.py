@@ -2,6 +2,10 @@
 
 Stokes (1851) settling with the Cunningham (1910) slip correction, then the Schiller and
 Naumann (1933) drag law beyond the Stokes regime.
+
+References
+----------
+Stokes (1851); Cunningham (1910); Schiller and Naumann (1933).
 """
 
 from __future__ import annotations
@@ -83,7 +87,12 @@ def _cunningham_slip_array(d_p: FloatArray) -> FloatArray:
 
 
 def _drag_coefficient(re_: float) -> float:
-    """Sphere drag: Schiller and Naumann (1933) below Re = 1000, Newton's 0.44 above."""
+    """Sphere drag: Schiller and Naumann (1933) below Re = 1000, Newton's 0.44 above.
+
+    References
+    ----------
+    Schiller and Naumann (1933).
+    """
     if re_ < NEWTON_RE_MIN:
         drag: float = 24.0 / re_ * (1 + SCHILLER_NAUMANN_A * re_**SCHILLER_NAUMANN_B)
         return drag

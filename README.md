@@ -33,6 +33,7 @@ officials.
 | `tools/compare_site.py` | proves two site builds are identical apart from build times |
 | `tools/tracer_sigma_y.py` | crosswind spread of each method against the Prairie Grass and Sagebrush tracer data |
 | `tools/site_key.py` | the key that lets a deploy reuse CI's build of the same files |
+| `tools/check_references.py` | checks that every source a docstring names is listed in its numpy-style References section (run by pre-commit) |
 | `tools/refresh_forecast.py` | downloads fresh forecasts, rebuilds the site and regenerates the golden test numbers |
 
 ## Run it

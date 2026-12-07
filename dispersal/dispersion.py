@@ -3,6 +3,10 @@
 Pasquill (1961) stability classes as tabulated by Turner (1970), Briggs (1973) rural
 sigma curves with CALPUFF's virtual-distance growth (Scire et al. 2000), ground and
 mixing-lid reflection, and the error function used to integrate Gaussians.
+
+References
+----------
+Pasquill (1961); Turner (1970); Briggs (1973); Scire, Strimaitis and Yamartino (2000).
 """
 
 from __future__ import annotations
@@ -235,6 +239,10 @@ def erf(v: FloatArray) -> FloatArray:
     December 2026, wherever scipy wasn't installed (CI and the site build among them), the
     model used Abramowitz and Stegun's (1964) formula 7.1.26 instead: good only to 1.5e-7,
     with no correct digits for arguments near zero.
+
+    References
+    ----------
+    Abramowitz and Stegun (1964), formula 7.1.26.
     """
     out: FloatArray = special.erf(v)
     return out

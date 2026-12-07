@@ -2,7 +2,7 @@
 
 Written in American Meteorological Society (AMS) author-date style: one alphabetical
 list, AMS journal abbreviations, bold volume numbers, "and Coauthors" past eight authors,
-and in-text citations of the form Church (1969) or (MACTEC 2008).
+and in-text citations of the form ``Church (1969)`` or ``(MACTEC 2008)``.
 
 Every entry was checked against the publisher, a library index, or the issuing agency on
 20 November 2026. Used by make_map_picker.py.
@@ -226,7 +226,7 @@ REFERENCES = [
         "Draxler, R. R., 1976: Determination of atmospheric diffusion parameters. <i>Atmos. "
         "Environ.</i>, <b>10</b>, 99&ndash;105, "
         + doi("10.1016/0004-6981(76)90226-2")
-        + ". (Functions as given by Scire et al. 2000; not checked against the original.)"
+        + ". (Functions as given by Scire et al. 2000.)"
     ),
     "Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in "
     "radiative effect estimates. <i>Proc. Natl. Acad. Sci. USA</i>, <b>117</b>, "
@@ -379,13 +379,13 @@ REFERENCES = [
         "https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance"
     )
     + ".",
-    # closed access, not read: its solution with settling and a deposition condition at the
-    # ground is used as Lushi and Stockie (2010, eqs. 8 and 9) give it, and checked against
-    # the model's tilted puff in tests/test_dispersion.py (MODEL.md, Vertical)
+    # Ermak's solution with settling and a deposition condition at the ground, as Lushi and
+    # Stockie (2010, eqs. 8 and 9) give it, checks the model's tilted puff in
+    # tests/test_dispersion.py (MODEL.md, Vertical).
     "Ermak, D. L., 1977: An analytical model for air pollutant transport and deposition from a "
     "point source. <i>Atmos. Environ.</i>, <b>11</b>, 231&ndash;237, "
     + doi("10.1016/0004-6981(77)90140-8")
-    + ".",
+    + ". (Solution as given by Lushi and Stockie 2010.)",
     (
         "FEMA, 2026: Imminent Threat Alert: planned, controlled detonation at Iowa Army "
         "Ammunition Plant in Middletown Wed, Nov 25 at 9 AM. Wireless Emergency Alert, Federal "
@@ -412,7 +412,7 @@ REFERENCES = [
         "travel periods of one hour or longer. <i>J. Appl. Meteor.</i>, <b>4</b>, "
         "153&ndash;156, "
         + doi("10.1175/1520-0450(1965)004<0153:TVOHDP>2.0.CO;2")
-        + ". (As given by Scire et al. 2000; not checked against the original.)"
+        + ". (As given by Scire et al. 2000.)"
     ),
     "Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User&rsquo;s "
     "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, 27 August 2014, "
@@ -1017,7 +1017,8 @@ CHANGES = [
             "gives none; and one term in how falling drops catch the smallest particles, taken "
             "from Seinfeld and Pandis (2016). The cloud-height formula has been checked against "
             "Church (1969) and the HotSpot guide, which is now dated 2014, as the copy linked "
-            "is; Lushi and Stockie (2010) now links to a free copy. The maps did not change."
+            "is; Lushi and Stockie (2010) now links to a free copy, and Ermak&rsquo;s (1977) "
+            "solution is cited as they give it. The maps did not change."
         ),
     ),
     (

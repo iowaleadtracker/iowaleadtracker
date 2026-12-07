@@ -6,6 +6,10 @@ through the layer it rejoins (ground factor 1/depth), and the rest of the puff k
 Gaussian profile until the puff fills the layer. The step works on the change in the lid
 between steps, and the lid is interpolated, so a steady lid can still come out a rounding
 error lower or higher than last step's. That must move nothing.
+
+References
+----------
+Stull (1988), the residual layer.
 """
 
 import math

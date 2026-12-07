@@ -3,6 +3,11 @@
 Briggs (1973) rural curves as tabulated in Seinfeld and Pandis (2016); the Pasquill
 (1961) stability table as given by Turner (1970); the tilted puff's settling and
 deposition against the exact solution of Ermak (1977), as given by Lushi and Stockie (2010).
+
+References
+----------
+Pasquill (1961); Turner (1970); Briggs (1973); Seinfeld and Pandis (2016); Ermak (1977),
+as given by Lushi and Stockie (2010).
 """
 
 from __future__ import annotations
@@ -213,6 +218,10 @@ def _ermak_airborne(h: float, k: float, t: float, v_s: float, v_d: float) -> flo
     ``v_d`` is the total deposition velocity, settling included; written for a puff
     (``sigma^2 = 2 k t``) as Lushi and Stockie (2010, eqs. 8 and 9) give it, then
     integrated over height.
+
+    References
+    ----------
+    Ermak (1977), as given by Lushi and Stockie (2010), Eqs. 8 and 9.
     """
     s = math.sqrt(2 * k * t)
     v_o = v_d - 0.5 * v_s
@@ -275,6 +284,10 @@ def test_tilted_puff_deposits_as_the_exact_solution() -> None:
     The ground reflection would return the settling flux to the air; the v_s in v_d is
     what takes it out. Over 108 cases (1 and 4 hours) the share deposited is within 0.081
     of the exact solution, with a median of 0.015 (MODEL.md, Limitations).
+
+    References
+    ----------
+    Ermak (1977), as given by Lushi and Stockie (2010).
     """
     exact, model = _exact_deposited(), _tilted_puff_deposited(with_settling=True)
     err = np.concatenate([np.abs(model[when] - exact[when]) for when in SETTLING_TIMES])

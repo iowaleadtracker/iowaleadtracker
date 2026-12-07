@@ -32,6 +32,11 @@ below background ("Yes", which EPA's map shows as "Within or below background.")
 pending, with no value, unit, time, background level, method or detection limit. The soil
 table gives each sample's lead result in mg/kg, a flag (D, U or UJ, which EPA's map doesn't
 define), its date without a time, and whether EPA counts it as before or after the blast.
+
+References
+----------
+EPA (2026b) in the monitor-placement brief's list: U.S. EPA Heartland Region, Facebook
+post on the equipment used for the detonation, Nov. 25, 2026.
 """
 
 from __future__ import annotations

@@ -21,6 +21,12 @@ here, with the default 10 min, as a deliberate lean toward a narrower, more conc
 cloud (about 0.75-0.8x the measured spread of the tracer data). It also scales the
 sigma_v minimum (0.2 -> 0.14 m/s at 10 min) and the linear growth beyond 550 m. See
 TURBULENCE.md.
+
+References
+----------
+EPA (2026a), AERMOD Model Formulation, Sec. 3; Scire, Strimaitis and Yamartino
+(2000), Eqs. 2-52 to 2-67 and 2-72 and p. 2-29; Draxler (1976) and Heffter (1965), as
+given by Scire, Strimaitis and Yamartino (2000).
 """
 
 from __future__ import annotations
@@ -37,8 +43,8 @@ if TYPE_CHECKING:
 
     from .types import ArrayOrFloat, BoolArray, FloatArray, IntArray
 
-# Energy balance (EPA 2026a, AERMOD Model Formulation, Eqs. 2 and 3, after Holtslag and van
-# Ulden 1983, which has not been checked against the original).
+# Energy balance (Holtslag and van Ulden 1983, as given by EPA 2026a, AERMOD Model
+# Formulation, Eqs. 2 and 3).
 C1_RN = 5.31e-13  # W m-2 K-6, clear-sky incoming longwave coefficient
 C2_RN = 60.0  # W m-2, cloud term
 C3_RN = 0.12  # soil heat flux / net radiation coefficient
@@ -118,7 +124,7 @@ def scaling(
     """Friction velocity u* (m/s), Obukhov length L (m) and convective velocity w* (m/s).
 
     By day (positive net radiation): net radiation from measured shortwave radiation,
-    cloud cover and temperature (Holtslag and van Ulden), sensible heat flux
+    cloud cover and temperature (Holtslag and van Ulden 1983), sensible heat flux
     H = 0.9 Rn / (1 + 1/Bo), then u* and L by Monin-Obukhov iteration and
     w* = (g H z_i / (rho c_p T))^(1/3). At night: theta* = 0.09 (1 - 0.5 n^2) and the
     stable u* quadratic, both scaled down below the critical wind speed, with the heat
@@ -141,7 +147,8 @@ def scaling(
 
     References
     ----------
-    EPA (2026a), AERMOD Model Formulation, Sec. 3 (Eqs. 2 to 16 and 21).
+    EPA (2026a), AERMOD Model Formulation, Sec. 3 (Eqs. 2 to 16 and 21); Holtslag and van
+    Ulden (1983), net radiation, as given there.
     """
     u_in, sw_, n_in, zi, t = np.broadcast_arrays(
         *(np.asarray(v, float) for v in (u10, sw, cloud, mixing_height, t_air))

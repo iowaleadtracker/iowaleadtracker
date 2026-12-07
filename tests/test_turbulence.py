@@ -7,6 +7,10 @@ measured tracer data (Prairie Grass, Barad 1958; Project Sagebrush Phase 1, Finn
 bands around the results documented in TURBULENCE.md, not published values. The
 surface-layer scaling (:func:`scaling`) is not checked against measurements: the tracer
 checks use each test's measured u*, L and w*.
+
+References
+----------
+Barad (1958); Finn et al. (2016).
 """
 
 import math
@@ -40,7 +44,9 @@ from .conftest import STEADY, run_puff
 def test_draxler_functions_as_published() -> None:
     """f_y = 1/(1 + 0.9 (t/1000)^0.5); f_z stable = 1/(1 + 0.945 (t/100)^0.806).
 
-    Scire, Strimaitis and Yamartino (2000), Eqs. 2-65 and 2-67.
+    References
+    ----------
+    Draxler (1976), as given by Scire, Strimaitis and Yamartino (2000), Eqs. 2-65 and 2-67.
     """
     assert draxler_fy(0.0) == pytest.approx(1.0)
     assert draxler_fy(1000.0) == pytest.approx(1 / 1.9)
@@ -49,7 +55,12 @@ def test_draxler_functions_as_published() -> None:
 
 
 def test_averaging_factor() -> None:
-    """(averaging / 60 min)^0.2 (Scire et al. 2000, Eq. 2-72): 1 at 60 min, 0.70 at 10."""
+    """(averaging / 60 min)^0.2 (Scire et al. 2000, Eq. 2-72): 1 at 60 min, 0.70 at 10.
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), Eq. 2-72.
+    """
     assert averaging_factor(60.0) == pytest.approx(1.0)
     assert averaging_factor(10.0) == pytest.approx((1 / 6) ** 0.2)
 
@@ -69,6 +80,10 @@ def test_stable_friction_velocity_at_the_critical_wind() -> None:
     """At u = u_cr the stable quadratic's root vanishes: u* = C_D u_cr / 2.
 
     Below u_cr, u* scales with u / u_cr (EPA 2026a, Eqs. 12 to 15).
+
+    References
+    ----------
+    EPA (2026a), AERMOD Model Formulation, Eqs. 12 to 15.
     """
     t, z0, th = 280.0, 0.02, 0.09  # clear night: theta* = 0.09
     cd = 0.4 / math.log(10.0 / z0)
@@ -79,7 +94,12 @@ def test_stable_friction_velocity_at_the_critical_wind() -> None:
 
 
 def test_night_heat_loss_is_capped() -> None:
-    """theta* u* <= 0.05 m/s K (EPA 2026a, Eq. 21): L = T u*^2 / (k g theta*) with the cap."""
+    """theta* u* <= 0.05 m/s K (EPA 2026a, Eq. 21): L = T u*^2 / (k g theta*) with the cap.
+
+    References
+    ----------
+    EPA (2026a), AERMOD Model Formulation, Eq. 21.
+    """
     t = 280.0
     us, ell, _ = scaling(np.array([12.0]), 0.0, 0.0, 300.0, 0.02, t)
     theta_capped = 0.05 / us[0]
@@ -111,6 +131,10 @@ def mo_residual(us: FloatArray, ell: FloatArray, u10: FloatArray, z0: float) -> 
 
     The equation the iteration in :func:`scaling` solves (EPA 2026a, Eq. 6), with the
     returned L, which already satisfies Eq. 8 for the returned u*.
+
+    References
+    ----------
+    EPA (2026a), AERMOD Model Formulation, Eqs. 6 and 8.
     """
     u = np.maximum(u10, 0.5)
     zeta, zeta0 = np.clip(10.0 / ell, -50.0, 0.0), np.clip(z0 / ell, -50.0, 0.0)
@@ -161,7 +185,12 @@ def test_turbulence_minimums() -> None:
 
 
 def test_convection_adds_crosswind_turbulence() -> None:
-    """sigma_v^2 = 4 u*^2 exp(-1.8 z/h) + 0.35 w*^2 (Scire et al. 2000, Eq. 2-52)."""
+    """sigma_v^2 = 4 u*^2 exp(-1.8 z/h) + 0.35 w*^2 (Scire et al. 2000, Eq. 2-52).
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), Eq. 2-52.
+    """
     sv, _ = sigma_vw(
         np.array([0.3]),
         np.array([-30.0]),
@@ -247,6 +276,10 @@ def test_sagebrush_sigma_y() -> None:
     The documented result is 0.78x and 93% (the 10-minute default is deliberately narrow;
     the 60-minute basis gives 1.13x); the original Briggs curves give 0.55x and 60%
     (Finn et al. 2016 report the curves about 2x too narrow).
+
+    References
+    ----------
+    Finn et al. (2016).
     """
     cases = tracer.load_sagebrush()
     obs = [c.sigma_y for c in cases]

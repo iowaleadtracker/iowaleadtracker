@@ -18,6 +18,10 @@ Schemes: ``briggs`` (this model's original curves; Prairie Grass classes from L 
 which were not recorded), ``turbulence`` (:mod:`dispersal.turbulence`'s growth function,
 stepped as in the model, with travel time x/u from the 10 m wind as the model transports
 at 10 m or higher), and AERMOD's sigma_y formula (EPA 2026a, Eq. 77) for reference.
+
+References
+----------
+Barad (1958); Finn et al. (2015, 2016); EPA (2026a), AERMOD Model Formulation.
 """
 
 from __future__ import annotations
@@ -79,6 +83,10 @@ def _wind_at(u: float, z_from: float, z_to: float, z0: float, obukhov: float) ->
 
     Unstable: Businger-Dyer psi_m (as in :func:`dispersal.turbulence.scaling`); stable:
     psi_m = -5 z/L (EPA 2026a, Eq. 12).
+
+    References
+    ----------
+    EPA (2026a), AERMOD Model Formulation, Eq. 12.
     """
 
     def prof(z: float) -> float:
@@ -195,6 +203,10 @@ def sigma_y_aermod(c: Case) -> float:
     """Return AERMOD's sigma_y for a near-surface release (EPA 2026a, Eqs. 38 to 41, 77 and 78).
 
     With the lowest measured wind, nearest the plume (AERMOD uses the wind at plume height).
+
+    References
+    ----------
+    EPA (2026a), AERMOD Model Formulation, Eqs. 38 to 41, 77 and 78.
     """
     sv = max(math.sqrt(3.6 * c.u_star**2 + 0.35 * c.w_star**2), SIGMA_V_MIN_DEFAULT)
     x_dimless = sv * c.x / (c.u_low * c.zi)

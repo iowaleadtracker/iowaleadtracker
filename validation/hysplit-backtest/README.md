@@ -135,8 +135,9 @@ there are cut off for both models.
   also tried on the overcast day: it narrowed the gap only slightly (air above PAC-1 from
   43 to 39 mi).
 
-The Heffter rate and the averaging-time exponent are as commonly quoted; they were not
-checked against the original papers for this test.
+The averaging-time exponent is the one-fifth power law Turner (1970) gives for sampling
+times of a few minutes to about half an hour. The Heffter rate is as commonly quoted; it was
+not checked against Heffter (1965) for this test.
 
 ## Results
 
@@ -443,6 +444,8 @@ NOAA's weather files are not in this repository; only our inputs and the numbers
   for this test.)
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077.
+- Turner, D. B., 1970: *Workbook of Atmospheric Dispersion Estimates.* Rev. ed., Public
+  Health Service Publ. 999-AP-26.
 - Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry
   deposition scheme for an atmospheric aerosol module. *Atmos. Environ.*, **35**, 549–560,
   doi:10.1016/S1352-2310(00)00326-5.

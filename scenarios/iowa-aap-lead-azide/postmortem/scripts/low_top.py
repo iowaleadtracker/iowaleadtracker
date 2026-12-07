@@ -32,6 +32,10 @@ by height at the start and how fast the model mixes it.
 
 FIELDS.npz, if given, gets the 61 m fields in the form the brief's code reads
 (``low_top_fields.npz`` in the brief's ``data`` folder).
+
+References
+----------
+Church (1969).
 """
 
 from __future__ import annotations

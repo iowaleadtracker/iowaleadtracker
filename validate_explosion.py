@@ -564,7 +564,12 @@ def _check_ensemble() -> tuple[bool, dict[str, Any]]:
 
 
 def _check_deposition() -> bool:
-    """Check (e), size-resolved dry deposition over grass (Zhang et al. 2001)."""
+    """Check (e), size-resolved dry deposition over grass (Zhang et al. 2001).
+
+    References
+    ----------
+    Zhang, Gong, Padro and Barrie (2001).
+    """
     ds = np.array([0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0]) * 1e-6
     vg = np.array([particle_properties(9500 * math.pi * d**3 / 6, 9500)[1] for d in ds])
     sc = schmidt_number(ds, 9500.0)

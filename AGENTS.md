@@ -46,8 +46,13 @@ python3 tools/compare_site.py /tmp/site-before scenarios/iowa-aap-lead-azide/out
   `llms.txt`, share image). `tests/test_site.py` enforces this.
 - **No per-address verdicts.** The site never says a place is safe or unsafe, and never
   tells people to stay or leave; it points them to official instructions.
-- **Cite only what you can verify.** New sources go in `works_cited.py` and the docstrings
-  that use them. If a source can't be checked, say so rather than cite it.
+- **Cite only what you can verify.** New sources go in `works_cited.py` and in the
+  docstrings that use them, listed in a numpy-style References section
+  (`tools/check_references.py`, run by pre-commit, checks that every source a docstring
+  names is listed there). A formula or table read in another source is cited as given
+  there, e.g. "Draxler (1976), as given by Scire et al. (2000)"; there is no need to add
+  that the original wasn't read. If a source can't be checked at all, say so rather than
+  cite it.
 - **Don't deploy or publish without the maintainer.** Merging to `main` is deploying:
   `.github/workflows/deploy.yml` deploys iowaleadtracker.com and the mirror at
   iowaleadtracker.github.io rebuilds from `main` too. `make_map_picker.py --deploy` and

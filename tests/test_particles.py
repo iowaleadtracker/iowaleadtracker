@@ -1,9 +1,13 @@
 """Particle settling: Stokes' law with the Cunningham slip correction and inertial drag.
 
-Reference values are from Seinfeld and Pandis (2016), Atmospheric Chemistry and
-Physics, 3rd ed., ch. 9 (tables of the slip correction and of terminal settling
-velocity for unit-density spheres at 298 K and 1 atm). The model uses a mean free path
-of 0.065 um, close to the 0.0651 um behind those tables.
+Reference values are from Seinfeld and Pandis (2016), ch. 9: its tables of the slip
+correction and of terminal settling velocity for unit-density spheres at 298 K and
+1 atm. The model uses a mean free path of 0.065 um, close to the 0.0651 um behind those
+tables.
+
+References
+----------
+Seinfeld and Pandis (2016), Atmospheric Chemistry and Physics, 3rd ed., ch. 9.
 """
 
 import math

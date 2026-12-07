@@ -6,6 +6,10 @@ particles) nor settling and impaction (large ones) is efficient, never falls bel
 gravitational settling, and rises with wind speed; drop collection efficiency has the
 "Greenfield gap" minimum between diffusion-dominated small particles and
 impaction-dominated large ones. See Seinfeld and Pandis (2016).
+
+References
+----------
+Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Seinfeld and Pandis (2016).
 """
 
 import math
@@ -87,7 +91,12 @@ def test_spray_coefficient_formula() -> None:
 
 
 def test_land_use_constants_match_zhang_table_3_late_autumn() -> None:
-    """Zhang et al. (2001) Table 3, seasonal category 3 (late autumn after frost, no snow)."""
+    """Zhang et al. (2001) Table 3, seasonal category 3 (late autumn after frost, no snow).
+
+    References
+    ----------
+    Zhang, Gong, Padro and Barrie (2001), Table 3.
+    """
     assert LAND_USE["grass"] == (0.05, 5e-3, 1.2, 0.54)  # LUC 6
     assert LAND_USE["crops"] == (0.02, 5e-3, 1.2, 0.54)  # LUC 7, crops and mixed farming
     assert LAND_USE["forest"] == (1.15, 5e-3, 0.8, 0.56)  # LUC 5, mixed forest
@@ -97,7 +106,12 @@ def test_land_use_constants_match_zhang_table_3_late_autumn() -> None:
 
 
 def test_emerson_coefficients_match_table_s1() -> None:
-    """Emerson et al. (2020), SI Appendix Table S1, "Revised" column."""
+    """Emerson et al. (2020), SI Appendix Table S1, "Revised" column.
+
+    References
+    ----------
+    Emerson et al. (2020), SI Appendix Table S1.
+    """
     from dispersal import deposition as dep  # noqa: PLC0415
 
     assert (dep.EMERSON_C_B, dep.EMERSON_GAMMA) == (0.2, 2.0 / 3.0)
@@ -120,6 +134,10 @@ def test_emerson_matches_its_figure_2b() -> None:
 
     Minimum near 0.05 um at about 0.1-0.2 cm/s; about 0.6 cm/s at 1 um and about 3 cm/s
     at 10 um. Zhang's minimum (Fig. 2A) is near 1-2 um.
+
+    References
+    ----------
+    Emerson et al. (2020), Fig. 2.
     """
     from dispersal import deposition as dep  # noqa: PLC0415
 

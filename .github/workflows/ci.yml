@@ -35,7 +35,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
-      - name: pre-commit (ruff, ruff format, mypy, fast tests, file checks)
+      - name: pre-commit (ruff, ruff format, mypy, references, fast tests, file checks)
         run: pre-commit run --all-files --show-diff-on-failure
 
   lint-frontend:

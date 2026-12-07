@@ -2,6 +2,10 @@
 
 Size-resolved dry deposition after Zhang et al. (2001); drop collection efficiency after
 Slinn (1984), Fig. 11.5, with the interception term as given in Seinfeld and Pandis (2016).
+
+References
+----------
+Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Seinfeld and Pandis (2016).
 """
 
 from __future__ import annotations
