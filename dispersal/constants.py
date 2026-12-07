@@ -13,8 +13,9 @@ G = 9.81  # m/s2
 # viscosity from Sutherland's law, its Eq. 51 (p. 19), 1.813e-5 Pa s; mean free path from
 # its Eq. 47 (p. 17), 0.0675 um. The ISC3 models use the same 1.2 kg/m3 and 1.81e-5 Pa s
 # (EPA 1995, Vol. II, Eq. 1-84, p. 1-61). The mean free path defined from the viscosity,
-# 2 mu / (rho c) with c the mean molecular speed, is 0.065 um, the value ISC3 (Eq. 1-85) and CALPUFF (Scire et al. 2000,
-# Eq. 2-251, p. 2-121) use with the same slip-correction coefficients as particles.py.
+# 2 mu / (rho c) with c the mean molecular speed, is 0.065 um, the value ISC3 (Eq. 1-85)
+# and CALPUFF (Scire et al. 2000, Eq. 2-251, p. 2-121) use with the same slip-correction
+# coefficients as particles.py.
 RHO_AIR = 1.2  # kg/m3
 
 
