@@ -1,1 +1,9 @@
-numpy>=1.24
+# The model's dependencies. CI, the site build and the saved test numbers use these exact
+# versions; other versions run the model too, and agree to about 1e-6 but not to the last
+# bit. Keep them in step with the hooks' in .pre-commit-config.yaml (the mypy hook needs
+# only numpy: scipy has no py.typed marker, so mypy treats it as untyped anyway). numpy 2.5
+# and scipy 1.18 need Python 3.12, so older Pythons get any version from the floors on.
+numpy==2.5.5; python_version >= "3.12"
+numpy>=1.24; python_version < "3.12"
+scipy==1.18.1; python_version >= "3.12"
+scipy>=1.10; python_version < "3.12"

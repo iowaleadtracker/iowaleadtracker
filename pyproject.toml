@@ -61,7 +61,7 @@ strict_equality = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["scipy.*"]  # optional: the model falls back to its own erf
+module = ["scipy.*"]  # scipy has no py.typed marker, so mypy treats it as untyped
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

@@ -28,7 +28,7 @@ from .conftest import run_puff
 GOLDEN = Path(__file__).with_name("data") / f"golden_permit_{site.DEFAULT.replace(':', '')}.json"
 FIELDS = ("conc", "peak", "dep", "m60", "env_conc", "env_dep")
 # Field totals and maxima agree to about 1e-6 between machines, not to the last bit: numpy
-# picks different vectorized math (exp, erf) for different CPUs, and a last-digit difference
+# picks different vectorized math (exp, log) for different CPUs, and a last-digit difference
 # can move a puff across a cutoff. Any real change to the model moves them far more.
 FIELD_REL = 1e-5
 
