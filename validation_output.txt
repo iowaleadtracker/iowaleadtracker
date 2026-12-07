@@ -8,22 +8,22 @@
    check vs HotSpot example: 40 lb TNT -> 191 m (published 191 m)
    -> energy range changes cloud height by only 4.0% (height ~ E^0.25)
 
-2. NUMERICS vs ANALYTIC (5-layer cloud, 5 m/s wind from W, class D, mixing height 800 m, non-settling tracer)
-   grid cell 583 m, run time 0.6 s
+2. NUMERICS vs ANALYTIC (HotSpot's 5-layer cloud, 5 m/s wind from W, class D, mixing height 800 m, non-settling tracer)
+   grid cell 573 m, run time 0.6 s
      x km       model    analytic  ratio
-      4.9   9.667e-04   1.085e-03   0.89
-     10.1   6.353e-04   6.720e-04   0.95
-     20.1   4.114e-04   4.232e-04   0.97
-     39.9   2.592e-04   2.613e-04   0.99
-     80.1   1.545e-04   1.552e-04   1.00
-   -> worst deviation 11% (units kg·s/m³ = time-integrated concentration)
+      5.1   8.182e-04   9.369e-04   0.87
+     10.2   5.758e-04   6.113e-04   0.94
+     19.9   3.969e-04   4.086e-04   0.97
+     40.0   2.551e-04   2.572e-04   0.99
+     80.1   1.548e-04   1.555e-04   1.00
+   -> worst deviation 13% (units kg·s/m³ = time-integrated concentration)
 
 8. MATERIAL, SHOTS, WINDS ALOFT, ENSEMBLE
    lead-azide preset: 1778.6 kg lead (expect 1778.6), cloud top 255.0 m (expect 255.0), diameters [1.0, 3.0, 10.0, 30.0] um -> True
    winds aloft at [10, 100, 250, 400, 700, 1000, 2500] m: v = [5.0, 8.0, 10.0, 12.0, 15.0, 18.0, 18.0] (expect [5, 8, 10, 12, 15, 18, 18]) -> True
    wind turned from 180 to 188 deg: plume bearing 8.00 deg (expect 8) -> True
    envelope >= central everywhere: True; envelope spans bearings -19 to 19 deg with no gaps at 60-70 km: True
-   Zhang deposition, grass, 5 m/s: [0.933, 0.388, 0.171, 0.109, 0.419, 4.464, 25.466] cm/s for [0.03, 0.09999999999999999, 0.3, 1.0, 3.0, 10.0, 29.999999999999996] um; minimum at 1 um, never below settling, rises with wind -> True
+   Zhang deposition, grass, 5 m/s: [1.046, 0.426, 0.188, 0.116, 0.339, 3.994, 25.88] cm/s for [0.03, 0.09999999999999999, 0.3, 1.0, 3.0, 10.0, 29.999999999999996] um; minimum at 1 um, never below settling, rises with wind -> True
    release cases: TNT-equivalent rule gives 55.1% respirable (expect 55.1%); 20-percent gives 20%; shares sum to 1 -> True
    end-of-hour snapshot never exceeds the in-hour peak: True
 

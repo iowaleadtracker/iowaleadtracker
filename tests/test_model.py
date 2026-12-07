@@ -138,16 +138,18 @@ def test_averages_never_exceed_the_peak() -> None:
 
 
 def test_matches_the_analytic_gaussian_puff() -> None:
-    """validate_explosion check 2: 5-layer cloud vs the closed form, beyond 5 km.
+    """validate_explosion check 2: HotSpot's 5-layer cloud vs the closed form, beyond 5 km.
 
-    The ratios are the ones in validation_output.txt and MODEL.md (0.89 to 1.00). The lid
+    The ratios are the ones in validation_output.txt and MODEL.md (0.87 to 1.00); the model
+    reads lower near the source because each grid cell is averaged. With the earlier cloud,
+    five even layers 0.25 x the top wide, they were 0.89 to 1.00. The lid
     is steady here; before the residual layer ignored rounding in it, moving a sliver of
     each puff there and back marked the puffs as mixed through the layer, and the ratios
     came out 0.99 to 1.08 with scipy's erf.
     """
     ratios = validate_explosion.check_analytic()
     assert max(abs(r - 1) for r in ratios) < validate_explosion.ANALYTIC_TOL
-    assert ratios == pytest.approx([0.8912, 0.9454, 0.9722, 0.9918, 0.9957], abs=2e-4)
+    assert ratios == pytest.approx([0.8733, 0.9419, 0.9715, 0.9917, 0.9956], abs=2e-4)
 
 
 def test_a_steady_lid_moves_nothing_to_the_residual_layer(monkeypatch: pytest.MonkeyPatch) -> None:

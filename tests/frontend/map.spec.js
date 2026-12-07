@@ -825,6 +825,24 @@ test("text from the data can't inject markup or script", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a map made with HotSpot's starting cloud says so", async ({ page }) => {
+  const data = fixture("forecast");
+  Object.assign(data.meta.explosionOpts, {
+    radiusFrac: 0.1, layerHeights: [0, 0.2, 0.4, 0.6, 0.8], layerShares: [0.04, 0.16, 0.25, 0.35, 0.2], sigmaZFrac: 0.2,
+  });
+  const errors = await openMap(page, data);
+  await expect(page.locator("#expl")).toContainText("HotSpot's 5 layers, σy");
+  await expect(page.locator("#expl")).toContainText("σz");
+  expect(errors).toEqual([]);
+});
+
+test("an older map keeps its even layers", async ({ page }) => {
+  const errors = await openMap(page, fixture("forecast"));   // saved before HotSpot's cloud
+  await expect(page.locator("#expl")).toContainText("5 layers, σy");
+  await expect(page.locator("#expl")).not.toContainText("HotSpot");
+  expect(errors).toEqual([]);
+});
+
 test("the attribution follows the basemap", async ({ page }) => {
   await openMap(page, fixture("forecast"));
   await page.selectOption("#basemap", "none");

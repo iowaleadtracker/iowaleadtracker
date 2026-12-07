@@ -3,8 +3,7 @@
 Reference values are from Seinfeld and Pandis (2016), Atmospheric Chemistry and
 Physics, 3rd ed., ch. 9 (tables of the slip correction and of terminal settling
 velocity for unit-density spheres at 298 K and 1 atm). The model uses a mean free path
-of 0.068 um, slightly larger than the 0.0651 um behind those tables, which raises the
-slip correction of 0.1 um particles by a few percent; tolerances allow for that.
+of 0.065 um, close to the 0.0651 um behind those tables.
 """
 
 import math
@@ -28,7 +27,7 @@ def sphere_mass(d_m: float, rho: float = 1000.0) -> float:
 
 @pytest.mark.parametrize(
     ("d_um", "published", "tol"),
-    [(0.1, 2.85, 0.05), (1.0, 1.164, 0.01), (10.0, 1.016, 0.002)],
+    [(0.1, 2.85, 0.005), (1.0, 1.164, 0.002), (10.0, 1.016, 0.001)],
 )
 def test_cunningham_slip_correction(d_um: float, published: float, tol: float) -> None:
     assert cunningham_slip(d_um * 1e-6) == pytest.approx(published, rel=tol)

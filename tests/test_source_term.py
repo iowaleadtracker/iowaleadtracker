@@ -1,15 +1,20 @@
-"""Explosion source term: TNT equivalence and the Church cloud-top height.
+"""Explosion source term: TNT equivalence, the Church cloud-top height, the starting cloud.
 
 References: Church (1969), cloud rise from high-explosives detonations; Homann and
 Aluzzi (2014), HotSpot 3.0 user's guide, which uses ``H_top = 76 W^(1/4)`` (m, W in
-pounds of TNT) and whose worked examples are checked in validate_explosion.py.
+pounds of TNT), whose worked examples are checked in validate_explosion.py, and whose
+starting cloud (pp. 7-27 to 7-28) the model uses.
 """
 
+import argparse
+
+import numpy as np
 import pytest
 
 import puff_dispersal as puff
 import validate_explosion
 from dispersal.constants import TNT_MJ_PER_KG
+from dispersal.model import build_puffs
 from dispersal.source_term import explosion_source
 
 LB = 0.45359237
@@ -64,3 +69,31 @@ def test_iowa_cloud_top() -> None:
 
 def test_validation_script_source_checks_pass() -> None:
     assert validate_explosion.check_source()
+
+
+def test_the_cloud_starts_as_hotspot_starts_it() -> None:
+    """HotSpot's starting cloud, as in its figure on p. 7-27.
+
+    4, 16, 25, 35 and 20% of the material at the ground and at 0.2, 0.4, 0.6 and 0.8 x the
+    cloud top; sigma-z 0.2 x the top, sigma-y half the cloud radius of 0.2 x the top. Each
+    layer's mass is split across the size bins.
+    """
+    a = argparse.Namespace(
+        dt=60.0, explosion={"cloudTop": 250.0}, source_sigma=5.0, cloud_radius_frac=0.1
+    )
+    a.release_mass = 8.0
+    bins = [(1e-15, 0.25, 1e-4), (1e-12, 0.75, 1e-2)]
+    p = build_puffs(a, bins)
+    assert p["z"][:5] == pytest.approx([0.0, 50.0, 100.0, 150.0, 200.0])
+    assert p["m0"][:5] / (8.0 * 0.25) == pytest.approx([0.04, 0.16, 0.25, 0.35, 0.20])
+    assert p["m0"][5:] / (8.0 * 0.75) == pytest.approx([0.04, 0.16, 0.25, 0.35, 0.20])
+    assert p["m0"].sum() == pytest.approx(8.0)
+    assert np.all(p["sz"] == 50.0)
+    assert np.all(p["sy"] == 25.0)
+    assert np.all(p["t"] == 0.0)
+
+
+def test_the_default_starting_width_is_hotspots() -> None:
+    """``--cloud-radius-frac`` defaults to 0.1 x the cloud top, half HotSpot's cloud radius."""
+    a = puff.parse_args(["--lat", "40", "--lon", "-91", "--explosive-mass", "5t"])
+    assert a.cloud_radius_frac == pytest.approx(0.1)

@@ -67,8 +67,7 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
 | `--shots` | 1 | number of equal charges fired together; the material is the total, the cloud height comes from one charge |
 | `--confinement` | `open` | `earth-covered` halves the cloud height unless `--church-factor` is given |
 | `--airborne-fraction` | 1.0 | fraction of the tracked substance lofted as particulate; 1.0 is the bounding case |
-| `--cloud-layers` | 5 | number of puff layers spread from the ground to the cloud top |
-| `--cloud-radius-frac` | 0.25 | initial horizontal σ as a fraction of cloud-top height |
+| `--cloud-radius-frac` | 0.1 | initial horizontal σ as a fraction of cloud-top height (HotSpot's: half its cloud radius of 0.2 × the top) |
 | `--church-factor` | 1.0, or 0.5 when earth-covered | multiplier on the cloud-top height |
 
 How the source is built:
@@ -77,7 +76,13 @@ How the source is built:
   equivalent at 4.184 MJ/kg.
 - The cloud-top height comes from the Church formula used by LLNL HotSpot,
   H = 76·W^0.25 (H in metres, W in pounds of TNT).
-- The lofted mass is split evenly over the layers and across the particle-size bins.
+- The cloud starts as LLNL HotSpot starts it (Homann and Aluzzi 2014, pp. 7-27 to 7-28):
+  4, 16, 25, 35 and 20% of the lofted mass at the ground and at 0.2, 0.4, 0.6 and 0.8 ×
+  the cloud top, each layer with σz = 0.2 × the top and σy = 0.1 × the top. HotSpot says
+  the shares are based on experiments with "100+ pounds" of high explosive (p. 3-5).
+  HotSpot also lowers the cloud in its first 2 minutes, while it rises (p. 7-28); the model
+  starts it at its full height.
+- Each layer's mass is split across the particle-size bins.
 
 ```bash
 python3 puff_dispersal.py --lat 39.74 --lon -104.99 --time 2024-06-01T08:00-06:00 \
@@ -247,7 +252,7 @@ saved weather forecasts, and a README on how to rerun all of it.
 | **CALPUFF** (EPA alternative since 2017) | Technically capable | Not integrated. It is a puff model, so it handles a single burst. Its strengths are CALMET's terrain-adjusted 3D winds, puff splitting and resistance-based deposition. The cost is a heavy set-up and case-by-case regulatory approval. This script is a lightweight model of the same family (Gaussian puffs, PG/Briggs σ curves, CALPUFF-style wet scavenging), without terrain or CALMET. |
 | **ALOHA** (EPA/NOAA, emergencies) | Partial | Its threat-zone presentation is reproduced in the page. ALOHA itself is a Windows GUI that models gases and vapours, not particulates, and has no API to drive. It suits the gaseous products (e.g. NOx) and flammable-vapour overpressure, not the dust cloud. |
 | **HYSPLIT** (NOAA) | Good, especially beyond about 10–50 km | Exported. It uses 3D gridded meteorology, supports vertical line sources and particle settling, and is used for volcanic-ash and radiological plumes. `--hysplit` (or the page buttons) writes an equivalent run: the same vertical line source, one pollutant per particle size, GDAS1 met file names. |
-| **HotSpot** (LLNL) | Designed for explosive releases | It is the source of the Church cloud-rise formula used here. It is a good independent near-field cross-check. |
+| **HotSpot** (LLNL) | Designed for explosive releases | It is the source of the Church cloud-rise formula and of the starting cloud used here. It is a good independent near-field cross-check. |
 
 Suggested combination:
 
@@ -366,8 +371,8 @@ assumed here, deep by day and shallow at night, not taken from a source.
 - the source term, checked against HotSpot's published examples;
 - that the 60-minute threat-zone metric always lies between the hourly mean and the
   peak, and that the HYSPLIT CONTROL file is structurally consistent;
-- the 5-layer cloud against an analytic Gaussian puff (within 11% at 5 km, within 3%
-  beyond 20 km);
+- HotSpot's 5-layer cloud against an analytic Gaussian puff (within 13% at 5 km, where
+  each grid cell is averaged, within 3% beyond 20 km);
 - mass conservation in real-weather runs (day and night);
 - sensitivity to the energy range;
 - the dry-deposition curve (lowest near 1 µm, never below settling, rising with wind)

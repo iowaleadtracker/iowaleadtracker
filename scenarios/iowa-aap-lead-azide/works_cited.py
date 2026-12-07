@@ -737,10 +737,14 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Starting cloud",
             (
-                "5 layers from the ground to the cloud top; starting width "
-                "&sigma;<sub>y</sub> = 0.25 &times; cloud top"
+                "4, 16, 25, 35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and "
+                "0.8 &times; the cloud top; starting spread &sigma;<sub>z</sub> = 0.2 and "
+                "&sigma;<sub>y</sub> = 0.1 &times; cloud top"
             ),
-            "Assumed",
+            (
+                "HotSpot (Homann and Aluzzi 2014), which bases the shares on tests with "
+                "100 lb or more of high explosive"
+            ),
         ),
         (
             "Lead in the air",
@@ -978,6 +982,26 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 7",
+        (
+            "The cloud now starts as LLNL&rsquo;s HotSpot model starts it (Homann and Aluzzi "
+            "2014), which bases it on tests with 100 lb or more of high explosive: 4, 16, 25, 35 "
+            "and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of the cloud-top "
+            "height, with a sideways spread of 0.1 of the cloud top at first. Before, the lead "
+            "was spread evenly over five layers up to the top, with a spread of 0.25 of the "
+            "top; both were assumptions. Separately, the model now takes the mean free path of "
+            "air molecules, which sets how easily the smallest particles slip through the air "
+            "as they settle, as 0.065 &micro;m, the value the ISC3 and CALPUFF models use with "
+            "the same formula, not 0.068 &micro;m; settling speeds change by under 2%. The "
+            "highest one-hour averages of lead in the air, close to the plant, are about "
+            "11&ndash;14% lower. The lead that leaves the plant stays more concentrated along "
+            "the cloud&rsquo;s path, so most distances on this page grow a little: with the "
+            "forecast from before the blast, the U.S. Army mitigated case&rsquo;s orange area "
+            "now reaches 11 miles, not 9.7, and its red area 5.0 miles, not 4.2. A few shrink, "
+            "such as the EPA permit case&rsquo;s yellow area, 73 miles, not 75."
+        ),
+    ),
     (
         "Dec. 7",
         (

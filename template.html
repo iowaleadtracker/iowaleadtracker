@@ -656,7 +656,9 @@ if (EX) {
     ["Charges", (EX.shots || 1) > 1 ? `${esc(EX.shots)} × ${fmtMass(EX.mass / EX.shots)}` : "1"],
     ["Confinement", esc(EX.confinement || "open")],
     ["Cloud top (Church)", fmtLen(EX.cloudTop) + (EX.churchFactor && EX.churchFactor !== 1 ? ` (× ${esc(EX.churchFactor)})` : "")],
-    ["Initial cloud", `${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}`],
+    ["Initial cloud", o.layerShares
+      ? `HotSpot's ${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}, σ<sub>z</sub> ${fmtLen(o.sigmaZFrac * EX.cloudTop)}`
+      : `${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}`],
   ].concat(TN ? [[`${esc(Cap(TN))} in the material`, `${fmt(M.trackedFraction * 100, 3)}%`]] : [],
     [[`Share of ${esc(TN || "material")} lofted`, `${fmt(o.airborneFraction * 100, 3)}%`]]));
 }

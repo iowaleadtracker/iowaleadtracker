@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 # random directions (p. 361), with his own mean free path; A1-A3 are the later empirical
 # fit as given in Seinfeld and Pandis (2016) and used, checked, in the ISC3 models and
 # CALPUFF (EPA 1995, Vol. II, Eq. 1-85, p. 1-61; Scire et al. 2000, Eq. 2-251, p. 2-121),
-# which pair it with a mean free path of 0.065 um (see constants.py).
+# which pair it with a mean free path of 0.065 um, as the model does (see constants.py).
 CUNNINGHAM_A1 = 1.257
 
 

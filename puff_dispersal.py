@@ -74,6 +74,10 @@ from dispersal.source_term import (
     COARSE_DENSITY,
     CONFINEMENT,
     FINE_CASES,
+    HOTSPOT_CLOUD_HEIGHTS,
+    HOTSPOT_CLOUD_SHARES,
+    HOTSPOT_SIGMA_Y_FRAC,
+    HOTSPOT_SIGMA_Z_FRAC,
     MATERIALS,
     RELEASE_CASES,
     SIZE_PRESETS,
@@ -232,16 +236,11 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
         "on soil and debris",
     )
     g.add_argument(
-        "--cloud-layers",
-        type=int,
-        default=5,
-        help="puff layers spreading the material from ground to cloud top",
-    )
-    g.add_argument(
         "--cloud-radius-frac",
         type=float,
-        default=0.25,
-        help="initial horizontal sigma as a fraction of cloud-top height",
+        default=HOTSPOT_SIGMA_Y_FRAC,
+        help="initial horizontal sigma as a fraction of cloud-top height (default: "
+        "HotSpot's, half its cloud radius of 0.2 x the top)",
     )
     g.add_argument(
         "--church-factor",
@@ -1547,7 +1546,10 @@ def _meta(
         "releaseHeight": a.release_height,
         "explosion": a.explosion,
         "explosionOpts": {
-            "layers": a.cloud_layers,
+            "layers": len(HOTSPOT_CLOUD_HEIGHTS),
+            "layerHeights": list(HOTSPOT_CLOUD_HEIGHTS),
+            "layerShares": list(HOTSPOT_CLOUD_SHARES),
+            "sigmaZFrac": HOTSPOT_SIGMA_Z_FRAC,
             "radiusFrac": a.cloud_radius_frac,
             "airborneFraction": a.airborne_fraction,
         }

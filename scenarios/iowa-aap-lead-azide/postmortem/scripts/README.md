@@ -30,5 +30,11 @@ Nov. 25.
 `run_tracker.sh OUT_DIR` alone reruns the tracker on the saved analyzed weather
 (`../data/met_hrrr_asof_20261126_0051Z.json`) with no network and no HYSPLIT.
 
+`run_tracker.sh`, which `reproduce.sh` also calls, runs the tracker from this checkout,
+not from a pinned commit, so later changes to the model (the site's change log lists them)
+change what it gives. Since Dec. 7, 2026, for one, the tracker starts each cloud as
+HotSpot does: narrower, and with less of the lead at ground level, than the even layers
+behind the saved outputs, so its reruns no longer match `../data`.
+
 No test runs these scripts: they need HYSPLIT and the network. The brief's own code and
 tests check the fields they produced.

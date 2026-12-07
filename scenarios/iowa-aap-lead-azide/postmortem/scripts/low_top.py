@@ -189,10 +189,22 @@ def vertical(run: Path) -> dict[str, Any]:
 
 
 def tracker_layers(path: Path) -> dict[str, Any]:
-    """Return how the tracker starts its cloud: the layers' heights and sizes (model.py)."""
+    """Return how the tracker starts its cloud: the layers' heights and sizes (model.py).
+
+    Maps made since Dec. 7, 2026 start it as HotSpot does and record its layers; older
+    maps, these scripts' own, spread the material evenly over ``layers`` layers.
+    """
     meta = lib.fs.load_map(path)["meta"]
     e = meta["explosionOpts"]
     top, n = float(meta["explosion"]["cloudTop"]), int(e["layers"])
+    if "layerShares" in e:
+        return {
+            "cloud_top_m": top,
+            "layer_heights_m": [float(f) * top for f in e["layerHeights"]],
+            "layer_shares": [float(s) for s in e["layerShares"]],
+            "layer_sigma_z_m": float(e["sigmaZFrac"]) * top,
+            "sigma_y_m": float(e["radiusFrac"]) * top,
+        }
     return {
         "cloud_top_m": top,
         "layer_heights_m": [(k + 0.5) / n * top for k in range(n)],

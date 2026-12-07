@@ -61,7 +61,12 @@ from dispersal.met import MetField, build_met, rotated_met, transport_wind
 from dispersal.model import run_model
 from dispersal.output import pack, write_html
 from dispersal.particles import particle_properties
-from dispersal.source_term import explosion_source
+from dispersal.source_term import (
+    HOTSPOT_CLOUD_HEIGHTS,
+    HOTSPOT_CLOUD_SHARES,
+    HOTSPOT_SIGMA_Z_FRAC,
+    explosion_source,
+)
 
 SIZES = "1pg:0.25,30pg:0.25,1ng:0.25,30ng:0.25"  # ~1-32 um at 1720 kg/m3
 DENSITY = "1720"
@@ -111,7 +116,7 @@ def check_source() -> bool:
 def check_analytic() -> list[float]:
     """Check 2: model vs closed-form Gaussian puff; return the ratios at 5, 10, 20, 40, 80 km."""
     print(
-        "2. NUMERICS vs ANALYTIC (5-layer cloud, 5 m/s wind from W, class D, "
+        "2. NUMERICS vs ANALYTIC (HotSpot's 5-layer cloud, 5 m/s wind from W, class D, "
         "mixing height 800 m, non-settling tracer)"
     )
     argv = [
@@ -149,9 +154,8 @@ def check_analytic() -> list[float]:
     yc = 0.5 * (A["ye"][1:] + A["ye"][:-1])
     j = int(np.argmin(np.abs(yc)))
     ex = a.explosion
-    n = a.cloud_layers
-    hs = (np.arange(n) + 0.5) / n * ex["cloudTop"]
-    sz0 = max(ex["cloudTop"] / (2 * n), a.source_sigma)
+    hs = np.array(HOTSPOT_CLOUD_HEIGHTS) * ex["cloudTop"]
+    sz0 = max(HOTSPOT_SIGMA_Z_FRAC * ex["cloudTop"], a.source_sigma)
     sy0 = a.cloud_radius_frac * ex["cloudTop"]
     blh, cls = 800.0, np.array([3])
     u10, z_up = 5.0, 100.0
@@ -169,12 +173,12 @@ def check_analytic() -> list[float]:
         i = int(np.argmin(np.abs(xc - xkm * 1000)))
         x = xc[i]
         total = 0.0
-        for h in hs:
+        for h, share in zip(hs, HOTSPOT_CLOUD_SHARES, strict=True):
             sy = grow_sigma(np.array([sy0]), cls, np.array([x]), SY_C, SY_K, SY_E)[0]
             sz = grow_sigma(np.array([sz0]), cls, np.array([x]), SZ_C, SZ_K, SZ_E)[0]
             zt = min(max(h, 0.5 * min(sz, blh), 10), 3000)
             gz = ground_factor(np.array([h]), np.array([sz]), np.array([blh]))[0]
-            total += a.release_mass / n * gz / (math.sqrt(2 * math.pi) * sy * wind(zt))
+            total += a.release_mass * share * gz / (math.sqrt(2 * math.pi) * sy * wind(zt))
         r = tic[j, i] / total
         ratios.append(float(r))
         print(f"   {x / 1000:6.1f} {tic[j, i]:11.3e} {total:11.3e} {r:6.2f}")

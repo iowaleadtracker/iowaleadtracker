@@ -34,6 +34,7 @@ from .dispersion import (
     grow_sigma,
 )
 from .met import MetField, transport_wind
+from .source_term import HOTSPOT_CLOUD_HEIGHTS, HOTSPOT_CLOUD_SHARES, HOTSPOT_SIGMA_Z_FRAC
 from .turbulence import AVERAGING_DEFAULT_MIN, SIGMA_V_MIN_DEFAULT, T_AIR_DEFAULT, sigma_vw
 from .turbulence import grow as turbulent_grow
 from .turbulence import scaling as turbulence_scaling
@@ -48,17 +49,20 @@ if TYPE_CHECKING:
 def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatArray]:
     """Build the initial puff set: release times x cloud layers x particle-size bins.
 
-    An explosion is one instant release spread evenly from the ground to the Church
-    cloud top in ``--cloud-layers`` layers; other releases are a train of puffs at
-    ``--release-height`` over ``--release-duration``.
+    An explosion is one instant release, started as HotSpot starts it (Homann and Aluzzi
+    2014, pp. 7-27 to 7-28): five layers from the ground to 0.8 x the Church cloud top
+    holding 4, 16, 25, 35 and 20% of the material, each with a vertical sigma of 0.2 x the
+    top and a horizontal sigma of ``--cloud-radius-frac`` x the top. Other releases are a
+    train of puffs at ``--release-height`` over ``--release-duration``.
     """
     dt_s = a.dt
     if a.explosion:
         rel_times = np.array([0.0])
         h = a.explosion["cloudTop"]
-        n = a.cloud_layers
-        heights = (np.arange(n) + 0.5) / n * h  # material spread ground -> top
-        sz0 = np.full(n, max(h / (2 * n), a.source_sigma))
+        heights = np.array(HOTSPOT_CLOUD_HEIGHTS) * h
+        shares = np.array(HOTSPOT_CLOUD_SHARES)
+        n = len(heights)
+        sz0 = np.full(n, max(HOTSPOT_SIGMA_Z_FRAC * h, a.source_sigma))
         sy0 = np.full(n, max(a.cloud_radius_frac * h, a.source_sigma))
     else:
         if a.release_duration <= 0:
@@ -67,6 +71,7 @@ def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatAr
             n = int(min(math.ceil(a.release_duration * 3600 / dt_s), a.max_puffs))
             rel_times = np.arange(n) * (a.release_duration * 3600 / n)
         heights = np.array([a.release_height])
+        shares = np.ones(1)
         sz0 = sy0 = np.array([a.source_sigma])
     n_times, n_layers = len(rel_times), len(heights)
     out: dict[str, list[float]] = {k: [] for k in ("t", "z", "sy", "sz", "m0", "vs", "pm")}
@@ -77,7 +82,7 @@ def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatAr
                 out["z"].append(heights[li])
                 out["sy"].append(sy0[li])
                 out["sz"].append(sz0[li])
-                out["m0"].append(a.release_mass * frac / (n_times * n_layers))
+                out["m0"].append(a.release_mass * frac * shares[li] / n_times)
                 out["vs"].append(vs)
                 out["pm"].append(pm)
     return {k: np.array(v, float) for k, v in out.items()}
