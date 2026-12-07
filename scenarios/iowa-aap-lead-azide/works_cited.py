@@ -952,6 +952,38 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
+        "Dec. 7",
+        (
+            "Four corrections to the model. The turbulence near the ground "
+            "(Monin&ndash;Obukhov scaling) is now worked out until the answer stops changing, "
+            "not in a fixed 12 rounds. Each puff&rsquo;s reflections off the ground and the top "
+            "of the mixed layer are added up far enough to be exact to the computer&rsquo;s "
+            "precision. Lead that mixes back down from the residual layer is spread evenly "
+            "through the mixed layer as its own part of the puff; before, any such return, "
+            "however small, counted the whole puff as evenly mixed. And when the mixed layer "
+            "sinks below the middle of a puff, the part of the puff above it now goes to the "
+            "residual layer, as it already did when the layer stopped just above the middle; "
+            "before, none of it moved. That last fix changes none of the maps, which are for "
+            "morning blasts; it matters for a blast in the hour or two before sunset. Most maps "
+            "change by at most one step of their color scale, in a few places. On the Wednesday "
+            "to Friday page, the maps for 8:30 a.m. Thursday (Nov. 26) change more: a little "
+            "more lead lands near the plant in the first hour, so a little less travels."
+        ),
+    ),
+    (
+        "Dec. 6",
+        (
+            "A fix to the residual layer, the air left aloft when the mixed layer sinks in the "
+            "evening. Changes in the mixing height as small as rounding error (under a "
+            "billionth of the height) no longer move lead into the residual layer and back, "
+            "and less than a billionth of a puff is no longer moved at all. When such a sliver "
+            "mixed back down, the model counted the whole puff as evenly mixed. The "
+            "model&rsquo;s error function now comes from SciPy, a standard scientific library, "
+            "pinned to one version. The maps changed by at most one step of their color scale, "
+            "in a few places."
+        ),
+    ),
+    (
         "Dec. 6",
         (
             "EPA added water results from 17 public water systems and 13 recreational "

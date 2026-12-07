@@ -47,6 +47,10 @@ DEFAULT_BLH = np.array([1500.0, 1200.0, 1000.0, 800.0, 400.0, 200.0])
 # Once sigma_z exceeds 1.6 times the mixing height, the puff is taken as uniformly mixed
 # between the ground and the lid (a standard screening-model criterion).
 WELL_MIXED_SIGMA_Z = 1.6
+# Below that, the ground factor sums images of the puff reflected between the ground and
+# the lid, this many on each side. Six reach double precision (within 3e-15) all the way up
+# to sigma_z = 1.6 lid; two, as before December 2026, were off by up to 0.4% there.
+LID_IMAGES = 6
 
 
 # Pasquill (1961) stability classes as tabulated by Turner (1970). Rows: 10 m wind bands
@@ -149,16 +153,17 @@ def grow_sigma(
 def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
     """Vertical Gaussian density at the ground (1/m) for puffs at height ``h``.
 
-    Includes the ground reflection and, under a finite mixing lid, the first image
-    pairs reflected between ground and lid. Once ``sz > 1.6 * lid`` the puff is taken
-    as uniformly mixed, ``1 / lid``.
+    Includes the ground reflection and, under a finite mixing lid, the images reflected
+    between ground and lid (``LID_IMAGES`` on each side). Once ``sz > 1.6 * lid`` the
+    puff is taken as uniformly mixed, ``1 / lid``: the full image sum is then within
+    7e-6 of that.
 
     References
     ----------
     Turner (1970); Seinfeld and Pandis (2016).
     """
     out = np.zeros_like(sz)
-    for n in range(-2, 3):
+    for n in range(-LID_IMAGES, LID_IMAGES + 1):
         if n == 0:
             out += np.exp(-0.5 * (h / sz) ** 2)
         else:
@@ -167,6 +172,25 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
     mixed = np.isfinite(lid) & (sz > WELL_MIXED_SIGMA_Z * lid)
     result: FloatArray = np.where(mixed, 1.0 / np.where(np.isfinite(lid), lid, 1.0), g)
     return result
+
+
+def ground_factor_below_lid(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
+    """Ground factor (1/m) of the part of a puff at height ``h`` below a lower ``lid``.
+
+    When the mixing height falls below a puff's centre, the part above it is cut off (the
+    residual layer), and what stays is the lower part of the ground-reflected Gaussian. Its
+    density at the ground, per unit of its own mass, is the whole puff's (no lid) divided
+    by the share of it below the lid, so the cut leaves the air at the ground as it was.
+    At ``h = lid`` this is :func:`ground_factor` under the lid to within 1e-4 for ``sz`` up
+    to half the lid, and within 4.5% up to 1.6 times it, where both switch to well mixed.
+    The share is written with erfc, which keeps its digits far out in the tail, where
+    erf's round to nothing.
+    """
+    s2 = math.sqrt(2) * sz
+    share = 0.5 * (special.erfc((h - lid) / s2) - special.erfc((h + lid) / s2))
+    free = ground_factor(h, sz, np.full(np.shape(sz), np.inf))
+    out: FloatArray = np.where(share > 0, free / np.where(share > 0, share, 1.0), 0.0)
+    return out
 
 
 def erf(v: FloatArray) -> FloatArray:

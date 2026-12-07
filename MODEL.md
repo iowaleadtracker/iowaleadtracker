@@ -295,27 +295,37 @@ historical runs fall back to a power-law profile above 100 m.
   turbulence`, growth from σv and σw at the puff instead (Draxler time functions, the
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
 - **Vertical**: tilted puff (the centre sinks at the settling velocity), with image
-  reflections at the ground and at the mixing height, becoming well mixed once
-  σz > 1.6 × mixing height. Settling enters twice on purpose, and is counted once: the
-  ground reflection would send particles that settle onto the ground back into the air,
-  so the deposition velocity (below) includes settling to take them out. That is the
-  ground condition of Ermak's (1977) exact solution (as given by Lushi and Stockie 2010).
-  Against it, with constant diffusivity, release heights of 20–300 m and settling speeds
-  of 0.3–10 cm/s, the share deposited after 1 and 4 hours is within about 0.08 of the
-  released mass (median 0.015). Leaving settling out of the deposition velocity would
-  keep most settling particles in the air (`tests/test_dispersion.py`).
+  reflections at the ground and at the mixing height (six on each side, enough for double
+  precision), becoming well mixed once σz > 1.6 × mixing height. A puff whose centre is
+  above the mixing height is in the free air, with the ground reflection only, unless the
+  mixing height fell below it (see Residual layer). Settling enters twice on
+  purpose, and is counted once: the ground reflection would send particles that settle
+  onto the ground back into the air, so the deposition velocity (below) includes settling
+  to take them out. That is the ground condition of Ermak's (1977) exact solution (as
+  given by Lushi and Stockie 2010). Against it, with constant diffusivity, release heights
+  of 20–300 m and settling speeds of 0.3–10 cm/s, the share deposited after 1 and 4 hours
+  is within about 0.08 of the released mass (median 0.015). Leaving settling out of the
+  deposition velocity would keep most settling particles in the air
+  (`tests/test_dispersion.py`).
 - **Residual layer**: when the mixing height falls (usually around sunset), the share of
   each puff above the new top is moved to a residual layer (Stull 1988, ch. 1). It moves
   with the puff but neither deposits nor adds to ground-level air. When the mixing height
-  grows back into it, the overlapping share mixes down again; rain still washes it out.
-  For a well-mixed puff the share above the new top is 1 − h_new/h_old; for a puff still
-  Gaussian under the lid it comes from the reflected Gaussian. Without this (the old
-  behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
+  grows back into it, the overlapping share mixes down again, evenly through the layer it
+  rejoins; rain still washes it out. That mass is kept as a mixed share of the puff, and
+  the rest keeps its Gaussian profile until the puff fills the layer; each share deposits
+  at its own rate. (Before December 2026 any return, however small, made the whole puff
+  count as mixed through the layer.) The part of a mixed share above a new top is
+  1 − h_new/h_old; the Gaussian share's comes from the reflected Gaussian. That holds when
+  the new top falls below a puff's centre too: the puff stays under the lid, and what is
+  left of its Gaussian share is the Gaussian's lower part, whose density at the ground is
+  the whole puff's divided by the share below the lid, so the cut leaves the air at the
+  ground as it was. (Before December 2026 such a puff counted as in the free air and none
+  of it moved, while one centred just below the new top lost about half.) Without this (the
+  old behavior, `--no-residual-layer`), a falling lid folds the whole puff into the shallow
   night layer and overstates ground-level air and deposition downwind after sunset.
   A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
   count, and a share under a billionth of the puff stays in it: the mixing height is
-  interpolated, so a steady one can come out a rounding error off the step before, and
-  residual mass that mixes back down marks the whole puff as mixed through the layer.
+  interpolated, so a steady one can come out a rounding error off the step before.
   Simplification: the residual mass moves with the puff's own transport wind, not the
   wind at its height.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the

@@ -7,6 +7,7 @@ closed-form Gaussian puff (Seinfeld and Pandis 2016; Turner 1970).
 """
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -14,6 +15,7 @@ import pytest
 
 import puff_dispersal as puff
 import validate_explosion
+from dispersal import met as dispersal_met
 from dispersal import model
 from dispersal.met import build_met, rotated_met
 from dispersal.model import run_model
@@ -162,6 +164,205 @@ def test_a_steady_lid_moves_nothing_to_the_residual_layer(monkeypatch: pytest.Mo
     validate_explosion.check_analytic()
     assert held
     assert max(held) == 0.0
+
+
+def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lid falls from 800 m to 300 m over an hour and grows back over the next.
+
+    Mass is conserved, with dry and wet removal from both shares of a puff. Residual mass
+    that mixes back down joins a mixed share, and the rest of the puff keeps its profile,
+    so some puffs end up partly mixed; the mixed share never exceeds the puff.
+    """
+    steady = dispersal_met._constant_wind_met
+
+    def dipping(*args: Any) -> Any:
+        field = steady(*args)
+        field.f["blh"][2] = 300.0  # hour 2 of the run
+        return field
+
+    monkeypatch.setattr(dispersal_met, "_constant_wind_met", dipping)
+    seen: list[tuple[float, float, int]] = []
+    real_step = model._residual_layer_step
+
+    def spy(st: model.PuffState, *args: Any) -> Any:
+        out = real_step(st, *args)
+        partly = (st.mmix > 0) & (st.mmix < st.m)
+        seen.append((float(np.max(st.mres)), float(np.max(st.mmix - st.m)), int(partly.sum())))
+        return out
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy)
+    argv = [*STEADY, "--hours", "4", "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
+    _, out = run_puff(argv)
+    for hour in out["hours"]:
+        total = hour["airborne"] + hour["dry"] + hour["wet"]
+        assert total == pytest.approx(hour["released"], rel=1e-9)
+    assert budget(out)["wet"] > 0
+    assert max(s[0] for s in seen) > 0  # the dip moved mass to the residual layer
+    assert max(s[2] for s in seen) > 0  # and some of it came back as a mixed share
+    assert max(s[1] for s in seen) <= 0.0
+
+
+def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lid falls from 800 m to 300 m over an hour, past a puff released at 450 m.
+
+    The puff's share above the top keeps going to the residual layer after the lid passes
+    its centre, and its air at the ground carries on as before: the step-to-step change
+    there is the same as in the steps before. After that, each cut leaves the air at the
+    ground as it was, and here it keeps within 5% of in step with the whole puff's in the
+    free air. How close it stays depends on the case: the part kept after a cut doesn't
+    grow back as the puff spreads, so a puff released higher, which the lid passes
+    sooner, drifts further below. Until December 2026 the puff then counted as in
+    the free air: none of it moved any more (41% held aloft, instead of 68% by the end of
+    the fall), and its ground-level air fell by 46% in that one step. Reflecting the part
+    below the lid, as for a puff under it, would instead raise it by up to a third.
+    """
+    steady = dispersal_met._constant_wind_met
+
+    def falling(*args: Any) -> Any:
+        field = steady(*args)
+        field.f["blh"][1:] = 300.0  # from 800 m at the start to 300 m an hour later
+        return field
+
+    monkeypatch.setattr(dispersal_met, "_constant_wind_met", falling)
+    rows: list[tuple[float, float, float, float]] = []
+    real_step = model._residual_layer_step
+
+    def spy(st: model.PuffState, idx: Any, blh: Any, lid: Any) -> Any:
+        z, sz = float(st.z[idx][0]), float(st.sz[idx][0])
+        out = real_step(st, idx, blh, lid)
+        rows.append((float(blh[0]), z, float(st.mres[idx][0]), sz))
+        return out
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy)
+    runs: list[Any] = []
+    real_run = puff.run_model
+
+    def spy_run(*args: Any) -> Any:
+        out = real_run(*args)
+        runs.append(out[0])
+        return out
+
+    monkeypatch.setattr(puff, "run_model", spy_run)
+    argv = [*STEADY, "--hours", "2", "--release-duration", "0", "--release-height", "450"]
+    run_puff([*argv, "--particle-diameter", "1um"])
+    air = [float(r[4][0]) for r in runs[0] if r[4].any()]  # the air record of each step
+    assert len(air) == len(rows)
+    k = next(i for i, (blh, z, *_) in enumerate(rows) if z > blh)  # the lid passes the centre
+    assert 30 < k < 55
+    assert air[k] / air[k - 1] == pytest.approx(air[k - 1] / air[k - 2], abs=0.05)
+    end = 60  # the lid reaches 300 m
+    assert rows[end][0] == pytest.approx(300.0)
+    free = [
+        float(model.ground_factor(np.array([z]), np.array([sz]), np.array([np.inf]))[0])
+        for _, z, _, sz in rows[k : end + 1]
+    ]
+    in_step = np.array(air[k : end + 1]) / np.array(free)
+    assert in_step.max() / in_step.min() < 1.06
+    held_then, held_after_fall = rows[k - 1][2], rows[end][2]
+    assert held_then == pytest.approx(0.41, abs=0.01)
+    assert held_after_fall == pytest.approx(0.68, abs=0.01)
+
+
+def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, list[Any]]:
+    """Log what each step of the next run computes; give each puff a mixed share at its first step.
+
+    The share is mixed from the ground to the lid, as residual mass that came back down would be.
+    """
+    log: dict[str, list[Any]] = {"gz": [], "vd": [], "cap": [], "res": [], "runs": []}
+    seen: set[int] = set()
+
+    def spy(owner: Any, name: str, keep: Callable[[Any], None]) -> None:
+        real = getattr(owner, name)
+
+        def wrapper(*args: Any) -> Any:
+            out = real(*args)
+            keep(out)
+            return out
+
+        monkeypatch.setattr(owner, name, wrapper)
+
+    spy(model, "_gaussian_ground_factor", lambda out: log["gz"].append(out.copy()))
+    spy(model, "deposition_velocity", lambda out: log["vd"].append(np.asarray(out, float).copy()))
+    # the spray acts after this step's residual step
+    spy(model, "_spray_capture", lambda out: log["cap"].append((len(log["res"]) - 1, out.copy())))
+    spy(puff, "run_model", lambda out: log["runs"].append(out[0]))
+    real_step = model._residual_layer_step
+
+    def spy_step(st: model.PuffState, idx: Any, blh: Any, lid: Any) -> Any:
+        entry = (st.m[idx].copy(), st.mmix[idx].copy())
+        gzx = real_step(st, idx, blh, lid)
+        first = np.array([i not in seen for i in idx]) & np.isfinite(lid) & (st.mmix[idx] == 0)
+        seen.update(idx.tolist())
+        st.mmix[idx] = np.where(first, share * st.m[idx], st.mmix[idx])
+        st.dmix[idx] = np.where(first, blh, st.dmix[idx])
+        gzx = np.where(first, 1.0 / blh, gzx)
+        log["res"].append((idx.copy(), entry, st.m[idx].copy(), st.mmix[idx].copy(), gzx.copy()))
+        return gzx
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy_step)
+    return log
+
+
+def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A puff's two shares are removed, and add to ground-level air, each at its own rate.
+
+    At its first step each puff is given a mixed share of 30% (mixed from the ground to
+    the 800 m lid), as residual mass that came back down would be; the rest keeps its
+    Gaussian profile. Over the next steps, under the spray and in rain, the model's own
+    records must show, for each puff still partly mixed:
+
+    - the spray takes from both shares in proportion;
+    - each share's removal rate differs from the other's only by its dry deposition,
+      the deposition speed times its own ground factor (rain removes both alike);
+    - the air recorded at the ground is each share's mid-step mass times its own ground
+      factor.
+
+    Mass conservation alone can't show any of this: it holds however the removal is
+    split between the shares.
+    """
+    log = _spy_on_shares(monkeypatch, share=0.3)
+    argv = [*STEADY, "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
+    a, _ = run_puff([*argv, "--spray-flow", "20000"])
+    (records,) = log["runs"]
+    steps = log["res"]
+    assert len(log["gz"]) == len(log["vd"]) == len(steps)
+    caps = dict(log["cap"])
+    # Each step appends the spray's record (while it runs), then the air and deposition
+    # record, then rain's wash-out of residual mass.
+    main, k = [], 0
+    for s in range(len(steps)):
+        k += s in caps
+        main.append(records[k])
+        k += 2
+    assert k == len(records)
+
+    checked = sprayed = 0
+    for s in range(len(steps) - 1):
+        idx, _, m, mx, gzx = steps[s]
+        nxt = steps[s + 1][0]
+        assert np.all(np.isin(idx, nxt))  # no puff leaves this run
+        at = np.searchsorted(nxt, idx)
+        m_next, mx_next = (v[at] for v in steps[s + 1][1])
+        cap = caps.get(s, np.zeros(len(idx)))
+        # the spray takes from both shares in proportion
+        m_s = m - cap
+        mx_s = mx * (1.0 - cap / m)
+        mg_s = m_s - mx_s
+        lost_x = mx_s - mx_next
+        lost_g = mg_s - (m_next - mx_next)
+        part = (mx_s > 0.01 * m_s) & (mg_s > 0.01 * m_s)
+        gz, vd = log["gz"][s], log["vd"][s]
+        k_g = -np.log1p(-lost_g / mg_s) / a.dt
+        k_x = -np.log1p(-lost_x / mx_s) / a.dt
+        assert np.all(lost_x[part] > 0)
+        assert k_g[part] - k_x[part] == pytest.approx(vd[part] * (gz - gzx)[part], rel=1e-6)
+        conc = ((mg_s - 0.5 * lost_g) * gz + (mx_s - 0.5 * lost_x) * gzx) * a.dt
+        assert main[s][4][part] == pytest.approx(conc[part], rel=1e-9)
+        assert main[s][5][part] == pytest.approx((lost_g + lost_x)[part], rel=1e-9)
+        checked += int(part.sum())
+        sprayed += int((part & (cap > 0)).sum())
+    assert checked > 10000
+    assert sprayed > 100
 
 
 def test_validation_script_offline_checks_pass() -> None:

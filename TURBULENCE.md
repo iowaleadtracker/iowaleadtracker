@@ -130,8 +130,9 @@ From the weather at the puff: 10 m wind u, shortwave radiation, cloud cover n (f
   Ulden's original use "+ c2 n", as here.
 - **Day** (R_n > 0): sensible heat flux H = 0.9 R_n / (1 + 1/Bo), Bowen ratio Bo = 1
   (assumed for moist late-autumn fields); u\* and L by Monin–Obukhov iteration,
-  u\* = k u / [ln(z/z0) − Ψm(z/L) + Ψm(z0/L)], L = −ρc_p T u\*³ / (k g H) (eqs. 6–8);
-  w\* = (g H z_i / (ρ c_p T))^(1/3) (eq. 9).
+  u\* = k u / [ln(z/z0) − Ψm(z/L) + Ψm(z0/L)], L = −ρc_p T u\*³ / (k g H) (eqs. 6–8),
+  repeated until u\* changes by less than 10⁻¹² of itself (up to 84 steps in light wind
+  under strong sun); w\* = (g H z_i / (ρ c_p T))^(1/3) (eq. 9).
 - **Night** (R_n ≤ 0): θ\* = 0.09 (1 − 0.5 n²) (eq. 16) and the stable u\* quadratic
   (eqs. 12–15, β_m = 5), both scaled by u/u_cr below the critical wind speed; heat loss
   capped at θ\* u\* ≤ 0.05 m s⁻¹ K (eq. 21); L = T u\*² / (k g θ\*), w\* = 0.
@@ -465,6 +466,13 @@ After the fixes, the stable evening's own numbers (Zhang) are peak air 2,197 / 7
   near the ground were close.
 - **The figures above** (`docs/turbulence/*.png`) and the earlier tables are from before
   the fixes.
+
+These tables are a record of the Nov. 25 rerun and stay as they are. Since December 2026,
+residual mass that mixes back down is mixed on its own instead of making the whole puff
+count as mixed (MODEL.md, Residual layer). That moves three of the stable evening's ratios
+across a rounding step: peak air at hour 2 becomes 1.5× HYSPLIT's with Zhang's speeds
+(1.4× above), and at hours 2 and 3 with Emerson's, 1.3× and 1.1× (1.2× and 1.0×). Every
+other ratio rounds the same.
 
 ## Sensitivity
 

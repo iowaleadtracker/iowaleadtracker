@@ -11,10 +11,10 @@ pytest                 # everything, including full model runs (about 10 s)
 | `test_source_term.py` | TNT equivalence and Church cloud height, incl. HotSpot's worked examples |
 | `test_particles.py` | slip correction and settling speed against published tables |
 | `test_deposition.py` | the shape of the dry-deposition and drop-collection curves |
-| `test_dispersion.py` | Briggs coefficients, puff growth, ground reflection, the stability table, settling with deposition against Ermak's (1977) exact solution, and `erf` to double precision |
+| `test_dispersion.py` | Briggs coefficients, puff growth, ground reflection, the part of a puff left under a lid that has fallen below its centre (the air at the ground unchanged by the cut, and no jump at the lid), the stability table, settling with deposition against Ermak's (1977) exact solution, and `erf` to double precision |
 | `test_turbulence.py` | `--spread turbulence`: published formulas, minimums, growth, mass conservation, and σy against the Prairie Grass and Sagebrush tracer data in `data/tracer/` |
-| `test_model.py` | whole-model properties: mass conserved, linear in mass released, plume direction, analytic comparison (the ratios in `validation_output.txt`) |
-| `test_residual_layer.py` | the residual layer on one puff: a real fall moves the share above the new top, rounding in a steady lid moves nothing |
+| `test_model.py` | whole-model properties: mass conserved (also under a lid that falls and grows back), no jump in a puff's ground-level air when a falling lid passes its centre, a partly mixed puff's two shares each removed and counted in ground-level air at their own rate (from the run's own records, under spray and rain), linear in mass released, plume direction, analytic comparison (the ratios in `validation_output.txt`) |
+| `test_residual_layer.py` | the residual layer on one puff: a real fall moves the share above the new top (also when the lid falls below the puff's centre), rounding in a steady lid moves nothing, mass that mixes back down is a mixed share of its own |
 | `test_regression.py` | golden numbers for one published map |
 | `test_met.py` | Open-Meteo requests: the API key's customer servers, and keys kept out of the cache |
 | `test_output.py` | packed fields and safe embedding in the HTML |
