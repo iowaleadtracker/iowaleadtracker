@@ -192,7 +192,7 @@ def sigma_y_turbulence(
 
 
 def sigma_y_aermod(c: Case) -> float:
-    """Return AERMOD's sigma_y for a near-surface release (EPA 2026, Eqs. 38-41, 77-78).
+    """Return AERMOD's sigma_y for a near-surface release (EPA 2026, Eqs. 38 to 41, 77 and 78).
 
     With the lowest measured wind, nearest the plume (AERMOD uses the wind at plume height).
     """

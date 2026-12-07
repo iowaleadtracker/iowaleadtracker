@@ -1,8 +1,8 @@
 """Atmospheric dispersion: stability, puff growth and ground reflection.
 
 Pasquill (1961) stability classes as tabulated by Turner (1970), Briggs (1973) rural
-sigma curves with virtual-distance growth, ground and mixing-lid reflection, and the
-error function used to integrate Gaussians.
+sigma curves with CALPUFF's virtual-distance growth (Scire et al. 2000), ground and
+mixing-lid reflection, and the error function used to integrate Gaussians.
 """
 
 from __future__ import annotations
@@ -37,10 +37,15 @@ SZ_K = np.array([0.0, 0.0, 2e-4, 1.5e-3, 3e-4, 3e-4])
 SZ_E = np.array([0.0, 0.0, -0.5, -0.5, -1.0, -1.0])
 
 
-# Wind-profile power-law exponents (rural) and fallback mixing heights by class.
+# Wind-profile power-law exponents by class A-F: the ISC3 models' rural defaults (EPA 1995,
+# User's Guide for the ISC3 Dispersion Models, Vol. II, EPA-454/B-95-003b, Sec. 1.1.3,
+# p. 1-5). Used where the weather has no wind at the height wanted (MODEL.md, Model).
 PROFILE_P = np.array([0.07, 0.07, 0.10, 0.15, 0.35, 0.55])
 
 
+# Mixing height (m) by class A-F, used only where neither the weather model nor its stand-in
+# (met.MIXING_HEIGHT_FROM) gives one. Round values assumed here, deep by day and shallow
+# at night, not taken from a source.
 DEFAULT_BLH = np.array([1500.0, 1200.0, 1000.0, 800.0, 400.0, 200.0])
 
 
@@ -136,6 +141,17 @@ def grow_sigma(
     Each puff's current sigma is matched to the distance at which the Briggs curve for
     its present stability class gives that sigma (bisection on log10 x); the puff
     then grows along that curve. Sigma never shrinks when the class changes.
+
+    This is CALPUFF's virtual source: the distance is "defined implicitly by the
+    requirement that the sigmas match those at the end of the previous step", so a
+    puff's growth depends "only on the current size of the puff and not on how it
+    reached that size". The ISC3 models solve the same curves for a virtual distance to
+    start a source with an initial size (EPA 1995).
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), Sec. 2.2, Eqs. 2-37 and 2-38, pp. 2-23 to
+    2-24; EPA (1995), Vol. II, Sec. 1.1.5.2, Eqs. 1-35 and 1-36; Briggs (1973).
     """
     c, k, e = C[cls], K[cls], E[cls]
     lo = np.full_like(sig, -3.0)

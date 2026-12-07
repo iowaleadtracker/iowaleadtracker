@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
     from .types import ArrayOrFloat, BoolArray, FloatArray, IntArray
 
-# Energy balance (EPA 2026, AERMOD Model Formulation, Eqs. 2-3; Holtslag and van Ulden).
+# Energy balance (EPA 2026, AERMOD Model Formulation, Eqs. 2 and 3; Holtslag and van Ulden).
 C1_RN = 5.31e-13  # W m-2 K-6, clear-sky incoming longwave coefficient
 C2_RN = 60.0  # W m-2, cloud term
 C3_RN = 0.12  # soil heat flux / net radiation coefficient
@@ -140,7 +140,7 @@ def scaling(
 
     References
     ----------
-    EPA (2026), AERMOD Model Formulation, Sec. 3 (Eqs. 2-16, 21).
+    EPA (2026), AERMOD Model Formulation, Sec. 3 (Eqs. 2 to 16 and 21).
     """
     u_in, sw_, n_in, zi, t = np.broadcast_arrays(
         *(np.asarray(v, float) for v in (u10, sw, cloud, mixing_height, t_air))

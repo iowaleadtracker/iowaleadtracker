@@ -47,7 +47,7 @@ KM_PER_DEG_LAT = 111.195  # mean Earth radius 6371 km x pi/180
 DEP_LEVELS = [("yellow", 5), ("orange", 40), ("red", 100)]
 DEP_COLORS = [k for k, _ in DEP_LEVELS]
 PAC1_KG_M3 = 32e-9  # DOE PAC-1 for lead, 32 ug/m^3 over 60 minutes (DOE 2025)
-# EPA emergency permit weather limits (EPA 2026): surface wind 1-15 mph, at most 30 mph
+# EPA emergency permit weather limits (EPA 2026b): surface wind 1-15 mph, at most 30 mph
 # at 1,000-3,000 ft, no rain.
 PERMIT_SFC_MPH = (1, 15)
 PERMIT_ALOFT_MPH = 30

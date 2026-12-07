@@ -68,7 +68,7 @@ def test_day_is_unstable_and_night_is_stable() -> None:
 def test_stable_friction_velocity_at_the_critical_wind() -> None:
     """At u = u_cr the stable quadratic's root vanishes: u* = C_D u_cr / 2.
 
-    Below u_cr, u* scales with u / u_cr (EPA 2026, Eqs. 12-15).
+    Below u_cr, u* scales with u / u_cr (EPA 2026, Eqs. 12 to 15).
     """
     t, z0, th = 280.0, 0.02, 0.09  # clear night: theta* = 0.09
     cd = 0.4 / math.log(10.0 / z0)

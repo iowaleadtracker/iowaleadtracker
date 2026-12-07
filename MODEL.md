@@ -154,8 +154,11 @@ fails or does not reach the end of the run is skipped with a note.
 
 Each model needs its own weather download, so a default run makes about seven times
 the requests of a single-model run. Use `--met-cache` to avoid repeating them. Some
-models supply fewer levels or fields in this feed; ECMWF, for example, has three
-wind levels aloft and no mixing height, so a default by stability class is used.
+models supply fewer levels or fields in this feed; ECMWF's 0.25° data, for example, has
+three wind levels aloft and no mixing height, so the mixing height comes from
+Open-Meteo's 9 km ECMWF IFS for the same forecast (`MIXING_HEIGHT_FROM` in
+`dispersal/met.py`). If that fails too, a default by stability class is used (see
+Weather).
 
 ### Wind uncertainty
 
@@ -276,12 +279,19 @@ winds aloft. A level that turns out to be under ground, or within 30 m of the on
 takes that lower level's wind instead. The archive API returns none, so
 historical runs fall back to a power-law profile above 100 m.
 
+Where no mixing height is available at all, the model uses a default by stability class:
+1,500, 1,200, 1,000, 800, 400 and 200 m for classes A to F. These are round values
+assumed here, deep by day and shallow at night, not taken from a source.
+
 ## Model
 
 - **Winds aloft**: Open-Meteo's 100 m (ERA5) or 120 m (forecast; 80 m for HRRR, which
   has no 120 m) wind is used with the 10 m wind, blended between them on a log-height
   scale. Above that, the wind is interpolated linearly through the pressure-level winds where the source has them.
-  Otherwise it follows the stability power law up to the mixing height.
+  Otherwise it follows the stability power law up to the mixing height, with the ISC3
+  models' rural exponents, 0.07 (A, B), 0.10 (C), 0.15 (D), 0.35 (E) and 0.55 (F) (EPA
+  1995, *User's Guide for the ISC3 Dispersion Models*, Vol. II, EPA-454/B-95-003b,
+  Sec. 1.1.3).
 - **Particle**: the equivalent-sphere diameter comes from mass and density. Settling
   velocity uses Stokes' law with the Cunningham slip correction, switching to
   Schiller–Naumann drag above Re ≈ 0.1.
@@ -290,8 +300,10 @@ historical runs fall back to a power-law profile above 100 m.
   stability-dependent power law.
 - **Stability**: Pasquill–Gifford class (A–F) from wind speed, solar radiation and cloud
   cover (Turner method).
-- **Growth**: Briggs rural σy and σz curves, using the virtual-distance method so a puff
-  keeps growing correctly when stability changes from hour to hour. With `--spread
+- **Growth**: Briggs rural σy and σz curves, using CALPUFF's virtual-distance method
+  (Scire et al. 2000, Sec. 2.2): each step, a puff's size is matched to the distance at
+  which the curve for the present stability class gives that size, so it keeps growing
+  correctly when stability changes from hour to hour. With `--spread
   turbulence`, growth from σv and σw at the puff instead (Draxler time functions, the
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
 - **Vertical**: tilted puff (the centre sinks at the settling velocity), with image

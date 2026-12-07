@@ -219,6 +219,12 @@ REFERENCES = [
     "Dowell, D. C., and Coauthors, 2022: The High-Resolution Rapid Refresh (HRRR): An hourly "
     "updating convection-allowing forecast model. Part I: Motivation and system description. "
     "<i>Wea. Forecasting</i>, <b>37</b>, 1371&ndash;1395, " + doi("10.1175/WAF-D-21-0151.1") + ".",
+    (
+        "Draxler, R. R., 1976: Determination of atmospheric diffusion parameters. <i>Atmos. "
+        "Environ.</i>, <b>10</b>, 99&ndash;105, "
+        + doi("10.1016/0004-6981(76)90226-2")
+        + ". (Functions as given by Scire et al. 2000; not checked against the original.)"
+    ),
     "Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in "
     "radiative effect estimates. <i>Proc. Natl. Acad. Sci. USA</i>, <b>117</b>, "
     "26&thinsp;076&ndash;26&thinsp;082, " + doi("10.1073/pnas.2014761117") + ".",
@@ -353,7 +359,11 @@ REFERENCES = [
         "https://www.epa.gov/system/files/documents/2024-10/final-lqsr-4.0_document_10.10.2024.pdf"
     )
     + ".",
-    "EPA, 2026: Emergency hazardous waste management facility permit for storage and treatment "
+    "EPA, 2026a: AERMOD model formulation. EPA-454/B-26-003, U.S. Environmental Protection "
+    "Agency, July 2026, "
+    + _a("https://gaftp.epa.gov/aqmg/SCRAM/models/preferred/aermod/aermod_mfd.pdf")
+    + ".",
+    "EPA, 2026b: Emergency hazardous waste management facility permit for storage and treatment "
     "of lead azide, Iowa Army Ammunition Plant. EPA RCRA ID IA7213820445, U.S. EPA Region 7, "
     "13 November 2026, "
     + _a(
@@ -394,6 +404,13 @@ REFERENCES = [
     ),
     "Harris, C. R., and Coauthors, 2020: Array programming with NumPy. <i>Nature</i>, <b>585</b>, "
     "357&ndash;362, " + doi("10.1038/s41586-020-2649-2") + ".",
+    (
+        "Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for "
+        "travel periods of one hour or longer. <i>J. Appl. Meteor.</i>, <b>4</b>, "
+        "153&ndash;156, "
+        + doi("10.1175/1520-0450(1965)004<0153:TVOHDP>2.0.CO;2")
+        + ". (As given by Scire et al. 2000; not checked against the original.)"
+    ),
     "Homann, S. G., and F. Aluzzi, 2013: HotSpot health physics codes, version 3.0: User&rsquo;s "
     "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, "
     + _a("https://narac.llnl.gov/hotspot")
@@ -668,7 +685,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "About 9,700 lb (4,400 kg) of lead azide, Pb(N<sub>3</sub>)<sub>2</sub>, in 68 drums",
             (
                 "Army Sustainment Command spokesperson (Deliso and Volack 2026); 68 drums "
-                "(EPA 2026, where the weight is redacted). The Army has also been quoted at 9,500 "
+                "(EPA 2026b, where the weight is redacted). The Army has also been quoted at 9,500 "
                 "lb "
                 "(Billingham and Barton 2026)"
             ),
@@ -696,7 +713,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "Two detonations at about noon on the earlier Monday date (Iowa HHS 2026); drums "
                 "detonated in place in the "
                 "magazines, "
-                "simultaneously or in rapid succession (EPA 2026)"
+                "simultaneously or in rapid succession (EPA 2026b)"
             ),
         ),
         (
@@ -733,7 +750,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "24 &ldquo;Mitigated 0.26&rdquo; plume maps (U.S. Army 2026c). "
                 "EPA permit: the emission factor of 1.00 EPA "
                 "requires "
-                "for the Army&rsquo;s plume maps (EPA 2026)"
+                "for the Army&rsquo;s plume maps (EPA 2026b)"
             ),
         ),
         (
@@ -765,13 +782,15 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Cloud spread",
             (
                 "Grows with the turbulence at each puff, worked out from the forecast wind, "
-                "sunshine, cloud, temperature and mixing height (the turbulence option of the "
+                "sunshine, cloud, temperature and mixing height (the turbulence near the ground "
+                "as in EPA&rsquo;s AERMOD model, the growth as in the turbulence option of the "
                 "CALPUFF model). Crosswind growth is set to a 10-minute basis, which keeps the "
                 "cloud somewhat narrower and the levels along its path higher than a 1-hour "
                 "basis would. Until Nov. 24: stability-class curves (Briggs rural)"
             ),
             (
-                "Scire et al. (2000); stability classes, still used for minimum vertical "
+                "EPA (2026a); Scire et al. (2000), with Draxler (1976) and Heffter (1965) as "
+                "given there; stability classes, still used for minimum vertical "
                 "turbulence: Pasquill (1961); Gifford (1961); Turner (1970); earlier curves: "
                 "Briggs (1973)"
             ),
@@ -856,7 +875,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             (
                 "EPA (2008, 2024); DOE (2025). The permit uses the same 5 and 100 "
                 "&micro;g/ft&sup2; as its "
-                "map lines (EPA 2026). Compared with modeled outdoor values only as a rough guide"
+                "map lines (EPA 2026b). Compared with modeled outdoor values only as a rough guide"
             ),
         ),
     ]
@@ -888,8 +907,9 @@ def method_intro(pct: dict[str, str]) -> str:
         "emission factor of 0.26 in the Army\u2019s Nov. 24 \u201cmitigated\u201d plume maps. "
         "That share is the most important number to check. The cloud "
         "spreads at a rate set "
-        "by the forecast\u2019s turbulence, with the formulas of the CALPUFF model (Scire et al. "
-        "2000); since Nov. 24 this replaces older curves that kept the cloud too narrow over "
+        "by the forecast\u2019s turbulence, worked out with the formulas of EPA\u2019s AERMOD "
+        "model (EPA 2026a) and the CALPUFF model (Scire et al. 2000); since Nov. 24 this "
+        "replaces older curves that kept the cloud too narrow over "
         "hours (see the change log below). Every setting and its source is in the "
         "key-assumptions table."
     )
@@ -951,6 +971,17 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 7",
+        (
+            "Sources. The method note and the key-assumptions table now credit EPA&rsquo;s "
+            "AERMOD model for how the turbulence near the ground is worked out from the "
+            "forecast (EPA 2026a), and Draxler (1976) and Heffter (1965) for the growth "
+            "formulas CALPUFF takes from them. Before, only CALPUFF was named. The "
+            "Army&rsquo;s emergency permit is now cited as EPA (2026b). The maps did not "
+            "change."
+        ),
+    ),
     (
         "Dec. 7",
         (
