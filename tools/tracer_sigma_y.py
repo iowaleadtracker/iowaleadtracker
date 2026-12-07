@@ -74,7 +74,7 @@ def _golder_class(obukhov: float, z0: float) -> int:
     return int(np.argmin(np.abs(centres - 1.0 / obukhov)))
 
 
-def _wind_at(u: float, z_from: float, z_to: float, z0: float, obukhov: float) -> float:
+def wind_at(u: float, z_from: float, z_to: float, z0: float, obukhov: float) -> float:
     """Move a wind speed between heights with the Monin-Obukhov log profile.
 
     Unstable: Businger-Dyer psi_m (as in :func:`dispersal.turbulence.scaling`); stable:
@@ -107,9 +107,7 @@ def load_prairie_grass() -> list[Case]:
                     r["run"],
                     float(r["x_m"]),
                     float(r["sigma_y_m"]),
-                    _wind_at(
-                        float(r["u_ms"]), float(r["z_ref_m"]), 10.0, float(r["z0_m"]), obukhov
-                    ),
+                    wind_at(float(r["u_ms"]), float(r["z_ref_m"]), 10.0, float(r["z0_m"]), obukhov),
                     float(r["u_star_ms"]),
                     float(r["w_star_ms"]),
                     obukhov,

@@ -1,8 +1,8 @@
 # Tracer data
 
-Measured crosswind spread (σy) and the weather it was measured in, for checking the
-spread schemes offline (`tests/test_turbulence.py`, `tools/tracer_sigma_y.py`,
-TURBULENCE.md).
+Measured crosswind spread (σy), air at the ground, and the weather they were measured in,
+for checking the spread schemes offline (`tests/test_turbulence.py`,
+`tools/tracer_sigma_y.py`, `tools/tracer_sigma_z.py`, TURBULENCE.md).
 
 ## `prairie_grass_sigma_y.csv`
 
@@ -17,6 +17,34 @@ weather, 280 arc values.
   `D6589/PrairieGrass/DispersionModeling/AERMOD/`), https://harmo.org/jsirwin/Model_Evaluation-ASTM-EXAMPLE.html,
   matched by date and hour. `w_star_ms` is 0 where the file gives -9 (stable). `zic_m`
   is -999 where there is no convective height; use the larger of the two heights.
+
+## `prairie_grass_concentrations.csv`
+
+The air measured on the Prairie Grass arcs, 1.5 m above the ground (68 runs, 340 arc
+values), from the same file of J. S. Irwin's, `PGrassOBSAnalysis.txt` ("Crosswind Integrated Concentration,
+Lateral dispersion, and Gaussian Centerline Maximum (10-minute averaging time)"),
+https://harmo.org/jsirwin/PGrassOBSAnalysis.txt. Values are copied with his digits. 280
+of the rows have weather in `prairie_grass_sigma_y.csv`; the check uses those.
+
+- `run`, `start_yymmddhhmm`, `minutes`, `x_m`, `q_g_s` (release rate, g/s): columns `Exp`,
+  `YYMMDDHHMM`, `DUR`, `Dist`, `Q`.
+- `omax_g_m3`: the highest sampler on the arc (`OMAX`), g/m³.
+- `cmax_q_s_m3`: the centreline maximum of the Gaussian fitted across the arc, divided by
+  Q (`CMAX/Q`), s/m³.
+- `cy_q_s_m2`: the crosswind-integrated concentration divided by Q (`CY/Q`), s/m².
+- `sigma_y_m`: `Sy`, the same values as in `prairie_grass_sigma_y.csv`.
+
+The file's column headings put a factor of 10^-6 on these units, but the values are in
+g/m³, s/m³ and s/m². Run 1's highest sampler at 50 m is 0.140 here and 140 in `PGARCS.DAT`
+(`D6589/PrairieGrass/ASTMEvaluation/` in the ASTM archive above), whose model values are
+in mg/m³. And for a release near the ground `CY/Q` is about 0.8 / (σz u): run 1's
+0.089 s/m² at 50 m, with its wind of 2.4 m/s at 1 m, means σz of about 4 m; with the
+10^-6 it would be 4,000 km. Each row also satisfies CY = √(2π) σy CMAX to the 5 digits
+given (`tests/test_turbulence.py`).
+
+Sawford (2001; see TURBULENCE.md) notes that the CY/Q tabulations of Horst et al. (1979)
+and van Ulden (1978) "appear to have been corrected for evaporation losses as reported by
+Barad". Irwin's file doesn't say whether his values were.
 
 ## `sagebrush1_sigma_y_10min.csv`
 
