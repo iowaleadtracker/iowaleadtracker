@@ -173,7 +173,7 @@ def _residual_layer_step(
 
     Updates ``st`` in place and returns the ground factor (1/m) of the mixed share for
     the active puffs, 0 where a puff has none; the Gaussian share's is
-    :func:`ground_factor`'s.
+    :func:`_gaussian_ground_factor`'s.
 
     References
     ----------
@@ -243,6 +243,21 @@ def _lid_over(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
     """
     lid: FloatArray = np.where((st.z[idx] <= blh) | np.isfinite(st.plid[idx]), blh, np.inf)
     return lid
+
+
+def _gaussian_ground_factor(st: PuffState, idx: IntArray, lid: FloatArray) -> FloatArray:
+    """Return the ground factor (1/m) of each active puff's Gaussian share under ``lid``.
+
+    :func:`ground_factor`'s, with the images reflected under a finite lid. Of a puff whose
+    centre the lid has fallen below (see :func:`_lid_over`), only the lower part of the
+    Gaussian is under the lid, and the factor is :func:`ground_factor_below_lid`'s.
+    """
+    z, sz = st.z[idx], st.sz[idx]
+    gz = ground_factor(z, sz, lid)
+    cut = np.isfinite(lid) & (z > lid) & (sz <= WELL_MIXED_SIGMA_Z * lid)
+    if cut.any():
+        gz = np.where(cut, ground_factor_below_lid(z, sz, lid), gz)
+    return gz
 
 
 def _share_below(h: FloatArray, zz: FloatArray, s2: FloatArray) -> FloatArray:
@@ -521,12 +536,8 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             lid = _lid_over(st, idx, blh)
             # ground factors (1/m) of the Gaussian share and of the share mixed evenly
             # through the layer (residual mass that mixed back down, or all of a puff
-            # that fills the layer). Of a puff whose centre the lid has fallen below, only
-            # the lower part of the Gaussian share is under it.
-            gz = ground_factor(st.z[idx], st.sz[idx], lid)
-            cut = np.isfinite(lid) & (st.z[idx] > lid) & (st.sz[idx] <= WELL_MIXED_SIGMA_Z * lid)
-            if cut.any():
-                gz = np.where(cut, ground_factor_below_lid(st.z[idx], st.sz[idx], lid), gz)
+            # that fills the layer)
+            gz = _gaussian_ground_factor(st, idx, lid)
             gzx = _residual_layer_step(st, idx, blh, lid) if resid else np.zeros(len(idx))
             if size_resolved:
                 u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))

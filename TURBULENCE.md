@@ -467,6 +467,13 @@ After the fixes, the stable evening's own numbers (Zhang) are peak air 2,197 / 7
 - **The figures above** (`docs/turbulence/*.png`) and the earlier tables are from before
   the fixes.
 
+These tables are a record of the Nov. 25 rerun and stay as they are. Since December 2026,
+residual mass that mixes back down is mixed on its own instead of making the whole puff
+count as mixed (MODEL.md, Residual layer). That moves three of the stable evening's ratios
+across a rounding step: peak air at hour 2 becomes 1.5× HYSPLIT's with Zhang's speeds
+(1.4× above), and at hours 2 and 3 with Emerson's, 1.3× and 1.1× (1.2× and 1.0×). Every
+other ratio rounds the same.
+
 ## Sensitivity
 
 | Setting | Effect (from the tables above unless noted) |

@@ -22,7 +22,9 @@ from dispersal.model import (
 )
 
 LID = 800.0  # last step's mixing height, m
-GZ = 1.0e-3  # stand-in for the Gaussian ground factor the step is handed, 1/m
+# Stand-in for the Gaussian share's ground factor, 1/m, to weigh the two shares in ground():
+# the step works out only the mixed share's.
+GZ = 1.0e-3
 
 
 def puff(z: float, sz: float, *, mixed: bool = False) -> PuffState:
@@ -46,7 +48,10 @@ def puff(z: float, sz: float, *, mixed: bool = False) -> PuffState:
 
 
 def step(st: PuffState, blh: float) -> float:
-    """One step under mixing height ``blh`` (the puff is below it).
+    """One step under mixing height ``blh``, which is also the puff's lid.
+
+    That is the lid :func:`_lid_over` gives a puff that was under the lid the step before,
+    whether its centre is below the new top or above it.
 
     Returns the ground factor of the puff's mixed share (0 if it has none).
     """

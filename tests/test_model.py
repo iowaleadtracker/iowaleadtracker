@@ -207,9 +207,11 @@ def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.M
 
     The puff's share above the top keeps going to the residual layer after the lid passes
     its centre, and its air at the ground carries on as before: the step-to-step change
-    there is the same as in the steps before. After that, cutting off the top leaves the
-    air at the ground as it was, so it keeps in step with the whole puff's in the free air
-    (within 5%, as the puff grows). Until December 2026 the puff then counted as in
+    there is the same as in the steps before. After that, each cut leaves the air at the
+    ground as it was, and here it keeps within 5% of in step with the whole puff's in the
+    free air. How close it stays depends on the case: the part kept after a cut doesn't
+    grow back as the puff spreads, so a puff released higher, which the lid passes
+    sooner, drifts further below. Until December 2026 the puff then counted as in
     the free air: none of it moved any more (41% held aloft, instead of 68% by the end of
     the fall), and its ground-level air fell by 46% in that one step. Reflecting the part
     below the lid, as for a puff under it, would instead raise it by up to a third.
@@ -279,7 +281,7 @@ def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, l
 
         monkeypatch.setattr(owner, name, wrapper)
 
-    spy(model, "ground_factor", lambda out: log["gz"].append(out.copy()))
+    spy(model, "_gaussian_ground_factor", lambda out: log["gz"].append(out.copy()))
     spy(model, "deposition_velocity", lambda out: log["vd"].append(np.asarray(out, float).copy()))
     # the spray acts after this step's residual step
     spy(model, "_spray_capture", lambda out: log["cap"].append((len(log["res"]) - 1, out.copy())))
