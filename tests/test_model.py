@@ -7,6 +7,7 @@ closed-form Gaussian puff (Seinfeld and Pandis 2016; Turner 1970).
 """
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -199,6 +200,108 @@ def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPa
     assert max(s[0] for s in seen) > 0  # the dip moved mass to the residual layer
     assert max(s[2] for s in seen) > 0  # and some of it came back as a mixed share
     assert max(s[1] for s in seen) <= 0.0
+
+
+def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, list[Any]]:
+    """Log what each step of the next run computes; give each puff a mixed share at its first step.
+
+    The share is mixed from the ground to the lid, as residual mass that came back down would be.
+    """
+    log: dict[str, list[Any]] = {"gz": [], "vd": [], "cap": [], "res": [], "runs": []}
+    seen: set[int] = set()
+
+    def spy(owner: Any, name: str, keep: Callable[[Any], None]) -> None:
+        real = getattr(owner, name)
+
+        def wrapper(*args: Any) -> Any:
+            out = real(*args)
+            keep(out)
+            return out
+
+        monkeypatch.setattr(owner, name, wrapper)
+
+    spy(model, "ground_factor", lambda out: log["gz"].append(out.copy()))
+    spy(model, "deposition_velocity", lambda out: log["vd"].append(np.asarray(out, float).copy()))
+    # the spray acts after this step's residual step
+    spy(model, "_spray_capture", lambda out: log["cap"].append((len(log["res"]) - 1, out.copy())))
+    spy(puff, "run_model", lambda out: log["runs"].append(out[0]))
+    real_step = model._residual_layer_step
+
+    def spy_step(st: model.PuffState, idx: Any, blh: Any, lid: Any) -> Any:
+        entry = (st.m[idx].copy(), st.mmix[idx].copy())
+        gzx = real_step(st, idx, blh, lid)
+        first = np.array([i not in seen for i in idx]) & np.isfinite(lid) & (st.mmix[idx] == 0)
+        seen.update(idx.tolist())
+        st.mmix[idx] = np.where(first, share * st.m[idx], st.mmix[idx])
+        st.dmix[idx] = np.where(first, blh, st.dmix[idx])
+        gzx = np.where(first, 1.0 / blh, gzx)
+        log["res"].append((idx.copy(), entry, st.m[idx].copy(), st.mmix[idx].copy(), gzx.copy()))
+        return gzx
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy_step)
+    return log
+
+
+def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A puff's two shares are removed, and add to ground-level air, each at its own rate.
+
+    At its first step each puff is given a mixed share of 30% (mixed from the ground to
+    the 800 m lid), as residual mass that came back down would be; the rest keeps its
+    Gaussian profile. Over the next steps, under the spray and in rain, the model's own
+    records must show, for each puff still partly mixed:
+
+    - the spray takes from both shares in proportion;
+    - each share's removal rate differs from the other's only by its dry deposition,
+      the deposition speed times its own ground factor (rain removes both alike);
+    - the air recorded at the ground is each share's mid-step mass times its own ground
+      factor.
+
+    Mass conservation alone can't show any of this: it holds however the removal is
+    split between the shares.
+    """
+    log = _spy_on_shares(monkeypatch, share=0.3)
+    argv = [*STEADY, "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
+    a, _ = run_puff([*argv, "--spray-flow", "20000"])
+    (records,) = log["runs"]
+    steps = log["res"]
+    assert len(log["gz"]) == len(log["vd"]) == len(steps)
+    caps = dict(log["cap"])
+    # Each step appends the spray's record (while it runs), then the air and deposition
+    # record, then rain's wash-out of residual mass.
+    main, k = [], 0
+    for s in range(len(steps)):
+        k += s in caps
+        main.append(records[k])
+        k += 2
+    assert k == len(records)
+
+    checked = sprayed = 0
+    for s in range(len(steps) - 1):
+        idx, _, m, mx, gzx = steps[s]
+        nxt = steps[s + 1][0]
+        assert np.all(np.isin(idx, nxt))  # no puff leaves this run
+        at = np.searchsorted(nxt, idx)
+        m_next, mx_next = (v[at] for v in steps[s + 1][1])
+        cap = caps.get(s, np.zeros(len(idx)))
+        # the spray takes from both shares in proportion
+        m_s = m - cap
+        mx_s = mx * (1.0 - cap / m)
+        mg_s = m_s - mx_s
+        lost_x = mx_s - mx_next
+        lost_g = mg_s - (m_next - mx_next)
+        part = (mx_s > 0.01 * m_s) & (mg_s > 0.01 * m_s)
+        gz, vd = log["gz"][s], log["vd"][s]
+        k_g = -np.log1p(-lost_g / mg_s) / a.dt
+        k_x = -np.log1p(-lost_x / mx_s) / a.dt
+        assert np.all(lost_x[part] > 0)
+        assert k_g[part] - k_x[part] == pytest.approx(vd[part] * (gz - gzx)[part], rel=1e-6)
+        conc = ((mg_s - 0.5 * lost_g) * gz + (mx_s - 0.5 * lost_x) * gzx) * a.dt
+        assert main[s][4][part] == pytest.approx(conc[part], rel=1e-9)
+        assert main[s][5][part] == pytest.approx((lost_g + lost_x)[part], rel=1e-9)
+        checked += int(part.sum())
+        sprayed += int((part & (cap > 0)).sum())
+    assert checked > 10000
+    assert sprayed > 100
 
 
 def test_validation_script_offline_checks_pass() -> None:

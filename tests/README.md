@@ -13,7 +13,7 @@ pytest                 # everything, including full model runs (about 10 s)
 | `test_deposition.py` | the shape of the dry-deposition and drop-collection curves |
 | `test_dispersion.py` | Briggs coefficients, puff growth, ground reflection, the stability table, settling with deposition against Ermak's (1977) exact solution, and `erf` to double precision |
 | `test_turbulence.py` | `--spread turbulence`: published formulas, minimums, growth, mass conservation, and σy against the Prairie Grass and Sagebrush tracer data in `data/tracer/` |
-| `test_model.py` | whole-model properties: mass conserved (also under a lid that falls and grows back), linear in mass released, plume direction, analytic comparison (the ratios in `validation_output.txt`) |
+| `test_model.py` | whole-model properties: mass conserved (also under a lid that falls and grows back), a partly mixed puff's two shares each removed and counted in ground-level air at their own rate (from the run's own records, under spray and rain), linear in mass released, plume direction, analytic comparison (the ratios in `validation_output.txt`) |
 | `test_residual_layer.py` | the residual layer on one puff: a real fall moves the share above the new top, rounding in a steady lid moves nothing, mass that mixes back down is a mixed share of its own |
 | `test_regression.py` | golden numbers for one published map |
 | `test_met.py` | Open-Meteo requests: the API key's customer servers, and keys kept out of the cache |
