@@ -516,6 +516,23 @@ def test_hashed_names_cover_both_weather_sets(
     assert '"low-0900"' in cleaned
 
 
+def test_compare_site_drops_the_build_time(tmp_path: Path) -> None:
+    """Two builds minutes apart compare equal: every phrase that carries the build time goes."""
+    pages = []
+    for minute in (20, 26):
+        built = site.fmt_time(dt.datetime(2026, 12, 6, 14, minute, tzinfo=site.TZ))
+        out = tmp_path / str(minute)
+        out.mkdir()
+        (out / "index.html").write_text(
+            f"<p>(As of {built}.)</p><p>(Updated {built}.)</p><p>(as of {built}):</p>"
+            f"<p>Last updated {built}.</p>",
+            encoding="utf-8",
+        )
+        pages.append(compare_site.normalized_index(out))
+    assert pages[0] == pages[1]
+    assert "p.m." not in pages[0]
+
+
 def test_hysplit_view_is_offered_and_described() -> None:
     """The archived maps' HYSPLIT button: on by default, labeled, explained as an estimate."""
     assert site.HYSPLIT_OVERLAY.exists()  # saved in the repository: the build never runs HYSPLIT

@@ -26,6 +26,7 @@ from dispersal.dispersion import (
     SZ_K,
     WELL_MIXED_SIGMA_Z,
     briggs,
+    erf,
     ground_factor,
     grow_sigma,
     stability_class,
@@ -89,6 +90,20 @@ def test_sigma_never_shrinks_when_air_stabilizes() -> None:
     wide = np.array([400.0])
     grown = grow_sigma(wide, np.array([5]), np.array([10.0]), SZ_C, SZ_K, SZ_E)
     assert grown[0] >= wide[0]
+
+
+def test_erf_is_accurate_to_double_precision() -> None:
+    """The model's erf (scipy's) matches the C library's to double precision.
+
+    The approximation it replaced, Abramowitz and Stegun's 7.1.26, was off by up to 1.5e-7,
+    and had no correct digits at all for arguments near zero.
+    """
+    x = np.concatenate([np.linspace(-6.0, 6.0, 2401), np.geomspace(1e-12, 1e-3, 50)])
+    exact = np.array([math.erf(v) for v in x])
+    assert np.abs(erf(x) - exact).max() < 1e-15
+    small = (x > 0) & (x < 1e-3)
+    assert np.abs(erf(x[small]) / exact[small] - 1).max() < 1e-15
+    assert np.array_equal(erf(-x), -erf(x))
 
 
 def test_ground_factor_no_lid() -> None:

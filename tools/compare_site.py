@@ -5,10 +5,11 @@ Used to prove that code changes which should not change any output really don't:
 
     python3 tools/compare_site.py OLD_SITE_DIR NEW_SITE_DIR
 
-Each ``maps/*.html`` page embeds the model output as JSON. The payloads are compared
-exactly (every number, every string) after dropping ``meta.generated``, the build
-time. The landing page is compared as text after removing the build-time phrases and
-the content-hashed map file names, which change whenever ``generated`` does.
+Each map page (``maps/*.html``, and the staged days' ``s-*/maps/*.html``) embeds the
+model output as JSON. The payloads are compared exactly (every number, every string)
+after dropping ``meta.generated``, the build time. The landing page is compared as text
+after removing the build-time phrases and the content-hashed map file names, which
+change whenever ``generated`` does.
 """
 
 from __future__ import annotations
@@ -24,6 +25,10 @@ MARKER = "const DATA = "
 VOLATILE = [
     re.compile(r"As of this update \([^)]*\)"),
     re.compile(r"Last updated [^<.]*\."),
+    # the build time after "(As of", "(as of" or "(Updated", e.g. December 6, 2026, at 2:26 p.m. CST
+    re.compile(
+        r"\((?:[Aa]s of|Updated) [A-Z][a-z]+ \d{1,2}, \d{4}, at \d{1,2}:\d\d [ap]\.m\. [A-Z]{3}"
+    ),
     re.compile(r'const BUILT = "[^"]*";'),
     re.compile(r"<lastmod>[^<]*</lastmod>"),
     re.compile(r'"dateModified":\s*"[^"]*"'),
@@ -49,7 +54,13 @@ def first_difference(a: Any, b: Any, path: str = "") -> str | None:  # noqa: ANN
         return _dict_difference(a, b, path)
     if isinstance(a, list):
         return _list_difference(a, b, path)
-    return None if a == b else f"{path}: {a!r} != {b!r}"
+    return None if a == b else f"{path}: {_short(a)} != {_short(b)}"
+
+
+def _short(value: object) -> str:
+    """Return a value's repr, cut short: a packed field's data runs to megabytes."""
+    text = repr(value)
+    return text if len(text) <= 80 else text[:77] + "..."
 
 
 def _dict_difference(a: dict[str, Any], b: dict[str, Any], path: str) -> str | None:
@@ -80,6 +91,12 @@ def normalized_index(site: Path) -> str:
     return text
 
 
+def map_pages(site: Path) -> list[str]:
+    """Return a built site's map pages, the main ones and the staged days', as paths."""
+    pages = [*site.glob("maps/*.html"), *site.glob("s-*/maps/*.html")]
+    return sorted(str(p.relative_to(site)) for p in pages)
+
+
 def main(argv: list[str]) -> int:
     """Compare two site directories; return 0 when they match."""
     if len(argv) != 2:
@@ -87,13 +104,13 @@ def main(argv: list[str]) -> int:
         print("usage: compare_site.py OLD_SITE_DIR NEW_SITE_DIR", file=sys.stderr)
         return 2
     old, new = (Path(p) for p in argv)
-    names = sorted(p.name for p in (old / "maps").glob("*.html"))
-    if names != sorted(p.name for p in (new / "maps").glob("*.html")):
+    names = map_pages(old)
+    if names != map_pages(new):
         print("different sets of map pages", file=sys.stderr)
         return 1
     bad = 0
     for name in names:
-        diff = first_difference(payload(old / "maps" / name), payload(new / "maps" / name))
+        diff = first_difference(payload(old / name), payload(new / name))
         if diff:
             bad += 1
             print(f"DIFFERENT {name}: {diff}")

@@ -108,8 +108,8 @@ def check_source() -> bool:
     return ok
 
 
-def check_analytic() -> float:
-    """Check 2: model vs closed-form Gaussian puff; return the worst relative deviation."""
+def check_analytic() -> list[float]:
+    """Check 2: model vs closed-form Gaussian puff; return the ratios at 5, 10, 20, 40, 80 km."""
     print(
         "2. NUMERICS vs ANALYTIC (5-layer cloud, 5 m/s wind from W, class D, "
         "mixing height 800 m, non-settling tracer)"
@@ -164,7 +164,7 @@ def check_analytic() -> float:
 
     print(f"   grid cell {A['dx']:.0f} m, run time {secs:.1f} s")
     print(f"   {'x km':>6} {'model':>11} {'analytic':>11} {'ratio':>6}")
-    worst = 0
+    ratios = []
     for xkm in (5, 10, 20, 40, 80):
         i = int(np.argmin(np.abs(xc - xkm * 1000)))
         x = xc[i]
@@ -176,13 +176,14 @@ def check_analytic() -> float:
             gz = ground_factor(np.array([h]), np.array([sz]), np.array([blh]))[0]
             total += a.release_mass / n * gz / (math.sqrt(2 * math.pi) * sy * wind(zt))
         r = tic[j, i] / total
-        worst = max(worst, abs(r - 1))
+        ratios.append(float(r))
         print(f"   {x / 1000:6.1f} {tic[j, i]:11.3e} {total:11.3e} {r:6.2f}")
+    worst = max(abs(r - 1) for r in ratios)
     print(
         f"   -> worst deviation {100 * worst:.0f}% (units kg·s/m³ = time-integrated "
         f"concentration)\n"
     )
-    return worst
+    return ratios
 
 
 def summarise(
@@ -643,8 +644,7 @@ def main() -> None:
     ap.add_argument("--offline", action="store_true", help="only checks 1-2 (no network)")
     a = ap.parse_args()
     passed = check_source()
-    worst = check_analytic()
-    passed &= worst < ANALYTIC_TOL
+    passed &= max(abs(r - 1) for r in check_analytic()) < ANALYTIC_TOL
     passed &= check_new_features()
     if not a.offline:
         results = check_weather(a.lat, a.lon, a.html_dir)
