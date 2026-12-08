@@ -1,11 +1,13 @@
 """Single-particle physics: diameter, slip correction and settling velocity.
 
 Stokes (1851) settling with the Cunningham (1910) slip correction, then the Schiller and
-Naumann (1933) drag law beyond the Stokes regime.
+Naumann (1933) drag law beyond the Stokes regime. Stokes' law is as given by EPA (1995),
+Vol. II, Eq. 1-84, and the drag law as given by Musser and Carney (2020), Eq. B-4.
 
 References
 ----------
-Stokes (1851); Cunningham (1910); Schiller and Naumann (1933).
+Stokes (1851), as given by EPA (1995), Vol. II, Eq. 1-84, p. 1-61; Cunningham (1910);
+Schiller and Naumann (1933), as given by Musser and Carney (2020), Eq. B-4, p. 89.
 """
 
 from __future__ import annotations
@@ -37,9 +39,10 @@ CUNNINGHAM_A2 = 0.4
 CUNNINGHAM_A3 = 1.1
 
 
-# Settling regimes: Stokes (1851) drag holds for particle Reynolds numbers below about 0.1;
-# above it, the Schiller and Naumann (1933) drag law, Cd = 24/Re (1 + 0.15 Re^0.687), up to
-# Re = 1000, then Newton's constant Cd = 0.44.
+# Settling regimes: Stokes (1851) drag below a particle Reynolds number of 0.1, a cut-off
+# this model chose without a source; above it, the Schiller and Naumann (1933) drag law,
+# Cd = 24/Re (1 + 0.15 Re^0.687), up to Re = 1000, then Newton's constant Cd = 0.44, both
+# as given by Musser and Carney (2020, DOE/NETL-2020/2100, Eq. B-4, p. 89).
 STOKES_RE_MAX = 0.1
 
 
@@ -91,7 +94,7 @@ def _drag_coefficient(re_: float) -> float:
 
     References
     ----------
-    Schiller and Naumann (1933).
+    Schiller and Naumann (1933), as given by Musser and Carney (2020), Eq. B-4, p. 89.
     """
     if re_ < NEWTON_RE_MIN:
         drag: float = 24.0 / re_ * (1 + SCHILLER_NAUMANN_A * re_**SCHILLER_NAUMANN_B)
@@ -121,7 +124,8 @@ def particle_properties(mass_kg: float, density: float) -> tuple[float, float, f
 
     References
     ----------
-    Stokes (1851); Cunningham (1910); Schiller and Naumann (1933); EPA (1995), Vol. II,
+    Stokes (1851), as given by EPA (1995), Eq. 1-84; Cunningham (1910); Schiller and
+    Naumann (1933), as given by Musser and Carney (2020), Eq. B-4; EPA (1995), Vol. II,
     Eqs. 1-84 and 1-85.
     """
     d = (6.0 * mass_kg / (math.pi * density)) ** (1.0 / 3.0)

@@ -372,9 +372,8 @@ block in the puff loop):
    interception, and inertial impaction. For lead-azide-density particles, E is about
    0.02–0.03% for 0.3–1 µm particles with 1 mm drops and 0.3% with 0.1 mm drops, but
    93–98% at 10 µm (the "Greenfield gap" for fine particles). One factor of the
-   interception term, the ratio of the viscosities of air and water, was taken from
-   Seinfeld and Pandis (2016), a book not opened here; for 9,500 kg/m³ particles and
-   0.5–2 mm drops that term is 8–28% of E at 0.3–1 µm and under 0.15% at 1.5–10 µm.
+   interception term, the ratio of the viscosities of air and water, is as Wang, Zhang
+   and Moran (2014, Table 1) give Slinn's formula.
 2. Washout coefficient λ = 1.5 · J · E / D, where J is the water flux (m/s) over the zone
    and D the drop diameter: for drops of one size, Slinn's scavenging rate (his Eq. 11.29)
    over his rainfall rate (Eq. 11.31), times J. λ scales linearly with flow.

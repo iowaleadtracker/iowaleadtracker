@@ -1,11 +1,11 @@
 """The Lagrangian Gaussian puff model.
 
-Release, transport, growth, settling, the residual layer (Stull 1988), dry and wet
+Release, transport, growth, settling, the residual layer (Stull 2017), dry and wet
 deposition, spray removal, and the hourly mass budget.
 
 References
 ----------
-Stull (1988), the residual layer.
+Stull (2017), Practical Meteorology, sec. 18.3, the residual layer.
 """
 
 from __future__ import annotations
@@ -190,7 +190,7 @@ def _residual_layer_step(
 
     References
     ----------
-    Stull (1988), the residual layer.
+    Stull (2017), Practical Meteorology, sec. 18.3, the residual layer.
     """
     mi, mx, dm, pl = st.m[idx], st.mmix[idx], st.dmix[idx], st.plid[idx]
     mg = mi - mx

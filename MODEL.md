@@ -300,8 +300,10 @@ assumed here, deep by day and shallow at night, not taken from a source.
   1995, *User's Guide for the ISC3 Dispersion Models*, Vol. II, EPA-454/B-95-003b,
   Sec. 1.1.3).
 - **Particle**: the equivalent-sphere diameter comes from mass and density. Settling
-  velocity uses Stokes' law with the Cunningham slip correction, switching to
-  Schiller–Naumann drag above Re ≈ 0.1.
+  velocity uses Stokes' law with the Cunningham slip correction (EPA 1995, Vol. II,
+  Eqs. 1-84 and 1-85), switching to Schiller–Naumann drag, Cd = 24/Re (1 + 0.15 Re^0.687),
+  above Re ≈ 0.1 (as given by Musser and Carney 2020, DOE/NETL-2020/2100, Eq. B-4); the
+  0.1 is this model's choice.
 - **Puffs**: released every time step during the release period. Each puff is
   advected by the interpolated wind, scaled to its transport height with a
   stability-dependent power law.
@@ -327,7 +329,8 @@ assumed here, deep by day and shallow at night, not taken from a source.
   deposition velocity would keep most settling particles in the air
   (`tests/test_dispersion.py`).
 - **Residual layer**: when the mixing height falls (usually around sunset), the share of
-  each puff above the new top is moved to a residual layer (Stull 1988, ch. 1). It moves
+  each puff above the new top is moved to a residual layer (Stull 2017, *Practical
+  Meteorology*, sec. 18.3, p. 692). It moves
   with the puff but neither deposits nor adds to ground-level air. When the mixing height
   grows back into it, the overlapping share mixes down again, evenly through the layer it
   rejoins; rain still washes it out. That mass is kept as a mixed share of the puff, and

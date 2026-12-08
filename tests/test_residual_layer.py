@@ -1,7 +1,7 @@
 """The residual-layer step on one puff (``dispersal.model._residual_layer_step``).
 
 When the mixing height falls, the share of a puff above the new top is cut off from the
-ground until the layer grows back into it (Stull 1988). Mass that mixes back down is mixed
+ground until the layer grows back into it (Stull 2017). Mass that mixes back down is mixed
 through the layer it rejoins (ground factor 1/depth), and the rest of the puff keeps its
 Gaussian profile until the puff fills the layer. The step works on the change in the lid
 between steps, and the lid is interpolated, so a steady lid can still come out a rounding
@@ -9,7 +9,7 @@ error lower or higher than last step's. That must move nothing.
 
 References
 ----------
-Stull (1988), the residual layer.
+Stull (2017), Practical Meteorology, sec. 18.3, the residual layer.
 """
 
 import math

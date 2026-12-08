@@ -50,9 +50,9 @@ SAGEBRUSH_ZI = {"1": 1250.0, "2": 1110.0, "3": 865.0, "4": 2030.0, "5": 1150.0} 
 AERMOD_ALPHA = 78.0  # EPA (2026a), Eq. 78, near-surface release
 AERMOD_P = 0.3  # EPA (2026a), Eq. 77
 STEP_S = 5.0  # growth step for the turbulence scheme, s
-# Class-centre 1/L = a + b log10 z0 for classes A-F (after Golder 1972, as tabulated in
-# Seinfeld and Pandis 2016; neither was opened); only for the Briggs class at Prairie
-# Grass.
+# Class-centre 1/L = a + b log10 z0 for classes A-F (Golder 1972, as given by Hosseini and
+# Stockie 2016, arXiv:1607.03518v2, Eq. 9 and Table 2, who took it from Seinfeld and
+# Pandis 1997); only for the Briggs class at Prairie Grass.
 GOLDER = [(-0.096, 0.029), (-0.037, 0.029), (-0.002, 0.018), (0.0, 0.0), (0.004, -0.018)]
 GOLDER += [(0.035, -0.036)]
 

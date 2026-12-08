@@ -1,13 +1,12 @@
 """Removal at the ground and by water drops.
 
 Size-resolved dry deposition after Zhang et al. (2001); drop collection efficiency after
-Slinn (1984), Fig. 11.5, with one factor of the interception term that the code took
-from Seinfeld and Pandis (2016), a book not opened here (see :func:`slinn_efficiency`).
+Slinn (1984), Fig. 11.5, with one factor of the interception term as given by Wang,
+Zhang and Moran (2014), Table 1 (see :func:`slinn_efficiency`).
 
 References
 ----------
-Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Seinfeld and Pandis (2016), not
-opened.
+Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Wang, Zhang and Moran (2014).
 """
 
 from __future__ import annotations
@@ -149,10 +148,11 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
     ``4 phi [f + (1 + 2 Re^0.5) phi]`` with ``f`` the drop's peak internal circulation
     speed over its fall speed, which depends on the ratio of the viscosities of water
     and air (p. 474) but is left general in the figure; here ``f = mu_air / mu_water``,
-    which the code took from Seinfeld and Pandis (2016). That book was not opened
-    here, so this one factor is unchecked.
-    For the lead preset's particles (9,500 kg/m3) and 0.5-2 mm drops, ``4 phi f`` is
-    8-28% of the efficiency at 0.3-1 um and under 0.15% at 1.5-10 um.
+    as Wang, Zhang and Moran (2014), Table 1, p. 802, give Slinn's formula, with the same
+    Reynolds, Schmidt and Stokes numbers (their relaxation time has ``rho_p - rho_air``
+    where the code has ``rho_p``). For the lead preset's particles (9,500 kg/m3) and
+    0.5-2 mm drops, ``4 phi f`` is 8-28% of the efficiency at 0.3-1 um and under 0.15% at
+    1.5-10 um.
 
     Parameters
     ----------
@@ -165,7 +165,8 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
 
     References
     ----------
-    Slinn (1984), Fig. 11.5, p. 475, and p. 474; Seinfeld and Pandis (2016), not opened.
+    Slinn (1984), Fig. 11.5, p. 475, and p. 474; Wang, Zhang and Moran (2014), Table 1,
+    p. 802.
     """
     _, u_t, _ = particle_properties(RHO_WATER * math.pi * drop_d**3 / 6.0, RHO_WATER)  # drop
     _, v_p, _ = particle_properties(rho_p * math.pi * d_p**3 / 6.0, rho_p)

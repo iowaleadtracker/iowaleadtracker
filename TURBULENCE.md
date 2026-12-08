@@ -216,7 +216,8 @@ Field evaluations:
 
 - **Irwin (1983)**, 11 tracer sites: Draxler's turbulence-based scheme, with on-site
   measured σv and σw (not similarity estimates like ours), gave "the smallest mean
-  fractional error" and beat Pasquill–Gifford at Prairie Grass and Karlsruhe.
+  fractional error", and at Prairie Grass and Karlsruhe its estimates "correlate better
+  with the measurements" than Pasquill–Gifford's.
 - **EPA's CALPUFF tracer evaluation** (Paumier and Brode 1998; Savannah River, Great
   Plains, INEL): the turbulence and Pasquill–Gifford options were both within a factor of
   2 at about 100 km with no clear winner, both underestimating lateral spread at Great
@@ -650,16 +651,21 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Finn, D., R. M. Eckman, Z. Gao, and H. Liu: Mechanisms for wind direction changes in the
   very stable boundary layer. Manuscript, https://repository.library.noaa.gov/view/noaa/20853.
 - Golder, D., 1972: Relations among stability parameters in the surface layer.
-  *Bound.-Layer Meteor.*, **3**, 47–58. (As tabulated by Seinfeld and Pandis 2016;
-  neither was opened.)
+  *Bound.-Layer Meteor.*, **3**, 47–58. (Class table as given by Hosseini and Stockie
+  2016, Table 2, who took it from Seinfeld and Pandis 1997.)
 - Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for
   travel periods of one hour or longer. *J. Appl. Meteor.*, **4**, 153–156. (As given by
   Scire et al. 2000.)
 - Holtslag, A. A. M., and A. P. van Ulden, 1983: A simple scheme for daytime estimates of
   the surface fluxes from routine weather data. *J. Climate Appl. Meteor.*, **22**,
   517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2.
+- Hosseini, B., and J. M. Stockie, 2016: Airborne contaminant source estimation using a
+  finite-volume forward solver coupled with a Bayesian inversion approach.
+  arXiv:1607.03518v2, https://arxiv.org/abs/1607.03518; published in *Comput. Fluids*,
+  **154**, 27–43 (2017).
 - Irwin, J. S., 1983: Estimating plume dispersion—A comparison of several sigma schemes.
-  *J. Climate Appl. Meteor.*, **22**, 92–114. (Abstract only.)
+  *J. Climate Appl. Meteor.*, **22**, 92–114. (Abstract only, read on OSTI,
+  https://www.osti.gov/biblio/6220366.)
 - NOAA ARL, 2016: Project Sagebrush Phase 2 (technical memorandum),
   https://repository.library.noaa.gov/view/noaa/15646.
 - Paumier, J. O., and R. W. Brode, 1998: Comparison of CALPUFF modeling results to two
@@ -668,8 +674,6 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Scire, J. S., D. G. Strimaitis, and R. J. Yamartino, 2000: *A user's guide for the
   CALPUFF dispersion model (version 5).* Earth Tech,
   https://calpuff.org/calpuff/download/CALPUFF_UsersGuide.pdf.
-- Seinfeld, J. H., and S. N. Pandis, 2016: *Atmospheric Chemistry and Physics.* 3rd ed.
-  Wiley. (Not opened.)
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077.
 - Turner, D. B., 1970: *Workbook of Atmospheric Dispersion Estimates.* Rev. ed., Public

@@ -505,6 +505,10 @@ REFERENCES = [
         "Meyer, R., J. K&ouml;hler, and A. Homburg, 2007: <i>Explosives</i>. 6th ed. "
         "Wiley-VCH, Weinheim."
     ),
+    "Musser, J. M., and J. E. Carney, 2020: Theoretical review of the MFIX fluid and two-fluid "
+    "models. DOE/NETL-2020/2100, National Energy Technology Laboratory, "
+    + doi("10.2172/1604993")
+    + ".",
     "New York Times, 2026: Live coverage of the Iowa lead azide detonation. <i>The New York "
     "Times</i>, 25 November 2026 (read by the maintainer; not fetched by this site&rsquo;s "
     "tools, which nytimes.com blocks), "
@@ -531,18 +535,14 @@ REFERENCES = [
     + ".",
     (
         "Schiller, L., and A. Naumann, 1933: &Uuml;ber die grundlegenden Berechnungen bei der "
-        "Schwerkraftaufbereitung. <i>Z. Ver. Dtsch. Ing.</i>, <b>77</b>, 318&ndash;320."
+        "Schwerkraftaufbereitung. <i>Z. Ver. Dtsch. Ing.</i>, <b>77</b>, 318&ndash;320. "
+        "(As given by Musser and Carney 2020.)"
     ),
     (
         "Scire, J. S., D. G. Strimaitis, and R. J. Yamartino, 2000: <i>A User&rsquo;s Guide for "
         "the CALPUFF Dispersion Model (Version 5)</i>. Earth Tech, Inc., "
         + _a("https://calpuff.org/calpuff/download/CALPUFF_UsersGuide.pdf")
         + "."
-    ),
-    (
-        "Seinfeld, J. H., and S. N. Pandis, 2016: <i>Atmospheric Chemistry and Physics: From Air "
-        "Pollution to Climate Change</i>. 3rd ed. Wiley. (Not opened; the spray option "
-        "takes one factor of how drops catch small particles from it.)"
     ),
     (
         "Slinn, W. G. N., 1984: Precipitation scavenging. <i>Atmospheric Science and Power "
@@ -560,12 +560,13 @@ REFERENCES = [
     + ".",
     (
         "Stokes, G. G., 1851: On the effect of the internal friction of fluids on the motion of "
-        "pendulums. <i>Trans. Cambridge Philos. Soc.</i>, <b>9</b>, 8&ndash;106."
+        "pendulums. <i>Trans. Cambridge Philos. Soc.</i>, <b>9</b>, 8&ndash;106. (As given "
+        "by Scire et al. 2000.)"
     ),
-    (
-        "Stull, R. B., 1988: <i>An Introduction to Boundary Layer Meteorology</i>. Kluwer "
-        "Academic, 666 pp."
-    ),
+    "Stull, R., 2017: <i>Practical Meteorology: An Algebra-based Survey of Atmospheric "
+    "Science</i>. Version 1.02, University of British Columbia, "
+    + _a("https://www.eoas.ubc.ca/books/Practical_Meteorology/")
+    + ".",
     "TSI, cited 2026: DustTrak II aerosol monitor 8530. Product page, TSI Incorporated, "
     "accessed 28 November 2026, "
     + _a(
@@ -641,6 +642,11 @@ REFERENCES = [
     "Virtanen, P., and Coauthors, 2020: SciPy 1.0: Fundamental algorithms for scientific "
     "computing in Python. <i>Nat. Methods</i>, <b>17</b>, 261&ndash;272, "
     + doi("10.1038/s41592-019-0686-2")
+    + ".",
+    "Wang, X., L. Zhang, and M. D. Moran, 2014: Development of a new semi-empirical "
+    "parameterization for below-cloud scavenging of size-resolved aerosol particles by both "
+    "rain and snow. <i>Geosci. Model Dev.</i>, <b>7</b>, 799&ndash;819, "
+    + doi("10.5194/gmd-7-799-2014")
     + ".",
     "Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry "
     "deposition scheme for an atmospheric aerosol module. <i>Atmos. Environ.</i>, <b>35</b>, "
@@ -834,7 +840,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "doesn&rsquo;t "
                 "reach the ground unless the layer grows back into it"
             ),
-            "Stull (1988)",
+            "Stull (2017)",
         ),
         (
             "Settling",
@@ -878,7 +884,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "the model&rsquo;s "
                 "spray option with guessed setups (528&ndash;26,000 gal/min) caught 0.1&ndash;19% "
                 "of the "
-                "lead (U.S. Army 2026d; Slinn 1984; Seinfeld and Pandis 2016)"
+                "lead (U.S. Army 2026d; Slinn 1984; Wang et al. 2014)"
             ),
         ),
         (
@@ -986,6 +992,19 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "Sources. Four sources the model cites that had not been opened are now cited "
+            "as given in documents that were checked: Stokes&rsquo;s settling law as the "
+            "CALPUFF guide gives it (Scire et al. 2000); Schiller and Naumann&rsquo;s drag "
+            "law as a DOE review of the MFIX model gives it (Musser and Carney 2020); the "
+            "factor of the spray option&rsquo;s drop capture that came from Seinfeld and "
+            "Pandis&rsquo;s textbook, as Wang et al. (2014) give it, so that book is no "
+            "longer cited; and the evening residual layer from Stull&rsquo;s free textbook "
+            "(Stull 2017) in place of his 1988 book. The maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (
