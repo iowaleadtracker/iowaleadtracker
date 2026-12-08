@@ -1,12 +1,13 @@
 """Dispersion: Briggs sigma curves, puff growth, ground reflection and stability classes.
 
-Briggs (1973) rural curves as tabulated in Seinfeld and Pandis (2016); the Pasquill
-(1961) stability table as given by Turner (1970); the tilted puff's settling and
-deposition against the exact solution of Ermak (1977), as given by Lushi and Stockie (2010).
+Briggs (1973) rural curves, his App. D (p. 38) half-widths over 1.25 (p. 50), as
+dispersion.py explains; the Pasquill (1961) stability table as given by Turner (1970);
+the tilted puff's settling and deposition against the exact solution of Ermak (1977), as
+given by Lushi and Stockie (2010).
 
 References
 ----------
-Pasquill (1961); Turner (1970); Briggs (1973); Seinfeld and Pandis (2016); Ermak (1977),
+Pasquill (1961); Turner (1970); Briggs (1973), App. D, p. 38, and p. 50; Ermak (1977),
 as given by Lushi and Stockie (2010).
 """
 

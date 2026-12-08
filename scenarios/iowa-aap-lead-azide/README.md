@@ -368,12 +368,16 @@ noon, GFS, 2 hours (`--spray-flow`, `--spray-radius`, `--spray-height`, `--spray
 **Method** (`puff_dispersal.py`, `slinn_efficiency`, `spray_coefficient`, and the spray
 block in the puff loop):
 
-1. Single-drop collection efficiency E from Slinn (1984) as given in Seinfeld and Pandis
-   (2016): Brownian diffusion, interception, and inertial impaction. For lead-azide-density
-   particles, E is about 0.02–0.03% for 0.3–1 µm particles with 1 mm drops and 0.3% with
-   0.1 mm drops, but 93–98% at 10 µm (the "Greenfield gap" for fine particles).
+1. Single-drop collection efficiency E from Slinn (1984), Fig. 11.5: Brownian diffusion,
+   interception, and inertial impaction. For lead-azide-density particles, E is about
+   0.02–0.03% for 0.3–1 µm particles with 1 mm drops and 0.3% with 0.1 mm drops, but
+   93–98% at 10 µm (the "Greenfield gap" for fine particles). One factor of the
+   interception term, the ratio of the viscosities of air and water, was taken from
+   Seinfeld and Pandis (2016), a book not opened here; for 9,500 kg/m³ particles and
+   0.5–2 mm drops that term is 8–28% of E at 0.3–1 µm and at most 0.1% from 1.5 µm up.
 2. Washout coefficient λ = 1.5 · J · E / D, where J is the water flux (m/s) over the zone
-   and D the drop diameter. λ scales linearly with flow.
+   and D the drop diameter: for drops of one size, Slinn's scavenging rate (his Eq. 11.29)
+   over his rainfall rate (Eq. 11.31), times J. λ scales linearly with flow.
 3. The zone is a square of the same area as the chosen circle, from the ground to the spray
    height, with uniform spray. Each 30 s step is split into 24 sub-steps; at each one, the
    share of each puff inside the box (Gaussian overlap in x, y, and z, with a ground image)

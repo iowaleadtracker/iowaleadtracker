@@ -3,11 +3,11 @@
 These are the properties the published maps rely on: mass is conserved, the model is
 linear in the mass released (the site's tooltip scales between release cases on that
 basis), the plume goes where the wind blows, and the numerics agree with the
-closed-form Gaussian puff (Seinfeld and Pandis 2016; Turner 1970).
+closed-form Gaussian puff (Scire et al. 2000, Eqs. 2-1 and 2-2; Turner 1970).
 
 References
 ----------
-Seinfeld and Pandis (2016); Turner (1970).
+Scire et al. (2000), Eqs. 2-1 and 2-2, p. 2-4; Turner (1970).
 """
 
 import math

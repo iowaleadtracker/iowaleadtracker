@@ -649,7 +649,8 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Finn, D., R. M. Eckman, Z. Gao, and H. Liu: Mechanisms for wind direction changes in the
   very stable boundary layer. Manuscript, https://repository.library.noaa.gov/view/noaa/20853.
 - Golder, D., 1972: Relations among stability parameters in the surface layer.
-  *Bound.-Layer Meteor.*, **3**, 47–58. (As tabulated by Seinfeld and Pandis 2016.)
+  *Bound.-Layer Meteor.*, **3**, 47–58. (As tabulated by Seinfeld and Pandis 2016;
+  neither was opened.)
 - Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for
   travel periods of one hour or longer. *J. Appl. Meteor.*, **4**, 153–156. (As given by
   Scire et al. 2000.)
@@ -667,7 +668,7 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
   CALPUFF dispersion model (version 5).* Earth Tech,
   https://calpuff.org/calpuff/download/CALPUFF_UsersGuide.pdf.
 - Seinfeld, J. H., and S. N. Pandis, 2016: *Atmospheric Chemistry and Physics.* 3rd ed.
-  Wiley.
+  Wiley. (Not opened.)
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077.
 - Turner, D. B., 1970: *Workbook of Atmospheric Dispersion Estimates.* Rev. ed., Public

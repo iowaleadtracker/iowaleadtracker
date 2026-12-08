@@ -1,13 +1,15 @@
 """Particle settling: Stokes' law with the Cunningham slip correction and inertial drag.
 
-Reference values are from Seinfeld and Pandis (2016), ch. 9: its tables of the slip
-correction and of terminal settling velocity for unit-density spheres at 298 K and
-1 atm. The model uses a mean free path of 0.065 um, close to the 0.0651 um behind those
-tables.
+Reference values are worked out by hand, apart from the model: the slip correction from
+the ISC3 models' formula (EPA 1995, Vol. II, Eq. 1-85, with its mean free path of
+0.065 um), and the settling speed of unit-density spheres from Stokes' law,
+``v = rho g d^2 Cc / (18 mu)``, with the model's g = 9.81 m/s2 and mu = 1.81e-5 Pa s.
+ISC3's Eq. 1-84 has ``rho - rho_air`` where this has ``rho``, 0.12% less here; the
+model's Stokes regime uses ``rho``.
 
 References
 ----------
-Seinfeld and Pandis (2016), Atmospheric Chemistry and Physics, 3rd ed., ch. 9.
+EPA (1995), Vol. II, Eqs. 1-84 and 1-85, pp. 1-60 to 1-61; Stokes (1851).
 """
 
 import math
@@ -30,11 +32,11 @@ def sphere_mass(d_m: float, rho: float = 1000.0) -> float:
 
 
 @pytest.mark.parametrize(
-    ("d_um", "published", "tol"),
-    [(0.1, 2.85, 0.005), (1.0, 1.164, 0.002), (10.0, 1.016, 0.001)],
+    ("d_um", "expected"),
+    [(0.1, 2.85721), (1.0, 1.16342), (10.0, 1.01634)],
 )
-def test_cunningham_slip_correction(d_um: float, published: float, tol: float) -> None:
-    assert cunningham_slip(d_um * 1e-6) == pytest.approx(published, rel=tol)
+def test_cunningham_slip_correction(d_um: float, expected: float) -> None:
+    assert cunningham_slip(d_um * 1e-6) == pytest.approx(expected, rel=1e-5)
 
 
 def test_slip_correction_vanishes_for_large_particles() -> None:
@@ -42,13 +44,13 @@ def test_slip_correction_vanishes_for_large_particles() -> None:
 
 
 @pytest.mark.parametrize(
-    ("d_um", "published_cm_s"),
-    [(1.0, 3.5e-3), (10.0, 0.306)],
+    ("d_um", "expected_cm_s"),
+    [(1.0, 3.5031e-3), (10.0, 0.30603)],
 )
-def test_settling_velocity_unit_density(d_um: float, published_cm_s: float) -> None:
+def test_settling_velocity_unit_density(d_um: float, expected_cm_s: float) -> None:
     d, v, _ = particle_properties(sphere_mass(d_um * 1e-6), 1000.0)
     assert d == pytest.approx(d_um * 1e-6, rel=1e-12)
-    assert v * 100 == pytest.approx(published_cm_s, rel=0.03)
+    assert v * 100 == pytest.approx(expected_cm_s, rel=1e-4)
 
 
 def test_stokes_law_in_its_regime() -> None:

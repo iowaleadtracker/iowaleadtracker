@@ -457,6 +457,9 @@ def _add_removal_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--scavenging",
         type=float,
+        # CALPUFF's Lambda = lambda R / R1 (Scire et al. 2000, Eq. 2-268, p. 2-130), with its
+        # default lambda for sulfate and nitrate in rain (Table 2-10, p. 2-131), also given
+        # for particles in its sample control file (Table 4-2, p. 4-20).
         default=1e-4,
         help="wet scavenging coefficient per mm/h of rain (1/s per mm/h)",
     )

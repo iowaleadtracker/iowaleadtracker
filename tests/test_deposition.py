@@ -5,11 +5,11 @@ deposition velocity is lowest around 1 um, where neither Brownian diffusion (sma
 particles) nor settling and impaction (large ones) is efficient, never falls below
 gravitational settling, and rises with wind speed; drop collection efficiency has the
 "Greenfield gap" minimum between diffusion-dominated small particles and
-impaction-dominated large ones. See Seinfeld and Pandis (2016).
+impaction-dominated large ones, as in Slinn (1984), Fig. 11.5.
 
 References
 ----------
-Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Seinfeld and Pandis (2016).
+Zhang, Gong, Padro and Barrie (2001); Slinn (1984), Fig. 11.5, p. 475.
 """
 
 import math

@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 # Cunningham slip correction, Cc = 1 + Kn (A1 + A2 exp(-A3 / Kn)) with Kn = 2 lambda / d.
 # Cunningham (1910, p. 360) gives 1 + 1.63 Kn, less if gas molecules leave the particle in
 # random directions (p. 361), with his own mean free path; A1-A3 are the later empirical
-# fit as given in Seinfeld and Pandis (2016) and used, checked, in the ISC3 models and
+# fit used, checked, in the ISC3 models and
 # CALPUFF (EPA 1995, Vol. II, Eq. 1-85, p. 1-61; Scire et al. 2000, Eq. 2-251, p. 2-121),
 # which pair it with a mean free path of 0.065 um, as the model does (see constants.py).
 CUNNINGHAM_A1 = 1.257
@@ -67,9 +67,8 @@ def cunningham_slip(d_p: float) -> float:
 
     References
     ----------
-    Cunningham (1910), pp. 360-361 (checked against the original); coefficients as given
-    in Seinfeld and Pandis (2016), and as in EPA (1995), Vol. II, Eq. 1-85, and Scire et
-    al. (2000), Eq. 2-251 (both checked).
+    Cunningham (1910), pp. 360-361 (checked against the original); coefficients as in
+    EPA (1995), Vol. II, Eq. 1-85, and Scire et al. (2000), Eq. 2-251 (both checked).
     """
     kn = 2.0 * MFP_AIR / d_p
     return 1.0 + kn * (CUNNINGHAM_A1 + CUNNINGHAM_A2 * math.exp(-CUNNINGHAM_A3 / kn))
@@ -121,8 +120,8 @@ def particle_properties(mass_kg: float, density: float) -> tuple[float, float, f
 
     References
     ----------
-    Stokes (1851); Cunningham (1910); Schiller and Naumann (1933);
-    Seinfeld and Pandis (2016).
+    Stokes (1851); Cunningham (1910); Schiller and Naumann (1933); EPA (1995), Vol. II,
+    Eqs. 1-84 and 1-85.
     """
     d = (6.0 * mass_kg / (math.pi * density)) ** (1.0 / 3.0)
     cc = cunningham_slip(d)

@@ -324,7 +324,7 @@ noted.
 L, mixing heights and wind from the AERMOD files in the ASTM D6589 archive
 (`PGRSURF.MET`), both from https://harmo.org/jsirwin/. Classes for Briggs come from L and
 z0 (class-centre 1/L = a + b log10 z0, after Golder 1972, as tabulated in Seinfeld and
-Pandis); Prairie Grass classes were not recorded.
+Pandis 2016; neither was opened); Prairie Grass classes were not recorded.
 
 | Group | n | Briggs | Turbulence (1 h) | Turbulence (10 min) | AERMOD |
 |---|---|---|---|---|---|

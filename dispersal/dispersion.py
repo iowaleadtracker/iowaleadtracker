@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 
 # Briggs (1973) rural dispersion curves, sigma = c * x * (1 + k x)^e (x in m), for
-# Pasquill classes A-F, as tabulated in Seinfeld and Pandis (2016). Checked against Briggs:
+# Pasquill classes A-F, checked against Briggs:
 # his App. D (p. 38) gives the half-widths R, which he sets at 1.25 sigma (p. 50), so c is
 # his coefficient divided by 1.25 and rounded to two decimals (class F's sz, 0.016, is
 # not rounded); k and e are his.
@@ -137,8 +137,7 @@ def briggs(c: ArrayOrFloat, k: ArrayOrFloat, e: ArrayOrFloat, x: ArrayOrFloat) -
 
     References
     ----------
-    Briggs (1973), App. D, p. 38, and p. 50 (checked against the original); Seinfeld and
-    Pandis (2016).
+    Briggs (1973), App. D, p. 38, and p. 50 (checked against the original).
     """
     out: FloatArray = c * x * (1.0 + k * x) ** e
     return out
@@ -198,8 +197,7 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
     References
     ----------
     Turner (1970), Eq. 3.1, p. 5; EPA (1995), User's Guide for the ISC3 Dispersion Models,
-    Vol. II, EPA-454/B-95-003b, Sec. 1.1.6.1, Eqs. 1-50 and 1-51, pp. 1-32 to 1-33;
-    Seinfeld and Pandis (2016).
+    Vol. II, EPA-454/B-95-003b, Sec. 1.1.6.1, Eqs. 1-50 and 1-51, pp. 1-32 to 1-33.
     """
     out = np.zeros_like(sz)
     for n in range(-LID_IMAGES, LID_IMAGES + 1):

@@ -1,11 +1,13 @@
 """Removal at the ground and by water drops.
 
 Size-resolved dry deposition after Zhang et al. (2001); drop collection efficiency after
-Slinn (1984), Fig. 11.5, with the interception term as given in Seinfeld and Pandis (2016).
+Slinn (1984), Fig. 11.5, with one factor of the interception term that the code took
+from Seinfeld and Pandis (2016), a book not opened here (see :func:`slinn_efficiency`).
 
 References
 ----------
-Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Seinfeld and Pandis (2016).
+Zhang, Gong, Padro and Barrie (2001); Slinn (1984); Seinfeld and Pandis (2016), not
+opened.
 """
 
 from __future__ import annotations
@@ -63,11 +65,13 @@ def schmidt_number(d_p: FloatArray, rho_p: FloatArray | float, T: float = T_REF)
     """Schmidt number of each particle, the per-particle constant of both deposition schemes.
 
     ``Sc = nu / D_B`` with the Stokes-Einstein Brownian diffusivity
-    ``D_B = k T Cc / (3 pi mu d_p)``. ``rho_p`` is accepted for a uniform signature.
+    ``D_B = k T Cc / (3 pi mu d_p)``, which is the ISC3 models' ``8.09e-10 T SCF / d_p``
+    (cm2/s, d_p in um) with their air viscosity. ``rho_p`` is accepted for a uniform
+    signature.
 
     References
     ----------
-    Zhang, Gong, Padro and Barrie (2001); Seinfeld and Pandis (2016).
+    Zhang, Gong, Padro and Barrie (2001); EPA (1995), Vol. II, Eq. 1-86, p. 1-61.
     """
     del rho_p  # the Schmidt number does not depend on density
     cc = _cunningham_slip_array(d_p)
@@ -144,7 +148,9 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
     ``tau (V_t - v_p) / R`` and critical Stokes number. Slinn writes the interception term
     ``4 phi [f + (1 + 2 Re^0.5) phi]`` with ``f`` the drop's peak internal circulation
     speed over its fall speed, which depends on the ratio of the viscosities of water
-    and air (p. 474); here ``f = mu_air / mu_water``, as in Seinfeld and Pandis (2016).
+    and air (p. 474) but is left general in the figure; here ``f = mu_air / mu_water``,
+    which the code took from Seinfeld and Pandis (2016). That book was not opened
+    here, so this one factor is unchecked.
     For the lead preset's particles (9,500 kg/m3) and 0.5-2 mm drops, ``4 phi f`` is
     8-28% of the efficiency at 0.3-1 um and at most 0.1% from 1.5 um up.
 
@@ -159,7 +165,7 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
 
     References
     ----------
-    Slinn (1984), Fig. 11.5, p. 475, and p. 474; Seinfeld and Pandis (2016).
+    Slinn (1984), Fig. 11.5, p. 475, and p. 474; Seinfeld and Pandis (2016), not opened.
     """
     _, u_t, _ = particle_properties(RHO_WATER * math.pi * drop_d**3 / 6.0, RHO_WATER)  # drop
     _, v_p, _ = particle_properties(rho_p * math.pi * d_p**3 / 6.0, rho_p)
@@ -185,10 +191,12 @@ def spray_coefficient(d_p: float, rho_p: float, flux_m_s: float, drop_d: float) 
     """Below-drop scavenging coefficient (1/s) for a water spray: ``3 J E / (2 D)``.
 
     ``J`` is the water flux (m/s), ``E`` the Slinn collection efficiency and ``D`` the
-    drop diameter (m).
+    drop diameter (m). For drops of one size this is Slinn's scavenging rate, his
+    Eq. 11.29, ``E A_x v_t N`` with cross-section ``A_x = pi R^2``, divided by his
+    rainfall rate, Eq. 11.31, ``(4/3) pi R^3 v_t N``, times ``J``.
 
     References
     ----------
-    Seinfeld and Pandis (2016), below-cloud scavenging of particles.
+    Slinn (1984), Eqs. 11.22, 11.29 and 11.31, pp. 473-475.
     """
     return 1.5 * flux_m_s * slinn_efficiency(d_p, rho_p, drop_d) / drop_d

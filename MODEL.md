@@ -359,7 +359,8 @@ assumed here, deep by day and shallow at night, not taken from a source.
   about 1–2 µm to about 0.05 µm. `--deposition-spread` runs both schemes for every
   weather model, so the uncertainty view covers both; the Iowa maps use it.
   `--vd-extra` switches back to settling plus a fixed speed. Wet
-  scavenging is Λ = 10⁻⁴ s⁻¹ per mm/h of rain. Both deplete the puff's mass, so mass
+  scavenging is Λ = 10⁻⁴ s⁻¹ per mm/h of rain, CALPUFF's default for sulfate and
+  nitrate particles in rain (Scire et al. 2000, Eq. 2-268 and Table 2-10). Both deplete the puff's mass, so mass
   is conserved: airborne + deposited = released.
 - **Output**: puffs are integrated onto the grid exactly (cell-averaged Gaussians),
   then log-quantised, zlib-compressed and embedded. The page decodes them in the

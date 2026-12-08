@@ -537,7 +537,8 @@ REFERENCES = [
     ),
     (
         "Seinfeld, J. H., and S. N. Pandis, 2016: <i>Atmospheric Chemistry and Physics: From Air "
-        "Pollution to Climate Change</i>. 3rd ed. Wiley."
+        "Pollution to Climate Change</i>. 3rd ed. Wiley. (Not opened; the spray option "
+        "takes one factor of how drops catch small particles from it.)"
     ),
     (
         "Slinn, W. G. N., 1984: Precipitation scavenging. <i>Atmospheric Science and Power "
@@ -852,7 +853,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             (
                 "Zhang et al. (2001), crops and mixed farming, late autumn after frost; "
                 "Emerson et al. (2020), SI Table S1; "
-                "Slinn (1984); Seinfeld and Pandis (2016)"
+                "Scire et al. (2000), Table 2-10, rain washout of sulfate and nitrate "
+                "particles"
             ),
         ),
         (
@@ -980,6 +982,19 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "Sources. Seinfeld and Pandis&rsquo;s textbook (2016), which had not been "
+            "opened, is no longer cited where a checked source gives the same thing. The "
+            "rain washout, 10<sup>&minus;4</sup> s<sup>&minus;1</sup> per mm/h, is the "
+            "CALPUFF model&rsquo;s default for sulfate and nitrate particles in rain (Scire "
+            "et al. 2000), and the model&rsquo;s code now cites EPA&rsquo;s ISC3 models for "
+            "how fast particles settle and Slinn (1984) for the spray&rsquo;s washout rate. "
+            "The book is still cited, marked as not opened, for one factor of how drops of "
+            "the spray option catch small particles. The maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (
