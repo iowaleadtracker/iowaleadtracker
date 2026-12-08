@@ -333,14 +333,17 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
     steps = log["res"]
     assert len(log["gz"]) == len(log["vd"]) == len(steps)
     caps = dict(log["cap"])
-    # Each step appends the spray's record (while it runs), then the air and deposition
-    # record, then rain's wash-out of residual mass.
-    main, k = [], 0
-    for s in range(len(steps)):
-        k += s in caps
-        main.append(records[k])
-        k += 2
-    assert k == len(records)
+    # One record per step: the air and deposition under each puff (rain's wash-out of
+    # residual mass included), then, while the spray runs, what it caught.
+    assert len(records) == len(steps)
+    main = []
+    for s, rec in enumerate(records):
+        n = len(steps[s][0])
+        assert len(rec[1]) == (2 * n if s in caps else n)
+        if s in caps:
+            assert np.array_equal(rec[5][n:], caps[s])
+            assert not rec[4][n:].any()
+        main.append(tuple(v[:n] if isinstance(v, np.ndarray) else v for v in rec))
 
     checked = sprayed = 0
     for s in range(len(steps) - 1):
@@ -369,6 +372,21 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
         sprayed += int((part & (cap > 0)).sum())
     assert checked > 10000
     assert sprayed > 100
+
+
+def test_running_hour_spans_an_hour_in_rain_and_under_the_spray() -> None:
+    """The highest running 60-minute mean is never below the clock-hour mean.
+
+    The gridder's window counts records, so each step must write exactly one, also while
+    rain washes residual lead out and the spray runs. Until Dec. 8, 2026 those wrote extra
+    records, and the window then spanned half an hour or less (check 7 of
+    validate_explosion.py).
+    """
+    argv = [*STEADY, "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
+    _, out = run_puff([*argv, "--spray-flow", "20000"])
+    fields = out["_arrays"]
+    tol = 1e-9 * fields["peak"].max()
+    assert np.all(fields["m60"].max(0) >= fields["conc"].max(0) - tol)
 
 
 def test_validation_script_offline_checks_pass() -> None:

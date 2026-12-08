@@ -983,6 +983,23 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
+        "Dec. 8",
+        (
+            "A fix to the maps&rsquo; &ldquo;max 60-min average&rdquo; view. While rain fell, "
+            "the model wrote a second record at each time step for lead washed out of the air "
+            "above the mixed layer, and the running 60-minute average counted those records "
+            "as time, so it averaged over only 30 minutes. Where a forecast had rain along the "
+            "cloud&rsquo;s path, that view now reaches farther at its two lowest levels, the "
+            "lead air standard (0.15 &micro;g/m&sup3;) and ten times it. On the maps for a "
+            "9 a.m. Wednesday blast only the weather-model spread changes, slightly: for the "
+            "EPA permit case, ten times the standard now reaches 126 miles, not 125. On the "
+            "Wednesday to Friday page some later blast times change more: for the EPA permit "
+            "case at 11 a.m. Wednesday, ten times the standard reaches 141 miles, not 112. "
+            "The highest values, the other views (hourly average, short-term peak, "
+            "deposition) and the numbers on this page are unchanged."
+        ),
+    ),
+    (
         "Dec. 7",
         (
             "The cloud now starts as LLNL&rsquo;s HotSpot model starts it (Homann and Aluzzi "

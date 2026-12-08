@@ -18,7 +18,10 @@ Bin: TypeAlias = tuple[float, float, float]
 #: A size distribution: [(particle mass kg or diameter m, mass fraction)].
 SizeDist: TypeAlias = list[tuple[float, float]]
 #: One model time step for the gridder: (hour index, x, y, sigma_y, concentration weight,
-#: deposited mass, 1/particle mass, last step of the hour). Arrays are per active puff.
+#: deposited mass, 1/particle mass, last step of the hour). Arrays are per active puff; while
+#: the spray runs, one more entry per puff holds what it caught, centred on the spray zone
+#: with no concentration weight. Exactly one record per step: the gridder's running
+#: 60-minute window counts records.
 Record: TypeAlias = tuple[
     int, FloatArray, FloatArray, FloatArray, FloatArray, FloatArray, FloatArray, bool
 ]

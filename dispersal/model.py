@@ -568,7 +568,7 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             kdx = vd_now * gzx
             kw = a.scavenging * pr
             inv_mass = 1.0 / pm_all[idx]
-            zeros = np.zeros(len(idx))
+            cap: FloatArray | None = None
             if spray and t + dt_s > spray.t_on and t < spray.t_off:
                 cap = _spray_capture(spray, st, idx, u, v, t, dt_s)
                 held = st.m[idx]
@@ -578,10 +578,6 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
                 st.m[idx] -= cap
                 budget.spray += float(cap.sum())
                 budget.wet += float(cap.sum())
-                # captured mass lands in the spray zone
-                records.append(
-                    (hour, zeros, zeros, np.full(len(idx), spray.half), zeros, cap, inv_mass, False)
-                )
             # each share is depleted at its own rate
             mm, mx = st.m[idx], st.mmix[idx]
             mg = mm - mx
@@ -592,38 +588,27 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             dry_x = np.where(kdx + kw > 0, kdx / np.maximum(kdx + kw, 1e-30), 1.0)
             budget.dry += float(np.sum(lost_g * dry_g + lost_x * dry_x))
             budget.wet += float(np.sum(lost_g * (1 - dry_g) + lost_x * (1 - dry_x)))
-            # Concentration uses mid-step mass; deposition is what fell this step.
-            records.append(
-                (
-                    hour,
-                    st.x[idx].copy(),
-                    st.y[idx].copy(),
-                    st.sy[idx].copy(),
-                    ((mg - 0.5 * lost_g) * gz + (mx - 0.5 * lost_x) * gzx) * dt_s,
-                    lost,
-                    inv_mass,
-                    (step + 1) % steps_per_hour == 0,
-                )
-            )
             st.m[idx] = mm - lost
             st.mmix[idx] = np.minimum(mx - lost_x, st.m[idx])
+            fell = lost
             if resid and np.any(kw > 0):
                 washed = st.mres[idx] * (1.0 - np.exp(-kw * dt_s))
                 st.mres[idx] -= washed
                 budget.wet += float(washed.sum())
-                # washed-out residual lead lands under the puff like other wet deposition
-                records.append(
-                    (
-                        hour,
-                        st.x[idx].copy(),
-                        st.y[idx].copy(),
-                        st.sy[idx].copy(),
-                        zeros,
-                        washed,
-                        inv_mass,
-                        False,
-                    )
-                )
+                fell = lost + washed  # washed-out residual lead lands under the puff too
+            # One record per step, so the gridder's running 60-minute window counts steps.
+            # Concentration uses mid-step mass; deposition is what fell this step, with
+            # what the spray caught as extra entries centred on the spray zone.
+            x, y, sy = st.x[idx].copy(), st.y[idx].copy(), st.sy[idx].copy()
+            air = ((mg - 0.5 * lost_g) * gz + (mx - 0.5 * lost_x) * gzx) * dt_s
+            if spray and cap is not None:
+                zeros = np.zeros(len(idx))
+                x, y = np.concatenate((x, zeros)), np.concatenate((y, zeros))
+                sy = np.concatenate((sy, np.full(len(idx), spray.half)))
+                air = np.concatenate((air, zeros))
+                fell = np.concatenate((fell, cap))
+                inv_mass = np.concatenate((inv_mass, inv_mass))
+            records.append((hour, x, y, sy, air, fell, inv_mass, (step + 1) % steps_per_hour == 0))
             st.x[idx] += u * dt_s
             st.y[idx] += v * dt_s
         if (step + 1) % steps_per_hour == 0:
