@@ -180,7 +180,10 @@ def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> di
         lines += [
             f"{b['d'] * 1e6:.3g} {b.get('rho', a.density) / 1000:.3g} 1.0",
             "0.0 0.0 0.0 0.0 0.0",  # settling computed from size/density
-            "0.0 4.0E+04 5.0E-06",  # HYSPLIT's usual particle wet removal
+            # Henry's constant, in-cloud ratio (L/L), below-cloud rate (1/s). Neither the
+            # HYSPLIT User's Guide, which suggests 0.0 8.0E-05 8.0E-05 (S314), nor Draxler
+            # and Hess's description (S = 5e5, 8e-5 1/s; Eqs. 96-97) gives these values.
+            "0.0 4.0E+04 5.0E-06",
             "0.0",
             "0.0",
         ]

@@ -233,7 +233,7 @@ printed in the cited documents (read Nov. 24, 2026).
 | CALPUFF `MDISP=2` | σy = σv t fy, Draxler fy = [1 + 0.9 (t/1000 s)^½]^−1 (Eqs. 2-39, 2-65) | similarity: daytime σv = [4u\*² e^(−1.8z/h) + 0.35w\*²]^½; stable σv = u\*[1.6Cs z/L + 1.8 e^(−0.9z/h)]/(1 + z/L), Cs = (1 − z/h)^¾ (Eqs. 2-52 to 2-64) | 0.5 m/s, all classes | Heffter (σy ∝ t) once σy reaches 550 m (SYTDEP) |
 | CALPUFF `MDISP=3` (regulatory default) | Pasquill–Gifford tables; σy × (t/60 min)^0.2 for averaging time | – | – | same switch |
 | AERMOD (EPA-454/B-26-003, July 2026) | σy = σv x / [u (1 + 78X)^0.3], X = σv x/(u zi), for a near-surface release (Eqs. 77–78) | σv² = 3.6u\*² + 0.35w\*² (Eqs. 38–41) | 0.2 m/s | coherent and random (meandering) plumes weighted by σr²/σh², time scale 24 h (Eqs. 71–73) |
-| HYSPLIT (ARL-224) | particles: Langevin, horizontal Lagrangian time scale 10,800 s, so spread grows about linearly with time for hours; puffs: dσh/dt = σu (Eqs. 56–58, 80) | stable v′² = 4.5u\*²(1 − z/zi)^1.5, unstable v′² = 0.36w\*² (Kantha and Clayson; Eqs. 61–72) | – | horizontal deformation diffusivity (Eq. 51) |
+| HYSPLIT (ARL-224) | particles: Langevin, horizontal Lagrangian time scale 10,800 s, so spread grows about linearly with time for hours; puffs: dσh/dt = σu (Eqs. 56–58, 80) | stable v′² = 4.5u\*²(1 − z/zi)^1.5 (Kantha and Clayson 2000; Eq. 63), unstable v′² = 0.36w\*² (Garratt 1992; Eq. 72) | – | horizontal deformation diffusivity (Eq. 51) |
 | SCIPUFF / HPAC | second-order closure; also predicts concentration variance | boundary-layer profiles | not found | separate mesoscale "large-scale variability" inputs |
 
 u\*, L and w\* come from routine data by AERMET's methods: net radiation from cloud cover
@@ -413,7 +413,8 @@ NOAA's weather files are not in this repository; only our inputs and the numbers
 - Draxler, R. R., 1976: Determination of atmospheric diffusion parameters. *Atmos.
   Environ.*, **10**, 99–105. (Functions as printed in Scire et al. 2000.)
 - Draxler, R. R., and G. D. Hess, 1997: Description of the HYSPLIT_4 modeling system.
-  NOAA Tech. Memo. ERL ARL-224 (revised), https://repository.library.noaa.gov/view/noaa/31133.
+  NOAA Tech. Memo. ERL ARL-224, revised September 2014,
+  https://repository.library.noaa.gov/view/noaa/31133.
 - EPA, 2026: AERMOD model formulation. EPA-454/B-26-003,
   https://gaftp.epa.gov/aqmg/SCRAM/models/preferred/aermod/aermod_mfd.pdf.
 - Finn, D., and Coauthors, 2016: Project Sagebrush: Revisiting the value of the horizontal
@@ -426,11 +427,16 @@ NOAA's weather files are not in this repository; only our inputs and the numbers
   https://harmo.org/jsirwin/Tracer_Data.html.
 - Finn, D., K. L. Clawson, and Coauthors, 2015: Project Sagebrush Phase 1. NOAA Tech.
   Memo. OAR ARL-268, doi:10.7289/V5VX0DHV, https://repository.library.noaa.gov/view/noaa/11188.
+- Garratt, J. R., 1992: *The Atmospheric Boundary Layer.* Cambridge University Press,
+  316 pp. (As given by Draxler and Hess 1997.)
 - Holtslag, A. A. M., and A. P. van Ulden, 1983: A simple scheme for daytime estimates of
   the surface fluxes from routine weather data. *J. Climate Appl. Meteor.*, **22**,
   517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2.
 - Irwin, J. S., 1983: Estimating plume dispersion—A comparison of several sigma schemes.
   *J. Climate Appl. Meteor.*, **22**, 92–114. (Abstract only.)
+- Kantha, L. H., and C. A. Clayson, 2000: *Small Scale Processes in Geophysical Fluid
+  Flows.* International Geophysics Series, Vol. 67, Academic Press, 883 pp. (As given by
+  Draxler and Hess 1997.)
 - NOAA ARL, Project Sagebrush Phase 2 (technical memorandum),
   https://repository.library.noaa.gov/view/noaa/15646.
 - Paumier, J. O., and R. W. Brode, 1998: Comparison of CALPUFF modeling results to two

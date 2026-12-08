@@ -638,7 +638,8 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Draxler, R. R., 1976: Determination of atmospheric diffusion parameters. *Atmos.
   Environ.*, **10**, 99–105. (Functions as given by Scire et al. 2000.)
 - Draxler, R. R., and G. D. Hess, 1997: Description of the HYSPLIT_4 modeling system.
-  NOAA Tech. Memo. ERL ARL-224 (revised), https://repository.library.noaa.gov/view/noaa/31133.
+  NOAA Tech. Memo. ERL ARL-224, revised September 2014,
+  https://repository.library.noaa.gov/view/noaa/31133.
 - EPA, 2026: AERMOD model formulation. EPA-454/B-26-003,
   https://gaftp.epa.gov/aqmg/SCRAM/models/preferred/aermod/aermod_mfd.pdf.
 - Finn, D., K. L. Clawson, and Coauthors, 2015: Project Sagebrush Phase 1. NOAA Tech. Memo.
