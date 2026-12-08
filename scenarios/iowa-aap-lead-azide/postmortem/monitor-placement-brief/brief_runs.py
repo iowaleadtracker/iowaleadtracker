@@ -44,7 +44,7 @@ WEATHER = {"forecast": "forecast weather", "analyzed": "weather analyzed afterwa
 TOPS = {"251": "251 m (published)", "115": "115 m", "61": "61 m"}
 #: The day these pictures were last drawn from changed fields. Set by hand when the fields
 #: change, not from the clock, so drawing them again without a change leaves the files alike.
-DRAWN = "Nov. 30, 2026"
+DRAWN = "Dec. 8, 2026"
 NOTE = (
     "Blast Nov. 25, 2026, 9 a.m. CST. Model estimates, not measurements. "
     "7% of the lead airborne. Unofficial."

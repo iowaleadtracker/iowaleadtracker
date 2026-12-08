@@ -947,8 +947,9 @@ ANALYSIS_METHOD = (
     f'The <a href="{ANALYSIS_PATH}">preliminary analysis</a> of where EPA&rsquo;s four '
     "continuous lead monitors (Xact, stations AS01&ndash;AS04) sat runs this model twice: "
     "on the forecast the map showed at 9 a.m. on "
-    "Nov. 25, and on NOAA&rsquo;s hourly analyses of that morning&rsquo;s weather from the "
-    "HRRR system (Dowell et al. 2022). It also runs NOAA&rsquo;s HYSPLIT model (Stein et al. "
+    "Nov. 25, with the code it ran then, and on NOAA&rsquo;s hourly analyses of that "
+    "morning&rsquo;s weather from the HRRR system (Dowell et al. 2022), with the model as of "
+    "Dec. 8. It also runs NOAA&rsquo;s HYSPLIT model (Stein et al. "
     "2015) on NOAA&rsquo;s archive of HRRR. It models the release from two magazines that a "
     "reader pointed to and that match published imagery; no official source confirms that "
     "location. It places the Army&rsquo;s map by the county lines printed on it. The "
@@ -997,6 +998,21 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            f"The {_a(ANALYSIS_PATH, 'preliminary analysis')} reruns this model on "
+            "NOAA&rsquo;s analysis of the weather with the model as of Dec. 8, which "
+            "since Dec. 7 starts a blast&rsquo;s cloud narrower and with more of the lead "
+            "higher up. Its forecast runs keep the code the map ran on Nov. 25, so they "
+            "still show what was published, and HYSPLIT&rsquo;s runs are as they were. "
+            "The rerun&rsquo;s path is unchanged, but the nearest continuous monitor (AS01) "
+            "is now just outside its modeled cloud, with 0.0002 &micro;g/m&sup3; for the "
+            "7% case, where it was on the cloud&rsquo;s edge with 0.064. The "
+            "analysis&rsquo;s summary here now says the nearest monitor was on the edge of "
+            "the cloud or just beyond it. The maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (

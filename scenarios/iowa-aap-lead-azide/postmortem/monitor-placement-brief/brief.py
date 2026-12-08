@@ -540,7 +540,7 @@ def start_width() -> dict[str, Any]:
         for case in WIDTH_CASES:
             m = saved["runs"][run][case]
             runs[run][case] = {
-                "sigma_m": saved["start"][case]["sigma_y_m"],
+                "sigma_m": saved["start"][run][case]["sigma_y_m"],
                 "path_5": m["path"]["5"],
                 "air_ugm3": {k: m["air_ugm3"][k] for k in LOW_TOP_SITES},
                 "between_cells_ugm3": {k: m["air_between_cells_ugm3"][k] for k in LOW_TOP_SITES},

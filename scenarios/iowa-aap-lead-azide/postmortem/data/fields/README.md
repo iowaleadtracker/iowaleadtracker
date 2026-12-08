@@ -3,12 +3,15 @@
 One file per run, written by `../../scripts/save_fields.py` from runs `step_run.py` made.
 **These tracker files are on the tracker's own map cells, about 0.66 km, which cover the
 whole cloud.** The brief's tables use cells of 0.17 km near the plant, so values close to
-the source and at a cloud's edge differ from them: AS01 on analyzed weather is 1.3 µg/m³
-here and 0.064 in the brief. Use these for the shape and reach of the cloud, not for a
+the source and at a cloud's edge differ from them: AS01 on analyzed weather is 0.053 µg/m³
+here and 0.0002 in the brief. Use these for the shape and reach of the cloud, not for a
 value at one site.
 
 All are the tracker's lowest case (7% of the lead airborne as fine dust), blast at 9 a.m.
-CST Nov. 25, 2026, released from the two magazines. Model estimates, not measurements.
+CST Nov. 25, 2026, released from the two magazines. The forecast runs (`fc_*`) use the
+code the site ran at 9 a.m. that day, which started the cloud with a horizontal spread of
+a quarter of its top; the runs on analyzed weather (`an_*`) use the model as of Dec. 8,
+2026, which starts it with a tenth. Model estimates, not measurements.
 
 | File | Weather | Cloud top | Starting spread |
 |---|---|---|---|
@@ -17,9 +20,9 @@ CST Nov. 25, 2026, released from the two magazines. Model estimates, not measure
 | `fc_61.npz` | 9 a.m. forecast | 61 m | 15 m |
 | `fc_251w35.npz` | 9 a.m. forecast | 251 m | 35 m (as in news video) |
 | `fc_115w35.npz` | 9 a.m. forecast | 115 m | 35 m |
-| `an_251.npz` | analyzed afterward | 251 m | 63 m |
-| `an_115.npz` | analyzed afterward | 115 m | 29 m |
-| `an_61.npz` | analyzed afterward | 61 m | 15 m |
+| `an_251.npz` | analyzed afterward | 251 m | 25 m (the tracker's own) |
+| `an_115.npz` | analyzed afterward | 115 m | 12 m |
+| `an_61.npz` | analyzed afterward | 61 m | 6 m |
 | `an_251w35.npz` | analyzed afterward | 251 m | 35 m |
 | `an_115w35.npz` | analyzed afterward | 115 m | 35 m |
 

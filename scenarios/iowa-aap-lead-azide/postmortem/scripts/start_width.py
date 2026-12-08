@@ -4,13 +4,16 @@ Usage (from this folder)::
 
     python start_width.py STEPS_DIR EPA_DIR > ../data/start_width.json
 
-The tracker starts each blast's cloud with a horizontal spread (sigma) of a quarter of
-its top: 63 m for the published 250.9 m top, 29 m for 115 m. News video has each visible
-cloud about 110 to 200 m across in its first half minute, a sigma of very roughly 35 m
-(the brief, "What a lower cloud would change"). STEPS_DIR holds the lowest case rerun by
-``step_run.py`` with that width and nothing else changed, for the published top
-(``--cloud-radius-frac 0.1395``: ``an_251w35.html``, ``fc_251w35.html``) and for a 115 m
-top (``--church-factor 0.22917 --cloud-radius-frac 0.3043``: ``an_115w35.html``,
+The tracker starts each blast's cloud with a horizontal spread (sigma) set from its top: in
+the code the site ran at 9 a.m. on Nov. 25, which made the forecast runs, a quarter of it
+(63 m for the published 250.9 m top, 29 m for 115 m); since Dec. 7, 2026, a tenth (25 m and
+11.5 m), which the reruns on analyzed weather use. Each run's own is recorded under
+``start``. News video has each visible cloud about 110 to 200 m across in its first half
+minute, a sigma of very roughly 35 m (the brief, "What a lower cloud would change").
+STEPS_DIR holds the lowest case rerun by ``step_run.py`` with that width and nothing else
+changed, for the published top (``--cloud-radius-frac 0.1395``: ``an_251w35.html``,
+``fc_251w35.html``) and for a 115 m top
+(``--church-factor 0.22917 --cloud-radius-frac 0.3043``: ``an_115w35.html``,
 ``fc_115w35.html``), beside the same runs with the tracker's own width. Each is measured
 as ``low_top.py`` measures its runs. ``air_between_cells_ugm3`` adds each site's value read
 between the four nearest cell centers. On the model's own grid, which it fits to the cloud,
@@ -46,6 +49,7 @@ def main(args: list[str]) -> None:
     out: dict[str, Any] = {"case": low_top.LOW_CASE, "runs": {}, "start": {}}
     for run, prefix in RUNS.items():
         out["runs"][run] = {}
+        out["start"][run] = {}
         for label, name in CASES.items():
             page = folder / f"{prefix}_{name}.html"
             f = lib.tracker(page)
@@ -66,7 +70,7 @@ def main(args: list[str]) -> None:
                 for s in low_top.SITES
             }
             out["runs"][run][label] = got
-            out["start"][label] = low_top.tracker_layers(page)
+            out["start"][run][label] = low_top.tracker_layers(page)
     json.dump(out, sys.stdout, indent=1)
     sys.stdout.write("\n")
 

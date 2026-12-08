@@ -3,23 +3,25 @@
 - `model_fields.npz`: the three modeled fields the map is drawn from, each the highest
   hourly mean lead in air at the ground (kg/m³) for the lowest published case (7% of the
   lead airborne as fine dust), cut to the map's area plus a margin. Arrays `forecast_*`,
-  `analysis_*` and `hysplit_*`, each with `lon`, `lat` and `air` (rows are latitudes).
-  The tracker's two are on map cells of about 0.17 km, in a square reaching 50 km from
-  the plant (`../../scripts/fine_fields.py` puts them here, and in the two files below,
-  from runs `step_run.py` made with `--grid 600 --extent-km 50`); HYSPLIT's is on its own
-  grid. They were saved from the model runs of the full analysis (see the brief, "How it was
-  made"); the code in this folder starts from them and does not rerun the models.
-- `ground_fields.npz`: modeled lead on the ground eight hours after the blast (kg/m²)
-  for the same 7% case, from two models, cut to where either has 0.1 µg/ft² or more.
-  Arrays `tracker_*` and `hysplit_*`, each with `lon`, `lat` and `dep` (rows are
-  latitudes). `tracker` is the site's archived-weather map for the Low case, a later
-  tracker run than the `analysis` field above: one source midway between the magazines,
-  on NOAA's HRRR as Open-Meteo served it at 6:51 p.m. CST on Nov. 25. `hysplit` is the
-  same HYSPLIT run as the `hysplit` field above, averaged to a 0.006° grid. Written by
-  `../ground_fields.py` from the built map and from the saved HYSPLIT run
-  (`overlay_0900.npz` in the scenario's `hysplit-archived/` folder). The site's summary
-  quotes HYSPLIT's reach from the map's own cells, so it can differ from this file's by
-  a fraction of a mile.
+  `analysis_*` and `hysplit_*`, each with `lon`, `lat` and `air` (rows are latitudes). The
+  tracker's two are on map cells of about 0.17 km, in a square reaching 50 km from the
+  plant (`../../scripts/fine_fields.py` puts them here, and in the two files below, from
+  runs `step_run.py` made with `--grid 600 --extent-km 50`); HYSPLIT's is on its own grid.
+  They were saved from the model runs of the full analysis (see the brief, "How it was
+  made"): the tracker's `forecast` fields from runs with the code the site ran at 9 a.m.
+  on Nov. 25, its `analysis` fields from runs with the model as of Dec. 8, 2026. The code
+  in this folder starts from them and does not rerun the models.
+- `ground_fields.npz`: modeled lead on the ground eight hours after the blast (kg/m²) for
+  the same 7% case, from two models, cut to where either has 0.1 µg/ft² or more. Arrays
+  `tracker_*` and `hysplit_*`, each with `lon`, `lat` and `dep` (rows are latitudes).
+  `tracker` is the site's archived-weather map for the Low case, made with the same code
+  as the `analysis` field above (the model as of Dec. 8, 2026) but on the site's own map
+  cells, and from one source midway between the magazines, on NOAA's HRRR as Open-Meteo
+  served it at 6:51 p.m. CST on Nov. 25. `hysplit` is the same HYSPLIT run as the
+  `hysplit` field above, averaged to a 0.006° grid. Written by `../ground_fields.py` from
+  the built map and from the saved HYSPLIT run (`overlay_0900.npz` in the scenario's
+  `hysplit-archived/` folder). The site's summary quotes HYSPLIT's reach from the map's
+  own cells, so it can differ from this file's by a fraction of a mile.
 - `low_top_fields.npz`: the same three fields as `model_fields.npz` with the cloud top at
   61.0 m (200 ft) in place of 250.9 m. Nothing else changed in HYSPLIT; in the tracker the
   cloud's starting width and layer depth are set from the top and shrink with it: arrays `forecast_*`,
@@ -62,7 +64,10 @@
   its cloud (`start`), and the share of HYSPLIT's lead below 100 m and above 150 m at
   times after the blast (`hysplit_by_height`), from two two-hour HYSPLIT runs that record
   the lead in 25 m layers every five minutes. `brief.py` recomputes the measures from the
-  fields and reads only those two from this file; a test checks the two sets agree.
+  fields and reads only those two from this file; a test checks the two sets agree. The
+  tracker's runs on analyzed weather, and `start`, were measured again from the reruns
+  with the model as of Dec. 8, 2026, with the script's own functions; the rest is as the
+  script wrote it.
 - `cloud_height_video.json`: where the tops and feet of the two visible clouds sit, in
   pixels, in two frames of one news clip of the blast, read by eye. `brief.py` turns them
   into heights using the distance between the magazines as the scale.
@@ -119,12 +124,12 @@ quotes from them (`numbers.json`, under `wider`):
 ## Fields for other maps
 
 `../../data/fields` holds fields of ten tracker runs like those behind Tables 4 to 6, one
-small file per run, on the tracker's own map cells of about 0.66 km, which cover the
-whole cloud. The brief's tables use cells of 0.17 km near the plant, so values close to
-the source and at a cloud's edge differ: AS01 on analyzed weather is 1.3 µg/m³ in these
-files and 0.064 in the tables. They come with hourly and 10-minute frames for side-by-side maps and animation
-(`../../scripts/save_fields.py`; its `README.md` lists the files and arrays). The brief
-doesn't read them.
+small file per run, on the tracker's own map cells of about 0.66 km, which cover the whole
+cloud. The brief's tables use cells of 0.17 km near the plant, so values close to the
+source and at a cloud's edge differ: AS01 on analyzed weather is 0.053 µg/m³ in these
+files and 0.0002 in the tables. They come with hourly and 10-minute frames for
+side-by-side maps and animation (`../../scripts/save_fields.py`; its `README.md` lists the
+files and arrays). The brief doesn't read them.
 
 ## Pictures of the runs
 
