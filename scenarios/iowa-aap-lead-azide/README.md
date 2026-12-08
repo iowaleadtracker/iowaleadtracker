@@ -780,9 +780,19 @@ the 100% of the EPA permit case is a regulatory bound, not an expected outcome.
   physics carries over to lead.
 - Source term = material at risk × damage ratio × airborne release fraction × respirable
   fraction × leak path factor.
-- For detonations next to inert solids, a respirable release equal to the TNT-equivalent
-  mass (capped at 100%) bounds the Steindler and Seefeldt (1980) data. For this scenario:
-  about 3,800 lb TNT equivalent against about 6,900 lb of lead, so 55%.
+- For detonations in or next to solid metal, the handbook takes a respirable release of
+  inert material equal to the TNT-equivalent mass as bounding (p. 4-4; section 4.2.2.1,
+  p. 4-45). It bases this on Steindler and Seefeldt's (1980) correlation of explosive
+  dispersal tests at mass ratios of 1 to 10, where the most respirable mass airborne came
+  at a mass ratio of 1; for liquids it adds "to a maximum of 100% release" and says the
+  rule bounds that correlation (section 3.2.2.1, p. 3-18). For this scenario: about 3,800
+  lb TNT equivalent against about 6,900 lb of lead, so 55%.
+- Steindler and Seefeldt's own Figure 2 (Allan's data, per gram of explosive rather than
+  of TNT equivalent) peaks at about 1.3 g of particles under 10 µm per gram of explosive,
+  at a mass ratio between 1 and 1.5, and is near 1 g per gram at a ratio of 2. So the rule
+  is the handbook's bounding judgment, not a strict bound on every point of that figure;
+  near this blast's mass ratio of about 1.8 the two roughly agree. (Read from the scanned
+  figure, Dec. 8, 2026.)
 - Poor fit: the handbook's blast data are for inert material shattered by a nearby
   charge. Here the lead azide *is* the explosive; it breaks down into lead and nitrogen
   at high temperature, and much of the lead likely condenses into fine fume.
@@ -801,11 +811,15 @@ the 100% of the EPA permit case is a regulatory bound, not an expected outcome.
 
 ### EPA AP-42 Chapter 15 (ordnance detonation tests)
 
-Army and EPA emission tests of real ordnance. Batches of 5 to 25 items were set off in a
-sealed test chamber at Aberdeen Proving Ground, and the air was sampled for particulate
+Army and EPA emission tests of real ordnance. Batches of 5 to 30 items (5 to 25 in EO 07;
+27 or 30 M15 caps in EO 11) were set off in a sealed test chamber of about 2,400 ft³ at
+Aberdeen Proving Ground, and the air was sampled for particulate
 (TSP, PM-10, PM-2.5) and metals (lead by a modified 40 CFR 50 Appendix G method).
 Factors are given per item and per pound of net explosive weight (NEW). The blasting-cap
-sections are still drafts.
+sections are still drafts. The reports were prepared by MACTEC Federal Programs for the
+U.S. Army Environmental Command and reviewed by EPA. Every figure in the table below was
+checked against EO 07 (Tables 2 and A1 to A6) and EO 11 (Tables 2 and A7, for the M15) on
+Dec. 8, 2026; the shares of TSP are worked out from the per-item factors.
 
 Blasting caps (report EO 07, Feb 2008; M15 from EO 11, Oct 2008):
 
@@ -817,10 +831,10 @@ Blasting caps (report EO 07, Feb 2008; M15 from EO 11, Oct 2008):
 | M12 cap, 500-ft shock tube | 0.00618 | 5.3e-5 | 0.0086 | 21% | 88% | 48% |
 | M13 cap, 1,000-ft shock tube | 0.0111 | 5.5e-5 | 0.0050 | 20% | 93% | 59% |
 | M14 time-delay cap | 0.0259 | 3.8e-5 | 0.0015 | 2% | 100% | 100% |
-| M15 time-delay cap | 0.0042 | 1.8e-4 | 0.043 | 47% | 97% | 71% |
+| M15 time-delay cap | 0.00406 | 1.8e-4 | 0.043 | 47% | 97% | 71% |
 
 Fuzes, for comparison (more metal from other parts): M557 point-detonating fuze 0.0057 lb
-lead per lb NEW, M739A1 0.0022, M582 MTSQ fuze 0.0094.
+lead per lb NEW, M739A1 0.0022 (both EO 05), M582 MTSQ fuze 0.0094 (EO 07).
 
 What this means for the model:
 
@@ -831,12 +845,13 @@ What this means for the model:
    in fume sizes.
 2. **At least 7% of the lead got airborne.** If a cap were pure lead azide it would hold
    0.711 lb of lead per lb NEW. Measured lead of 0.048–0.095 lb per lb NEW for the plain
-   caps (M6, M7, M11) means at least 7–13% of their lead got airborne. Real caps hold other
-   explosives too, so the true share is higher; the reports don't give each cap's lead
-   azide content, so how much higher is unknown. The low case uses 7%.
+   caps (M6, M7, M11) means at least 7–13% of their lead got airborne (6.7% for the M11,
+   7.2% for the M6, 13% for the M7). Real caps hold other explosives too, so the true
+   share is higher; the reports don't give each cap's lead azide content, so how much
+   higher is unknown. The low case uses 7%.
 3. **Caveats.** The caps were set off in the open inside a chamber; earth-covered charges
    should trap more lead in the crater and soil. Some measured lead may come from parts
-   other than lead azide. Tests of 5 to 25 small items may not scale to 10,000 lb.
+   other than lead azide. Tests of 5 to 30 small items may not scale to 9,700 lb.
 
 ## Threat-zone levels: research notes
 
@@ -895,6 +910,8 @@ Nov. 12, 2024 Federal Register rule
 
 - DOE-HDBK-3010-94: https://www.energy.gov/sites/prod/files/2018/02/f48/DOE%202013_HDBK-3010-94%20Airborne%20Release%20Fractions_0.pdf
   (NRC copy: https://www.nrc.gov/docs/ML1307/ML13078A031.pdf)
+- Steindler and Seefeldt (1980), Argonne preprint: https://www.osti.gov/biblio/6350910
+  (pp. 1165–1174 of the proceedings, vol. 2: https://www.osti.gov/biblio/6320108)
 - AP-42 Chapter 15 index: https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance
 - AP-42 Ch. 15 background, EO 07 blasting caps (Feb 2008 draft): https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf
 - AP-42 Ch. 15 background, EO 05 fuzes and incendiaries: https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo5.pdf

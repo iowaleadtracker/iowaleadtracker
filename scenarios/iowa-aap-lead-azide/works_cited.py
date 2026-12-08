@@ -552,7 +552,7 @@ REFERENCES = [
     "Meteor. Soc.</i>, <b>96</b>, 2059&ndash;2077, " + doi("10.1175/BAMS-D-14-00110.1") + ".",
     "Steindler, M. J., and W. B. Seefeldt, 1980: A method for estimating the challenge to an "
     "air cleaning system resulting from an accidental explosive event. <i>Proc. 16th DOE "
-    "Nuclear Air Cleaning Conf.</i>, U.S. Department of Energy, 1155&ndash;1174, "
+    "Nuclear Air Cleaning Conf.</i>, U.S. Department of Energy, 1165&ndash;1174, "
     + _a("https://www.osti.gov/biblio/6350910")
     + ".",
     (
@@ -768,8 +768,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Particle sizes",
             "0.3, 1, 3, and 10 &micro;m (30/40/20/10% by mass) at 9,500 kg/m&sup3; (lead oxide)",
             (
-                "Assumed metal-fume mix; 96&ndash;98% of dust from blasting caps was "
-                "under 10 &micro;m (MACTEC 2008)"
+                "Assumed metal-fume mix; 96&ndash;98% of the dust from three plain blasting "
+                "caps was under 10 &micro;m (MACTEC 2008)"
             ),
         ),
         (
@@ -982,6 +982,19 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "Sources. The three sources of the release cases have been checked against the "
+            "originals: the Department of Energy handbook (DOE 1994), the Army&ndash;EPA "
+            "blasting-cap tests (MACTEC 2008) and Steindler and Seefeldt (1980). The shares "
+            "the map uses match them. Steindler and Seefeldt&rsquo;s paper is on pages "
+            "1165&ndash;1174 of the conference proceedings, not 1155&ndash;1174, and the "
+            "key-assumptions table now says that the 96&ndash;98% of the dust under 10 "
+            "&micro;m was from the three plain blasting caps; caps with long shock tubes gave "
+            "88&ndash;93%. The maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (
