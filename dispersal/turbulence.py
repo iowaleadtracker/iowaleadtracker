@@ -43,8 +43,10 @@ if TYPE_CHECKING:
 
     from .types import ArrayOrFloat, BoolArray, FloatArray, IntArray
 
-# Energy balance (Holtslag and van Ulden 1983, as given by EPA 2026a, AERMOD Model
-# Formulation, Eqs. 2 and 3).
+# Net radiation as in Holtslag and van Ulden (1983), Eq. 11, with their c1, c2 and c3 (Eqs.
+# 4, 5 and 8), as AERMOD uses it (EPA 2026a, Eq. 3); the sensible heat flux by AERMOD's
+# Bowen-ratio form (EPA 2026a, Eq. 2), with the soil taking 0.1 of the net radiation, as
+# in Holtslag and van Ulden's Eq. 13.
 C1_RN = 5.31e-13  # W m-2 K-6, clear-sky incoming longwave coefficient
 C2_RN = 60.0  # W m-2, cloud term
 C3_RN = 0.12  # soil heat flux / net radiation coefficient
@@ -104,7 +106,8 @@ def psi_m(zeta: FloatArray) -> FloatArray:
 
     References
     ----------
-    EPA (2026a), AERMOD Model Formulation, Eq. 7.
+    EPA (2026a), AERMOD Model Formulation, Eq. 7; Holtslag and van Ulden (1983), Eqs. A6
+    and A8.
     """
     mu = (1.0 - 16.0 * zeta) ** 0.25
     out: FloatArray = (
@@ -148,15 +151,15 @@ def scaling(
     References
     ----------
     EPA (2026a), AERMOD Model Formulation, Sec. 3 (Eqs. 2 to 16 and 21); Holtslag and van
-    Ulden (1983), net radiation, as given there.
+    Ulden (1983), Eqs. 4, 5, 8, 11, 13, 17 and 18.
     """
     u_in, sw_, n_in, zi, t = np.broadcast_arrays(
         *(np.asarray(v, float) for v in (u10, sw, cloud, mixing_height, t_air))
     )
     u = np.maximum(u_in, 0.5)
     n = np.clip(n_in / 100.0, 0.0, 1.0)
-    # "+ c2 n": AERMOD's critical-angle Eq. 5 follows from Eq. 3 only with "+ c2 n", though
-    # the printed Eq. 3 shows "- c2 n" (see TURBULENCE.md).
+    # "+ c2 n", as in Holtslag and van Ulden (1983), Eq. 11: AERMOD's printed Eq. 3 shows
+    # "- c2 n", but its critical-angle Eq. 5 follows only from "+ c2 n" (see TURBULENCE.md).
     rn = ((1 - ALBEDO) * sw_ + C1_RN * t**6 - SIGMA_SB * t**4 + C2_RN * n) / (1 + C3_RN)
     day = rn > 0
     ln_z = math.log(Z_REF / z0)

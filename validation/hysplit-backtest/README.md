@@ -237,7 +237,7 @@ printed in the cited documents (read Nov. 24, 2026).
 | SCIPUFF / HPAC | second-order closure; also predicts concentration variance | boundary-layer profiles | not found | separate mesoscale "large-scale variability" inputs |
 
 u\*, L and w\* come from routine data by AERMET's methods: net radiation from cloud cover
-and sun (Holtslag and van Ulden), H = 0.9Rn/(1 + 1/Bo), Monin–Obukhov iteration by day;
+and sun (Holtslag and van Ulden 1983), H = 0.9Rn/(1 + 1/Bo), Monin–Obukhov iteration by day;
 θ\* = 0.09(1 − 0.5n²) and the Venkatram u\* quadratic at night (AERMOD formulation Sec. 3).
 
 **Field evaluations.**
@@ -426,6 +426,9 @@ NOAA's weather files are not in this repository; only our inputs and the numbers
   https://harmo.org/jsirwin/Tracer_Data.html.
 - Finn, D., K. L. Clawson, and Coauthors, 2015: Project Sagebrush Phase 1. NOAA Tech.
   Memo. OAR ARL-268, doi:10.7289/V5VX0DHV, https://repository.library.noaa.gov/view/noaa/11188.
+- Holtslag, A. A. M., and A. P. van Ulden, 1983: A simple scheme for daytime estimates of
+  the surface fluxes from routine weather data. *J. Climate Appl. Meteor.*, **22**,
+  517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2.
 - Irwin, J. S., 1983: Estimating plume dispersion—A comparison of several sigma schemes.
   *J. Climate Appl. Meteor.*, **22**, 92–114. (Abstract only.)
 - NOAA ARL, Project Sagebrush Phase 2 (technical memorandum),

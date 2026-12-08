@@ -122,14 +122,18 @@ From the weather at the puff: 10 m wind u, shortwave radiation, cloud cover n (f
 (0.02 m for crops). The methods of AERMOD's meteorological preprocessor, AERMET (EPA
 2026, Sec. 3):
 
-- **Net radiation** (Holtslag and van Ulden 1983, as given by EPA 2026), using the
+- **Net radiation** (Holtslag and van Ulden 1983, Eq. 11, as AERMET uses it), using the
   forecast's shortwave radiation R rather than AERMET's cloud-based estimate of it:
   R_n = [(1 − r) R + c1 T⁶ − σ T⁴ + c2 n] / (1 + c3), with c1 = 5.31×10⁻¹³ W m⁻² K⁻⁶,
-  c2 = 60 W m⁻², c3 = 0.12, albedo r = 0.2 (assumed for harvested cropland). The printed
-  AERMOD formulation shows "− c2 n" (Eq. 3), but its critical-angle equation (Eq. 5), which
-  sets Eq. 3 to zero, follows from it only with "+ c2 n", as used here.
+  c2 = 60 W m⁻² and c3 = 0.12 (their Eqs. 4, 5 and 8), albedo r = 0.2 (assumed for
+  harvested cropland; they measured 0.23 over short grass). The printed AERMOD formulation
+  shows "− c2 n" (Eq. 3); Holtslag and van Ulden's Eq. 11 has "+ c2 N", as used here, and
+  AERMOD's critical-angle equation (Eq. 5), which sets Eq. 3 to zero, follows only from
+  that.
 - **Day** (R_n > 0): sensible heat flux H = 0.9 R_n / (1 + 1/Bo), Bowen ratio Bo = 1
-  (assumed for moist late-autumn fields); u\* and L by Monin–Obukhov iteration,
+  (assumed for moist late-autumn fields): AERMOD's form, with the soil taking 0.1 R_n as in
+  Holtslag and van Ulden's Eq. 13 (they split the rest with two moisture parameters
+  instead of a Bowen ratio); u\* and L by Monin–Obukhov iteration,
   u\* = k u / [ln(z/z0) − Ψm(z/L) + Ψm(z0/L)], L = −ρc_p T u\*³ / (k g H) (eqs. 6–8),
   repeated until u\* changes by less than 10⁻¹² of itself (up to 84 steps in light wind
   under strong sun); w\* = (g H z_i / (ρ c_p T))^(1/3) (eq. 9).
@@ -651,7 +655,7 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
   Scire et al. 2000.)
 - Holtslag, A. A. M., and A. P. van Ulden, 1983: A simple scheme for daytime estimates of
   the surface fluxes from routine weather data. *J. Climate Appl. Meteor.*, **22**,
-  517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2. (As given by EPA 2026.)
+  517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2.
 - Irwin, J. S., 1983: Estimating plume dispersion—A comparison of several sigma schemes.
   *J. Climate Appl. Meteor.*, **22**, 92–114. (Abstract only.)
 - NOAA ARL, 2016: Project Sagebrush Phase 2 (technical memorandum),
