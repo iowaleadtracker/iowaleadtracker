@@ -108,7 +108,8 @@ PUBLISHED = {
         "evening": (77, 33, 44, 237),
     },
 }
-CURRENT = "Turbulence, after the Dec. 7 changes"
+#: The current model: turbulence spread, HotSpot's starting cloud, residual-layer rule.
+CURRENT = "Turbulence, HotSpot starting cloud (current)"
 #: Marker and colour of each series (categorical slots 1-2, checked for colour-blind
 #: separation; the shapes differ too).
 STYLE = {
