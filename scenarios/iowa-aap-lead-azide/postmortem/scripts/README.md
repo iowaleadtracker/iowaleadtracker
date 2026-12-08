@@ -33,8 +33,19 @@ Nov. 25.
 `run_tracker.sh`, which `reproduce.sh` also calls, runs the tracker from this checkout,
 not from a pinned commit, so later changes to the model (the site's change log lists them)
 change what it gives. Since Dec. 7, 2026, for one, the tracker starts each cloud as
-HotSpot does: narrower, and with less of the lead at ground level, than the even layers
-behind the saved outputs, so its reruns no longer match `../data`.
+HotSpot does: narrower, and with less of the lead at ground level, than the even layers it
+used before. Since Dec. 8 it also holds any part of the cloud above the mixed layer in the
+residual layer: from the start, and whenever the layer sinks.
+
+The tracker's runs on analyzed weather behind the brief were made again with the model as
+of Dec. 8, 2026. In `../data` they are the `fields/an_*.npz` files and the analysis parts
+of `fine_grid.json`, `short_peaks.json`, `start_width.json` and `monitor_coverage.json`.
+The tracker's forecast runs keep the code the site ran at 9 a.m. on Nov. 25, so they still
+show what was published, and HYSPLIT's runs were not made again. The tracker's analysis
+parts of `compare.json`, `snapshots.json`, `army_map.json`, `coarse.json` and
+`low_top.json` in `../data` are still as committed on Nov. 29, from older code, so reruns
+no longer match them. The brief reads none of these five files; it keeps its own
+`low_top.json`, with the tracker's parts measured again.
 
 No test runs these scripts: they need HYSPLIT and the network. The brief's own code and
 tests check the fields they produced.
