@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 8, 2026, 8:51 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 8, 2026, 8:58 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -418,12 +418,12 @@ invent a way of modeling where an agency had already set one out. Wherever a mod
 U.S. agency adopted for regulatory work, or lists for safety analysis, has a method for a
 step, the tracker uses that method:
 
-- **How the cloud spreads.** The formulas EPA's CALPUFF model uses when it works the
-  spread out from the turbulence in the weather, with the description of the air near the
-  ground in EPA's AERMOD model (Scire et al. 2000; EPA 2026k). That is one of CALPUFF's options, not its
-  regulatory default, which uses the Pasquill–Gifford curves. EPA adopted CALPUFF as its
-  preferred model for long-range transport in 2003 and AERMOD as its preferred model for
-  distances up to 50 km in 2005; in 2017 it kept AERMOD and made CALPUFF a screening
+- **How the cloud spreads.** The formulas EPA's CALPUFF model uses when it works the spread
+  out from the turbulence in the weather, with the description of the air near the ground
+  in EPA's AERMOD model (Scire et al. 2000; EPA 2026k). That is one of CALPUFF's options,
+  not its regulatory default, which uses the Pasquill–Gifford curves. EPA adopted CALPUFF
+  as its preferred model for long-range transport in 2003 and AERMOD as its preferred model
+  for distances up to 50 km in 2005; in 2017 it kept AERMOD and made CALPUFF a screening
   technique for long range (EPA 2017).
 - **How high the cloud rises, and how it starts.** LLNL's HotSpot model (Homann and Aluzzi
   2014): its formula for the height of the cloud, used since the tracker began, and since
@@ -436,8 +436,11 @@ step, the tracker uses that method:
   model (EPA 2026k).
 - **How much lead gets into the air.** The 7% case, which this brief uses, is the lowest
   share consistent with tests of blasting caps for EPA's AP-42 emission factors (MACTEC
-  2008); that chapter of AP-42 is still a draft. The site's high case is the bounding rule
-  DOE's handbook of airborne release fractions gives for detonations (DOE 1994).
+  2008), and AP-42's section on blasting caps (15.9) is still a draft (EPA 2009). AP-42's
+  final section on explosives, from 1980, leaves out military uses and gives no factor for
+  blasting caps, which it says have not been measured (EPA 1980). The site's high case is
+  the bounding rule DOE's handbook of airborne release fractions gives for detonations (DOE
+  1994).
 - **The cloud above the mixed layer.** CALPUFF and AERMOD both keep the part of a plume
   that goes through the top of the mixed layer, and let it come back down later (Scire et
   al. 2000; EPA 2026k). The tracker does the same in its own way: since Dec. 8 it keeps
@@ -1440,9 +1443,22 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 - Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role
   in radiative effect estimates. *Proc. Natl. Acad. Sci. USA*, **117**, 26076–26082,
   doi:10.1073/pnas.2014761117.
+- EPA, 1980: Explosives detonation. AP-42, fifth edition, volume I, section 13.3, final
+  section, February 1980, reformatted January 1995,
+  https://www.epa.gov/sites/default/files/2020-10/documents/13.3_explosives_detonation.pdf
+  (retrieved Dec. 8, 2026). Source of "Military applications are excluded from this
+  discussion" and "No factors are given for computing emissions from blasting caps or
+  fuses, because these have not been measured."
 - EPA, 1995: User's guide for the Industrial Source Complex (ISC3) dispersion models. Vol.
   II, Description of model algorithms. EPA-454/B-95-003b, U.S. Environmental Protection
   Agency.
+- EPA, 2009: Blasting caps, demolition charges, and detonators. AP-42, fifth edition,
+  volume I, section 15.9, draft section, July 2009,
+  https://www.epa.gov/sites/default/files/2020-11/documents/d15s09_jul09.pdf, listed as a
+  draft on EPA's page for chapter 15,
+  https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance-1
+  (both retrieved Dec. 8, 2026). Its sections 15.9.8 and 15.9.9 are the M6 and M7 blasting
+  caps.
 - EPA, 2017: Revisions to the Guideline on Air Quality Models: Enhancements to the AERMOD
   dispersion modeling system and incorporation of approaches to address ozone and fine
   particulate matter. Final rule. *Federal Register*, **82**, 5182–5235, Jan. 17, 2017, as
@@ -1596,9 +1612,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 Newest first. Times are Central.
 
-*Updated Dec. 8, 2026, 8:51 a.m. CST: a new section, "Why these methods," says why the
+*Updated Dec. 8, 2026, 8:58 a.m. CST: a new section, "Why these methods," says why the
 tracker takes its methods from models that EPA adopted for regulatory work or that DOE
-lists for safety analysis, says which, and names the steps that have no such source. Nine
+lists for safety analysis, says which, and names the steps that have no such source. Eleven
 sources are added for it. No number changed.*
 
 *Updated Dec. 8, 2026, 7:20 a.m. CST: the tracker's runs on analyzed weather, and its lead

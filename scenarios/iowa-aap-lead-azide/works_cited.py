@@ -374,7 +374,7 @@ REFERENCES = [
     "EPA, cited 2026: AP-42, fifth edition, volume I, chapter 15: Ordnance detonation. U.S. "
     "Environmental Protection Agency, "
     + _a(
-        "https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance"
+        "https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance-1"
     )
     + ".",
     # Ermak's solution with settling and a deposition condition at the ground, as Lushi and
@@ -1154,7 +1154,10 @@ CHANGES = [
             "key-assumptions table now says that the 96&ndash;98% of the dust under 10 "
             "&micro;m was from the three plain blasting caps; caps with long shock tubes gave "
             "88&ndash;93%. The DOE handbook now links to DOE&rsquo;s current copy, which "
-            "shows its 2013 reaffirmation. The maps did not change."
+            "shows its 2013 reaffirmation. The reference to AP-42&rsquo;s chapter 15 now "
+            "links EPA&rsquo;s page for the chapter&rsquo;s sections, not its list of test "
+            "reports; that page shows the section on blasting caps (15.9) as a draft. The "
+            "maps did not change."
         ),
     ),
     (

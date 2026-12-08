@@ -1060,7 +1060,7 @@ SOURCES = [
     (
         "- EPA AP-42 Chapter 15, ordnance detonation: "
         "https://www.epa.gov/air-emissions-factors-and-quantification/"
-        "ap-42-fifth-edition-volume-i-chapter-15-ordnance"
+        "ap-42-fifth-edition-volume-i-chapter-15-ordnance-1"
     ),
     "- Weather forecasts: Open-Meteo (https://open-meteo.com)",
 ]

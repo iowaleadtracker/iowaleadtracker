@@ -916,7 +916,9 @@ Nov. 12, 2024 Federal Register rule
   the pages cited above are the same in this copy)
 - Steindler and Seefeldt (1980), Argonne preprint: https://www.osti.gov/biblio/6350910
   (pp. 1165–1174 of the proceedings, vol. 2: https://www.osti.gov/biblio/6320108)
-- AP-42 Chapter 15 index: https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance
+- AP-42 Chapter 15 sections, each marked final or draft (15.9, blasting caps, is a July 2009 draft): https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance-1
+- AP-42 Chapter 15 test reports: https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance
+- AP-42 Section 15.9 draft (July 2009), blasting caps, demolition charges and detonators: https://www.epa.gov/sites/default/files/2020-11/documents/d15s09_jul09.pdf
 - AP-42 Ch. 15 background, EO 07 blasting caps (Feb 2008 draft): https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf
 - AP-42 Ch. 15 background, EO 05 fuzes and incendiaries: https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo5.pdf
 - AP-42 Ch. 15 background, EO 11 incl. M15 cap (Oct 2008 draft): https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo11_draft102008.pdf
