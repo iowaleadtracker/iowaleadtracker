@@ -502,7 +502,7 @@ REFERENCES = [
     + _a("https://www.dvidshub.net/image/10118629/deposition-map-2-800-am-cst")
     + ".",
     (
-        "Meyer, R., J. K&ouml;hler, and A. Homburg, 2002: <i>Explosives</i>. 5th ed. "
+        "Meyer, R., J. K&ouml;hler, and A. Homburg, 2007: <i>Explosives</i>. 6th ed. "
         "Wiley-VCH, Weinheim."
     ),
     "New York Times, 2026: Live coverage of the Iowa lead azide detonation. <i>The New York "
@@ -709,8 +709,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Energy",
             "1.64 MJ/kg; TNT equivalent at 4.184 MJ/kg",
             (
-                "Explosion heat of lead azide, 391 kcal/kg (Meyer et al. 2002); the model was "
-                "checked from 1.4 to 1.64 MJ/kg"
+                "Explosion heat of lead azide, 391 kcal/kg = 1,638 kJ/kg (Meyer et al. 2007, "
+                "p. 195); the model was checked from 1.4 to 1.64 MJ/kg"
             ),
         ),
         (
@@ -986,6 +986,16 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "Sources. The explosion heat of lead azide, 391 kcal/kg (1,638 kJ/kg, the 1.64 "
+            "MJ/kg the maps use), has been checked in Meyer, K&ouml;hler and Homburg&rsquo;s "
+            "<i>Explosives</i>, page 195 of the 6th edition (2007), which the works cited now "
+            "list; before, they listed the 5th edition (2002), which was not checked. The "
+            "maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (
