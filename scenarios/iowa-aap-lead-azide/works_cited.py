@@ -1000,6 +1000,17 @@ CHANGES = [
     (
         "Dec. 8",
         (
+            "The maps&rsquo; note on their HYSPLIT input files now says that HYSPLIT starts "
+            "an explosion&rsquo;s lead evenly from 10 m up to the cloud top, while the maps, "
+            "since Dec. 7, start it at five heights as LLNL&rsquo;s HotSpot model does "
+            "(Homann and Aluzzi 2014). Before, the note called the two the same release. The "
+            "HYSPLIT run the archived-weather maps show also starts evenly, and its notes now "
+            "say so. The maps did not change."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
             "Sources. The model changes from Stokes&rsquo;s settling law to a drag law for "
             "larger particles at a Reynolds number of 0.1, a cut-off that had no source. It "
             "now cites Mailler et al. (2023), who give Stokes&rsquo;s law as holding below "

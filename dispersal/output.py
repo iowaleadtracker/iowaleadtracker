@@ -138,7 +138,9 @@ def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> di
     """CONTROL and SETUP.CFG for an equivalent NOAA HYSPLIT concentration run.
 
     The source is a vertical line (two starting heights at one location) for an
-    explosion, or a point at ``--release-height`` otherwise; one pollutant per
+    explosion, from 10 m to the cloud top, which HYSPLIT fills evenly; the model itself
+    starts an explosion's cloud at five heights after HotSpot (``model.py``). Otherwise
+    it is a point at ``--release-height``; one pollutant per
     particle-size bin with gravitational settling from diameter and density, and the
     particle wet removal the HYSPLIT User's Guide suggests (NOAA ARL 2025, S314).
     Mass units are kg, so HYSPLIT concentrations come out in kg/m3.

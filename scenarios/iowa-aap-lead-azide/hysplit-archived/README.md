@@ -41,6 +41,13 @@ instructions.
   archived-weather maps start their cloud midway between the two, about 130 m from each.
   The location comes from a reader's tip checked against published imagery; no official
   source confirms it.
+- **Starting heights.** HYSPLIT spreads the lead evenly along each line, much as the
+  site's model did until Dec. 7, 2026 (five even layers up to the 251 m top). Since then
+  the site's model starts the cloud as LLNL's HotSpot does (Homann and Aluzzi 2014): 4, 16,
+  25, 35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of the top (50,
+  100, 151 and 201 m), each layer with a vertical spread of 0.2 and a sideways spread of
+  0.1 of the top. This run was not repeated with that start, so the two models now begin
+  from differently shaped clouds of the same height.
 - **Output.** Hourly means for 8 hours on a 0.003° grid, at the ground (deposition) and
   in the 0-10 m layer.
 
@@ -73,7 +80,8 @@ The site build does not run HYSPLIT. It reads `overlay_0900.npz` (`--hysplit-ove
   four powers of ten, each color is one power of ten, as on HYSPLIT's own plots. The
   colors are not easy to tell apart for some readers; the legend and the readout under the
   pointer give the numbers.
-- HYSPLIT and the site's model were given the same release but not the same copy of the
-  weather, and they treat mixing differently. They are two estimates, and neither is a
+- HYSPLIT and the site's model were given the same lead, particle sizes, time, place and
+  cloud top, but since Dec. 7, 2026 not the same starting cloud (see "Starting heights"),
+  and not the same copy of the weather, and they treat mixing differently. They are two estimates, and neither is a
   check against what happened.
 - The amount of lead that got into the air is not known. Both models scale with it.

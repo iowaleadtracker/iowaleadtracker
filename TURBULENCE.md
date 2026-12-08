@@ -537,13 +537,18 @@ Over all 32 zone distances (four zones, four days, both deposition schemes) ours
 
 ## Sensitivity
 
-| Setting | Effect (from the tables above unless noted) |
+Each effect below comes from Check 1, from Check 2's first comparison (the
+[table](#ours--hysplit-same-deposition-speeds) made with the Nov. 24 code, before the
+Nov. 25 weather fixes), or from earlier prototype runs, as each row says. None was rerun
+after the Nov. 25 or Dec. 7 changes.
+
+| Setting | Effect |
 |---|---|
-| Averaging basis 60 min instead of 10 | Cloud 1.4× wider: distances fall about 30%; Sagebrush 1.13×, Prairie Grass 1.07×; windy-day distances 0.7–0.9× HYSPLIT |
-| σv minimum 0.5 m/s instead of 0.2 | No change in daytime (σv is 0.9–1.2 m/s); stable evening peak air at hour 3 falls from 0.8× to 0.2× HYSPLIT |
+| Averaging basis 60 min instead of 10 | Cloud 1.4× wider: distances fall about 30%; Sagebrush 1.13×, Prairie Grass 1.07× (Check 1); windy-day distances 0.7–0.9× HYSPLIT (first comparison) |
+| σv minimum 0.5 m/s instead of 0.2 | No change in daytime (σv is 0.9–1.2 m/s); stable evening peak air at hour 3 falls from 0.8× to 0.2× HYSPLIT (first comparison) |
 | Real 2 m temperature vs a fixed 280 K | No ratio changed by more than 0.2 on the four days (earlier prototype runs) |
 | Heffter's fixed 0.5 m/s growth instead of growth at σv′ | Daytime similar; stable evening peak air 0.1× HYSPLIT (earlier prototype runs, [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md)) |
-| Deposition Zhang vs Emerson | Ground zones up to ~50% farther with Emerson; no change in the comparison |
+| Deposition Zhang vs Emerson | Ground zones up to ~50% farther with Emerson; no change in the comparison (first comparison) |
 | Albedo, Bowen ratio | Not tested |
 
 ## Effect on Wednesday's maps
