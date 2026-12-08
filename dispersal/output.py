@@ -180,9 +180,11 @@ def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> di
         lines += [
             f"{b['d'] * 1e6:.3g} {b.get('rho', a.density) / 1000:.3g} 1.0",
             "0.0 0.0 0.0 0.0 0.0",  # settling computed from size/density
-            # Henry's constant, in-cloud ratio (L/L), below-cloud rate (1/s). Neither the
-            # HYSPLIT User's Guide, which suggests 0.0 8.0E-05 8.0E-05 (S314), nor Draxler
-            # and Hess's description (S = 5e5, 8e-5 1/s; Eqs. 96-97) gives these values.
+            # Henry's constant, in-cloud ratio (L/L), below-cloud rate (1/s): the values of
+            # NOAA's test case 043, shipped with HYSPLIT 5.4.2 (testing/CONTROL.043). They are
+            # not a documented default: the User's Guide (S314) and the menu's particle and
+            # Cs-137 presets use 0.0 8.0E-05 8.0E-05, and Draxler and Hess's description gives
+            # S = 5e5 and 8e-5 1/s (Eqs. 96-97).
             "0.0 4.0E+04 5.0E-06",
             "0.0",
             "0.0",
