@@ -510,6 +510,10 @@ REFERENCES = [
     "tools, which nytimes.com blocks), "
     + _a("https://www.nytimes.com/live/2026/11/25/us/iowa-detonation-ammunition-news")
     + ".",
+    "NOAA Air Resources Laboratory, 2025: HYSPLIT User&rsquo;s Guide, version 5.4, last revised "
+    "April 2025, accessed 8 December 2026, "
+    + _a("https://www.ready.noaa.gov/hysplitusersguide/S000.htm")
+    + ".",
     "NOAA Air Resources Laboratory, 2026: HYSPLIT. Web page describing the model and its uses, "
     "accessed 26 November 2026, " + _a("https://www.arl.noaa.gov/hysplit/") + ".",
     "NOAA, 2025: Radar images: Reflectivity. NOAA JetStream, last updated 11 March 2025, "
@@ -982,6 +986,19 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "Settings. The HYSPLIT input files each map offers for download now set how rain "
+            "washes particles out to the values HYSPLIT&rsquo;s user guide suggests, "
+            "8&times;10<sup>&minus;5</sup> s<sup>&minus;1</sup> in and below clouds (NOAA Air "
+            "Resources Laboratory 2025). Before, they used the values of one of NOAA&rsquo;s "
+            "test cases for HYSPLIT, which no HYSPLIT document gives as a default. The HYSPLIT "
+            "run the archived-weather maps show was made with those earlier values; on the "
+            "same morning&rsquo;s archived weather, the site&rsquo;s own model found no rain "
+            "washing lead out. The maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (

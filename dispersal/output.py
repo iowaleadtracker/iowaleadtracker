@@ -130,17 +130,23 @@ def hysplit_overlay(
     return fields, note
 
 
+# Particle wet removal for HYSPLIT's CONTROL file: Henry's constant, in-cloud, below-cloud.
+WET_REMOVAL = "0.0 8.0E-05 8.0E-05"
+
+
 def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> dict[str, str]:
     """CONTROL and SETUP.CFG for an equivalent NOAA HYSPLIT concentration run.
 
     The source is a vertical line (two starting heights at one location) for an
     explosion, or a point at ``--release-height`` otherwise; one pollutant per
-    particle-size bin with gravitational settling from diameter and density.
+    particle-size bin with gravitational settling from diameter and density, and the
+    particle wet removal the HYSPLIT User's Guide suggests (NOAA ARL 2025, S314).
     Mass units are kg, so HYSPLIT concentrations come out in kg/m3.
 
     References
     ----------
-    Stein et al. (2015), NOAA's HYSPLIT modeling system.
+    Stein et al. (2015), NOAA's HYSPLIT modeling system; NOAA ARL (2025), HYSPLIT User's
+    Guide, version 5.4, S314.
     """
     t = a.start
     if a.explosion:
@@ -180,12 +186,11 @@ def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> di
         lines += [
             f"{b['d'] * 1e6:.3g} {b.get('rho', a.density) / 1000:.3g} 1.0",
             "0.0 0.0 0.0 0.0 0.0",  # settling computed from size/density
-            # Henry's constant, in-cloud ratio (L/L), below-cloud rate (1/s): the values of
-            # NOAA's test case 043, shipped with HYSPLIT 5.4.2 (testing/CONTROL.043). They are
-            # not a documented default: the User's Guide (S314) and the menu's particle and
-            # Cs-137 presets use 0.0 8.0E-05 8.0E-05, and Draxler and Hess's description gives
-            # S = 5e5 and 8e-5 1/s (Eqs. 96-97).
-            "0.0 4.0E+04 5.0E-06",
+            # Henry's constant, in-cloud and below-cloud removal (1/s; an in-cloud value under
+            # 1 is a rate): the particle values the HYSPLIT User's Guide suggests (S314), also
+            # the menu's particle default. Until Dec. 8, 2026 this wrote 0.0 4.0E+04 5.0E-06,
+            # the values of NOAA's test case 043 (testing/CONTROL.043 in HYSPLIT 5.4.2).
+            WET_REMOVAL,
             "0.0",
             "0.0",
         ]

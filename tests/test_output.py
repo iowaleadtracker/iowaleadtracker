@@ -81,6 +81,9 @@ def test_hysplit_control_is_consistent() -> None:
     assert lines[1] == "2"  # a vertical line source: two starting heights
     assert set(files) == {"CONTROL", "SETUP.CFG", "README.txt"}
     assert gdas1_files(a.start, 24) == ["gdas1.nov26.w4"]
+    # rain washout for each particle size: the User's Guide's suggested values (S314)
+    assert lines.count("0.0 8.0E-05 8.0E-05") == len(bins)
+    assert not any("4.0E+04" in line for line in lines)
 
 
 def _overlay_file(tmp_path: Path) -> Path:

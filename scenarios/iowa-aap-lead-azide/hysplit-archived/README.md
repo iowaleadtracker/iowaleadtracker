@@ -30,6 +30,12 @@ instructions.
   maps scale the result to their case) in the site's four particle sizes (0.3, 1, 3, and
   10 µm at 9.5 g/cm³, 30/40/20/10% by mass), with the site's deposition speeds for those
   sizes (Zhang et al. 2001).
+- **Rain washout.** `0.0 4.0E+04 5.0E-06` in `CONTROL`: an in-cloud ratio of 40,000 and
+  5 × 10⁻⁶ s⁻¹ below clouds, the values of one of NOAA's test cases (test 043 in HYSPLIT
+  5.4.2). The site's HYSPLIT files used them until Dec. 8, 2026; they now use the 8 × 10⁻⁵
+  s⁻¹ in and below clouds that HYSPLIT's User's Guide suggests for particles. The site's own
+  model, on Open-Meteo's copy of that morning's HRRR weather, washed out no lead by rain in
+  any of the 8 hours; whether NOAA's copy had rain over the cloud was not checked.
 - **Where.** Two vertical lines from 10 m to 251 m, one at each of the two magazines
   (40.8106, −91.2686 and 40.8085, −91.2698), half of the lead from each. The site's
   archived-weather maps start their cloud midway between the two, about 130 m from each.
