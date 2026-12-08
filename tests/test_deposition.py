@@ -17,6 +17,7 @@ import math
 import numpy as np
 import pytest
 
+from dispersal.constants import VON_KARMAN
 from dispersal.deposition import (
     LAND_USE,
     deposition_velocity,
@@ -133,7 +134,9 @@ def test_emerson_matches_its_figure_2b() -> None:
     """Emerson et al. (2020) Fig. 2B (needleleaf forest, u* = 0.4 m/s, 1,500 kg/m3).
 
     Minimum near 0.05 um at about 0.1-0.2 cm/s; about 0.6 cm/s at 1 um and about 3 cm/s
-    at 10 um. Zhang's minimum (Fig. 2A) is near 1-2 um.
+    at 10 um. Zhang's minimum (Fig. 2A) is near 1-2 um. The figure's curves seem to leave
+    out the aerodynamic resistance: without it the model's Zhang curve gives the figure's
+    5 cm/s at 0.01 um, with it 3 cm/s; the Emerson curve changes by under 10%.
 
     References
     ----------
@@ -148,7 +151,7 @@ def test_emerson_matches_its_figure_2b() -> None:
     sc = schmidt_number(d, rho)
     dep.LAND_USE["_needleleaf"] = (1.15, 2e-3, 1.0, 0.56)  # LUC 1 alpha and A (Table 3)
     try:
-        u10 = np.full_like(d, 0.4 * math.log(10 / 1.15) / 0.41)  # u* = 0.4 m/s
+        u10 = np.full_like(d, 0.4 * math.log(10 / 1.15) / VON_KARMAN)  # u* = 0.4 m/s
         em = deposition_velocity(d, vg, sc, u10, "_needleleaf", "emerson") * 100
         zh = deposition_velocity(d, vg, sc, u10, "_needleleaf", "zhang") * 100
     finally:

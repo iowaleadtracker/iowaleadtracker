@@ -39,11 +39,13 @@ LAND_USE: dict[str, tuple[float, float | None, float, float]] = {
 }
 
 # Emerson et al. (2020), SI Appendix Table S1, "Revised": the same resistance framework and
-# land-use table as Zhang et al. (2001), with six collection-efficiency coefficients refit
-# to size-resolved flux measurements over forest, grassland and water. Brownian
-# C_B Sc^-gamma; interception C_In (d/A)^nu; impaction C_Im (St/(alpha + St))^beta. It
-# moves the deposition minimum from about 1-2 um down to about 0.05 um: the smallest particles
-# deposit more slowly than with Zhang, and particles from about 0.5-1 um up faster.
+# land-use table as Zhang et al. (2001), with six collection-efficiency coefficients refit,
+# independent of land use, to size-resolved flux measurements over forest, grassland and
+# water. Brownian C_B Sc^-gamma; interception C_In (d/A)^nu; impaction
+# C_Im (St/(alpha + St))^beta (the paper's Eqs. 3 to 5; tests/test_deposition.py checks the
+# curve against its Fig. 2B). It moves the deposition minimum from about 1-2 um down to
+# about 0.05 um: the smallest particles deposit more slowly than with Zhang, and particles
+# from about 0.5-1 um up faster.
 EMERSON_C_B = 0.2
 EMERSON_GAMMA = 2.0 / 3.0
 EMERSON_C_IN = 2.5
