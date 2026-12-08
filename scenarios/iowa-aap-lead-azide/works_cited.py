@@ -1011,7 +1011,9 @@ CHANGES = [
             "is now just outside its modeled cloud, with 0.0002 &micro;g/m&sup3; for the "
             "7% case, where it was on the cloud&rsquo;s edge with 0.064. The "
             "analysis&rsquo;s summary here now says the nearest monitor was on the edge of "
-            "the cloud or just beyond it. The maps did not change."
+            "the cloud or just beyond it. The analysis also says why the tracker takes its "
+            "methods from models that EPA adopted for regulatory work or that DOE lists for "
+            "safety analysis, and which steps have no such source. The maps did not change."
         ),
     ),
     (

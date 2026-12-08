@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 8, 2026, 7:20 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 8, 2026, 8:51 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -410,6 +410,46 @@ the `data` and `scripts` folders beside it (`../data`, `../scripts`). Those hold
 analysis the brief draws on: the scripts that made the model fields, and their saved
 results. Where the brief quotes a figure from that analysis it names the file, and the
 brief's code recomputes it (`numbers.json`, under `wider`).
+
+## Why these methods
+
+The tracker is unofficial, but its maps bear on people's health, so it was built not to
+invent a way of modeling where an agency had already set one out. Wherever a model that a
+U.S. agency adopted for regulatory work, or lists for safety analysis, has a method for a
+step, the tracker uses that method:
+
+- **How the cloud spreads.** The formulas EPA's CALPUFF model uses when it works the
+  spread out from the turbulence in the weather, with the description of the air near the
+  ground in EPA's AERMOD model (Scire et al. 2000; EPA 2026k). That is one of CALPUFF's options, not its
+  regulatory default, which uses the Pasquill–Gifford curves. EPA adopted CALPUFF as its
+  preferred model for long-range transport in 2003 and AERMOD as its preferred model for
+  distances up to 50 km in 2005; in 2017 it kept AERMOD and made CALPUFF a screening
+  technique for long range (EPA 2017).
+- **How high the cloud rises, and how it starts.** LLNL's HotSpot model (Homann and Aluzzi
+  2014): its formula for the height of the cloud, used since the tracker began, and since
+  Dec. 7 its starting cloud. DOE's Safety Software Central Registry, of codes used for the
+  safety analyses of DOE's nuclear facilities, has listed HotSpot (version 2.07.1) since
+  2010; DOE says a listing is not an endorsement (DOE 2026).
+- **How fast particles settle, and how the wind changes with height.** The slip correction
+  in the settling speed, and the wind's change with height where the weather doesn't give
+  it, are those of EPA's ISC3 models (EPA 1995), which AERMOD replaced as EPA's regulatory
+  model (EPA 2026k).
+- **How much lead gets into the air.** The 7% case, which this brief uses, is the lowest
+  share consistent with tests of blasting caps for EPA's AP-42 emission factors (MACTEC
+  2008); that chapter of AP-42 is still a draft. The site's high case is the bounding rule
+  DOE's handbook of airborne release fractions gives for detonations (DOE 1994).
+- **The cloud above the mixed layer.** CALPUFF and AERMOD both keep the part of a plume
+  that goes through the top of the mixed layer, and let it come back down later (Scire et
+  al. 2000; EPA 2026k). The tracker does the same in its own way: since Dec. 8 it keeps
+  that lead by height, as it settles.
+
+Some steps had no such model to follow. How fast lead lands on the ground comes from two
+schemes published in the scientific literature (Zhang et al. 2001; Emerson et al. 2020).
+The sizes of the lead particles are an assumption, and so is halving the cloud's height, a
+rough allowance for a charge inside an earth-covered magazine. Until Dec. 7 the starting
+cloud was the tracker's own assumption, and the forecast runs here keep it (point 3 above).
+Following these methods doesn't make the tracker an approved model: no agency has reviewed
+it, and the note at the top still applies.
 
 ## Limits
 
@@ -1382,10 +1422,34 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   https://www.kcrg.com/video/2026/11/25/drone-footage-shows-detonation-lead-azide-iowa/
   (watched Nov. 29, 2026). Source of the cloud heights read from video; KCRG's live
   coverage and a viewer's video are credited in `data/video_sources.md`.
+- DOE, 1994: Airborne release fractions/rates and respirable fractions for nonreactor
+  nuclear facilities. DOE-HDBK-3010-94, U.S. Department of Energy (reaffirmed 2013),
+  https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-3010_V1_Reaffirm_2013.pdf.
+- DOE, 2026: Safety Software Quality Assurance Central Registry,
+  https://www.energy.gov/ehss/safety-software-quality-assurance-central-registry, and its
+  page on HotSpot, https://www.energy.gov/ehss/hotspot. U.S. Department of Energy (both
+  retrieved Dec. 8, 2026). Source of "In June 2010, DOE approved HotSpot V2.07.1 for
+  inclusion in the Central Registry"; of the registry's codes being used "to perform
+  calculations and develop data supporting the safety basis for DOE nuclear facilities";
+  and of "Inclusion in the Central Registry does not constitute DOE endorsement,
+  preapproval, or qualification."
 - EarthScope, 2026: vertical seismogram from station N41A (Stronghurst, Illinois) of the
   Central and Eastern US Network (N4), 14:40 to 15:20 UTC Nov. 25, 2026, from EarthScope's
   public archive, https://service.earthscope.org/fdsnws/dataselect/1/ (retrieved Nov. 30,
   2026). The record and how it is read are in `../data/seismic/`.
+- Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role
+  in radiative effect estimates. *Proc. Natl. Acad. Sci. USA*, **117**, 26076–26082,
+  doi:10.1073/pnas.2014761117.
+- EPA, 1995: User's guide for the Industrial Source Complex (ISC3) dispersion models. Vol.
+  II, Description of model algorithms. EPA-454/B-95-003b, U.S. Environmental Protection
+  Agency.
+- EPA, 2017: Revisions to the Guideline on Air Quality Models: Enhancements to the AERMOD
+  dispersion modeling system and incorporation of approaches to address ozone and fine
+  particulate matter. Final rule. *Federal Register*, **82**, 5182–5235, Jan. 17, 2017, as
+  posted by EPA at https://www.epa.gov/sites/default/files/2020-09/documents/appw_17.pdf
+  (retrieved Dec. 8, 2026). Source of EPA's adoption of CALPUFF as its preferred model for
+  long-range transport in 2003 and of AERMOD for distances up to 50 km in 2005, and of
+  CALPUFF's change to "a screening technique" for long-range transport.
 - EPA, 2024a: Hazard standards and clearance levels for lead in paint, dust and soil
   (TSCA sections 402 and 403). Dust-lead action levels of 5 µg/ft² for floors, 40 for
   window sills, and 100 for window troughs,
@@ -1456,6 +1520,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   named "Page 1," "Sample Viewer v6" and "Sample Viewer v7"; the last embeds
   https://experience.arcgis.com/experience/0052497d33584e2da7aa3875e6145483, which
   answers the public with "You do not have permissions to access this resource."
+- EPA, 2026k: AERMOD model formulation. EPA-454/B-26-003, U.S. Environmental
+  Protection Agency, July 2026,
+  https://gaftp.epa.gov/aqmg/SCRAM/models/preferred/aermod/aermod_mfd.pdf. Source of
+  AERMOD as "a regulatory replacement for the ISC3 model" and of "AERMOD also tracks any
+  plume mass that penetrates the elevated stable layer, and then allows it to re-enter the
+  boundary layer when and if appropriate."
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User's
@@ -1468,6 +1538,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   containment. Nov. 25, 2026,
   https://www.kcrg.com/2026/11/25/watch-army-gives-update-after-lead-azide-detonation/.
   Source of the Army's "the EPA has detected zero lead."
+- MACTEC Federal Programs, 2008: Emission factors developed based on Exploding Ordnance
+  Emission Study Phase II Series 7 testing conducted at Aberdeen Proving Ground, Maryland.
+  Draft background report, AP-42 5th ed., Chapter 15, U.S. Army Environmental Command and
+  U.S. EPA, https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf.
 - NOAA: High-Resolution Rapid Refresh (HRRR) forecasts and analyses, and NOAA Air
   Resources Laboratory's archive of HRRR for HYSPLIT.
 - SCI, 2024: Xact 625i Ambient Multi-Metals Monitoring System. Datasheet, Sailbri Cooper
@@ -1476,6 +1550,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   Nov. 28, 2026). Minimum detection limits for lead: 6.4, 1.0, 0.36, and 0.13 ng/m³ for
   5-, 15-, 30-, and 60-minute samples, "interference free one sigma." Inlet options:
   PM10, PM2.5, PM1, and low-volume TSP.
+- Scire, J. S., D. G. Strimaitis, and R. J. Yamartino, 2000: A user's guide for the
+  CALPUFF dispersion model (Version 5). Earth Tech, Inc.,
+  https://calpuff.org/calpuff/download/CALPUFF_UsersGuide.pdf. Source of "A fraction of
+  the plume mass may penetrate the inversion, and therefore be unavailable for immediate
+  mixing to the ground" (sec. 2.4.3, p. 2-54).
 - Smith, Kroutil and Thomas, 2026: 11-28-26 Update: Post Army Detonation of Lead Azide in
   Middletown, Iowa. Statement by Scott Smith, Dr. Robert Kroutil and Dr. Mark Thomas
   (Spectral Systems Integration), four pages, Nov. 28, 2026. Shared in the Blue Shirt
@@ -1509,10 +1588,18 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   https://response.epa.gov/site/site_profile.aspx?site_id=17211.
 - WVLT, 2026: Video of the detonation shot from a plane, credited "WGEM Viewer,
   Middletown, Iowa". Posted on Instagram, Nov. 25, 2026 (one frame seen).
+- Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry
+  deposition scheme for an atmospheric aerosol module. *Atmos. Environ.*, **35**, 549–560,
+  doi:10.1016/S1352-2310(00)00326-5.
 
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 8, 2026, 8:51 a.m. CST: a new section, "Why these methods," says why the
+tracker takes its methods from models that EPA adopted for regulatory work or that DOE
+lists for safety analysis, says which, and names the steps that have no such source. Nine
+sources are added for it. No number changed.*
 
 *Updated Dec. 8, 2026, 7:20 a.m. CST: the tracker's runs on analyzed weather, and its lead
 on the ground, were made again with the model as of Dec. 8, which since Dec. 7 starts a
