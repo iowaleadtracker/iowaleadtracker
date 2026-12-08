@@ -100,6 +100,10 @@ recent past days) on the usual 5×5 grid. HYSPLIT: NOAA ARL's archived HRRR in A
 (`https://www.ready.noaa.gov/data/archives/hrrr/`, files `20261123_18-23_hrrr`,
 `20261119_18-23_hrrr`, `20261122_18-23_hrrr`, `20261120_00-05_hrrr`; 3.4 GB each), on its
 full 3 km grid.
+Our model's weather for the [Dec. 7 rerun](../../TURBULENCE.md#rerun-after-the-dec-7-changes)
+was saved on Dec. 7 and is in [`weather/`](weather/README.md), so those runs need no
+download (`python3 tools/four_day_hysplit.py OUT_DIR`). The prototype runs in this README
+used weather downloaded on Nov. 24.
 
 **HYSPLIT.** Version 5.4.2, public (unregistered) Ubuntu 20.04 build, `hycs_std`, 3D
 particles, 200,000 particles (`inputs/SETUP.CFG`). The inputs (`inputs/*.CONTROL`) were

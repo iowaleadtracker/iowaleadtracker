@@ -27,11 +27,12 @@ officials.
 | `MODEL.md` | how the model works, every option, and its limits |
 | `TURBULENCE.md` | the two cloud-spread methods (`--spread briggs` or `turbulence`) and their comparison with HYSPLIT and measured tracer data |
 | `validate_explosion.py`, `validation_output.txt` | checks of the explosion source against published results |
-| `validation/hysplit-backtest/` | the HYSPLIT back-test behind TURBULENCE.md: setup, HYSPLIT inputs, earlier variants |
+| `validation/hysplit-backtest/` | the HYSPLIT back-test behind TURBULENCE.md: setup, HYSPLIT inputs, earlier variants, and our model's saved weather for the four days |
 | `scenarios/iowa-aap-lead-azide/` | the Iowa scenario: site build scripts, saved forecasts, and a README with every assumption and source |
 | `tests/` | the test suite: physics checked against published values, model properties, a golden run, and the site's safety wording |
 | `tools/compare_site.py` | proves two site builds are identical apart from build times |
 | `tools/tracer_sigma_y.py` | crosswind spread of each method against the Prairie Grass and Sagebrush tracer data |
+| `tools/four_day_hysplit.py` | reruns TURBULENCE.md's four-day HYSPLIT comparison offline, scores it and draws its figure |
 | `tools/site_key.py` | the key that lets a deploy reuse CI's build of the same files |
 | `tools/check_references.py` | checks that every source a docstring names is listed in its numpy-style References section (run by pre-commit) |
 | `tools/refresh_forecast.py` | downloads fresh forecasts, rebuilds the site and regenerates the golden test numbers |
@@ -127,6 +128,7 @@ bad.
 
 - Code: MIT (see `LICENSE`).
 - Maps, text, and images: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-- Weather data in `met_cache/`: from Open-Meteo (https://open-meteo.com), CC BY 4.0, which
-  passes along data from NOAA, ECMWF, DWD, Environment Canada, and the UK Met Office.
+- Weather data in `met_cache/` and `validation/hysplit-backtest/weather/`: from Open-Meteo
+  (https://open-meteo.com), CC BY 4.0, which passes along data from NOAA, ECMWF, DWD,
+  Environment Canada, and the UK Met Office.
 - Basemap tiles on the maps load from Esri at view time and follow Esri's terms.

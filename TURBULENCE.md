@@ -464,7 +464,11 @@ HYSPLIT inputs and earlier variants: [`validation/hysplit-backtest/`](validation
 
 ![Overcast case: Briggs, turbulence and HYSPLIT](docs/turbulence/monday_three_way.png)
 
-![Ours ÷ HYSPLIT on four days](docs/turbulence/four_day_ratios.png)
+![Ours ÷ HYSPLIT on four days: Briggs, turbulence as of Nov. 24, and turbulence after the Dec. 7 changes](docs/turbulence/four_day_ratios.png)
+
+The figure gives ours ÷ HYSPLIT with Zhang's speeds for the original Briggs curves and the
+turbulence method as of Nov. 24 (the tables below), and for the model after the Dec. 7
+changes ([that rerun](#rerun-after-the-dec-7-changes)). `tools/four_day_hysplit.py` draws it.
 
 #### Overcast (Mon. Nov. 23, noon, class D)
 
@@ -609,7 +613,8 @@ After the fixes, the stable evening's own numbers (Zhang) are peak air 2,197 / 7
   days (0.8× to 0.9×, 1.3× to 1.2×). In well-mixed daytime air the guessed and real winds
   near the ground were close.
 - **The figures above** (`docs/turbulence/*.png`) and the earlier tables are from before
-  the fixes.
+  the fixes, except that the four-day figure also shows the model after the
+  [Dec. 7 changes](#rerun-after-the-dec-7-changes).
 
 These tables are a record of the Nov. 25 rerun and stay as they are. Since December 2026,
 residual mass that mixes back down is mixed on its own instead of making the whole puff
@@ -629,7 +634,8 @@ residual layer from the release on, and settles there (MODEL.md, Vertical and Re
 layer); before, a puff that started above the mixed layer stayed whole in the free air
 until the layer grew past its centre. The mean free path of air also went from 0.068 to
 0.065 µm (settling speeds change by under 2%). The turbulence method did not change. Both
-versions were run on Dec. 8 on the same saved Open-Meteo HRRR (fetched Dec. 7), so only
+versions were run on Dec. 8 on the same saved Open-Meteo HRRR (fetched Dec. 7, now in
+[`validation/hysplit-backtest/weather/`](validation/hysplit-backtest/weather/README.md)), so only
 the code differs. "Before" is the model as of Dec. 7 before these changes (main, with the
 residual-layer fix noted above). HYSPLIT's numbers don't change. Ours ÷ HYSPLIT, same
 deposition speeds:
@@ -819,22 +825,37 @@ python3 tools/tracer_sigma_z.py                 # Check 1 vertical-spread tables
 pytest tests/test_turbulence.py                 # formulas, growth, tracer acceptance bands
 ```
 
-Check 2 needs HYSPLIT and NOAA's archived HRRR files; the inputs, file names and steps are
-in [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md). Our model's runs
-for each case:
+Check 2 needs HYSPLIT and NOAA's archived HRRR files for HYSPLIT's side; the inputs, file
+names and steps are in [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md).
+Our model's side runs offline, on the Open-Meteo HRRR saved on Dec. 7, 2026 in
+[`validation/hysplit-backtest/weather/`](validation/hysplit-backtest/weather/README.md)
+(Open-Meteo serves HRRR for recent days only, so these days may no longer be available for
+download). The [Dec. 7 rerun](#rerun-after-the-dec-7-changes) and the four-day figure:
 
 ```bash
-python3 puff_dispersal.py --lat 40.825518 --lon -91.266502 --time 2026-11-23T12:00-06:00 \
+python3 tools/four_day_hysplit.py OUT_DIR       # the eight runs, offline, and ours ÷ HYSPLIT
+python3 tools/four_day_hysplit.py OUT_DIR --score-only --figure docs/turbulence/four_day_ratios.png
+```
+
+One run by hand:
+
+```bash
+PUFF_MET_CACHE_ONLY=1 python3 puff_dispersal.py --lat 40.825518 --lon -91.266502 \
+    --time 2026-11-23T12:00-06:00 \
     --material lead-azide --explosive-mass 9700lb --specific-energy 1.64 --shots 2 \
     --confinement earth-covered --land-use crops --hours 5 --dt 60 --grid 360 \
     --release-case permit-100 --weather-model ncep_hrrr_conus --extent-km 120 \
-    --spread turbulence -o overcast-turbulence.html
+    --spread turbulence --as-of 2026-11-25T18:00:00+00:00 \
+    --met-cache validation/hysplit-backtest/weather/overcast.json -o overcast-turbulence.html
 ```
 
-(other cases: `--time 2026-11-19T12:00-06:00`, `2026-11-22T12:00-06:00`,
-`2026-11-19T18:00-06:00`; add `--deposition emerson`, `--spread-averaging 60` or
-`--sigma-v-min 0.5` for the variants). Open-Meteo serves HRRR for recent days only, so
-these past days may no longer be available for download.
+(other cases: `--time 2026-11-19T12:00-06:00` with `sunny.json`, `2026-11-22T12:00-06:00`
+with `windy.json`, `2026-11-19T18:00-06:00` with `evening.json`; add `--deposition emerson`,
+`--spread-averaging 60` or `--sigma-v-min 0.5` for the variants). `--as-of` asks for the
+weather as the model did on Nov. 25, which is what the files hold, and `PUFF_MET_CACHE_ONLY=1`
+turns downloads off. `--spread briggs` asks for a different set of weather variables, which
+the files don't hold. The tables before the Dec. 7 rerun used weather downloaded on Nov. 24
+and 25, before these files were saved.
 
 Wednesday's maps: the site build's arguments (`make_map_picker.py`, `MODEL_ARGS`, which
 include `--spread turbulence`, plus `--air-temperature-c 2` for this forecast and `--as-of`

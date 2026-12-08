@@ -19,9 +19,10 @@ repos:
       - id: mixed-line-ending
         args: ["--fix=lf"]
       - id: end-of-file-fixer
-        exclude: ^scenarios/.*/met_cache/  # saved API responses: kept byte-for-byte
+        # saved API responses: kept byte-for-byte
+        exclude: ^(scenarios/.*/met_cache/|validation/hysplit-backtest/weather/.*\.json$)
       - id: trailing-whitespace
-        exclude: ^scenarios/.*/met_cache/
+        exclude: ^(scenarios/.*/met_cache/|validation/hysplit-backtest/weather/.*\.json$)
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
