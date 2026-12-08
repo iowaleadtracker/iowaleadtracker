@@ -152,7 +152,7 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
     which the code took from Seinfeld and Pandis (2016). That book was not opened
     here, so this one factor is unchecked.
     For the lead preset's particles (9,500 kg/m3) and 0.5-2 mm drops, ``4 phi f`` is
-    8-28% of the efficiency at 0.3-1 um and at most 0.1% from 1.5 um up.
+    8-28% of the efficiency at 0.3-1 um and under 0.15% at 1.5-10 um.
 
     Parameters
     ----------

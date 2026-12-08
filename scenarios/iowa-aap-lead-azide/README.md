@@ -374,7 +374,7 @@ block in the puff loop):
    93–98% at 10 µm (the "Greenfield gap" for fine particles). One factor of the
    interception term, the ratio of the viscosities of air and water, was taken from
    Seinfeld and Pandis (2016), a book not opened here; for 9,500 kg/m³ particles and
-   0.5–2 mm drops that term is 8–28% of E at 0.3–1 µm and at most 0.1% from 1.5 µm up.
+   0.5–2 mm drops that term is 8–28% of E at 0.3–1 µm and under 0.15% at 1.5–10 µm.
 2. Washout coefficient λ = 1.5 · J · E / D, where J is the water flux (m/s) over the zone
    and D the drop diameter: for drops of one size, Slinn's scavenging rate (his Eq. 11.29)
    over his rainfall rate (Eq. 11.31), times J. λ scales linearly with flow.

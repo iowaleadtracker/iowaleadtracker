@@ -9,7 +9,7 @@ model's Stokes regime uses ``rho``.
 
 References
 ----------
-EPA (1995), Vol. II, Eqs. 1-84 and 1-85, pp. 1-60 to 1-61; Stokes (1851).
+EPA (1995), Vol. II, Eqs. 1-84 and 1-85, p. 1-61; Stokes (1851).
 """
 
 import math
