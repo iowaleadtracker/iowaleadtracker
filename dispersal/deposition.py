@@ -43,9 +43,11 @@ LAND_USE: dict[str, tuple[float, float | None, float, float]] = {
 # independent of land use, to size-resolved flux measurements over forest, grassland and
 # water. Brownian C_B Sc^-gamma; interception C_In (d/A)^nu; impaction
 # C_Im (St/(alpha + St))^beta (the paper's Eqs. 3 to 5; tests/test_deposition.py checks the
-# curve against its Fig. 2B). It moves the deposition minimum from about 1-2 um down to
-# about 0.05 um: the smallest particles deposit more slowly than with Zhang, and particles
-# from about 0.5-1 um up faster.
+# curve against its Fig. 2B). The six values and the use of Zhang's land-use parameters
+# unchanged were checked against the paper and its SI Appendix (Table S1 and Sec. S1) on
+# Dec. 8, 2026. It moves the deposition minimum from about 1-2 um down to about 0.05 um: the
+# smallest particles deposit more slowly than with Zhang, and particles from about 0.5-1 um
+# up faster.
 EMERSON_C_B = 0.2
 EMERSON_GAMMA = 2.0 / 3.0
 EMERSON_C_IN = 2.5
