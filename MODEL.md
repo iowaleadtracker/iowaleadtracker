@@ -302,8 +302,14 @@ assumed here, deep by day and shallow at night, not taken from a source.
 - **Particle**: the equivalent-sphere diameter comes from mass and density. Settling
   velocity uses Stokes' law with the Cunningham slip correction (EPA 1995, Vol. II,
   Eqs. 1-84 and 1-85), switching to Schiller–Naumann drag, Cd = 24/Re (1 + 0.15 Re^0.687),
-  above Re ≈ 0.1 (as given by Musser and Carney 2020, DOE/NETL-2020/2100, Eq. B-4); the
-  0.1 is this model's choice.
+  above a particle Reynolds number of 0.1 on the diameter (as given by Musser and Carney
+  2020, DOE/NETL-2020/2100, Eq. B-4). Mailler et al. (2023, *Geosci. Model Dev.* 16,
+  p. 1121) give Stokes' law as holding below 0.1 on the radius, 0.2 on the diameter, so
+  the model switches at half their limit: 17 µm at 9,500 kg/m³ and 27 µm at 2,650 kg/m³,
+  above all of the published maps' particles (0.3–10 µm) but below the coarse 30 and
+  100 µm sizes. At the switch the settling speed drops by 3.5–3.8%: the drag law adds
+  about 3%, and above the switch the slip correction (under 1% there) is left out, which
+  Mailler et al. (p. 1124) find makes little difference.
 - **Puffs**: released every time step during the release period. Each puff is
   advected by the interpolated wind, scaled to its transport height with a
   stability-dependent power law.

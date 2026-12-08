@@ -477,6 +477,11 @@ REFERENCES = [
     "U.S. EPA, "
     + _a("https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf")
     + ".",
+    "Mailler, S., L. Menut, A. Cholakian, and R. Pennel, 2023: AerSett v1.0: A simple and "
+    "straightforward model for the settling speed of big spherical atmospheric aerosols. "
+    "<i>Geosci. Model Dev.</i>, <b>16</b>, 1119&ndash;1127, "
+    + doi("10.5194/gmd-16-1119-2023")
+    + ".",
     "McFate, L., 2026a: Postponed: Lead azide detonation. U.S. Army Sustainment Command, "
     f"19 November 2026, {ACCESSED}, " + _a("https://www.army.mil/article/296926") + ".",
     "McFate, L., 2026b: Public safety advisory: Controlled, mitigated detonation of unstable "
@@ -846,9 +851,9 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Settling",
             (
                 "Stokes settling with slip correction; Schiller&ndash;Naumann drag for "
-                "larger particles"
+                "larger particles, from a Reynolds number of 0.1"
             ),
-            "Stokes (1851); Cunningham (1910); Schiller and Naumann (1933)",
+            "Stokes (1851); Cunningham (1910); Schiller and Naumann (1933); Mailler et al. (2023)",
         ),
         (
             "Deposition",
@@ -992,6 +997,18 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "Sources. The model changes from Stokes&rsquo;s settling law to a drag law for "
+            "larger particles at a Reynolds number of 0.1, a cut-off that had no source. It "
+            "now cites Mailler et al. (2023), who give Stokes&rsquo;s law as holding below "
+            "0.1 measured on a particle&rsquo;s radius, which is 0.2 on its diameter. The "
+            "model measures it on the diameter, so it changes at half their limit: at 17 "
+            "&micro;m for lead oxide, larger than any particle on the maps (0.3&ndash;10 "
+            "&micro;m). The maps did not change."
+        ),
+    ),
     (
         "Dec. 8",
         (

@@ -2,12 +2,14 @@
 
 Stokes (1851) settling with the Cunningham (1910) slip correction, then the Schiller and
 Naumann (1933) drag law beyond the Stokes regime. Stokes' law is as given by EPA (1995),
-Vol. II, Eq. 1-84, and the drag law as given by Musser and Carney (2020), Eq. B-4.
+Vol. II, Eq. 1-84, and the drag law as given by Musser and Carney (2020), Eq. B-4; the
+switch between them is inside the range Mailler et al. (2023) give for Stokes' law.
 
 References
 ----------
 Stokes (1851), as given by EPA (1995), Vol. II, Eq. 1-84, p. 1-61; Cunningham (1910);
-Schiller and Naumann (1933), as given by Musser and Carney (2020), Eq. B-4, p. 89.
+Schiller and Naumann (1933), as given by Musser and Carney (2020), Eq. B-4, p. 89;
+Mailler et al. (2023), pp. 1120-1121 and 1124.
 """
 
 from __future__ import annotations
@@ -39,10 +41,19 @@ CUNNINGHAM_A2 = 0.4
 CUNNINGHAM_A3 = 1.1
 
 
-# Settling regimes: Stokes (1851) drag below a particle Reynolds number of 0.1, a cut-off
-# this model chose without a source; above it, the Schiller and Naumann (1933) drag law,
+# Settling regimes: Stokes (1851) drag below a particle Reynolds number of 0.1 on the
+# diameter; above it, the Schiller and Naumann (1933) drag law,
 # Cd = 24/Re (1 + 0.15 Re^0.687), up to Re = 1000, then Newton's constant Cd = 0.44, both
 # as given by Musser and Carney (2020, DOE/NETL-2020/2100, Eq. B-4, p. 89).
+# Mailler et al. (2023, p. 1121) give Stokes' law as holding for Re < 0.1 with Re on the
+# radius (their Eq. 3, p. 1120), which is Re < 0.2 on the diameter, so this switches at half
+# their limit: 17 um at 9,500 kg/m3, 27 um at 2,650 kg/m3. The maps' particles (0.3-10 um)
+# stay below it; the coarse sizes (30 and 100 um at 2,650 kg/m3) are above it.
+# At the switch the settling speed drops by 3.5-3.8% (densities of 1,000-9,500 kg/m3;
+# tests/test_particles.py): about 3% from the drag law, and under 1% because the drag-law
+# branch leaves out the slip correction, which is under 1.01 there. Mailler et al. (2023,
+# p. 1124) find that applying the slip correction above their Re = 0.1 or not makes little
+# difference, as it is 1 to 1.02 there.
 STOKES_RE_MAX = 0.1
 
 
@@ -106,9 +117,11 @@ def particle_properties(mass_kg: float, density: float) -> tuple[float, float, f
     """Equivalent-sphere diameter and terminal settling velocity of one particle.
 
     Stokes (1851) settling with the Cunningham (1910) slip correction,
-    ``v = rho g d^2 Cc / (18 mu)``. Beyond the Stokes regime (Re > 0.1) the velocity
-    is found by iterating the force balance with the Schiller and Naumann (1933)
-    drag law.
+    ``v = rho g d^2 Cc / (18 mu)``. Beyond the Stokes regime (Re > 0.1 on the
+    diameter, inside the Re < 0.1 on the radius that Mailler et al. (2023) give for it)
+    the velocity is found by iterating the force balance with the Schiller and Naumann
+    (1933) drag law, without the slip correction; the speed drops by 3.5-3.8% at the
+    switch.
 
     Parameters
     ----------
@@ -126,7 +139,7 @@ def particle_properties(mass_kg: float, density: float) -> tuple[float, float, f
     ----------
     Stokes (1851), as given by EPA (1995), Eq. 1-84; Cunningham (1910); Schiller and
     Naumann (1933), as given by Musser and Carney (2020), Eq. B-4; EPA (1995), Vol. II,
-    Eqs. 1-84 and 1-85.
+    Eqs. 1-84 and 1-85; Mailler et al. (2023), pp. 1120-1121 and 1124.
     """
     d = (6.0 * mass_kg / (math.pi * density)) ** (1.0 / 3.0)
     cc = cunningham_slip(d)

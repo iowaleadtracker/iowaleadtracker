@@ -76,6 +76,21 @@ def test_large_particles_fall_slower_than_stokes_predicts() -> None:
     assert drag == pytest.approx(weight, rel=1e-6)
 
 
+@pytest.mark.parametrize("rho", [1000.0, 2650.0, 9500.0])
+def test_step_at_the_stokes_cut_off(rho: float) -> None:
+    """At Re = 0.1 the speed drops 3.5-3.8%, as particles.py and MODEL.md say."""
+    lo, hi = 1e-6, 1e-3  # diameter (m) at which the Stokes speed has Re = 0.1
+    for _ in range(100):
+        mid = math.sqrt(lo * hi)
+        v = rho * G * mid**2 * cunningham_slip(mid) / (18 * MU_AIR)
+        lo, hi = (mid, hi) if RHO_AIR * v * mid / MU_AIR < STOKES_RE_MAX else (lo, mid)
+    below = particle_properties(sphere_mass(lo * (1 - 1e-6), rho), rho)
+    above = particle_properties(sphere_mass(lo * (1 + 1e-6), rho), rho)
+    assert below[2] < STOKES_RE_MAX  # Stokes just below; the drag law just above
+    step = above[1] / below[1] - 1
+    assert -0.0385 < step < -0.0345
+
+
 def test_drag_law_continuity() -> None:
     """Schiller-Naumann meets Newton's constant drag near Re = 1000 within 5%."""
     below = _drag_coefficient(NEWTON_RE_MIN * 0.999)
