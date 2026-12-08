@@ -19,7 +19,7 @@
    -> worst deviation 13% (units kg·s/m³ = time-integrated concentration)
 
 8. MATERIAL, SHOTS, WINDS ALOFT, ENSEMBLE
-   lead-azide preset: 1778.6 kg lead (expect 1778.6), cloud top 255.0 m (expect 255.0), diameters [1.0, 3.0, 10.0, 30.0] um -> True
+   lead-azide preset: 1778.6 kg lead (expect 1778.6), cloud top 259.1 m (expect 259.1), diameters [1.0, 3.0, 10.0, 30.0] um -> True
    winds aloft at [10, 100, 250, 400, 700, 1000, 2500] m: v = [5.0, 8.0, 10.0, 12.0, 15.0, 18.0, 18.0] (expect [5, 8, 10, 12, 15, 18, 18]) -> True
    wind turned from 180 to 188 deg: plume bearing 8.00 deg (expect 8) -> True
    envelope >= central everywhere: True; envelope spans bearings -19 to 19 deg with no gaps at 60-70 km: True

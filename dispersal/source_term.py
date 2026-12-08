@@ -131,7 +131,8 @@ MATERIALS: dict[str, dict[str, Any]] = {
     "lead-azide": {
         "tracked_name": "lead",
         "tracked_fraction": 207.2 / 291.24,  # Pb in Pb(N3)2, standard atomic weights
-        "specific_energy": 1.54,  # MJ/kg heat of explosion
+        # MJ/kg: explosion heat 391 kcal/kg = 1638 kJ/kg (Meyer et al. 2007, p. 195)
+        "specific_energy": 1.64,
         "density": 9500.0,  # lead oxide; lead metal is 11340
         "size_preset": "mixed",
         "units": "ugft2",

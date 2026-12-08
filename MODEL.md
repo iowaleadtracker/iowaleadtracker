@@ -95,7 +95,9 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 --time 2024-06-01T08:00-06:0
 `--material lead-azide` tracks the lead in the material, not the material itself. It sets:
 
 - the tracked share: 71.1% of lead azide, Pb(N₃)₂, is lead by mass;
-- specific energy 1.54 MJ/kg and particle density 9,500 kg/m³ (lead oxide);
+- specific energy 1.64 MJ/kg, lead azide's explosion heat of 391 kcal/kg (Meyer,
+  Köhler and Homburg, *Explosives*, 6th ed., 2007, p. 195), and particle density
+  9,500 kg/m³ (lead oxide);
 - the `mixed` size preset;
 - units: air in µg/m³, deposition in µg/ft²;
 - air levels: 0.15 µg/m³ (the US lead standard, a 3-month average), 1.5 µg/m³, and

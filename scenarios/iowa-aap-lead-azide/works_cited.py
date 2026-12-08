@@ -989,6 +989,14 @@ CHANGES = [
     (
         "Dec. 8",
         (
+            "Settings. The model&rsquo;s lead azide preset now takes the material&rsquo;s "
+            "energy as 1.64 MJ/kg, its explosion heat (Meyer et al. 2007), not 1.54 MJ/kg, a "
+            "value with no source. The maps already used 1.64 MJ/kg, so they did not change."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
             "Sources. The explosion heat of lead azide, 391 kcal/kg (1,638 kJ/kg, the 1.64 "
             "MJ/kg the maps use), has been checked in Meyer, K&ouml;hler and Homburg&rsquo;s "
             "<i>Explosives</i>, page 195 of the 6th edition (2007), which the works cited now "
