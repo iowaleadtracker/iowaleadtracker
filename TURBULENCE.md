@@ -44,7 +44,10 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   method comes within 0.9–2.4× on every day, including a stable evening, while the cloud's
   path is the same. After the Nov. 25 weather fixes (HRRR's 80 m wind,
   the 975 hPa level) it comes within 0.8–1.9×; the stable evening moved from
-  1.5–1.8× to 1.0–1.1× ([Rerun](#rerun-after-the-nov-25-weather-fixes)).
+  1.5–1.8× to 1.0–1.1× ([Rerun](#rerun-after-the-nov-25-weather-fixes)). With the cloud
+  started as LLNL's HotSpot starts it (Dec. 7) it comes within 0.9–1.9×, and the stable
+  evening's peak air at hours 2–3 falls to 0.6–1.0× HYSPLIT's
+  ([Rerun](#rerun-after-the-dec-7-starting-cloud-change)).
 - **It leans toward higher concentrations on purpose.** The scheme's turbulence values
   are 1-hour values; the default scales the crosswind growth to a 10-minute basis with an
   averaging-time rule CALPUFF uses for its Pasquill–Gifford curves (not for its turbulence
@@ -52,8 +55,9 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   measured spread in both tracer experiments, where the 1-hour basis fits them (1.07×,
   1.13×). A narrower cloud raises concentrations along its path and lengthens the high
   zones, but lowers them off to the sides and shortens the lowest zones. With it, the
-  zone distances on the four HYSPLIT days are 0.9–2.4× HYSPLIT's (only three of 32 below
-  1.0, all 0.9×), a moderate high bias where the Briggs curves are up to 5× high.
+  zone distances on the four HYSPLIT days are 0.9–1.9× HYSPLIT's with the current code
+  (four of 32 below 1.0, all 0.9×; 0.9–2.4× in the first comparison), a moderate high
+  bias where the Briggs curves are up to 5× high.
 - **On Wednesday's forecast it changes the map's shape.** For the EPA permit case at
   noon, the high levels pull in (air above DOE PAC-1 from 19 to 10 miles; ground above
   100 µg/ft² from 12 to 7 miles), the 5 µg/ft² ground zone shortens from 127 to 53 miles,
@@ -183,7 +187,8 @@ gives the puff's present σ, then step forward. Puffs never shrink.
 underestimates spread over hours. CALPUFF switches puffs to Heffter's (1965) linear growth
 (σy ∝ t) once σy reaches 550 m (its `SYTDEP`, Scire et al. 2000 p. 2-29). The new method
 switches at the same size but grows at the local turbulence rate, dσy/dt = σv′, instead of
-Heffter's fixed rate. That difference matters at night: a fixed 0.5 m/s rate tested here cut
+Heffter's fixed rate. That difference matters at night: a fixed 0.5 m/s rate tested here, the
+σy = 0.5t of Heffter's (1980) model (as given by Hanna, Briggs and Hosker 1982, p. 88), cut
 stable-evening peak air to a tenth of HYSPLIT's ([Sensitivity](#sensitivity)).
 
 Everything else in the model (transport, ground and lid reflection, the well-mixed limit,
@@ -312,7 +317,8 @@ airborne in 0.3–10 µm sizes, cloud top 251 m) on four past cases chosen for d
 weather, 5 hours each, compared with NOAA's HYSPLIT 5.4.2 (public Linux build) running on
 NOAA's archived 3 km HRRR weather. HYSPLIT's inputs were written by this model's
 `--hysplit` export; HYSPLIT used this model's deposition speeds (Zhang, or Emerson), so
-differences come from transport and spread. Our model used Open-Meteo's HRRR on its usual
+differences come from transport and spread, and on the windy day also from rain washout
+(see the [Dec. 7 rerun](#rerun-after-the-dec-7-starting-cloud-change)). Our model used Open-Meteo's HRRR on its usual
 5×5 grid. Air values: ours at ground level, HYSPLIT's in its 0–10 m layer. Full setup,
 HYSPLIT inputs and earlier variants: [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md).
 
@@ -478,6 +484,56 @@ count as mixed (MODEL.md, Residual layer). That moves three of the stable evenin
 across a rounding step: peak air at hour 2 becomes 1.5× HYSPLIT's with Zhang's speeds
 (1.4× above), and at hours 2 and 3 with Emerson's, 1.3× and 1.1× (1.2× and 1.0×). Every
 other ratio rounds the same.
+
+### Rerun after the Dec. 7 starting-cloud change
+
+On Dec. 7 the model's starting cloud became LLNL HotSpot's (Homann and Aluzzi 2014;
+MODEL.md): 4, 16, 25, 35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of
+the cloud top, each with a sideways spread of 0.1 of the top, where before the lead was
+spread evenly over five layers with a spread of 0.25 of the top. The mean free path of air
+also went from 0.068 to 0.065 µm (settling speeds change by under 2%). The turbulence
+method did not change. Both versions were run on Dec. 8 on the same saved Open-Meteo HRRR
+(fetched Dec. 7), so only the code differs. "Before" is the model as of Dec. 7 before the
+change (main, with the residual-layer fix noted above); no other change since has moved
+these numbers. HYSPLIT's numbers don't change. Ours ÷
+HYSPLIT, same deposition speeds:
+
+| Case | Run | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Peak air h1 | Peak air h2 | Peak air h3 |
+|---|---|---|---|---|---|---|---|---|
+| Overcast | Before, Zhang | 1.5× | 1.8× | 1.4× | 1.0× | 0.9× | 1.8× | 1.1× |
+| Overcast | **After**, Zhang | 1.6× | 1.9× | 1.4× | 1.0× | 0.8× | 1.9× | 1.1× |
+| Sunny | Before, Zhang | 1.9× | 1.9× | 1.6× | 0.9× | 1.2× | 1.5× | 1.1× |
+| Sunny | **After**, Zhang | 1.9× | 1.9× | 1.7× | 0.9× | 1.1× | 1.5× | 1.1× |
+| Windy | Before, Zhang | 1.0× | 1.0× | 1.2× | 1.1× | 0.9× | 0.7× | 0.6× |
+| Windy | **After**, Zhang | 1.0× | 1.1× | 1.2× | 1.1× | 0.8× | 0.7× | 0.6× |
+| Stable evening | Before, Zhang | 1.0× | 1.1× | 1.1× | 0.8× | 1.3× | 1.5× | 1.2× |
+| Stable evening | **After**, Zhang | 1.2× | 0.9× | 1.3× | 1.0× | 1.0× | 1.0× | 0.7× |
+| Stable evening | Before, Emerson | 1.1× | 1.6× | 1.1× | 0.8× | 1.2× | 1.3× | 1.1× |
+| Stable evening | **After**, Emerson | 1.3× | 1.9× | 1.2× | 1.0× | 0.9× | 0.9× | 0.6× |
+
+After the change, the stable evening's own numbers (Zhang) are peak air 1,662 / 550 / 347 /
+174 µg/m³ at hours 1, 2, 3 and 5; air above PAC-1 to 52 mi; ground above 100 / 40 / 5
+µg/ft² to 22 / 50 / 55 mi; 1,139 lb deposited. Emerson's daytime rows move like Zhang's.
+Over all 32 zone distances (four zones, four days, both deposition schemes) ours are now
+0.9–1.9× HYSPLIT's.
+
+- **The stable evening changes the most.** Peak air at hours 1–3 falls from 1.2–1.5×
+  HYSPLIT's to 0.7–1.0× with Zhang's speeds, and from 1.1–1.3× to 0.6–0.9× with Emerson's.
+  Air above PAC-1 now reaches 52 mi instead of 43 (HYSPLIT: 45 and 39 mi), and the 40 and
+  5 µg/ft² ground zones lengthen to 50 and 55 mi (HYSPLIT: 38–40 and 53–56 mi). The
+  100 µg/ft² zone shortens with Zhang's speeds (24 to 22 mi) and lengthens with Emerson's
+  (42 to 49 mi). The path moves about 1°.
+- **The daytime days barely change**: distances within 0.1× of before; peak air in the
+  first hour falls 5–8% (0.9× to 0.8× on the overcast and windy days, 1.2× to 1.1× on the
+  sunny day); the path within 0.1°.
+- **Deposited mass** is within 1.5% of before on every day.
+- **Rain on the windy day.** It rained on the windy day in our model's weather, which
+  washed out about 390 lb of the 1,110 lb ours deposited (Zhang); the other three days
+  had no rain anywhere on our weather grid. HYSPLIT's inputs carry the wet-removal values
+  the export wrote until Dec. 8 (`0.0 4.0E+04 5.0E-06`, NOAA's test case 043), not the
+  User's Guide's `8.0E-05` for particles that it writes now, and were not rerun; whether
+  NOAA's HRRR had rain over the cloud was not checked. So the windy day's deposited mass
+  (2.2× HYSPLIT's) also reflects different rain washout, not only transport and spread.
 
 ## Sensitivity
 
@@ -653,9 +709,15 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Golder, D., 1972: Relations among stability parameters in the surface layer.
   *Bound.-Layer Meteor.*, **3**, 47–58. (Class table as given by Hosseini and Stockie
   2016, Table 2, who took it from Seinfeld and Pandis 1997.)
+- Hanna, S. R., G. A. Briggs, and R. P. Hosker Jr., 1982: *Handbook on Atmospheric
+  Diffusion.* DOE/TIC-11223, U.S. Department of Energy,
+  https://www.osti.gov/biblio/5591108.
 - Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for
   travel periods of one hour or longer. *J. Appl. Meteor.*, **4**, 153–156. (As given by
   Scire et al. 2000.)
+- Heffter, J. L., 1980: Air Resources Laboratories atmospheric transport and dispersion
+  model (ARL-ATAD). NOAA Tech. Memo. ERL ARL-81. (σy = 0.5t as given by Hanna et al. 1982,
+  p. 88.)
 - Holtslag, A. A. M., and A. P. van Ulden, 1983: A simple scheme for daytime estimates of
   the surface fluxes from routine weather data. *J. Climate Appl. Meteor.*, **22**,
   517–529, doi:10.1175/1520-0450(1983)022<0517:ASSFDE>2.0.CO;2.

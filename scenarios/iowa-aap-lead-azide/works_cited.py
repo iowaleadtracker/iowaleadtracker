@@ -821,7 +821,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "Checked against measured spread in two tracer experiments and against "
                 "NOAA&rsquo;s HYSPLIT model on four past days. It gives about 0.8 times the "
                 "measured crosswind spread, on purpose, and puts the edges of the levels at "
-                "0.9&ndash;2.4 times HYSPLIT&rsquo;s distances; the earlier curves gave about half "
+                "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances; the earlier curves gave about half "
                 "the spread measured in the more recent test and up to 5 times HYSPLIT&rsquo;s "
                 "distances. Real levels "
                 "can still be higher or lower than shown. Right next to the plant, including "
@@ -992,6 +992,18 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 8",
+        (
+            "The comparison with NOAA&rsquo;s HYSPLIT model on four past days was run "
+            "again with the starting cloud of Dec. 7. The edges of the levels are now "
+            "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances; this page had given "
+            "0.9&ndash;2.4 times, from the first comparison. On the evening with stable "
+            "air, the highest level in the air in the first three hours fell from "
+            "1.1&ndash;1.5 times HYSPLIT&rsquo;s to 0.6&ndash;1.0 times. The maps did not "
+            "change."
+        ),
+    ),
     (
         "Dec. 8",
         (

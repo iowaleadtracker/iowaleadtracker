@@ -114,6 +114,13 @@ written by `puff_dispersal.py --hysplit`, then changed by hand:
   10 µm. Our model varies these with the wind each hour, so the match is approximate,
   most of all on the windy day.
 
+The wet-removal line of each pollutant, `0.0 4.0E+04 5.0E-06`, is what the export wrote
+until Dec. 8, 2026 (the values of NOAA's test case 043); it now writes the `0.0 8.0E-05
+8.0E-05` that HYSPLIT's User's Guide suggests for particles (`dispersal/output.py`). These
+runs were not repeated with the new values. Only the windy day had rain in our model's
+weather, where it washed out about 390 lb of the 1,110 lb ours deposited (Zhang); whether
+NOAA's HRRR had rain over the cloud that day was not checked.
+
 To rerun one, put its HRRR file next to the `CONTROL` file (renamed to `CONTROL`),
 with `SETUP.CFG` and HYSPLIT's `bdyfiles` (`ASCDATA.CFG`, `LANDUSE.ASC`, `ROUGLEN.ASC`),
 and run `hycs_std`. Each run took about 10 minutes on one CPU.
@@ -128,7 +135,7 @@ there are cut off for both models.
 **Model variants (scratch only, not in the repository).**
 
 - *Heffter + vertical ×2:* the crosswind sigma never falls below 0.5 m per second of
-  travel time, a long-range growth rate after Heffter (1965), and the Briggs vertical
+  travel time, the long-range σy = 0.5t of Heffter's (1980) model, and the Briggs vertical
   coefficient is doubled as a crude stand-in for faster daytime mixing.
 - *Gated (A–D only):* the same, applied only to puffs in stability classes A–D.
 - A Turner-style averaging-time correction (crosswind sigma × (60/10)^0.2 ≈ 1.43) was
@@ -136,8 +143,10 @@ there are cut off for both models.
   43 to 39 mi).
 
 The averaging-time exponent is the one-fifth power law Turner (1970) gives for sampling
-times of a few minutes to about half an hour. The Heffter rate is as commonly quoted; it was
-not checked against Heffter (1965) for this test.
+times of a few minutes to about half an hour. The 0.5 m/s rate is the σy = 0.5t (σy in m, t
+in s) that Heffter's (1980) model uses "for all situations", as given by Hanna, Briggs and
+Hosker (1982, p. 88). CALPUFF's switch to linear growth (σy ∝ t) is after Heffter (1965), as
+given by Scire et al. (2000, p. 2-29); CALPUFF's guide does not give the rate.
 
 ## Results
 
@@ -457,9 +466,15 @@ NOAA's weather files are not in this repository; only our inputs and the numbers
 - Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in
   radiative effect estimates. *Proc. Natl. Acad. Sci. USA*, **117**, 26076–26082,
   doi:10.1073/pnas.2014761117.
+- Hanna, S. R., G. A. Briggs, and R. P. Hosker Jr., 1982: *Handbook on Atmospheric
+  Diffusion.* DOE/TIC-11223, U.S. Department of Energy,
+  https://www.osti.gov/biblio/5591108.
 - Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for
-  travel periods of one hour or longer. *J. Appl. Meteor.*, **4**, 153–156. (Not checked
-  for this test.)
+  travel periods of one hour or longer. *J. Appl. Meteor.*, **4**, 153–156. (As given by
+  Scire et al. 2000.)
+- Heffter, J. L., 1980: Air Resources Laboratories atmospheric transport and dispersion
+  model (ARL-ATAD). NOAA Tech. Memo. ERL ARL-81. (σy = 0.5t as given by Hanna et al. 1982,
+  p. 88.)
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077.
 - Turner, D. B., 1970: *Workbook of Atmospheric Dispersion Estimates.* Rev. ed., Public

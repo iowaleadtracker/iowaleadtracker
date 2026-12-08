@@ -83,6 +83,11 @@ the starting locations of a copy of the input (one vertical line per magazine, s
 heights), and the results are halved, because HYSPLIT gives each line the full emission
 rate. The inputs here are not changed.
 
+Each pollutant's wet-removal line, `0.0 4.0E+04 5.0E-06`, is what the export wrote until
+Dec. 8, 2026 (NOAA's test case 043); it now writes the User's Guide's `0.0 8.0E-05 8.0E-05`.
+The site's model washed out no lead by rain that morning; whether NOAA's HRRR had rain over
+the cloud was not checked (see the scenario's `hysplit-archived/README.md`).
+
 The fixed dry deposition speeds are the tracker's values at its 5 m/s reference wind (the
 back-test's "Method"); they are the same on every day, while the tracker itself varies them
 with the hourly wind.
