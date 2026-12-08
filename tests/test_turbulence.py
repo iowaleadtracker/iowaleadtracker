@@ -3,8 +3,10 @@
 Checks of the published formulas (exact where the formula gives a closed form, otherwise
 signs and orderings), model-level properties, and the scheme's crosswind spread against
 measured tracer data (Prairie Grass, Barad 1958; Project Sagebrush Phase 1, Finn et al.
-2016) from ``tests/data/tracer/``. The tracer tolerances are this repository's acceptance
-bands around the results documented in TURBULENCE.md, not published values. The
+2016) from ``tests/data/tracer/``, and its vertical spread against the air Prairie Grass
+measured at the ground (Irwin's analysis of the same runs). The tracer tolerances are
+this repository's acceptance bands around the results documented in TURBULENCE.md, not
+published values. The
 surface-layer scaling (:func:`scaling`) is not checked against measurements: the tracer
 checks use each test's measured u*, L and w*.
 
@@ -37,6 +39,7 @@ from dispersal.turbulence import (
 )
 from dispersal.types import FloatArray
 from tools import tracer_sigma_y as tracer
+from tools import tracer_sigma_z as tracer_z
 
 from .conftest import STEADY, run_puff
 
@@ -304,3 +307,50 @@ def test_prairie_grass_sigma_y() -> None:
     assert fac2 >= 0.80
     gm60, _ = tracer.score(tracer.sigma_y_turbulence(cases, averaging_min=60.0), obs)
     assert 0.9 < gm60 < 1.25
+
+
+def test_prairie_grass_air_records_agree() -> None:
+    """Irwin's CY/Q and CMAX/Q satisfy CY = sqrt(2 pi) sigma_y CMAX to their 5 digits.
+
+    Every arc with weather has a record, and the sigma_y in both files is the same.
+    """
+    runs = tracer_z.load()
+    assert len(runs) == 280
+    for r in runs:
+        pred = math.sqrt(2 * math.pi) * r.case.sigma_y * r.cmax_q
+        assert r.cy_q == pytest.approx(pred, rel=5e-4)
+        assert r.u_1m < r.case.u
+
+
+@pytest.mark.parametrize("sz", [0.05, 0.5, 5.0, 50.0, 150.0, 159.9, 160.1])
+def test_vertical_density_holds_the_mass(sz: float) -> None:
+    """The reflected profile integrates to 1 under the lid and is continuous at the switch."""
+    lid = 100.0
+    z = np.linspace(0.0, lid, 4001)
+    g = np.ravel([tracer_z.density_at(v, 0.46, np.array(sz), np.array(lid)) for v in z])
+    assert np.trapezoid(g, z) == pytest.approx(1.0, abs=1e-9)
+    if sz > 140:
+        assert g[60] == pytest.approx(1 / lid, rel=1e-4)
+
+
+@pytest.mark.slow
+def test_prairie_grass_sigma_z() -> None:
+    """Prairie Grass CY/Q (280 values): default scheme 0.65-0.95x measured, >= 65% within 2x.
+
+    CY/Q doesn't depend on sigma_y, so this checks sigma_z. The documented result is 0.78x
+    and 71%: 1.02x in unstable runs and 0.52x in stable ones (0.73x with the wind moved
+    to 1 m). CMAX/Q, which adds sigma_y, is 1.01x.
+    """
+    runs = tracer_z.load()
+    obs = [r.cy_q for r in runs]
+    gm, fac2 = tracer.score(tracer_z.cy_q(runs, tracer_z.sigma_z_turbulence(runs)), obs)
+    assert 0.65 < gm < 0.95
+    assert fac2 >= 0.65
+    for unstable, lo, hi in ((True, 0.85, 1.2), (False, 0.42, 0.65)):
+        part = [r for r in runs if (r.case.obukhov < 0) == unstable]
+        pred = tracer_z.cy_q(part, tracer_z.sigma_z_turbulence(part))
+        gm_part, _ = tracer.score(pred, [r.cy_q for r in part])
+        assert lo < gm_part < hi
+    cmax = tracer_z.predictions_cmax(runs)["Turbulence, 10-min (default)"]
+    gm_c, _ = tracer.score(cmax, [r.cmax_q for r in runs])
+    assert 0.85 < gm_c < 1.2

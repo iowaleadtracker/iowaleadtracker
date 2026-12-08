@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 8, 2026, 1:31 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 8, 2026, 7:20 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -378,7 +378,10 @@ AS01, HYSPLIT by about one model cell (see "What a lower cloud would change").
    blast's cloud as LLNL's HotSpot model does (Homann and Aluzzi 2014): at five heights,
    from the ground to four fifths of the top, with more of the lead higher up, and with a
    horizontal spread of a tenth of the top. The forecast's code spread the lead evenly up
-   to the top, with a spread of a quarter of it. The site's change log lists the other
+   to the top, with a spread of a quarter of it. Since Dec. 8 the model also holds whatever
+   part of the cloud is above the top of the mixed layer aloft, from the release on, until
+   the layer grows up to it; that moves the reruns' numbers here by 3% at most. The site's
+   change log lists the other
    changes since Nov. 25. A difference between the tracker's forecast and its reruns is
    therefore partly the weather and partly the model. HYSPLIT is run from the two
    magazines. The tracker's fields are moved to them, because its saved weather can't be
@@ -705,7 +708,7 @@ monitor, µg/m³. Values below 0.001 are shown as 0. Model estimates, not measur
   many times wider than it started.
 - **It matters only at the cloud's very edge.** On analyzed weather with the published
   top, where AS01 is outside the 0.18 line, a cloud that starts at the video's width,
-  wider than the reruns' own, leaves 0.00035 µg/m³ there against 0.00022. Both are far
+  wider than the reruns' own, leaves 0.00036 µg/m³ there against 0.00022. Both are far
   below the line.
 
 **Map cell size.** The tracker fits its map to the whole cloud, in cells about 0.66 to
@@ -1511,9 +1514,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 Newest first. Times are Central.
 
-*Updated Dec. 8, 2026, 1:31 a.m. CST: the tracker's runs on analyzed weather, and its lead
+*Updated Dec. 8, 2026, 7:20 a.m. CST: the tracker's runs on analyzed weather, and its lead
 on the ground, were made again with the model as of Dec. 8, which since Dec. 7 starts a
-blast's cloud as LLNL's HotSpot does: narrower, and with more of the lead higher up. The
+blast's cloud as LLNL's HotSpot does: narrower, and with more of the lead higher up. It
+also holds whatever part of the cloud is above the top of the mixed layer aloft until the
+layer grows up to it, which moves the numbers here by 3% at most. The
 tracker's forecast runs keep the code the site ran on Nov. 25, so they still show what was
 published; HYSPLIT's runs are as they were. On analyzed weather the tracker's path is
 unchanged to within a degree, but its cloud is narrower near the plant. With the published

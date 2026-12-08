@@ -25,6 +25,7 @@ References dialog describes the change in its change log.
 Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-change) ·
 [The method](#the-method) · [How other models do it](#how-other-models-do-it) ·
 [Tracer data](#check-1-measured-spread-in-tracer-experiments) ·
+[Vertical spread](#vertical-spread-at-prairie-grass) ·
 [HYSPLIT](#check-2-noaa-hysplit-on-four-past-days) · [Sensitivity](#sensitivity) ·
 [Wednesday's maps](#effect-on-wednesdays-maps) · [Stable nights](#stable-nights-and-meander) ·
 [Limits](#limits) · [Reproducing](#reproducing-the-numbers) · [References](#references)
@@ -37,6 +38,12 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   2× wider than the curves beyond 400 m (Finn et al. 2016). Against Sagebrush's 169
   measured values the curves give 0.55× the measured spread; the turbulence-based method
   gives 0.78× (93% within a factor of 2).
+- **Vertical spread is right on average in unstable air, too large in stable air.**
+  Against the air Prairie Grass measured at the ground, which depends on σz and not σy,
+  the method gives 1.02× in unstable runs and 0.52× in stable ones. It spreads a release
+  at the ground too deep for the first 200 m and, in unstable air, too shallow by 800 m.
+  With σy, the air on the plume's centreline is 1.01× measured
+  ([Vertical spread](#vertical-spread-at-prairie-grass)).
 - **Against NOAA's HYSPLIT on four past days**, the Briggs curves put the high-level zones
   (air above DOE PAC-1, ground above 40 and 100 µg/ft²) 2–5× farther out than HYSPLIT in
   daytime neutral air (stability class D); the lowest ground zone (5 µg/ft²) is about the
@@ -45,9 +52,10 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   path is the same. After the Nov. 25 weather fixes (HRRR's 80 m wind,
   the 975 hPa level) it comes within 0.8–1.9×; the stable evening moved from
   1.5–1.8× to 1.0–1.1× ([Rerun](#rerun-after-the-nov-25-weather-fixes)). With the cloud
-  started as LLNL's HotSpot starts it (Dec. 7) it comes within 0.9–1.9×, and the stable
-  evening's peak air at hours 2–3 falls to 0.6–1.0× HYSPLIT's
-  ([Rerun](#rerun-after-the-dec-7-starting-cloud-change)).
+  started as LLNL's HotSpot starts it, and the part above the mixed layer held in the
+  residual layer from the release (both Dec. 7), it comes within 0.9–1.9×, and the stable
+  evening's peak air at hours 1–3 falls to 0.4–0.8× HYSPLIT's
+  ([Rerun](#rerun-after-the-dec-7-changes)).
 - **It leans toward higher concentrations on purpose.** The scheme's turbulence values
   are 1-hour values; the default scales the crosswind growth to a 10-minute basis with an
   averaging-time rule CALPUFF uses for its Pasquill–Gifford curves (not for its turbulence
@@ -235,8 +243,10 @@ Field evaluations:
 
 ## Check 1: measured spread in tracer experiments
 
-σy predicted from each test's measured weather against σy measured. Numbers are the
-geometric mean of predicted ÷ measured, then the share within a factor of 2. Data and
+σy predicted from each test's measured weather against σy measured, then σz against the
+air Prairie Grass measured at the ground ([Vertical spread](#vertical-spread-at-prairie-grass)).
+Numbers are the geometric mean of predicted ÷ measured, then the share within a factor
+of 2. Data and
 sources: [`tests/data/tracer/`](tests/data/tracer/README.md); tables from
 `python3 tools/tracer_sigma_y.py`; checked by `tests/test_turbulence.py`.
 
@@ -310,6 +320,129 @@ Reading these:
 - At Prairie Grass the turbulence method is about as close in stable air (0.81×) as in
   unstable air (0.73×), where the Briggs curves swing from 1.01× to 0.65×.
 
+### Vertical spread at Prairie Grass
+
+The tables above check σy only. Prairie Grass also measured how much tracer reached its
+samplers, 1.5 m above the ground, and that checks σz. J. S. Irwin's analysis of the same
+runs (https://harmo.org/jsirwin/Model_Evaluation-March2013.html) gives, at each arc, the
+crosswind-integrated concentration CY and the centreline maximum CMAX of a Gaussian fitted
+across the arc, each divided by the release rate Q. Tables from
+`python3 tools/tracer_sigma_z.py`; data in
+[`tests/data/tracer/`](tests/data/tracer/README.md).
+
+- **CY/Q doesn't depend on σy.** For a plume carried at speed u it is the vertical
+  profile's density at 1.5 m divided by u, so it checks σz alone. While the plume is
+  shallow it is about 0.8 / (σz u).
+- **CMAX/Q = CY/Q / (√(2π) σy)** checks the two together. It is the air at the ground on
+  the plume's centreline, what the map's air shows.
+- **How σz is predicted.** It grows as the model grows it (`grow`), from a point, over
+  the travel time x/u with the wind at 10 m. σw comes from the run's u\*, L and w\* at
+  1 m (the scheme raises lower heights to 1 m). The profile is reflected at the ground
+  and under the mixing height, and counts as evenly mixed beyond 1.6 times it, as in the
+  model; no run gets that far. "Turbulence, 1 m wind" uses the wind at 1 m instead,
+  nearer the plume's height. Briggs uses the model's σz curves for each run's class from
+  L and z0, as above.
+- **The tracer was sulfur dioxide**, which Finn et al. (2016) note "was more prone to loss
+  by deposition and reaction than is SF6". Nothing here removes it. Sawford (2001)
+  integrated the vertical profiles measured 100 m from the source and found the tracer
+  carried past them about equal to the release; most runs were within ±15% of the mean,
+  and the mean was slightly above 1. He concluded "it is almost certain that deposition
+  is much less than is implied by a deposition velocity of wd = 0.05u\*".
+
+Each cell: geometric mean of predicted ÷ measured / share within a factor of 2.
+
+**CY/Q, all runs** (280 values), by arc distance and by stability:
+
+| Group | n | Briggs (original) | Turbulence (default) | Turbulence, 1 m wind |
+|---|---|---|---|---|
+| All | 280 | 0.72 / 68% | 0.78 / 71% | 0.91 / 79% |
+| 50 m | 56 | 0.58 / 75% | 0.57 / 86% | 0.72 / 96% |
+| 100 m | 56 | 0.58 / 75% | 0.58 / 73% | 0.67 / 84% |
+| 200 m | 56 | 0.62 / 71% | 0.66 / 64% | 0.75 / 71% |
+| 400 m | 56 | 0.78 / 66% | 0.89 / 68% | 1.03 / 75% |
+| 800 m | 56 | 1.18 / 50% | 1.45 / 62% | 1.73 / 66% |
+| Unstable | 165 | 0.92 / 80% | 1.02 / 79% | 1.07 / 79% |
+| Stable | 115 | 0.50 / 50% | 0.52 / 58% | 0.73 / 78% |
+
+**CY/Q, unstable runs:**
+
+| Group | n | Briggs (original) | Turbulence (default) | Turbulence, 1 m wind |
+|---|---|---|---|---|
+| All | 165 | 0.92 / 80% | 1.02 / 79% | 1.07 / 79% |
+| 50 m | 33 | 0.57 / 79% | 0.61 / 97% | 0.64 / 100% |
+| 100 m | 33 | 0.65 / 94% | 0.70 / 97% | 0.73 / 97% |
+| 200 m | 33 | 0.77 / 94% | 0.86 / 76% | 0.89 / 73% |
+| 400 m | 33 | 1.15 / 76% | 1.32 / 70% | 1.37 / 70% |
+| 800 m | 33 | 2.02 / 58% | 2.34 / 58% | 2.46 / 55% |
+
+**CY/Q, stable runs:**
+
+| Group | n | Briggs (original) | Turbulence (default) | Turbulence, 1 m wind |
+|---|---|---|---|---|
+| All | 115 | 0.50 / 50% | 0.52 / 58% | 0.73 / 78% |
+| 50 m | 23 | 0.59 / 70% | 0.51 / 70% | 0.84 / 91% |
+| 100 m | 23 | 0.50 / 48% | 0.45 / 39% | 0.60 / 65% |
+| 200 m | 23 | 0.45 / 39% | 0.45 / 48% | 0.58 / 70% |
+| 400 m | 23 | 0.44 / 52% | 0.51 / 65% | 0.68 / 83% |
+| 800 m | 23 | 0.55 / 39% | 0.74 / 70% | 1.04 / 83% |
+
+**CMAX/Q, all runs.** The turbulence columns use σy on the 10-minute and 60-minute bases
+from the tables above, with the same σz:
+
+| Group | n | Briggs (original) | Turbulence, 10-min (default) | Turbulence, 60-min |
+|---|---|---|---|---|
+| All | 280 | 0.92 / 56% | 1.01 / 60% | 0.73 / 46% |
+| 50 m | 56 | 0.96 / 82% | 0.78 / 86% | 0.58 / 57% |
+| 100 m | 56 | 0.84 / 68% | 0.80 / 64% | 0.58 / 46% |
+| 200 m | 56 | 0.80 / 59% | 0.88 / 57% | 0.63 / 39% |
+| 400 m | 56 | 0.88 / 45% | 1.13 / 54% | 0.80 / 43% |
+| 800 m | 56 | 1.15 / 29% | 1.71 / 39% | 1.20 / 45% |
+| Unstable | 165 | 1.41 / 72% | 1.40 / 66% | 0.99 / 60% |
+| Stable | 115 | 0.49 / 34% | 0.64 / 51% | 0.47 / 26% |
+
+Reading these:
+
+- **On average σz is about right in unstable air and too large in stable air.** CY/Q is
+  1.02× measured in unstable runs and 0.52× in stable ones; 0.78× overall, 71% within a
+  factor of 2. The Briggs curves do much the same (0.92× and 0.50×).
+- **The error changes with distance.** At 50–100 m the predicted CY/Q is 0.6–0.7×
+  measured in unstable air and about 0.5× in stable air: the predicted plume is too deep
+  there. In unstable air
+  it then falls behind, to 1.3× measured at 400 m and 2.3× at 800 m: the measured plume
+  deepened faster than σw t f_z(t) allows. The Briggs curves show the same pattern
+  (0.57× to 2.0×).
+- **Uptake by the grass doesn't explain the far arcs.** Beyond Sawford's finding at
+  100 m, the grass removes tracer in proportion to the air at the ground, and the
+  median measured CY/Q is 2–8 times higher in stable runs than in unstable ones at each
+  arc (geometric means 1.8–12 times). So
+  uptake would lower the stable runs' far arcs most. Yet from 50 to 800 m the ratio
+  rises 1.5 times in stable runs and 4 times in unstable ones.
+- **Near the ground the measured plume spreads between two models.** In near-neutral
+  runs (|1/L| ≤ 0.03 m⁻¹), Sawford (2001) found that a Lagrangian model using the
+  surface-layer diffusivity for heat left about 40% too much tracer at the ground 100 m
+  out. It needed about 40% more diffusivity to match. In the same range of 1/L here (32
+  runs), σw t f_z(t) gives CY/Q at 100 m of 0.53× measured (0.56× with the 1 m wind). So
+  the measured plume deepened faster than that diffusivity allows and more slowly than
+  this growth.
+- **In stable air the wind's height matters.** With the wind at 1 m the stable runs go
+  from 0.52× to 0.73× (78% within 2×), and the unstable ones barely move (1.02× to 1.07×).
+  With σz = σw t f_z(t) and t = x/u, CY/Q goes as 1 / (σw x f_z(x/u)): a slower wind means
+  a longer travel time and a smaller f_z, and the stable f_z falls much faster with time
+  than the unstable one. The model moves puffs with the wind at 10 m or higher, so the
+  default column is what it does.
+- **CMAX/Q, the air on the centreline, is 1.01× measured** with the default 10-minute σy,
+  because σy at 0.77× and CY/Q at 0.78× cancel. By stability they don't: 1.40× in
+  unstable air, 0.64× in stable air. The 60-minute basis gives 0.73× overall.
+- **What it means for the maps.** The site's cloud isn't a release at 0.46 m. Each of its
+  layers starts with σz a fifth of the cloud top's height, as HotSpot starts it
+  (`build_puffs`), and σw is taken at the layer's height. For the 251 m cloud of Check 2's
+  command that is σz 50 m, with layers at the ground and from 50 to 201 m. So no arc here
+  reaches the spread the cloud starts with: in the model, Prairie Grass's plumes have a
+  median σz of 45 m at 800 m in unstable runs and 21 m in stable ones. And for a cloud that
+  starts aloft, a σz that is too large brings lead to the ground sooner instead of
+  diluting it there, so the sign of these errors doesn't carry over. No data here checks
+  σz for a cloud aloft, the lid or the residual layer.
+
 ## Check 2: NOAA HYSPLIT on four past days
 
 The site's EPA permit release (9,700 lb of lead azide, 100% of its 6,900 lb of lead
@@ -318,7 +451,7 @@ weather, 5 hours each, compared with NOAA's HYSPLIT 5.4.2 (public Linux build) r
 NOAA's archived 3 km HRRR weather. HYSPLIT's inputs were written by this model's
 `--hysplit` export; HYSPLIT used this model's deposition speeds (Zhang, or Emerson), so
 differences come from transport and spread, and on the windy day also from rain washout
-(see the [Dec. 7 rerun](#rerun-after-the-dec-7-starting-cloud-change)). Our model used Open-Meteo's HRRR on its usual
+(see the [Dec. 7 rerun](#rerun-after-the-dec-7-changes)). Our model used Open-Meteo's HRRR on its usual
 5×5 grid. Air values: ours at ground level, HYSPLIT's in its 0–10 m layer. Full setup,
 HYSPLIT inputs and earlier variants: [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md).
 
@@ -485,18 +618,21 @@ across a rounding step: peak air at hour 2 becomes 1.5× HYSPLIT's with Zhang's 
 (1.4× above), and at hours 2 and 3 with Emerson's, 1.3× and 1.1× (1.2× and 1.0×). Every
 other ratio rounds the same.
 
-### Rerun after the Dec. 7 starting-cloud change
+### Rerun after the Dec. 7 changes
 
-On Dec. 7 the model's starting cloud became LLNL HotSpot's (Homann and Aluzzi 2014;
-MODEL.md): 4, 16, 25, 35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of
-the cloud top, each with a sideways spread of 0.1 of the top, where before the lead was
-spread evenly over five layers with a spread of 0.25 of the top. The mean free path of air
-also went from 0.068 to 0.065 µm (settling speeds change by under 2%). The turbulence
-method did not change. Both versions were run on Dec. 8 on the same saved Open-Meteo HRRR
-(fetched Dec. 7), so only the code differs. "Before" is the model as of Dec. 7 before the
-change (main, with the residual-layer fix noted above); no other change since has moved
-these numbers. HYSPLIT's numbers don't change. Ours ÷
-HYSPLIT, same deposition speeds:
+Two changes on Dec. 7 moved these numbers. The model's starting cloud became LLNL
+HotSpot's (Homann and Aluzzi 2014; MODEL.md): 4, 16, 25, 35 and 20% of the lead at the
+ground and at 0.2, 0.4, 0.6 and 0.8 of the cloud top, each with a sideways spread of 0.1 of
+the top, where before the lead was spread evenly over five layers with a spread of 0.25 of
+the top. And whatever of the cloud is above the top of the mixed layer is now held in the
+residual layer from the release on, and settles there (MODEL.md, Vertical and Residual
+layer); before, a puff that started above the mixed layer stayed whole in the free air
+until the layer grew past its centre. The mean free path of air also went from 0.068 to
+0.065 µm (settling speeds change by under 2%). The turbulence method did not change. Both
+versions were run on Dec. 8 on the same saved Open-Meteo HRRR (fetched Dec. 7), so only
+the code differs. "Before" is the model as of Dec. 7 before these changes (main, with the
+residual-layer fix noted above). HYSPLIT's numbers don't change. Ours ÷ HYSPLIT, same
+deposition speeds:
 
 | Case | Run | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Peak air h1 | Peak air h2 | Peak air h3 |
 |---|---|---|---|---|---|---|---|---|
@@ -507,28 +643,36 @@ HYSPLIT, same deposition speeds:
 | Windy | Before, Zhang | 1.0× | 1.0× | 1.2× | 1.1× | 0.9× | 0.7× | 0.6× |
 | Windy | **After**, Zhang | 1.0× | 1.1× | 1.2× | 1.1× | 0.8× | 0.7× | 0.6× |
 | Stable evening | Before, Zhang | 1.0× | 1.1× | 1.1× | 0.8× | 1.3× | 1.5× | 1.2× |
-| Stable evening | **After**, Zhang | 1.2× | 0.9× | 1.3× | 1.0× | 1.0× | 1.0× | 0.7× |
+| Stable evening | **After**, Zhang | 1.2× | 1.0× | 1.3× | 1.0× | 0.8× | 0.7× | 0.5× |
 | Stable evening | Before, Emerson | 1.1× | 1.6× | 1.1× | 0.8× | 1.2× | 1.3× | 1.1× |
-| Stable evening | **After**, Emerson | 1.3× | 1.9× | 1.2× | 1.0× | 0.9× | 0.9× | 0.6× |
+| Stable evening | **After**, Emerson | 1.3× | 0.9× | 1.2× | 1.0× | 0.7× | 0.6× | 0.4× |
 
-After the change, the stable evening's own numbers (Zhang) are peak air 1,662 / 550 / 347 /
-174 µg/m³ at hours 1, 2, 3 and 5; air above PAC-1 to 52 mi; ground above 100 / 40 / 5
-µg/ft² to 22 / 50 / 55 mi; 1,139 lb deposited. Emerson's daytime rows move like Zhang's.
+After the changes, the stable evening's own numbers (Zhang) are peak air 1,313 / 367 / 244 /
+126 µg/m³ at hours 1, 2, 3 and 5; air above PAC-1 to 52 mi; ground above 100 / 40 / 5
+µg/ft² to 23 / 49 / 55 mi; 1,143 lb deposited. Emerson's daytime rows move like Zhang's.
 Over all 32 zone distances (four zones, four days, both deposition schemes) ours are now
 0.9–1.9× HYSPLIT's.
 
-- **The stable evening changes the most.** Peak air at hours 1–3 falls from 1.2–1.5×
-  HYSPLIT's to 0.7–1.0× with Zhang's speeds, and from 1.1–1.3× to 0.6–0.9× with Emerson's.
-  Air above PAC-1 now reaches 52 mi instead of 43 (HYSPLIT: 45 and 39 mi), and the 40 and
-  5 µg/ft² ground zones lengthen to 50 and 55 mi (HYSPLIT: 38–40 and 53–56 mi). The
-  100 µg/ft² zone shortens with Zhang's speeds (24 to 22 mi) and lengthens with Emerson's
-  (42 to 49 mi). The path moves about 1°.
-- **The daytime days barely change**: distances within 0.1× of before; peak air in the
-  first hour falls 5–8% (0.9× to 0.8× on the overcast and windy days, 1.2× to 1.1× on the
-  sunny day); the path within 0.1°.
-- **Deposited mass** is within 1.5% of before on every day.
+- **The stable evening changes the most.** The top of the mixed layer is about 65 m up and
+  the new starting cloud puts most of the lead well above it, so about four fifths of the
+  lead starts out held aloft, and about as much is still held five hours later. Peak air at
+  hours 1–3 falls from 1.2–1.5× HYSPLIT's to 0.5–0.8× with Zhang's speeds, and from
+  1.1–1.3× to 0.4–0.7× with Emerson's. With the new starting cloud alone it fell to
+  0.7–1.0× and 0.6–0.9×; with the residual-layer change alone, on the earlier cloud, it
+  rose to 1.3–1.6× and 1.2–1.4×. Air above PAC-1 now reaches 52 mi instead of 43
+  (HYSPLIT: 45 and 39 mi), and the 40 and 5 µg/ft² ground zones lengthen from 43 to 49
+  and 55 mi (HYSPLIT: 38–40 and 53–56 mi). The 100 µg/ft² zone shortens, from 24 to 23 mi
+  with Zhang's speeds and from 42 to 23 mi with Emerson's (HYSPLIT: 23 and 26 mi). With
+  Emerson's speeds the most on the ground from 28 to 44 mi out was 93–101 µg/ft² before,
+  right at that line, so a small change there moves the zone's end by many miles; it is
+  now 54–88 µg/ft². The path moves about 1°.
+- **The daytime days barely change**, and the residual-layer change moves them by less
+  than a rounding step: distances within 0.1× of before; peak air in the first hour falls
+  5–8% (0.9× to 0.8× on the overcast and windy days, 1.2× to 1.1× on the sunny day); the
+  path within 0.1°.
+- **Deposited mass** is within 2.5% of before on every day.
 - **Rain on the windy day.** It rained on the windy day in our model's weather, which
-  washed out about 390 lb of the 1,110 lb ours deposited (Zhang); the other three days
+  washed out about 390 lb of the 1,130 lb ours deposited (Zhang); the other three days
   had no rain anywhere on our weather grid. HYSPLIT's inputs carry the wet-removal values
   the export wrote until Dec. 8 (`0.0 4.0E+04 5.0E-06`, NOAA's test case 043), not the
   User's Guide's `8.0E-05` for particles that it writes now, and were not rerun; whether
@@ -657,6 +801,11 @@ forecast has winds around 3 m/s into the evening, above the 1.5 m/s threshold.
 - HYSPLIT used fixed deposition speeds (our values at a 5 m/s reference wind), while ours
   vary with the wind each hour.
 - Albedo and Bowen ratio are assumed, not measured; heat flux is estimated, not forecast.
+- Only Prairie Grass checks σz, for a release at 0.46 m within 800 m, and only through
+  the air at 1.5 m. Its one direct measure of vertical spread is a set of towers 100 m
+  from the source, up to 17.5 m (Finn et al. 2016), not used here. Nothing here checks σz
+  for a cloud that starts aloft, or the lid and the residual layer (issue #137 proposes
+  long-range tracer releases for that).
 - Sagebrush σy were read from a figure's vector data (better than about 1%); IOP 3's bags 9
   and 10 could not be told apart and use their mean weather.
 - No terrain, buildings, or the Mississippi valley's effect on low-level winds, in either
@@ -666,6 +815,7 @@ forecast has winds around 3 m/s into the evening, above the 1.5 m/s threshold.
 
 ```bash
 python3 tools/tracer_sigma_y.py                 # Check 1 tables (offline, a few seconds)
+python3 tools/tracer_sigma_z.py                 # Check 1 vertical-spread tables (offline)
 pytest tests/test_turbulence.py                 # formulas, growth, tracer acceptance bands
 ```
 
@@ -738,6 +888,9 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
 - Paumier, J. O., and R. W. Brode, 1998: Comparison of CALPUFF modeling results to two
   tracer field experiments. EPA-454/R-98-009,
   https://gaftp.epa.gov/aqmg/SCRAM/models/other/calpuff/tracer.pdf.
+- Sawford, B. L., 2001: Project Prairie Grass – a classic atmospheric dispersion
+  experiment revisited. *Proc. 14th Australasian Fluid Mechanics Conf.*, Adelaide,
+  175–178, https://people.eng.unimelb.edu.au/imarusic/proceedings/14/FM010206.PDF.
 - Scire, J. S., D. G. Strimaitis, and R. J. Yamartino, 2000: *A user's guide for the
   CALPUFF dispersion model (version 5).* Earth Tech,
   https://calpuff.org/calpuff/download/CALPUFF_UsersGuide.pdf.
