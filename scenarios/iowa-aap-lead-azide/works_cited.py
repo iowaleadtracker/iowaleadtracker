@@ -213,9 +213,7 @@ REFERENCES = [
     + ".",
     "DOE, 1994: Airborne release fractions/rates and respirable fractions for nonreactor "
     "nuclear facilities. DOE-HDBK-3010-94, U.S. Department of Energy (reaffirmed 2013), "
-    + _a(
-        "https://www.energy.gov/sites/prod/files/2018/02/f48/DOE%202013_HDBK-3010-94%20Airborne%20Release%20Fractions_0.pdf"
-    )
+    + _a("https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-3010_V1_Reaffirm_2013.pdf")
     + ".",
     "DOE, 2025: Protective Action Criteria (PAC) database. U.S. Department of Energy, data "
     f"exported 3 December 2025, {ACCESSED}, " + _a("https://emhub1.energy.gov/pacteel") + ".",
@@ -992,7 +990,8 @@ CHANGES = [
             "1165&ndash;1174 of the conference proceedings, not 1155&ndash;1174, and the "
             "key-assumptions table now says that the 96&ndash;98% of the dust under 10 "
             "&micro;m was from the three plain blasting caps; caps with long shock tubes gave "
-            "88&ndash;93%. The maps did not change."
+            "88&ndash;93%. The DOE handbook now links to DOE&rsquo;s current copy, which "
+            "shows its 2013 reaffirmation. The maps did not change."
         ),
     ),
     (

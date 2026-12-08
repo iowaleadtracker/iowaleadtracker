@@ -908,8 +908,10 @@ Nov. 12, 2024 Federal Register rule
 
 ## Release-case sources
 
-- DOE-HDBK-3010-94: https://www.energy.gov/sites/prod/files/2018/02/f48/DOE%202013_HDBK-3010-94%20Airborne%20Release%20Fractions_0.pdf
-  (NRC copy: https://www.nrc.gov/docs/ML1307/ML13078A031.pdf)
+- DOE-HDBK-3010-94 Volume I (reaffirmed 2013): https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-3010_V1_Reaffirm_2013.pdf
+  (DOE's entry: https://www.energy.gov/ehss/articles/doe-hdbk-3010-94-volume-i-reaffirmed-2013;
+  the pages cited above are the same in this copy; NRC copy:
+  https://www.nrc.gov/docs/ML1307/ML13078A031.pdf)
 - Steindler and Seefeldt (1980), Argonne preprint: https://www.osti.gov/biblio/6350910
   (pp. 1165–1174 of the proceedings, vol. 2: https://www.osti.gov/biblio/6320108)
 - AP-42 Chapter 15 index: https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance
