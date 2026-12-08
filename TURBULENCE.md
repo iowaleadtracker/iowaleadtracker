@@ -464,11 +464,12 @@ HYSPLIT inputs and earlier variants: [`validation/hysplit-backtest/`](validation
 
 ![Overcast case: Briggs, turbulence and HYSPLIT](docs/turbulence/monday_three_way.png)
 
-![Ours ÷ HYSPLIT on four days: Briggs, turbulence as of Nov. 24, and turbulence after the Dec. 7 changes](docs/turbulence/four_day_ratios.png)
+![Ours ÷ HYSPLIT on four days: the original Briggs curves and the model after the Dec. 7 changes](docs/turbulence/four_day_ratios.png)
 
-The figure gives ours ÷ HYSPLIT with Zhang's speeds for the original Briggs curves and the
-turbulence method as of Nov. 24 (the tables below), and for the model after the Dec. 7
-changes ([that rerun](#rerun-after-the-dec-7-changes)). `tools/four_day_hysplit.py` draws it.
+The figure gives ours ÷ HYSPLIT with Zhang's speeds for the original Briggs curves (the
+tables below) and for the model after the Dec. 7 changes
+([that rerun](#rerun-after-the-dec-7-changes)); the turbulence rows in the tables below are
+the method as of Nov. 24. `tools/four_day_hysplit.py` draws it.
 
 #### Overcast (Mon. Nov. 23, noon, class D)
 
@@ -613,8 +614,8 @@ After the fixes, the stable evening's own numbers (Zhang) are peak air 2,197 / 7
   days (0.8× to 0.9×, 1.3× to 1.2×). In well-mixed daytime air the guessed and real winds
   near the ground were close.
 - **The figures above** (`docs/turbulence/*.png`) and the earlier tables are from before
-  the fixes, except that the four-day figure also shows the model after the
-  [Dec. 7 changes](#rerun-after-the-dec-7-changes).
+  the fixes, except the four-day figure, which shows the original Briggs curves and the
+  model after the [Dec. 7 changes](#rerun-after-the-dec-7-changes).
 
 These tables are a record of the Nov. 25 rerun and stay as they are. Since December 2026,
 residual mass that mixes back down is mixed on its own instead of making the whole puff

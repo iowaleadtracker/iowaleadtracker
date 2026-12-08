@@ -15,7 +15,7 @@ maps already in OUT_DIR.
 HYSPLIT is not run here: its numbers are the ones in TURBULENCE.md (HYSPLIT 5.4.2 on NOAA
 ARL's archived HRRR, with this model's deposition speeds). ``--figure`` (needs matplotlib)
 draws ours / HYSPLIT with Zhang's speeds next to the published rows for the original
-Briggs curves and for the turbulence method as of Nov. 24, 2026.
+Briggs curves.
 """
 
 from __future__ import annotations
@@ -98,8 +98,8 @@ PANELS = (
     ("ground >= 40", "Ground ≥40 µg/ft²"),
     ("peak air h3", "Peak air, hour 3"),
 )
-#: The published Zhang rows of TURBULENCE.md's Check 2 tables, run with the code of
-#: Nov. 24, 2026, for the figure's panels.
+#: The published Briggs (original) Zhang rows of TURBULENCE.md's Check 2 tables, run with
+#: the code of Nov. 24, 2026, for the figure's panels.
 PUBLISHED = {
     "Briggs (original)": {
         "overcast": (43, 24, 44, 60),
@@ -107,20 +107,13 @@ PUBLISHED = {
         "windy": (31, 20, 88, 18),
         "evening": (77, 33, 44, 237),
     },
-    "Turbulence, Nov. 24": {
-        "overcast": (18, 12, 20, 14),
-        "sunny": (15, 9.4, 18, 9),
-        "windy": (14, 11, 20, 5),
-        "evening": (69, 38, 69, 397),
-    },
 }
 CURRENT = "Turbulence, after the Dec. 7 changes"
-#: Marker and colour of each series (categorical slots 1-3, checked for colour-blind
+#: Marker and colour of each series (categorical slots 1-2, checked for colour-blind
 #: separation; the shapes differ too).
 STYLE = {
     "Briggs (original)": ("o", "#257de0"),
-    "Turbulence, Nov. 24": ("s", "#f47230"),
-    CURRENT: ("D", "#00b894"),
+    CURRENT: ("s", "#f47230"),
 }
 INK, MUTED, GRID, PAPER = "#191919", "#666666", "#dddddd", "#fcfcfa"
 
@@ -217,7 +210,7 @@ def figure(scores: dict[str, Any], path: Path) -> None:
         for j, (name, rows) in enumerate(ratios.items()):
             marker, colour = STYLE[name]
             for i, case in enumerate(CASES):
-                y = i + (j - 1) * 0.26
+                y = i + (j - (len(ratios) - 1) / 2) * 0.3
                 ax.plot(rows[case][k], y, marker, color=colour, ms=8, mec=PAPER, mew=1.5)
         ax.set_xscale("log")
         ax.set_xlim(0.35, 7)
@@ -237,7 +230,7 @@ def figure(scores: dict[str, Any], path: Path) -> None:
         handles=handles,
         loc="upper left",
         bbox_to_anchor=(0.09, 0.9),
-        ncol=3,
+        ncol=len(STYLE),
         frameon=False,
         fontsize=10,
         labelcolor=INK,
