@@ -500,6 +500,13 @@ to 2.2× on the stable evening's peak air; see [HYSPLIT's settling in these
 runs](#hysplits-settling-in-these-runs)). On the windy day, they also come from rain
 washout (see the [Dec. 7 rerun](#rerun-after-the-dec-7-changes)).
 
+On Dec. 9, HYSPLIT ran the four days again in its resistance mode. In this mode, it works
+out settling from each size and density, and it deposits by its own scheme. By day, it then
+deposits 2.9–5.3 times as much lead as with our speeds. That is more than any of our five
+deposition schemes deposit ([HYSPLIT with its own settling and
+deposition](#hysplit-with-its-own-settling-and-deposition)). The tables below keep the runs
+with our speeds, so that both models deposit alike.
+
 | Case | Release (CST) | Weather at the plant | Class | Mixing height |
 |---|---|---|---|---|
 | Overcast | Mon. Nov. 23, noon | NW 4–5.5 m/s, overcast | D | ~750 m |
@@ -931,10 +938,111 @@ second run's numbers over the first's:
   By default with Zhang's speeds, 0.67 / 0.49 / 1.27× in hours 2, 3 and 5 then becomes
   about 0.8 / 0.6 / 1.9×.
 
-  That is an estimate, not a measurement. These are this model's particles, which follow
-  HYSPLIT in the vertical only, and the puffs of the default can respond differently. A
-  HYSPLIT run with line 28 left at zeros can measure it, because HYSPLIT then works out
-  the settling itself.
+  That is an estimate. These are this model's particles, which follow HYSPLIT in the
+  vertical only, and the puffs of the default can respond differently. HYSPLIT's
+  resistance mode (next section) works out the settling itself. Against that mode, our
+  ratios in hours 2, 3 and 5 are 0.74 / 0.51 / 1.56×. They move the same way as the
+  estimate, but less. That mode also changes the deposition scheme, so it does not
+  measure the settling alone.
+
+### HYSPLIT with its own settling and deposition
+
+On Dec. 9, 2026, HYSPLIT ran the four days again, with the same inputs and weather, in a
+second mode. [`run_backtest.sh`](validation/hysplit-backtest/run_backtest.sh) sets each
+size's line 28 to `0.0 1.0 0.0 0.0 0.0`. HYSPLIT then works out each size's settling speed
+from its diameter, density and shape. It deposits the lead by its resistance scheme for
+particles (NOAA ARL 2025, S314). The rows above stay as they are. In them, both models
+deposit at the same speeds.
+
+The script also ran the published inputs again. Their numbers are within 6% of the HYSPLIT
+rows above. The only exception is the windy day's peak air in hour 5 (0.70 and
+0.88 µg/m³, against about 1). `tests/test_four_day_hysplit.py` checks this. The numbers of all 12 runs are in
+[`hysplit_scores.json`](validation/hysplit-backtest/hysplit_scores.json).
+
+HYSPLIT in resistance mode ÷ HYSPLIT with the speeds of the rows above (both from the same
+script):
+
+| Case | Peak air h1 | Peak air h2 | Peak air h3 | Peak air h5 | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Lead deposited |
+|---|---|---|---|---|---|---|---|---|---|
+| Overcast, Zhang | 0.95 | 0.74 | 0.73 | 0.56 | 0.87 | 4.36 | 3.38 | 1.02 | 4.49 |
+| Overcast, Emerson | 0.94 | 0.79 | 0.74 | 0.72 | 0.95 | 3.23 | 2.98 | 1.00 | 3.43 |
+| Sunny, Zhang | 0.93 | 0.68 | 0.62 | 0.56 | 0.86 | 4.44 | 4.27 | 0.97 | 3.80 |
+| Sunny, Emerson | 0.93 | 0.71 | 0.57 | 0.57 | 0.80 | 3.81 | 2.80 | 0.93 | 2.90 |
+| Windy, Zhang | 0.91 | 0.61 | 0.57 | 0.36 | 0.91 | 3.19 | 4.62 | 1.02 | 5.26 |
+| Windy, Emerson | 0.90 | 0.59 | 0.57 | 0.29 | 0.85 | 2.80 | 3.66 | 1.01 | 4.02 |
+| Stable evening, Zhang | 0.95 | 0.91 | 0.95 | 0.82 | 0.86 | 0.95 | 1.18 | 0.98 | 0.84 |
+| Stable evening, Emerson | 0.89 | 0.81 | 0.87 | 0.75 | 1.00 | 0.87 | 1.12 | 0.92 | 0.59 |
+
+- **By day, HYSPLIT's own scheme takes out much more lead.** It deposits 2,500–2,700 lb,
+  37–39% of the 6,900 lb of lead. That is 3.8–5.3 times the lead that it deposits with
+  Zhang's speeds, and 2.9–4.0 times that with Emerson's. The ground above 100 and
+  40 µg/ft² reaches 2.8–4.6 times as far, and the 5 µg/ft² zone moves by at most 7%. Peak
+  air in hours 2–3 is 0.57–0.79 times as high, and air above PAC-1 reaches 0.80–0.95
+  times as far.
+- **On the stable evening, it changes less.** It deposits 1,380 lb, 0.84 times the lead
+  with Zhang's speeds and 0.59 times that with Emerson's. Peak air is 0.75–0.95 times as
+  high, and the zones reach 0.86–1.18 times as far.
+
+Ours ÷ HYSPLIT in resistance mode, with the turbulence spread (the site's maps):
+
+| Case | Run | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Peak air h1 | Peak air h2 | Peak air h3 | Peak air h5 | Lead deposited |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Overcast | Zhang | 1.86× | 0.43× | 0.41× | 0.95× | 0.84× | 2.48× | 1.52× | 1.18× | 0.25× |
+| Overcast | Emerson | 1.82× | 0.48× | 0.52× | 0.98× | 0.84× | 2.45× | 1.50× | 1.14× | 0.34× |
+| Sunny | Zhang | 2.17× | 0.43× | 0.40× | 0.88× | 1.22× | 2.16× | 1.84× | 0.94× | 0.26× |
+| Sunny | Emerson | 2.12× | 0.50× | 0.49× | 1.00× | 1.22× | 2.13× | 1.80× | 0.91× | 0.34× |
+| Windy | Zhang | 1.07× | 0.35× | 0.26× | 1.05× | 0.93× | 1.23× | 1.09× | 0.00× | 0.42× |
+| Windy | Emerson | 1.07× | 0.38× | 0.30× | 1.05× | 0.93× | 1.21× | 1.06× | 0.00× | 0.51× |
+| Stable evening | Zhang | 1.33× | 1.04× | 0.87× | 1.06× | 0.78× | 0.74× | 0.51× | 1.56× | 0.78× |
+| Stable evening | Emerson | 1.33× | 1.04× | 0.88× | 1.06× | 0.78× | 0.71× | 0.49× | 1.37× | 0.85× |
+
+Lead deposited after 5 hours (lb), ours with the turbulence spread and each deposition
+scheme, and HYSPLIT in resistance mode:
+
+| Case | Zhang | Emerson | ISC3 | CALPUFF | AERMOD | HYSPLIT, resistance mode |
+|---|---|---|---|---|---|---|
+| Overcast | 683 | 899 | 901 | 786 | 1,103 | 2,678 |
+| Sunny | 660 | 867 | 967 | 814 | 1,134 | 2,525 |
+| Windy | 1,130 | 1,372 | 1,666 | 1,457 | 1,733 | 2,708 |
+| Stable evening | 1,080 | 1,180 | 993 | 947 | 965 | 1,380 |
+
+The typical factor off HYSPLIT (the geometric mean), and the ratios within 2×. The ratios
+are for every zone, peak air in hours 1, 2, 3 and 5, and the deposited lead. They cover
+all four days, without the windy day's hour 5. A ratio counts as within 2× if it shows as
+0.50× to 2.00× in the tables.
+
+| Our runs | HYSPLIT, same speeds | HYSPLIT, resistance mode |
+|---|---|---|
+| Turbulence spread, Zhang and Emerson | 1.36; 66 of 70 | 1.59; 48 of 70 |
+| Turbulence spread, ISC3 | – | 1.51; 29 of 35 |
+| Turbulence spread, CALPUFF | – | 1.56; 26 of 35 |
+| Turbulence spread, AERMOD | – | 1.46; 29 of 35 |
+| Briggs curves, Zhang and Emerson | 1.91; 41 of 70 | 2.00; 40 of 70 |
+
+- **None of our schemes deposits as much.** By day, our five schemes deposit 660–1,733 lb,
+  0.25–0.64 times as much as HYSPLIT's resistance mode. The schemes of EPA's regulatory
+  models come nearest, at 0.29–0.64 times. Thus our ground zones above 100 and 40 µg/ft²
+  reach 0.26–0.73 times as far as its zones.
+- **Our daytime air is higher.** With the turbulence spread and any of the five schemes,
+  our peak air in hours 2–3 is 0.99–2.48 times HYSPLIT's in resistance mode. Air above
+  PAC-1 reaches 1.07–2.17 times as far.
+- **The stable evening moves little.** With Zhang's speeds, our peak air in hours 1, 2, 3
+  and 5 is 0.78 / 0.74 / 0.51 / 1.56 times HYSPLIT's in resistance mode. With the same
+  speeds, it is 0.75 / 0.67 / 0.49 / 1.27 times.
+- **What these runs don't show.** They don't show which deposition is nearer the truth,
+  because no measurement of this lead exists. Later studies found that Zhang's scheme
+  already overestimates the deposition of fine particles (MODEL.md, Limitations).
+  HYSPLIT's resistance mode deposits more than any of our five schemes, and these runs
+  don't show why.
+- **The site's HYSPLIT view keeps the fixed speeds.** The archived-weather run of that view
+  also has a copy in resistance mode
+  ([`hysplit-archived/`](scenarios/iowa-aap-lead-azide/hysplit-archived/README.md)). Its
+  peak hourly air is 0.95 times as high, and it deposits 4.4 times as much lead in
+  8 hours. In the view's run, both models deposit at the same speeds. Thus a switch
+  between them compares transport and spread.
+
+`tools/four_day_hysplit.py OUT_DIR --deposition zhang,emerson,isc3,calpuff,aermod` makes
+these runs and prints these tables.
 
 ## Sensitivity
 
@@ -950,6 +1058,7 @@ Nov. 25 weather fixes. We did not rerun any of them after the Nov. 25 or Dec. 7 
 | Real 2 m temperature vs a fixed 280 K | No ratio changed by more than 0.2 on the four days (earlier prototype runs) |
 | Heffter's fixed 0.5 m/s growth instead of growth at σv′ | Daytime similar; stable evening peak air 0.1× HYSPLIT (earlier prototype runs, [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md)) |
 | Deposition Zhang vs Emerson | Ground zones up to ~50% farther with Emerson; no change in the comparison (first comparison) |
+| HYSPLIT's own settling and deposition (resistance mode) | By day, HYSPLIT deposits 2.9–5.3× as much lead, and its ground zones above 40 and 100 µg/ft² reach 2.8–4.6× as far; its peak air in hours 2–3 is 0.57–0.79×. Stable evening: every number 0.59–1.18× ([Dec. 9 runs](#hysplit-with-its-own-settling-and-deposition), current model) |
 | Albedo, Bowen ratio | Not tested |
 
 ## Effect on Wednesday's maps
@@ -1065,6 +1174,9 @@ evening, above the 1.5 m/s threshold.
   vary with the wind each hour. HYSPLIT also took these speeds as its settling speeds, so
   its smaller particles fell faster than ours (see HYSPLIT's settling in these runs). Its
   runs were 3D particles, and `--vertical particles` follows them in the vertical only.
+- With its own settling and deposition, HYSPLIT deposits 2.9–5.3 times as much lead by
+  day. No measurement shows which deposition is nearer the truth (see HYSPLIT with its
+  own settling and deposition).
 - The albedo and the Bowen ratio are assumed values, not measured values. The heat flux is
   an estimate, not a forecast value.
 - Only Prairie Grass checks σz, for a release at 0.46 m within 800 m, and only through the
@@ -1097,6 +1209,7 @@ the four-day figure:
 ```bash
 python3 tools/four_day_hysplit.py OUT_DIR       # the sixteen runs, offline, and ours ÷ HYSPLIT
 python3 tools/four_day_hysplit.py OUT_DIR --score-only --figure docs/turbulence/four_day_ratios.png
+python3 tools/four_day_hysplit.py OUT_DIR --deposition zhang,emerson,isc3,calpuff,aermod  # 40 runs
 python3 tools/hysplit_settling.py OUT_DIR       # HYSPLIT's settling: 16 particle runs, ~30 min
 ```
 
@@ -1108,7 +1221,9 @@ validation/hysplit-backtest/run_backtest.sh WORK   # 12 HYSPLIT runs, scored: WO
 
 The script downloads NOAA ARL's HRRR files. It runs the published inputs, and also the
 same inputs with settling worked out from the particles and HYSPLIT's resistance scheme.
-Then it scores all the runs on this model's maps.
+Then it scores all the runs on this model's maps. Its output from the Dec. 9 runs is
+[`validation/hysplit-backtest/hysplit_scores.json`](validation/hysplit-backtest/hysplit_scores.json),
+which `tools/four_day_hysplit.py` reads.
 
 To make one run by hand:
 
@@ -1129,10 +1244,11 @@ For the other cases, use `--time 2026-11-19T12:00-06:00` with `sunny.json`,
 `--transport-height depth --puff-split calpuff` or `--vertical particles`.
 
 `--as-of` asks for the weather as the model did on Nov. 25, which is what the files hold.
-`PUFF_MET_CACHE_ONLY=1` turns downloads off. `--spread briggs` asks for the same variables
-except `temperature_2m`, so its requests, the files' keys, differ. So
-`tools/four_day_hysplit.py` writes a copy of each file without that variable to
-`OUT_DIR/weather-briggs/` for its Briggs runs. The tables before the Dec. 7 rerun used
+`PUFF_MET_CACHE_ONLY=1` turns downloads off. `--spread briggs` with Zhang's or Emerson's
+deposition asks for the same variables except `temperature_2m`, so its requests, the files'
+keys, differ. So `tools/four_day_hysplit.py` writes a copy of each file without that
+variable to `OUT_DIR/weather-briggs/` for these runs. The regulatory schemes use
+`temperature_2m`, so their Briggs runs read the files as they are. The tables before the Dec. 7 rerun used
 weather downloaded on Nov. 24 and 25, before we saved these files.
 
 For Wednesday's maps, use the site build's arguments (`make_map_picker.py`, `MODEL_ARGS`,

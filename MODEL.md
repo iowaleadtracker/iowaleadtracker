@@ -611,7 +611,9 @@ from a source.
   across as particles. So this mode matches them in the vertical only. Their particles
   also settled at the deposition speeds that the runs gave them (S314). That is up to 40
   times faster than this mode settles the smallest. TURBULENCE.md ("HYSPLIT's settling
-  in these runs") measures what that changes.
+  in these runs") estimates what that changes. In its resistance mode, HYSPLIT works out
+  its own settling and deposition. Then by day it deposits 2.9–5.3 times as much lead
+  (TURBULENCE.md, "HYSPLIT with its own settling and deposition").
 
   On the four days of the HYSPLIT comparison ([`TURBULENCE.md`](TURBULENCE.md),
   CALPUFF's and HYSPLIT's verticals), the mode keeps more lead near the ground by day.
@@ -793,7 +795,12 @@ This is a screening tool, not a regulatory or emergency-response model:
   weather-model spread (`--deposition-spread`) includes Emerson et al.'s revision. The
   air maps change very little, since fine particles lose only a few percent of their
   mass to dry deposition over an 8-hour run. Neither Zhang et al. nor Emerson et al.
-  fitted their scheme over harvested cropland;
+  fitted their scheme over harvested cropland.
+
+  HYSPLIT's own resistance scheme deposits more, not less. By day on the four days of the
+  HYSPLIT comparison, it deposits 1.6–4.0 times as much lead as this model. That holds
+  for the turbulence spread with any of the five schemes (TURBULENCE.md, "HYSPLIT with
+  its own settling and deposition"). No measurement shows which is nearer the truth;
 - the grid cell size smooths near-source peaks, and by a lot. The script prints the cell
   size when it runs, and the page footer shows it. In check 6 of `validate_explosion.py`
   (a daytime blast at 1.64 MJ/kg, its first 2 hours), the whole-plume map has cells of

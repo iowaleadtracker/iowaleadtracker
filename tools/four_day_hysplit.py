@@ -3,28 +3,37 @@
 
     python3 tools/four_day_hysplit.py OUT_DIR
     python3 tools/four_day_hysplit.py OUT_DIR --figure docs/turbulence/four_day_ratios.png
+    python3 tools/four_day_hysplit.py OUT_DIR --deposition isc3,calpuff,aermod
 
 The script runs the site's EPA permit release (9,700 lb of lead azide, all of its lead
-airborne) for 5 hours from each of the four release times. It runs each one with Zhang's
-and with Emerson's deposition speeds, and with the turbulence spread (the site's maps) and
-with the Briggs curves. The runs use the HRRR weather saved in
-``validation/hysplit-backtest/weather/``, with downloads off.
+airborne) for 5 hours from each of the four release times. It runs each one with each
+deposition scheme of ``--deposition`` (by default Zhang's and Emerson's), and with the
+turbulence spread (the site's maps) and with the Briggs curves. The runs use the HRRR
+weather saved in ``validation/hysplit-backtest/weather/``, with downloads off.
 
 The script writes ``OUT_DIR/<case>-<deposition>-<spread>.html`` (it replaces any from an
 earlier run) and ``OUT_DIR/scores.json``. It prints each run's numbers and ours / HYSPLIT
-as Markdown tables. Each run takes seconds, and four runs go at a time. ``--score-only``
-scores the maps already in OUT_DIR.
+as Markdown tables, and a summary of each set of ratios. Each run takes seconds, and four
+runs go at a time. ``--score-only`` scores the maps already in OUT_DIR.
 
-The Briggs runs read the same weather. They ask Open-Meteo for the same variables except
-``temperature_2m``, which only the turbulence spread uses. Thus the request is different,
-and so is the key of the saved answer. ``OUT_DIR/weather-briggs/`` holds a copy of each
-file without that variable.
+The Briggs runs read the same weather. With Zhang's or Emerson's deposition, they ask
+Open-Meteo for the same variables except ``temperature_2m``. Only the turbulence spread
+and the regulatory deposition schemes use it. Thus the request is different, and so is the
+key of the saved answer. ``OUT_DIR/weather-briggs/`` holds a copy of each file without
+that variable.
 
-This script does not run HYSPLIT. Its numbers are the ones in TURBULENCE.md. They come
-from HYSPLIT 5.4.2 on NOAA ARL's archived HRRR, with 3D particles and with this model's
-deposition speeds. HYSPLIT also took these speeds as the particles' settling speeds.
-``tools/hysplit_settling.py`` measures what that changes. ``--figure`` (it needs
-matplotlib) draws ours / HYSPLIT with Zhang's speeds for both spreads.
+This script does not run HYSPLIT. It compares each run with two sets of HYSPLIT 5.4.2
+numbers, both on NOAA ARL's archived HRRR, with 3D particles:
+
+- ``HYSPLIT``, the numbers in TURBULENCE.md. These runs used this model's deposition
+  speeds, and HYSPLIT also took these speeds as the particles' settling speeds. Only the
+  Zhang and Emerson runs have them.
+- ``HYSPLIT_RUNS``, from ``validation/hysplit-backtest/run_backtest.sh``. Its resistance
+  mode works out settling from each size and density, and dry deposition by HYSPLIT's
+  resistance scheme. Every run has these.
+
+``tools/hysplit_settling.py`` estimates what the settling speeds change. ``--figure`` (it
+needs matplotlib) draws ours / HYSPLIT with Zhang's speeds for both spreads.
 """
 
 from __future__ import annotations
@@ -32,12 +41,13 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
 import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO = ROOT / "scenarios" / "iowa-aap-lead-azide"
@@ -46,6 +56,12 @@ sys.path[:0] = [str(ROOT), str(SCENARIO)]
 
 import forecast_summary as fs  # noqa: E402
 import make_map_picker as mmp  # noqa: E402
+
+from dispersal.deposition import DEPOSITION_SCHEMES  # noqa: E402
+from dispersal.turbulence import spread_weather  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
 
 #: Release time (CST) of each case, and the weather saved for it (``WEATHER/<case>.json``).
 CASES = {
@@ -60,10 +76,12 @@ CASE_LABELS = {
     "windy": "Windy\n(D)",
     "evening": "Stable evening\n(F)",
 }
+#: The default deposition schemes: the two that HYSPLIT's published runs used.
 DEPOSITION = ("zhang", "emerson")
 #: The spread methods run (``--spread``): the site's maps use the turbulence spread.
 SPREADS = ("turbulence", "briggs")
-#: The hourly variable that only ``--spread turbulence`` asks Open-Meteo for.
+#: The hourly variable that only ``--spread turbulence`` and the regulatory deposition
+#: schemes ask Open-Meteo for.
 TURBULENCE_ONLY = "temperature_2m"
 #: The first runs were on Nov. 25, 2026. As of that time, the model asks Open-Meteo's
 #: forecast API for these days. The saved weather holds its answers to those requests
@@ -107,6 +125,13 @@ HYSPLIT: dict[tuple[str, str], tuple[float, ...]] = {
     ("evening", "zhang"): (1742, 554, 495, 97, 45, 23, 38, 53, 1662),
     ("evening", "emerson"): (1863, 622, 544, 106, 39, 26, 40, 56, 2377),
 }
+#: HYSPLIT's numbers from ``validation/hysplit-backtest/run_backtest.sh``, in the order of
+#: ``METRICS``. ``<case>-resistance`` is its resistance mode. ``<case>-zhang`` and
+#: ``<case>-emerson`` are the published inputs again, unrounded.
+HYSPLIT_RUNS = ROOT / "validation" / "hysplit-backtest" / "hysplit_scores.json"
+#: The numbers that the summaries leave out. On the windy day, ours in hour 5 is under
+#: 0.02 ug/m3, and HYSPLIT's is about 1 (TURBULENCE.md).
+SKIP = frozenset({("windy", "peak air h5")})
 #: The figure's panels: (metric, title).
 PANELS = (
     ("air >= PAC-1", "Air ≥ PAC-1"),
@@ -126,7 +151,7 @@ INK, MUTED, GRID, PAPER = "#191919", "#666666", "#dddddd", "#fcfcfa"
 
 
 def briggs_weather(src: Path, dst: Path) -> None:
-    """Copy a saved weather file without ``TURBULENCE_ONLY``, as the Briggs runs ask for it.
+    """Copy a saved weather file without ``TURBULENCE_ONLY``, for the Briggs runs that skip it.
 
     The request URLs are the file's keys (also under ``__fetched__``). Thus the variable
     comes out of each URL's list of hourly variables, and also out of each answer.
@@ -149,21 +174,23 @@ def briggs_weather(src: Path, dst: Path) -> None:
     dst.write_text(json.dumps(out), encoding="utf-8")
 
 
-def run_all(out: Path, jobs: int) -> None:
-    """Make the sixteen runs, ``jobs`` at a time, with downloads off."""
+def run_all(out: Path, jobs: int, deposition: Sequence[str] = DEPOSITION) -> None:
+    """Make the runs of each case, scheme and spread, ``jobs`` at a time, with downloads off."""
     env = dict(os.environ, PUFF_MET_CACHE_ONLY="1", **mmp.ONE_THREAD)
     (out / "weather-briggs").mkdir(exist_ok=True)
     todo = []
     for case, time in CASES.items():
-        weather = {"turbulence": WEATHER / f"{case}.json"}
-        weather["briggs"] = out / "weather-briggs" / f"{case}.json"
-        briggs_weather(weather["turbulence"], weather["briggs"])
-        for dep, spread in itertools.product(DEPOSITION, SPREADS):
+        full, briggs = WEATHER / f"{case}.json", out / "weather-briggs" / f"{case}.json"
+        briggs_weather(full, briggs)
+        for dep, spread in itertools.product(deposition, SPREADS):
             html = out / f"{case}-{dep}-{spread}.html"
             html.unlink(missing_ok=True)  # never score a map left from an older run
+            # the run asks for TURBULENCE_ONLY if its spread or deposition scheme needs it
+            asks = spread_weather(argparse.Namespace(spread=spread, deposition=dep))
+            weather = full if TURBULENCE_ONLY in asks else briggs
             cmd = [sys.executable, str(ROOT / "puff_dispersal.py"), "--time", time, *MODEL_ARGS]
-            cmd += ["--spread", spread, "--met-cache", str(weather[spread]), "-o", str(html)]
-            cmd += ["--deposition", "emerson"] if dep == "emerson" else []
+            cmd += ["--spread", spread, "--met-cache", str(weather), "-o", str(html)]
+            cmd += ["--deposition", dep]
             todo.append((f"{case} {dep} {spread}", cmd))
 
     def run(job: tuple[str, list[str]]) -> str:
@@ -189,6 +216,55 @@ def metrics(path: Path) -> list[float]:
     return [*peak, pac, *ground, lb]
 
 
+def resistance(path: Path = HYSPLIT_RUNS) -> dict[str, list[float]]:
+    """Return HYSPLIT's numbers in resistance mode for each case, in the order of ``METRICS``."""
+    runs = json.loads(path.read_text(encoding="utf-8"))
+    return {case: runs[f"{case}-resistance"] for case in CASES}
+
+
+def score(case: str, dep: str, ours: list[float], res: Sequence[float]) -> dict[str, Any]:
+    """Score one run against HYSPLIT in resistance mode, and with the same speeds if it ran them.
+
+    The keys are ``ours``, ``resistance`` (HYSPLIT's numbers) and ``resistance_ratio``. A
+    run with Zhang's or Emerson's speeds also has ``hysplit`` and ``ratio``, from ``HYSPLIT``.
+    """
+    out: dict[str, Any] = {"ours": ours, "resistance": list(res)}
+    out["resistance_ratio"] = [x / r for x, r in zip(ours, res, strict=True)]
+    if (ref := HYSPLIT.get((case, dep))) is not None:
+        out["hysplit"] = list(ref)
+        out["ratio"] = [x / r for x, r in zip(ours, ref, strict=True)]
+    return out
+
+
+def spread_factor(runs: Iterable[tuple[str, Sequence[float]]]) -> tuple[float, int, int]:
+    """Return how far a set of ratios is from 1: the typical factor, and how many are within 2x.
+
+    Each item of ``runs`` is a case and its ratios, in the order of ``METRICS``. The factor
+    of a ratio r is the larger of r and 1/r. The function returns the geometric mean of the
+    factors, the number of ratios within 2x and the number of ratios. A ratio is within 2x
+    if it shows as 0.50x to 2.00x with two decimals, as in the tables. ``SKIP`` stays out.
+    """
+    kept = [
+        r
+        for case, ratios in runs
+        for metric, r in zip(METRICS, ratios, strict=True)
+        if (case, metric) not in SKIP
+    ]
+    factor = math.exp(sum(abs(math.log(r)) for r in kept) / len(kept))
+    return factor, sum(0.5 <= round(r, 2) <= 2 for r in kept), len(kept)
+
+
+def score_all(out: Path, deposition: Sequence[str]) -> dict[str, Any]:
+    """Score the maps in ``out`` of each case, scheme and spread."""
+    res = resistance()
+    return {
+        f"{case}-{dep}-{spread}": score(
+            case, dep, metrics(out / f"{case}-{dep}-{spread}.html"), res[case]
+        )
+        for case, dep, spread in itertools.product(CASES, deposition, SPREADS)
+    }
+
+
 def _mi(x: float) -> str:
     return f"{x:.1f}" if x < 10 else f"{x:.0f}"
 
@@ -204,14 +280,38 @@ def report(scores: dict[str, Any]) -> None:
             f"| {' | '.join(key.split('-'))} | {' / '.join(f'{x:,.0f}' for x in v[:4])} | "
             f"{_mi(v[4])} mi | {' / '.join(_mi(x) for x in v[5:8])} mi | {v[8]:,.0f} lb |"
         )
-    cols = (4, 5, 6, 7, 0, 1, 2)
-    print("\nOurs / HYSPLIT, same deposition speeds:\n")
-    print("| Case | Deposition | Spread | Air >= PAC-1 | Ground >=100 | Ground >=40 |", end="")
-    print(" Ground >=5 | Peak air h1 | Peak air h2 | Peak air h3 |")
-    print("|---" * 10 + "|")
-    for key, s in scores.items():
-        cells = " | ".join(f"{s['ratio'][i]:.1f}x" for i in cols)
-        print(f"| {' | '.join(key.split('-'))} | {cells} |")
+    for ratio, title in (
+        ("ratio", "Ours / HYSPLIT, same deposition speeds"),
+        ("resistance_ratio", "Ours / HYSPLIT in resistance mode"),
+    ):
+        print(f"\n{title}:\n")
+        print("| Case | Deposition | Spread | Peak air h1 / h2 / h3 / h5 | Air >= PAC-1 |", end="")
+        print(" Ground >=100 / >=40 / >=5 | Lead deposited |")
+        print("|---" * 7 + "|")
+        for key, s in scores.items():
+            if ratio in s:
+                r = [f"{x:.2f}x" for x in s[ratio]]
+                print(f"| {' | '.join(key.split('-'))} | {' / '.join(r[:4])} | {r[4]} |", end="")
+                print(f" {' / '.join(r[5:8])} | {r[8]} |")
+    summary(scores)
+
+
+def summary(scores: dict[str, Any]) -> None:
+    """Print how far each set of ratios is from 1 (see ``spread_factor``)."""
+    print("\nThe typical factor off HYSPLIT (geometric mean), without the windy day's hour 5:\n")
+    print("| Spread | Deposition | HYSPLIT | Factor | Within 2x |")
+    print("|---|---|---|---|---|")
+    runs = [key.split("-") for key in scores]
+    deps = list(dict.fromkeys(dep for _, dep, _ in runs))
+    groups: list[tuple[str, ...]] = [(dep,) for dep in deps]
+    groups += [DEPOSITION] if set(DEPOSITION) <= set(deps) else []
+    for spread, group, (ratio, ref) in itertools.product(
+        SPREADS, groups, (("ratio", "same speeds"), ("resistance_ratio", "resistance mode"))
+    ):
+        found = [(c, scores[f"{c}-{d}-{sp}"]) for c, d, sp in runs if d in group and sp == spread]
+        if any(ratio in run for _, run in found):
+            factor, near, n = spread_factor((c, run[ratio]) for c, run in found)
+            print(f"| {spread} | {' + '.join(group)} | {ref} | {factor:.2f} | {near} of {n} |")
 
 
 def figure(scores: dict[str, Any], path: Path) -> None:
@@ -282,6 +382,15 @@ def figure(scores: dict[str, Any], path: Path) -> None:
     plt.close(fig)
 
 
+def schemes(text: str) -> tuple[str, ...]:
+    """Parse ``--deposition``: deposition schemes of the model, separated by commas."""
+    names = tuple(dict.fromkeys(t.strip() for t in text.split(",") if t.strip()))
+    if not names or not set(names) <= set(DEPOSITION_SCHEMES):
+        msg = f"give one or more of {', '.join(DEPOSITION_SCHEMES)}, separated by commas"
+        raise argparse.ArgumentTypeError(msg)
+    return names
+
+
 def main(argv: list[str] | None = None) -> None:
     """Run the four days (unless ``--score-only``), then score, print and draw."""
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -289,17 +398,20 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--score-only", action="store_true", help="score the maps already in OUT")
     p.add_argument("--figure", type=Path, help="also draw ours / HYSPLIT to this PNG")
     p.add_argument("--jobs", type=int, default=mmp.PARALLEL_RUNS, help="runs at a time")
+    p.add_argument(
+        "--deposition",
+        type=schemes,
+        default=DEPOSITION,
+        help="deposition schemes to run, separated by commas (default: zhang,emerson)",
+    )
     a = p.parse_args(argv)
+    if a.figure and "zhang" not in a.deposition:
+        p.error("--figure needs the zhang runs")
     out = a.out.resolve()  # the runs start in the repo root
     out.mkdir(parents=True, exist_ok=True)
     if not a.score_only:
-        run_all(out, a.jobs)
-    scores: dict[str, Any] = {}
-    for case, dep, spread in itertools.product(CASES, DEPOSITION, SPREADS):
-        ours = metrics(out / f"{case}-{dep}-{spread}.html")
-        ref = HYSPLIT[case, dep]
-        ratio = [x / r for x, r in zip(ours, ref, strict=True)]
-        scores[f"{case}-{dep}-{spread}"] = {"ours": ours, "hysplit": list(ref), "ratio": ratio}
+        run_all(out, a.jobs, a.deposition)
+    scores = score_all(out, a.deposition)
     (out / "scores.json").write_text(
         json.dumps({"metrics": METRICS, "runs": scores}, indent=1), encoding="utf-8"
     )

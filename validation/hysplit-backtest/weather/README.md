@@ -22,6 +22,9 @@ them against HYSPLIT offline, run this command:
 python3 tools/four_day_hysplit.py OUT_DIR
 ```
 
+`--deposition zhang,emerson,isc3,calpuff,aermod` adds the schemes of EPA's regulatory
+models (40 runs).
+
 A run by hand needs these settings:
 
 - `--met-cache` with the case's file;
@@ -30,9 +33,11 @@ A run by hand needs these settings:
 - `PUFF_MET_CACHE_ONLY=1` (no downloads).
 
 TURBULENCE.md, "Reproducing the numbers", has the full command. The files hold what the
-turbulence runs ask for. `--spread briggs` asks for the same variables except
-`temperature_2m`, so its requests, which are the files' keys, differ. For its Briggs runs,
-`tools/four_day_hysplit.py` writes a copy of each file without that variable.
+turbulence runs ask for. `--spread briggs` with Zhang's or Emerson's deposition asks for
+the same variables except `temperature_2m`, so its requests, which are the files' keys,
+differ. For these runs, `tools/four_day_hysplit.py` writes a copy of each file without
+that variable. The regulatory schemes use `temperature_2m`, so their Briggs runs read the
+files as they are.
 
 The files stay byte for byte as saved. Pre-commit doesn't touch them. HYSPLIT's weather,
 NOAA ARL's archived HRRR, is not here. See [the back-test's README](../README.md).

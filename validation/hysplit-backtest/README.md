@@ -68,7 +68,8 @@ truth, and its results here are not official NOAA or government material.
   (2020) instead of Zhang et al. (2001) changed the ground zones by up to about 50%. It
   also deposited about a third more lead, but it did not change the ratios to HYSPLIT.
   HYSPLIT's own particle deposition scheme deposited about 4.5× more lead than HYSPLIT
-  with our deposition speeds (Monday only).
+  with our deposition speeds (Monday only). The Dec. 9 runs below give 3.8–5.3× by day
+  with Zhang's speeds, and 0.84× on the stable evening.
 
 - **Measured tracer data agree.** Against Project Sagebrush Phase 1 (169 measured σy, 200
   to 3,200 m), the current Briggs curves are about 2× too narrow (0.55×). AERMOD is 0.66×,
@@ -168,8 +169,17 @@ of it:
   which sets each size's line 28 to `0.0 1.0 0.0 0.0 0.0`; NOAA ARL 2025, S314).
 - It scores every run on this model's maps (`tools/score_hysplit.py`).
 
-The published inputs' scores should match the HYSPLIT numbers in TURBULENCE.md. This match
-checks `tools/score_hysplit.py`. These new runs are not yet done.
+The script ran on Dec. 9, 2026. Its scores are in [`hysplit_scores.json`](hysplit_scores.json):
+nine numbers for each of the 12 runs, in the order of `METRICS` in
+`tools/four_day_hysplit.py`. The published inputs' scores are within 6% of the HYSPLIT
+numbers in TURBULENCE.md, except the windy day's peak air in hour 5. There the reruns give
+0.70 and 0.88 µg/m³, and the table gives 1, rounded to a whole number. This match checks
+`tools/score_hysplit.py`, and `tests/test_four_day_hysplit.py` keeps the check.
+
+In resistance mode, HYSPLIT deposits 2,678 lb on the overcast day. Its earlier run with
+its own particle deposition scheme deposited 2,667 lb (see Results).
+[TURBULENCE.md](../../TURBULENCE.md#hysplit-with-its-own-settling-and-deposition) compares
+the resistance-mode runs with this model's.
 
 **Comparison.** We read HYSPLIT's packed `cdump`, summed it over the four particle sizes,
 and sampled it at each of our map's cells (about 0.67 km). Air is the highest hourly mean
@@ -467,7 +477,9 @@ spread contained 98–100% of the 15×15 footprint.
 
 - Four cases, one site, one release, five hours each.
 - HYSPLIT's particle results get noisy far downwind and in thin layers.
-- The deposition match uses fixed speeds. The vertical ×2 is not a physical scheme.
+- The deposition match uses fixed speeds. The vertical ×2 is not a physical scheme. With
+  its own settling and deposition, HYSPLIT deposits 2.9–5.3 times as much lead by day
+  (TURBULENCE.md).
 - For past dates our model reads Open-Meteo's HRRR at 25 points, and HYSPLIT reads NOAA's
   full HRRR grid. Part of any difference is the weather input.
 
