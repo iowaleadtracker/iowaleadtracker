@@ -112,7 +112,7 @@
 
 ## Results read from the wider analysis
 
-`brief.py` also reads six files from the folder beside the brief's, `../../data`, which
+`brief.py` also reads seven files from the folder beside the brief's, `../../data`, which
 the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures that the
 brief quotes from them (`numbers.json`, under `wider`):
 
