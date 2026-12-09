@@ -32,9 +32,10 @@ $base_css
   .mapnote { margin: 0; padding: 4px 16px; font-size: 12px; color: var(--gray); background: var(--mist); }
   .bottomnav, .mapwarn, #layersbtn { display: none; }
   @media (max-width: 820px) {
-    /* Two views, switched by the bar at the bottom: the map, full screen like a phone maps
-       app (one finger moves it; its key and controls are in a sheet inside the frame), and
-       the page's text (header, summary, questions), which scrolls as usual. */
+    /* The bar at the bottom switches between two views. One is the map, full screen like a
+       phone maps app (one finger moves it, and its key and controls are in a sheet inside the
+       frame). The other is the page's text (header, summary, questions), which scrolls as
+       usual. */
     header { position: static; }
     /* The map view is a column the height of the screen: the warning bar, the map, the bottom
        bar. CSS sizes it, so nothing measures the bars, however the warning wraps. */
@@ -158,20 +159,21 @@ $base_css
   <h2 id="note-h" tabindex="-1">About this map</h2>
   <p>$official_links</p>
   $about_time
-  <p><b>What the map shows.</b> Where lead from <span class="u-us">about 9,700
+  <p><b>What the map shows.</b> It shows where lead from <span class="u-us">about 9,700
     pounds</span><span class="u-metric" hidden>about 4,400 kg (9,700 pounds)</span> of lead
-    azide could have traveled and settled, for four guesses of how much of the lead got into the air:
-    Low ($pct_low), U.S. Army mitigated ($pct_mid, the Army&rsquo;s own estimate), High
-    ($pct_high), and EPA permit ($pct_permit, what EPA requires the Army to assume). No one has
-    measured a blast like this, and different numbers would give a very different map.
+    azide possibly traveled and settled. It does this for four guesses of how much of the lead
+    got into the air. The guesses are Low ($pct_low), U.S. Army mitigated ($pct_mid, the
+    Army&rsquo;s own estimate), High ($pct_high), and EPA permit ($pct_permit, what EPA
+    requires the Army to assume). There is no measurement of a blast like this. Different
+    numbers give a very different map.
     $about_weather If the actual
     winds differed, the cloud went somewhere else. The shaded areas show where the cloud
-    <i>could</i> have gone, not where it <i>did</i> go.</p>
+    <i>possibly</i> went, not where it <i>did</i> go.</p>
   <p><b>$analysis_short_head</b> $analysis_short</p>
   <p><b>Don&rsquo;t use this map to decide if you&rsquo;re safe.</b> $not_checked It doesn&rsquo;t
     speak for them, and it can&rsquo;t tell you whether any particular home or place will get
     lead. It comes with no warranty: it may be wrong or out of date. Its maker isn&rsquo;t
-    responsible for any loss or harm from using it; you use it at your own risk. A place that looks clear
+    responsible for any loss or harm from using it. You use it at your own risk. A place that looks clear
     may not be. A place that looks affected may get no lead you could measure. For
     instructions, orders to stay inside or leave, and health questions, follow $who.</p>
   <p><b>Who made it.</b> $about_who The model, saved weather and every assumption are public on
@@ -191,23 +193,23 @@ $base_css
   <h3>Background</h3>
   <p><b>The four cases.</b> The Army estimates that 26% of the lead gets into the air
     with its mitigation (an emission factor of 0.26, in its
-    <a href="$army_maps_pdf" rel="noopener">Nov. 24 &ldquo;Mitigated 0.26&rdquo; maps</a>), but no
-    one has measured a blast like this. This map assumes <span class="u-us">about
+    <a href="$army_maps_pdf" rel="noopener">Nov. 24 &ldquo;Mitigated 0.26&rdquo; maps</a>). But
+    there is no measurement of a blast like this. This map assumes <span class="u-us">about
     9,700 pounds</span><span class="u-metric" hidden>about 4,400 kg (9,700 pounds)</span> of lead
-    azide in 68 drums (the amount an Army spokesperson gave), which the Army planned to set off in two blasts
-    inside earth-covered bunkers at about 9 a.m. Wednesday (Army, Nov. 24). The Iowa Lead Tracker lets you simulate four
-    possibilities for how much of the lead gets into the air: Low ($pct_low), U.S. Army
-    mitigated
-    ($pct_mid), High ($pct_high), or EPA permit ($pct_permit). In each case, the lead in
-    the air comes in pieces small enough to breathe in, and the rest stays at the plant.</p>
+    azide in 68 drums, the amount that an Army spokesperson gave. The Army planned to set it off
+    in two blasts inside earth-covered bunkers at about 9 a.m. Wednesday (Army, Nov. 24). The
+    Iowa Lead Tracker lets you simulate four possibilities for how much of the lead gets into
+    the air. They are Low ($pct_low), U.S. Army mitigated ($pct_mid), High ($pct_high), and EPA
+    permit ($pct_permit). In each case, the lead in the air comes in pieces small enough to
+    breathe in, and the rest stays at the plant.</p>
   <p>The low case comes from EPA and Army tests of military blasting caps, which use lead azide.
     In those tests, at least $pct_low of the lead got into the air, and almost all of the dust
     was small enough to breathe in. The high case uses a rule for explosions from a Department of
-    Energy handbook. The U.S. Army mitigated case uses $pct_mid, the emission factor of 0.26 in the Army&rsquo;s Nov. 24
-    &ldquo;Mitigated 0.26&rdquo; plume maps, for blasts in bunkers with added countermeasures (EPA&rsquo;s
-    permit uses 1.00 for all of the lead). The EPA permit case uses the 100% that EPA
-    requires the Army to assume in its official plume maps; EPA calls that conservative. Different
-    numbers would give a very different map.</p>
+    Energy handbook. The U.S. Army mitigated case uses $pct_mid. This is the emission factor of
+    0.26 in the Army&rsquo;s Nov. 24 &ldquo;Mitigated 0.26&rdquo; plume maps, for blasts in
+    bunkers with added countermeasures. EPA&rsquo;s permit uses 1.00 for all of the lead. The
+    EPA permit case uses the 100% that EPA requires the Army to assume in its official plume
+    maps, and EPA calls that conservative. Different numbers give a very different map.</p>
   <p><b>The 1977 blast.</b> $precedent Sources: $briefing_sources_html.</p>
   <p><b>Where the blast starts.</b> $release_point</p>
   <p><b>Mitigation.</b> $misting Sources:
@@ -255,27 +257,28 @@ $base_css
 const sel = document.getElementById('t'), cas = document.getElementById('c'), frame = document.getElementById('map');
 const day = document.getElementById('d');
 // Weather behind the maps: archived (after the blast) or the forecast (before it). The page
-// opens on OPEN_SOURCE; a link names the other one (#0900-low-forecast).
+// opens on OPEN_SOURCE. A link names the other one (#0900-low-forecast).
 const src = document.getElementById('w'), OPEN_SOURCE = $open_source;
-// Every weather source the site can have, built or not, so a link naming one this update
-// lacks isn't read as a day.
+// Every weather source the site can have, built or not. Then the page doesn't read a link to
+// one that this update lacks as a day.
 const ALL_SOURCES = $all_sources;
 // Short codes for the days in links (#1200-permit-tue). A link without one means LINK_DAY
-// (the first planned day, as links always have); the page opens on OPEN_DAY.
+// (the first planned day, as links always have). The page opens on OPEN_DAY.
 const DAY_CODES = $day_codes, LINK_DAY = $link_day, OPEN_DAY = $open_day;
-// Every day the site can model, built or not, so a link to one not in this update says so.
+// Every day the site can model, built or not. Then a link to a day that is not in this
+// update says so.
 const ALL_DAYS = $all_days;
 const dayNote = document.getElementById('daynote');
 // Map files carry a content hash so browsers can cache them for good. The live site serves
-// them without ".html"; a local server or a file:// copy needs the extension.
+// them without ".html". A local server or a file:// copy needs the extension.
 const MAP_FILES = $map_files;
 const EXT = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname) ? '.html' : '';
 let sys = 'us';
 const narrow = matchMedia('(max-width: 820px)');
-// One map at a time. Safari (WebKit) can drop a src set while the frame is still loading
-// the last one, leaving a map that doesn't match the menus. So while a map loads, keep the
-// latest choice and load it when the frame is done. The same URL is a no-op; a change after
-// the # only (same file) goes straight through, as it never fires "load"; and a load that
+// One map at a time. Safari (WebKit) can drop a src that the page sets while the frame
+// still loads the last one. Then the map doesn't match the menus. So while a map loads, keep
+// the latest choice and load it when the frame is done. The same URL is a no-op. A change
+// after the # only (same file) goes straight through, as it never fires "load". A load that
 // never reports back frees the frame after 10 s.
 let frameBusy = 0, frameNext = '';
 const pathOf = (u) => u.split('#')[0];
@@ -294,7 +297,7 @@ function frameDone() {
 frame.addEventListener('load', frameDone);
 function show() {
   const t = sel.value.replace(':', '');
-  // Forecast maps keep their old keys; another weather source goes in front of the key.
+  // Forecast maps keep their old keys. Another weather source goes in front of the key.
   const f = MAP_FILES[(src.value === 'forecast' ? '' : src.value + '-') + day.value + '-' + cas.value + '-' + t];
   if (!f) return;
   setFrame(f + EXT + '#u=' + sys);
@@ -310,14 +313,14 @@ day.addEventListener('change', () => { dayNote.hidden = true; show(); });
 document.getElementById('prev').addEventListener('click', () => step(-1));
 document.getElementById('next').addEventListener('click', () => step(1));
 const note = document.getElementById('note');
-// the map fills the screen under the header; the summary scrolls below it
+// the map fills the screen under the header, and the summary scrolls below it
 const hdr = document.querySelector('header');
 const setHH = () => document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px');
 new ResizeObserver(setHH).observe(hdr); setHH();
 const toSummary = () => (narrow.matches ? goTo('summary') : document.getElementById('summary').scrollIntoView({
   behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 document.getElementById('tosummary').addEventListener('click', toSummary);
-// <dialog> is missing on some older browsers; fall back to the summary instead of failing
+// Some older browsers have no <dialog>. On them, go to the summary, not to an error.
 const canModal = typeof note.showModal === 'function';
 // open a dialog at the top of its text, with focus on its heading (not the button at the end)
 const openDialog = (d) => {
@@ -391,7 +394,7 @@ if ('IntersectionObserver' in window) {
 const mapWarn = document.querySelector('.mapwarn');
 document.getElementById('mapabout').addEventListener('click', () => openDialog(note));
 // Phones: the map's menus (day, time, weather, lead in the air, units) move from the header
-// to a sheet that "Lead and weather" opens over the map; wider screens keep them in the header.
+// to a sheet that "Lead and weather" opens over the map. Wider screens keep them in the header.
 const layers = document.getElementById('layers'), layersBody = document.getElementById('layersbody');
 const pickers = [...['d', 't', 'prev', 'next', 'w', 'c'].map((id) => {
   const el = document.getElementById(id); return el.closest('label') || el;
@@ -404,8 +407,8 @@ layers.addEventListener('click', (e) => {     // a tap above the sheet closes it
   const r = layers.getBoundingClientRect();
   if (e.target === layers && e.clientY < r.top) layers.close();
 });
-// The day note and the pending note are in the header, which the map view hides; on phones
-// they go under the warning bar so a reader on the map still sees them.
+// The day note and the pending note are in the header, which the map view hides. On phones,
+// they go under the warning bar so that a reader on the map still sees them.
 const notes = [dayNote, document.getElementById('pendingnote')];
 const notesHome = document.createComment('notes');
 notes[0].before(notesHome);
@@ -416,7 +419,7 @@ function placeForScreen() {
 }
 narrow.addEventListener('change', placeForScreen);
 placeForScreen();
-// the map also reads the unit from its URL (#u=); this covers a switch made while it loads
+// the map also reads the unit from its URL (#u=). This covers a switch while the map loads.
 frame.addEventListener('load', () => { if (frame.contentWindow) frame.contentWindow.postMessage({ puffUnits: sys }, location.origin); });
 setSys(sys, false);
 // #HHMM-case picks the time and case, on load and when the hash changes
@@ -429,14 +432,14 @@ function applyHash() {
   for (const o of src.options) if (o.value === (hs || OPEN_SOURCE) && !o.selected) { o.selected = true; changed = true; }
   const found = Object.keys(DAY_CODES).find((k) => DAY_CODES[k] === hd);
   // No link: OPEN_DAY. A link without a day: LINK_DAY. A day this update doesn't have:
-  // OPEN_DAY, and a note saying so.
+  // OPEN_DAY, and a note that says so.
   // (a link to a section, like #faq, isn't a map link: only a time like 0900 is)
   const link = /^\d{4}$$/.test(ht);
   const want = found || (link && !hd ? LINK_DAY : OPEN_DAY);
   dayNote.hidden = !hd || !!found;
   const openLabel = [...day.options].find((o) => o.value === OPEN_DAY);
   if (hd && !found) dayNote.textContent = (ALL_DAYS[hd] || 'That day') +
-    ' maps aren\u2019t in this update; showing ' + (openLabel ? openLabel.textContent : 'the main day') + '.';
+    ' maps aren\u2019t in this update. The map shows ' + (openLabel ? openLabel.textContent : 'the main day') + '.';
   for (const o of day.options) if (o.value === want && !o.selected) { o.selected = true; changed = true; }
   for (const o of sel.options) if (o.value.replace(':', '') === ht && !o.selected) { o.selected = true; changed = true; }
   for (const o of cas.options) if (o.value === hc && !o.selected) { o.selected = true; changed = true; }
@@ -454,13 +457,13 @@ window.addEventListener('hashchange', () => {
 // phones: a link to a section of the text (#faq) opens on the text
 { const t = docTarget(); if (t) goTo(t.id); }
 applyHash();
-show();                                   // load the map before anything that could fail
+show();                                   // load the map before anything that can fail
 const BUILT = $built_json;
 let seen = false;
 try { seen = localStorage.getItem('noteSeen') === BUILT; } catch (e) {}
 note.addEventListener('close', () => { try { localStorage.setItem('noteSeen', BUILT); } catch (e) {} });
-// A link to the references opens them; on a first visit the note comes first (it says the
-// map is unofficial) and the references open when it's closed.
+// A link to the references opens them. On a first visit, the note comes first (it says that
+// the map is unofficial), and the references open when the reader closes it.
 if (!seen && canModal) {
   openDialog(note);
   if (openRefs) note.addEventListener('close', () => openDialog(cite), { once: true });
