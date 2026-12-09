@@ -1064,6 +1064,17 @@ ARMY_BOX_METHOD = (
 CHANGES_HEAD = "Change log"
 CHANGES = [
     (
+        "Dec. 9",
+        (
+            "The text on this site now follows two writing rules: American spelling, and the "
+            "writing rules of ASD-STE100 Simplified Technical English. Most sentences are now "
+            "shorter, and most are in the active voice. The facts, numbers, sources and maps "
+            "did not change. Quotations, the titles of cited works and the warnings stay as "
+            "they were. In the monitor-placement brief, three references to the points of "
+            "&ldquo;What it shows&rdquo; now give the correct point."
+        ),
+    ),
+    (
         "Dec. 8",
         (
             "The cloud now starts as LLNL&rsquo;s HotSpot model starts it (Homann and Aluzzi "
