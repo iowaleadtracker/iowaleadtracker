@@ -1,12 +1,14 @@
 """The residual-layer step on one puff (``dispersal.model._residual_layer_step``).
 
-Whatever of a puff is above the mixing height is cut off from the ground until the layer
-grows back into it (Stull 2017): at release, and when the mixing height falls. The cut-off
-mass is held where it was cut, by height. Mass that mixes back down is mixed through the
-layer it rejoins (ground factor 1/depth), and the rest of the puff keeps its profile until
-the puff fills the layer. The step works on the change in the lid between steps, and the
-lid is interpolated, so a steady lid can still come out a rounding error lower or higher
-than last step's. That must move nothing.
+The step cuts off whatever of a puff is above the mixing height from the ground, until
+the layer grows back into it (Stull 2017). This happens at release, and when the mixing
+height falls. The cut-off mass is held where it was cut, by height. Mass that mixes back
+down becomes mixed through the layer it rejoins (ground factor 1/depth). The rest of the
+puff keeps its profile until the puff fills the layer.
+
+The step works on the change in the lid between steps, and the model interpolates the
+lid. So a steady lid can still come out a rounding error lower or higher than last
+step's. That must move nothing.
 
 References
 ----------
@@ -76,7 +78,8 @@ def air(st: PuffState, gzx: float, blh: float) -> float:
 def image_share(h: float, z: float, sz: float, ref: float = LID) -> float:
     """Return the share between 0 and ``h`` of a Gaussian at ``z``, reflected at 0 and at ``ref``.
 
-    Summed over the images here, apart from the model's code; ``ref`` inf: the ground only.
+    It sums over the images here, apart from the model's code. ``ref`` inf means the ground
+    only.
     """
     s2 = math.sqrt(2) * sz
     cs = [z, -z] if math.isinf(ref) else [c + 2 * n * ref for n in range(-30, 31) for c in (z, -z)]
@@ -84,13 +87,13 @@ def image_share(h: float, z: float, sz: float, ref: float = LID) -> float:
 
 
 def held_between(st: PuffState) -> tuple[float, float]:
-    """Bottom and top of the residual mass, m above the air's frame."""
+    """Return the bottom and top of the residual mass, m above the air's frame."""
     full = st.rm[0] > 0
     return float(st.rlo[0][full].min() - st.rset[0]), float(st.rhi[0][full].max() - st.rset[0])
 
 
 def state(st: PuffState) -> tuple[object, ...]:
-    """Everything the step may change, to compare before and after."""
+    """Return everything the step may change, to compare before and after."""
     return (
         st.m[0],
         st.mmix[0],
@@ -108,8 +111,8 @@ def test_rounding_in_a_steady_lid_moves_nothing(profile: str, noise: float) -> N
     """A lid a rounding error lower, then back up, leaves the puff as it was.
 
     Before the tolerance, this moved about ``noise`` of the puff's mass to the residual
-    layer, and when the lid came back up, the Gaussian puff was marked as mixed: in
-    validate_explosion check 2 that changed the ratios from 0.89-1.00 to 0.99-1.08.
+    layer. When the lid came back up, the step marked the Gaussian puff as mixed. In
+    validate_explosion check 2, that changed the ratios from 0.89-1.00 to 0.99-1.08.
     """
     mixed = profile == "mixed"
     st = puff(700.0, 200.0, mixed=mixed)
@@ -127,11 +130,12 @@ def test_rounding_in_a_steady_lid_moves_nothing(profile: str, noise: float) -> N
 def test_a_real_fall_cuts_off_the_share_above_the_new_top(profile: str) -> None:
     """The share above the new top goes to the residual layer, and comes back from where it was cut.
 
-    The Gaussian share's profile under the lid is reflected at the ground and the lid.
-    When the layer grows halfway back, the residual mass below 600 m mixes back down: half
-    of the mixed share's, and for the Gaussian share the third of it cut between 400 and
-    600 m. Until December 2026 the residual mass was held evenly between its bottom and
-    top, and half of the Gaussian share's came back: 1.5 times as much.
+    The ground and the lid reflect the Gaussian share's profile under the lid. When the
+    layer grows halfway back, the residual mass below 600 m mixes back down. For the mixed
+    share, that is half of its residual mass. For the Gaussian share, it is the third of it
+    cut between 400 and 600 m. Until December 2026, the residual mass was held evenly
+    between its bottom and top. Then half of the Gaussian share's came back: 1.5 times as
+    much.
     """
     mixed = profile == "mixed"
     st = puff(700.0, 200.0, mixed=mixed)
@@ -158,9 +162,10 @@ def test_mass_cut_off_above_a_puff_comes_back_only_from_there() -> None:
     """A narrow puff high in a layer that falls far below it: a small rise returns almost nothing.
 
     The lid falls from 800 m to 300 m under a puff at 700 m (sigma_z 50 m): nearly all of
-    it is held aloft, around 700 m. A rise back to 400 m returns what was cut between 300
-    and 400 m, about 3e-9 of it. Held evenly between 300 and 800 m, as until December 2026,
-    a fifth of it came back, and the air at the ground jumped a hundred million times.
+    it is held aloft, around 700 m. A rise back to 400 m returns what the lid cut between
+    300 and 400 m, about 3e-9 of it. Until December 2026, the model held it evenly between
+    300 and 800 m. Then a fifth of it came back, and the air at the ground jumped a hundred
+    million times.
     """
     st = puff(700.0, 50.0)
     step(st, 300.0)
@@ -180,7 +185,7 @@ def test_rounding_after_a_real_fall_moves_nothing_back(profile: str, noise: floa
     """Once a residual layer exists, a lid a rounding error off its new top moves nothing.
 
     Before the tolerance, a lid a rounding error higher returned that sliver of the
-    residual layer to the puff, which then marked a Gaussian puff as mixed and multiplied
+    residual layer to the puff. That then marked a Gaussian puff as mixed and multiplied
     its ground factor by 2.5.
     """
     mixed = profile == "mixed"
@@ -196,8 +201,8 @@ def test_rounding_after_a_real_fall_moves_nothing_back(profile: str, noise: floa
 def test_a_small_return_mixes_only_what_returns() -> None:
     """A real but tiny return changes the puff's air at the ground in proportion to its mass.
 
-    Before, any return marked the whole puff as mixed through the layer: here its ground
-    factor would have gone up 24 times, for a millionth of the residual layer.
+    Before, any return marked the whole puff as mixed through the layer. With that rule,
+    its ground factor here goes up 24 times, for a millionth of the residual layer.
     """
     st = puff(300.0, 100.0)
     lid = 400.0
@@ -218,10 +223,11 @@ def test_a_small_return_mixes_only_what_returns() -> None:
 def test_each_share_is_cut_off_by_its_own_profile() -> None:
     """When the lid falls again, each share loses its own part above the new top.
 
-    The mixed share loses 1 - h_new/h_old of itself, the Gaussian share what lies above the
-    new top in its profile: here, not yet spread since its first cut (same sigma_z), the
-    profile under the first lid cut off at 400 m. Both join the residual layer, and what
-    stays of the Gaussian share is that profile cut at 300 m.
+    The mixed share loses 1 - h_new/h_old of itself. The Gaussian share loses what lies
+    above the new top in its profile. Here, the Gaussian share did not spread since its
+    first cut (same sigma_z), so its profile is the one under the first lid, cut off at
+    400 m. Both join the residual layer, and what stays of the Gaussian share is that
+    profile cut at 300 m.
     """
     st = puff(300.0, 100.0)
     step(st, 400.0)
@@ -254,9 +260,9 @@ def test_a_puff_that_fills_the_layer_is_all_mixed() -> None:
 def test_a_fall_under_the_tolerance_moves_nothing_even_at_the_lid() -> None:
     """The lid tolerance, not the mass floor, is what ignores a sub-micrometer fall.
 
-    A narrow puff centered on the lid has enough mass at the top that even half the
-    tolerance, 0.4 micrometers, would move 6e-8 of it, well over the mass floor. A fall of
-    twice the tolerance moves its share.
+    A narrow puff centered on the lid has enough mass at the top. Without the tolerance,
+    even a fall of half the tolerance, 0.4 micrometers, moves 6e-8 of it. That is well
+    over the mass floor. A fall of twice the tolerance moves its share.
     """
     for rel, moves in ((0.5 * LID_RTOL, False), (2 * LID_RTOL, True)):
         new_top = LID * (1 - rel)
@@ -296,9 +302,9 @@ def test_a_cut_leaves_the_air_at_the_ground_as_it_was(new_top: float) -> None:
     """However close the lid falls to a puff's center, the air at the ground stays what it was.
 
     The share above the new top goes to the residual layer, and what stays is the profile
-    below it, so the same air is left at the ground. Until December 2026 a lid that fell
-    just above the center left a puff reflected under the new lid instead: at 405 m it
-    lost 0.65 of its air at the ground in that step, at 395 m none.
+    below it. So the same air stays at the ground. Until December 2026, a lid that fell
+    just above the center left a puff reflected under the new lid instead. At 405 m, the
+    puff lost 0.65 of its air at the ground in that step; at 395 m, it lost none.
     """
     st = puff(400.0, 50.0)
     before = air(st, 0.0, LID)
@@ -310,10 +316,10 @@ def test_a_cut_leaves_the_air_at_the_ground_as_it_was(new_top: float) -> None:
 def test_a_lid_falling_above_the_last_cut_still_cuts_the_spread_profile() -> None:
     """A puff cut at 400 m spreads up under a lid that rose to 600 m; the lid falls to 500 m.
 
-    The Gaussian share has spread above its old cut since, and loses what is above 500 m
-    (:func:`share_above_cut`), 9% of the puff here, besides a sixth of the mixed share;
-    the air at the ground stays what it was. Until December 2026 only a lid below the
-    last cut cut the Gaussian share, so this one lost none of it.
+    Since the cut, the Gaussian share spread above its old cut. It loses what is above
+    500 m (:func:`share_above_cut`), 9% of the puff here, besides a sixth of the mixed
+    share. The air at the ground stays what it was. Until December 2026, only a lid below
+    the last cut cut the Gaussian share, so this one lost none of it.
     """
     st = puff(300.0, 100.0)
     step(st, 400.0)
@@ -337,10 +343,11 @@ def test_a_lid_falling_above_the_last_cut_still_cuts_the_spread_profile() -> Non
 def test_a_cut_top_sinks_with_its_particles() -> None:
     """The top of a cut profile sinks as far as its center, down to 1 m; never cut stays so.
 
-    The whole profile sinks with its particles, and the residual layer above with it. Kept
-    where it was cut, the top would leave a smaller and smaller part of the profile: for a
-    puff at 75 m (sigma_z 25 m) cut at 65 m, 0.69 times the air at the ground once it had
-    sunk 10 m, 0.44 times after 30 m. That was so in a version never on the site.
+    The whole profile sinks with its particles, and the residual layer above sinks with it.
+    If the top stays where the cut was, it leaves a smaller and smaller part of the
+    profile. Take a puff at 75 m (sigma_z 25 m) cut at 65 m: it then has 0.69 times the
+    air at the ground once it sinks 10 m, and 0.44 times after 30 m. That was so in a
+    version never on the site.
     """
     tops = np.array([np.inf, 65.0, 65.0, 65.0, 0.5])
     sank = np.array([10.0, 10.0, 64.5, 80.0, 3.0])
@@ -359,10 +366,10 @@ def test_a_cut_top_sinks_with_its_particles() -> None:
 def test_a_puff_released_above_the_lid_is_cut_at_release() -> None:
     """At release, whatever of a puff is above the lid goes to the residual layer.
 
-    Here 98% of a puff at 400 m (sigma_z 50 m) under a 300 m lid. The air at the ground
-    is the whole puff's, as in the free air. Until December 2026 such a puff stayed whole
-    in the free air, and then a lid rising past its center doubled that air in one step,
-    while a puff cut by a falling lid lost its top for good.
+    Here, 98% of a puff at 400 m (sigma_z 50 m) under a 300 m lid goes there. The air at
+    the ground is the whole puff's, as in the free air. Until December 2026, such a puff
+    stayed whole in the free air. Then a lid that rose past its center doubled that air in
+    one step, while a puff cut by a falling lid lost its top for good.
     """
     st = puff(400.0, 50.0, released=False)
     whole = air(st, 0.0, np.inf)
@@ -380,14 +387,17 @@ def test_a_puff_released_above_the_lid_is_cut_at_release() -> None:
 def test_a_rising_lid_returns_the_mass_cut_off_a_little_at_a_time(
     rise: float, worst: float
 ) -> None:
-    """A lid rising through mass cut off at release brings it down a step's rise at a time.
+    """A lid that rises through mass cut off at release brings it down a step's rise at a time.
 
-    The puff is cut at release as above; then the lid rises ``rise`` m a step to 500 m.
-    Each step returns what was cut in that rise, so the air at the ground changes by under
-    1% of the puff's well-mixed air a step; once it is over 5% of that, it grows at most
-    5.7% a step, and half that in steps half as big: there is no jump. Until December 2026
-    the puff stayed whole in the free air until the lid passed its center, and the air at
-    the ground then jumped 1.8 times in one step, however small the step.
+    The lid cuts the puff at release as above. Then the lid rises ``rise`` m a step to
+    500 m. Each step returns what the lid cut in that rise. So the air at the ground
+    changes by under 1% of the puff's well-mixed air a step. Once the air is over 5% of
+    that, it grows at most 5.7% a step, and half that in steps half as big: there is no
+    jump.
+
+    Until December 2026, the puff stayed whole in the free air until the lid passed its
+    center. The air at the ground then jumped 1.8 times in one step, however small the
+    step.
     """
     st = puff(400.0, 50.0, released=False)
     gzx = step(st, 300.0)
@@ -409,15 +419,16 @@ def test_a_rising_lid_returns_the_mass_cut_off_a_little_at_a_time(
     [(700.0, 200.0, "mixed"), (700.0, 200.0, "gaussian"), (450.0, 50.0, "gaussian")],
 )
 def test_a_wobbling_lid_mixes_down_less_than_one_bin(z: float, sz: float, profile: str) -> None:
-    """A lid wobbling by 10 m mixes down less than the 20 m bin it wobbles in, then nothing.
+    """A lid that wobbles by 10 m mixes down less than the 20 m bin it wobbles in, then nothing.
 
     The lid falls from 800 m to 400 m, then wobbles between 410 and 400 m twenty times.
     Each rise mixes what it returns through the layer, and each fall cuts off the layer's
     share above 400 m. A mixed share is as dense as the mass it held above, so nothing
     moves (1e-9 of the puff). A Gaussian share held more there, in the bin from 400 to
-    420 m, and 95% of that comes down over the first ten wobbles: 1.5% of the puff at
-    700 m (sigma_z 200 m), 11% at 450 m (50 m). After that, a wobble moves under 1e-7.
-    Until December 2026 the residual mass was held evenly through 400-800 m, and each
+    420 m. Of that, 95% comes down over the first ten wobbles: 1.5% of the puff at 700 m
+    (sigma_z 200 m), 11% at 450 m (50 m). After that, a wobble moves under 1e-7.
+
+    Until December 2026, the residual mass was held evenly through 400-800 m, and each
     wobble brought down 1/40 of it more than it cut.
     """
     mixed = profile == "mixed"
@@ -466,10 +477,10 @@ def test_with_height_settled_mass_stays_at_its_height_until_the_lid_rises_past_i
     """With ``--residual-return height``, a lid that rises entrains only what it grows through.
 
     The mass cut off evenly between 400 and 800 m sinks 100 m. Under a lid that stays at
-    400 m none of it comes back: the quarter now below 400 m settles in at its height,
+    400 m, none of it comes back. The quarter now below 400 m settles in at its height,
     between 300 and 400 m. The lid then rises to 500 m and takes in what is between 400 and
-    500 m, another quarter; the quarter below 400 m stays where it is. Falling back to 350
-    m, the lid holds again the half of that quarter it is now below.
+    500 m, another quarter. The quarter below 400 m stays where it is. When the lid falls
+    back to 350 m, it holds again the half of that quarter that it is now below.
     """
     st = puff(700.0, 200.0, mixed=True)
     step(st, 400.0)
@@ -493,12 +504,12 @@ def test_with_height_settled_mass_stays_at_its_height_until_the_lid_rises_past_i
 
 @pytest.mark.parametrize("dz", [5.0, 1.0, 0.25])
 def test_with_height_a_lid_rising_in_small_steps_takes_in_all_held_mass(dz: float) -> None:
-    """A lid rising back up in steps smaller than a bin takes in all the mass held below it.
+    """A lid that rises back up in steps smaller than a bin takes in all the mass held below it.
 
-    The mass cut off evenly between 400 and 800 m, not settling, under a lid rising back
-    to 800 m by ``dz`` a step: none of it is left held or counted as settled in.
-    Before a fix in December 2026 a bin the lid was partway through kept its old bounds,
-    so 22-36% of it was left behind as settled in.
+    The mass cut off evenly between 400 and 800 m does not settle. The lid rises back to
+    800 m by ``dz`` a step. None of the mass stays held or counts as settled in. Before a
+    fix in December 2026, a bin that the lid was partway through kept its old bounds. So
+    22-36% of it stayed behind as settled in.
     """
     st = puff(700.0, 200.0, mixed=True)
     step(st, 400.0)
@@ -513,10 +524,11 @@ def test_with_height_a_lid_rising_in_small_steps_takes_in_all_held_mass(dz: floa
 def test_with_height_settled_mass_stays_at_its_height_in_a_puff_wider_than_the_layer() -> None:
     """Lead that settles in keeps its height even in a puff already wider than the layer.
 
-    A puff spread to sigma_z 800 m (twice the 400 m lid) has its held lead settle 100 m:
-    the quarter of it now under the lid stays there, as deep as its 20 m bins, since it
-    has not spread since. Until a fix in December 2026 it took the puff's own sigma_z, so
-    in a puff grown wide by day it mixed to the ground at once, as with ``mixed``.
+    A puff spread to sigma_z 800 m (twice the 400 m lid) has its held lead settle 100 m.
+    The quarter of it now under the lid stays there, as deep as its 20 m bins, because it
+    did not spread since then. Until a fix in December 2026, it took the puff's own
+    sigma_z. So in a puff grown wide by day, it mixed to the ground at once, as with
+    ``mixed``.
     """
     st = puff(700.0, 200.0, mixed=True)
     step(st, 400.0)
@@ -535,12 +547,12 @@ def test_with_height_settled_mass_stays_at_its_height_in_a_puff_wider_than_the_l
 
 
 def test_with_height_settled_mass_mixes_once_it_has_spread_through_the_layer() -> None:
-    """Settled-in lead joins the mixed share once it has spread 1.6 times the lid since.
+    """Settled-in lead joins the mixed share once it spreads 1.6 times the lid after it settles in.
 
-    The lead of the test above stays while the puff grows from sigma_z 800 to 1,000 m (600
-    m of spread since, under 1.6 x 400 m) and mixes when it grows to 1,100 m (755 m
-    since), as a share the lid cut counts as mixed once it has spread that far since its
-    cut.
+    The lead of the test above stays while the puff grows from sigma_z 800 to 1,000 m
+    (600 m of spread since, under 1.6 x 400 m). It mixes when the puff grows to 1,100 m
+    (755 m since). This is the same rule as for a share that the lid cut: it counts as
+    mixed once it spreads that far after its cut.
     """
     st = puff(700.0, 200.0, mixed=True)
     step(st, 400.0)
@@ -565,12 +577,15 @@ def test_with_height_settled_mass_mixes_once_it_has_spread_through_the_layer() -
 def test_second_cuts_leave_the_air_at_the_ground_as_it_was() -> None:
     """A puff cut, spread since and cut again keeps its air at the ground, to 2e-9.
 
-    3,456 puffs at 30-600 m (sigma_z 10-150 m), released under a lid of 80-900 m (or under
-    it a step before), grow by 1.05-3 times while the lid rises by up to 3 times, then the
-    lid falls by 0.1-50%. The 2,376 the first lid cut are cut again; mass is conserved. The
-    air is compared where it is over 1e-6 of the puff's well-mixed air, and where it is
-    less, it changes by under 1e-15 of that. In a version never on the site such a second
-    cut took a profile near the puff's own, and the air changed by up to 3 times in one step.
+    There are 3,456 puffs at 30-600 m (sigma_z 10-150 m), released under a lid of
+    80-900 m (or under it a step before). They grow by 1.05-3 times while the lid rises by
+    up to 3 times, and then the lid falls by 0.1-50%.
+
+    The fall cuts again the 2,376 that the first lid cut, and the step conserves mass. The
+    test compares the air where it is over 1e-6 of the puff's well-mixed air. Where it is
+    less, it changes by under 1e-15 of that. In a version never on the site, such a second
+    cut took a profile near the puff's own, and the air changed by up to 3 times in one
+    step.
     """
     grid = itertools.product(
         (30.0, 100.0, 250.0, 600.0),
@@ -622,13 +637,15 @@ def _far_above_the_ground() -> PuffState:
 def test_a_puff_with_no_air_at_the_ground_is_cut_again_as_it_is() -> None:
     """A second cut with nothing to match keeps the profile, and the air comes down later.
 
-    The puff of :func:`_far_above_the_ground` has no air at the ground to double precision,
-    so a lid falling to 1,270 m gives the search for a virtual cut nothing to match: the
-    puff is described as cut at 1,270 m now, keeping nearly all of its profile. Once it
-    has spread to sigma_z 400 m under that lid, its air at the ground is within 2% of an
-    uncut puff's. In a version never on the site two ground factors below 1e-300 counted as
-    a match, the cut was put at 635 m, 59 sigma_z below the center, where it keeps nothing, and the
-    puff had no air at the ground until it filled the layer.
+    The puff of :func:`_far_above_the_ground` has no air at the ground to double precision.
+    So a lid that falls to 1,270 m gives the search for a virtual cut nothing to match. The
+    model describes the puff as cut at 1,270 m now, and the puff keeps nearly all of its
+    profile. Once it spreads to sigma_z 400 m under that lid, its air at the ground is
+    within 2% of an uncut puff's.
+
+    In a version never on the site, two ground factors below 1e-300 counted as a match.
+    That version put the cut at 635 m, 59 sigma_z below the center, where it keeps
+    nothing. The puff had no air at the ground until it filled the layer.
     """
     st = _far_above_the_ground()
     step(st, 1270.0)
@@ -647,12 +664,15 @@ def test_a_puff_with_no_air_at_the_ground_is_cut_again_as_it_is() -> None:
 def test_a_second_cut_with_its_air_at_the_ground_below_1e_300_spreads_as_it_should() -> None:
     """A puff whose air at the ground is below 1e-300 is cut again at the lid now.
 
-    A puff at 400 m, sigma_z 10 m, cut at 420 m, then under a lid of 880 m while it grows
-    to 10.7 m, then under one of 405 m: its air at the ground (about 1e-303 per m) is too
-    small to match, though the search's path passes ground factors above 1e-300. Cut at
-    405 m now, once it has spread to sigma_z 100 m its air at the ground is within 1% of
-    a direct solution on a 1 m grid. A search for where the path falls through 1e-300 put
-    the cut at 360 m, keeping 3e-5 of the profile, and gave 2.9 times the air.
+    The puff is at 400 m with sigma_z 10 m, and has a cut at 420 m. Then it is under a lid
+    of 880 m while it grows to 10.7 m, and then under one of 405 m. Its air at the ground
+    (about 1e-303 per m) is too small to match, though the search's path passes ground
+    factors above 1e-300.
+
+    The model cuts it at 405 m now. Once it spreads to sigma_z 100 m, its air at the
+    ground is within 1% of a direct solution on a 1 m grid. A search for where the path
+    falls through 1e-300 put the cut at 360 m, which kept 3e-5 of the profile and gave 2.9
+    times the air.
     """
     z, steps = 400.0, [(420.0, 10.0), (880.0, 10.7), (405.0, 10.7), (405.0, 100.0)]
     st = puff(z, steps[0][1])
@@ -672,14 +692,16 @@ def test_what_a_virtual_cut_cannot_keep_is_cut_off_with_the_rest(
 ) -> None:
     """A virtual cut that keeps none of the puff it describes: all of it is cut off.
 
-    That happens when a puff with no air at the ground to match is cut tens of sigma_z
-    below its center (the cut at the lid now keeps nothing). Here the search is made to
-    answer a cut at 1 m. What the puff keeps under the lid, with no air at the ground, goes
-    into the residual layer with what was cut off, by the profile above the lid, so every
-    held bin has some depth; the mass stays whole, and once it settles back below the lid
-    it deposits as a number. In a version never on the site it was held at the lid itself, in a band
-    of no depth, which settled in with no spread and made the air at the ground not a
-    number with ``--residual-return height``.
+    That happens when a puff with no air at the ground to match gets a cut tens of
+    sigma_z below its center. Then the cut at the lid now keeps nothing. Here the test
+    makes the search answer a cut at 1 m. What the puff keeps under the lid, with no air
+    at the ground, goes into the residual layer with what was cut off, by the profile
+    above the lid. So every held bin has some depth. The mass stays whole, and once it
+    settles back below the lid, it deposits as a number.
+
+    In a version never on the site, it was held at the lid itself, in a band of no depth.
+    That band settled in with no spread and made the air at the ground not a number with
+    ``--residual-return height``.
     """
     from dispersal import model  # noqa: PLC0415 - patched here only
 
@@ -704,14 +726,14 @@ def test_what_a_virtual_cut_cannot_keep_is_cut_off_with_the_rest(
 
 
 def test_a_puff_a_lid_falls_far_below_is_held_whole_and_settles_back_as_a_number() -> None:
-    """A lid falling in one step from 1,220 m to 500 m below a puff at 1,210 m (sigma_z 10 m).
+    """A lid that falls in one step from 1,220 m to 500 m below a puff at 1,210 m (sigma_z 10 m).
 
     The puff, cut once at 1,220 m, has no air at the ground to match, and the cut at
-    500 m keeps none of it, so all of it is held, by its profile above the lid. When it
-    has settled 2 cm it settles back in as a number. In a version never on the site what
-    the first cut had kept was held in a band of no depth at 500 m, which settled in with no spread,
-    and with ``--residual-return height`` the air at the ground and the mass deposited
-    were not numbers.
+    500 m keeps none of it. So all of it is held, by its profile above the lid. After it
+    settles 2 cm, it settles back in as a number. In a version never on the site, what the
+    first cut kept was held in a band of no depth at 500 m. That band settled in with no
+    spread. With ``--residual-return height``, the air at the ground and the mass
+    deposited were not numbers.
     """
     st = puff(1210.0, 10.0)
     for lid in (4000.0, 1220.0, 500.0):
@@ -726,14 +748,16 @@ def test_a_puff_a_lid_falls_far_below_is_held_whole_and_settles_back_as_a_number
 
 
 def test_a_lid_falling_past_a_high_narrow_puff_keeps_what_a_direct_solution_keeps() -> None:
-    """A lid falling 2 m a step from 1,300 m past a puff at 1,210 m (sigma_z 10 to 14 m).
+    """A lid that falls 2 m a step from 1,300 m past a puff at 1,210 m (sigma_z 10 to 14 m).
 
-    The puff has no air at the ground to match at any cut, so each is described as the
-    Gaussian it is, cut at the lid now. The share it keeps is within 5% of a direct
-    solution on a 0.25 m grid wherever that is over 1e-6 (5.2e-7 against 5.4e-7 after the
-    80 steps). In a version never on the site such a cut was reflected under the last lid, though
-    that lid was below the puff's center, which folded back what it had cut off: the puff
-    kept 0.098, 180,000 times too much.
+    The puff has no air at the ground to match at any cut. So the model describes the puff
+    at each cut as the Gaussian it is, cut at the lid now. The share it keeps is within 5%
+    of a direct solution on a 0.25 m grid wherever that is over 1e-6 (5.2e-7 against
+    5.4e-7 after the 80 steps).
+
+    In a version never on the site, such a cut was reflected under the last lid, though
+    that lid was below the puff's center. This folded back what it cut off: the puff kept
+    0.098, 180,000 times too much.
     """
     seq = [(1300.0 - 2.0 * i, 10.0 + 0.05 * i) for i in range(80)]
     direct = column_under_a_falling_lid(1210.0, seq, dz=0.25)
@@ -749,12 +773,14 @@ def test_a_lid_falling_past_a_high_narrow_puff_keeps_what_a_direct_solution_keep
 def test_a_band_cut_off_to_a_bin_edge_has_no_piece_of_no_depth() -> None:
     """A band cut off whose top falls on a bin's edge ends in the bin below it.
 
-    A puff at 10 m (sigma_z 38 m), its residual layer settled 1,860 m, cut at 20 m and then
-    at 19.979 m: the band cut off reaches, with its settling, 1,880 m to rounding, a bin's
-    edge. Its last piece, which also takes the profile's tail above the band, is in the bin
-    below, with depth, and once it settles in its spread is a number. In a version never on
-    the site that piece was the edge itself, a bin of no depth, and with ``--residual-return
-    height`` its air at the ground was not a number.
+    The puff is at 10 m (sigma_z 38 m), and its residual layer settled 1,860 m. The lid
+    cuts it at 20 m and then at 19.979 m. With its settling, the band cut off reaches
+    1,880 m to rounding, a bin's edge.
+
+    Its last piece, which also takes the profile's tail above the band, is in the bin
+    below, with depth. Once it settles in, its spread is a number. In a version never on
+    the site, that piece was the edge itself, a bin of no depth. With
+    ``--residual-return height``, its air at the ground was not a number.
     """
     st = puff(10.0, 38.0)
     st.rset[0] = 1860.0
@@ -793,13 +819,13 @@ def test_settled_in_lead_with_no_depth_has_the_least_spread() -> None:
 def test_a_falling_lid_keeps_close_to_a_direct_solution(steps: int) -> None:
     """The lid falls from 800 m to 300 m past a puff at 450 m, in ``steps`` steps.
 
-    sigma_z grows from 27 m to 275 m as the lid falls (sigma_z squared evenly in time),
-    and on for half as long again under the lid at 300 m. A cut puff's profile is
-    described by one cut, so each later cut takes a little too much: against the direct
-    solution (:func:`tests.conftest.column_under_a_falling_lid`), the share held aloft is
-    up to 0.031 too high and the air at the ground (where it is over 1e-3 of the
-    well-mixed air) up to 6% too low. That doesn't grow as the steps get shorter: 0.019
-    and 4% in 15 steps, 0.030 and 6% in 60, 0.031 and 6% in 240.
+    sigma_z grows from 27 m to 275 m as the lid falls (sigma_z squared evenly in time).
+    It grows on for half as long again under the lid at 300 m. One cut describes a cut
+    puff's profile, so each later cut takes a little too much. Against the direct solution
+    (:func:`tests.conftest.column_under_a_falling_lid`), the share held aloft is up to
+    0.031 too high. The air at the ground (where it is over 1e-3 of the well-mixed air) is
+    up to 6% too low. That doesn't grow as the steps get shorter: 0.019 and 4% in 15
+    steps, 0.030 and 6% in 60, 0.031 and 6% in 240.
     """
     t = np.arange(steps * 3 // 2 + 1) / steps
     sz = np.sqrt(27.0**2 + (275.0**2 - 27.0**2) * t)

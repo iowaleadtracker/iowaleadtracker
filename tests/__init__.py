@@ -1,7 +1,7 @@
 """Tests for the dispersion model and the Iowa scenario site.
 
-Importing the package makes the model and the scenario scripts importable, for pytest
-and for ``python -m tests.test_regression`` alike.
+When you import the package, it makes the model and the scenario scripts importable,
+for pytest and for ``python -m tests.test_regression`` alike.
 """
 
 import sys

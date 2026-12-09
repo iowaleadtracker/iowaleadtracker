@@ -1,4 +1,4 @@
-"""Input parsing and unit conversions.
+"""The input parsers and the unit conversions.
 
 Unit factors are exact definitions (NIST SP 811): 1 lb = 0.45359237 kg,
 1 U.S. short ton = 2000 lb, 1 ft = 0.3048 m.
@@ -64,7 +64,7 @@ def test_parse_conc_units() -> None:
 
 
 def test_parse_areal_dust_lead_levels() -> None:
-    """EPA's dust-lead action levels are given per square foot (40 CFR 745.227)."""
+    """EPA gives its dust-lead action levels per square foot (40 CFR 745.227)."""
     ft2 = 0.3048**2
     assert pytest.approx(ft2, rel=1e-15) == M2_PER_FT2
     assert parse_areal("5ug/ft2") == pytest.approx(5e-9 / ft2)

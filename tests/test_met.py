@@ -20,7 +20,7 @@ ARCHIVE = "https://archive-api.open-meteo.com/v1/archive?latitude=41.5"
 
 
 def test_free_api_without_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """With no key (or a blank one) requests go to the free API unchanged."""
+    """With no key (or a blank one), requests go to the free API unchanged."""
     monkeypatch.delenv(met.API_KEY_ENV, raising=False)
     assert met._request_url(FORECAST) == FORECAST
     monkeypatch.setenv(met.API_KEY_ENV, "  ")
@@ -44,7 +44,7 @@ def test_key_switches_to_customer_hosts(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_key_not_sent_to_other_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The key is only ever added for Open-Meteo's own API hosts."""
+    """The model adds the key only for Open-Meteo's own API hosts."""
     monkeypatch.setenv(met.API_KEY_ENV, "secret")
     other = "https://example.com/v1/forecast?x=1"
     assert met._request_url(other) == other
@@ -53,7 +53,8 @@ def test_key_not_sent_to_other_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_key_never_reaches_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """The cache stores responses under the free-API address, never the key.
 
-    So the key isn't saved to a file, and saved forecasts match with or without one.
+    So the cache doesn't save the key to a file, and saved forecasts match with or without
+    one.
     """
     monkeypatch.setenv(met.API_KEY_ENV, "secret")
     sent: list[str] = []
@@ -84,8 +85,9 @@ def test_a_failed_request_is_replayed_as_a_failure(
 ) -> None:
     """A request that failed when downloaded fails the same way with downloads off.
 
-    So a replay takes the same fallback the download did, instead of stopping the run with
-    NotSaved (which the fallbacks can't catch). A request never made still stops it.
+    So a replay takes the same fallback that the download did. It doesn't stop the run with
+    NotSaved, which the fallbacks can't catch. A request that the download never made still
+    stops the run.
     """
 
     def refuse(req: Any, timeout: float) -> io.BytesIO:  # noqa: ARG001
@@ -137,7 +139,7 @@ def test_replay_takes_the_same_fallback_as_the_download(
 def test_wind_level_aloft_is_one_the_model_serves(
     monkeypatch: pytest.MonkeyPatch, model: str, z_up: int
 ) -> None:
-    """HRRR is asked for its 80 m wind (it has no 120 m); other models for 120 m."""
+    """The model asks HRRR for its 80 m wind (it has no 120 m), and other models for 120 m."""
     import datetime as dt  # noqa: PLC0415
 
     asked: list[str] = []
@@ -156,16 +158,16 @@ def test_wind_level_aloft_is_one_the_model_serves(
 
 
 def test_low_pressure_levels_kept_on_high_pressure_days() -> None:
-    """At the Iowa plant (222 m) 1000 and 975 hPa are asked for; on high ground they aren't.
+    """At the Iowa plant (222 m), the model asks for 1000 and 975 hPa, but not on high ground.
 
-    On Nov. 25, 2026 the ground pressure there was 1005 hPa, putting 975 hPa near 250 m.
+    On Nov. 25, 2026, the ground pressure there was 1005 hPa, so 975 hPa was near 250 m.
     """
     assert met.pressure_levels_for(222.0) == [1000, 975, 950, 925, 900, 850, 800, 700]
     assert met.pressure_levels_for(1600.0)[0] == 850
 
 
 def test_ecmwf_mixing_height_comes_from_its_9_km_data(monkeypatch: pytest.MonkeyPatch) -> None:
-    """ecmwf_ifs025 has no mixing height: it is copied in from ecmwf_ifs, hour by hour."""
+    """ecmwf_ifs025 has no mixing height: the model copies it in from ecmwf_ifs, hour by hour."""
     import numpy as np  # noqa: PLC0415
 
     times = ["2026-11-25T15:00", "2026-11-25T16:00"]
@@ -184,7 +186,7 @@ def test_ecmwf_mixing_height_comes_from_its_9_km_data(monkeypatch: pytest.Monkey
     assert q["models"] == ["ecmwf_ifs"]
     assert q["hourly"] == ["boundary_layer_height"]
     assert src.data[1]["hourly"]["boundary_layer_height"] == [345.0, 550.0]  # matched by time
-    # the downloaded responses (the cache holds the same objects) are left as they were
+    # the downloaded responses (the cache holds the same objects) stay as they were
     assert data[1]["hourly"]["boundary_layer_height"] == [None, None]
     # a model with its own mixing height, or none to borrow from, asks for nothing
     assert met._borrow_mixing_height(src, "ecmwf_ifs025") is None

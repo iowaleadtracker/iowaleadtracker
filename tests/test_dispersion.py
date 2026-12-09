@@ -1,9 +1,12 @@
 """Dispersion: Briggs sigma curves, puff growth, ground reflection and stability classes.
 
-Briggs (1973) rural curves, his App. D (p. 38) half-widths over 1.25 (p. 50), as
-dispersion.py explains; the Pasquill (1961) stability table as given by Turner (1970);
-the tilted puff's settling and deposition against the exact solution of Ermak (1977), as
-given by Lushi and Stockie (2010).
+The tests check:
+
+- the Briggs (1973) rural curves: his App. D (p. 38) half-widths over 1.25 (p. 50), as
+  dispersion.py explains;
+- the Pasquill (1961) stability table, as given by Turner (1970);
+- the tilted puff's settling and deposition against the exact solution of Ermak (1977),
+  as given by Lushi and Stockie (2010).
 
 References
 ----------
@@ -86,7 +89,7 @@ def test_unstable_spreads_faster_than_stable() -> None:
 
 @pytest.mark.parametrize("k", range(6))
 def test_virtual_distance_growth_follows_the_curve(k: int) -> None:
-    """Growing a puff from sigma(x1) by ds gives sigma(x1 + ds) in a steady class."""
+    """A puff that grows from sigma(x1) by ds gets sigma(x1 + ds) in a steady class."""
     cls = np.array([k])
     for c, kk, e, sig_name in (
         (SY_C, SY_K, SY_E, "y"),
@@ -98,7 +101,7 @@ def test_virtual_distance_growth_follows_the_curve(k: int) -> None:
 
 
 def test_sigma_never_shrinks_when_air_stabilizes() -> None:
-    """A wide unstable puff entering class F keeps its size."""
+    """A wide unstable puff that enters class F keeps its size."""
     wide = np.array([400.0])
     grown = grow_sigma(wide, np.array([5]), np.array([10.0]), SZ_C, SZ_K, SZ_E)
     assert grown[0] >= wide[0]
@@ -148,9 +151,9 @@ def test_ground_factor_has_no_jump_at_the_well_mixed_switch() -> None:
 def test_ground_factor_matches_the_cosine_series() -> None:
     """The image sum is the reflecting-walls solution to double precision, up to the switch.
 
-    Between a reflecting ground and lid, the same solution can be written as a cosine
+    Between a reflecting ground and lid, you can write the same solution as a cosine
     series, (1 + 2 sum_k exp(-(k pi sz / lid)^2 / 2) cos(k pi h / lid)) / lid at the
-    ground, which converges quickly where the image sum converges slowly.
+    ground. This series converges quickly where the image sum converges slowly.
     """
     lid = 800.0
     h, sz = (
@@ -174,8 +177,9 @@ def _cut_by_quadrature(
 ) -> float:
     """Return a cut puff's ground factor, integrated: the start below ``top``, spread by w.
 
-    Spreading by ``w`` between the ground and ``lid`` takes the start at height y to the
-    ground with the image sum's density there, 2 sum_n N(y; 2 n lid, w), for each y.
+    A spread by ``w`` between the ground and ``lid`` takes the start at height y to the
+    ground. For each y, it does this with the image sum's density there,
+    2 sum_n N(y; 2 n lid, w).
     """
     w = math.sqrt(sz**2 - sz_cut**2)
 
@@ -212,7 +216,7 @@ def _cut(*args: float) -> float:
         (400.0, 120.0, 50.0, math.inf, 405.0, 405.0),  # cut at release just above the center
         (600.0, 150.0, 100.0, math.inf, 300.0, 300.0),  # ... and far below it
         (400.0, 200.0, 100.0, 800.0, 450.0, 450.0),  # cut by a falling lid
-        (200.0, 350.0, 300.0, 800.0, 300.0, 500.0),  # and the lid has risen since
+        (200.0, 350.0, 300.0, 800.0, 300.0, 500.0),  # and the lid rose since then
         (100.0, 80.0, 60.0, 600.0, 250.0, 700.0),
     ],
 )
@@ -228,7 +232,7 @@ def test_a_cut_puff_spreads_as_the_heat_equation_has_it(
 def test_a_cut_keeps_the_air_at_the_ground() -> None:
     """Right at the cut, a puff's ground factor is its profile's at the ground over the share kept.
 
-    So the share kept times its ground factor is the whole profile's: the cut leaves the
+    So the share kept times its ground factor is the whole profile's. The cut leaves the
     air at the ground as it was, wherever the cut is, above or below the center.
     """
     for z, sz, ref, top in itertools.product(
@@ -244,9 +248,10 @@ def test_a_cut_keeps_the_air_at_the_ground() -> None:
 
 
 def test_with_nothing_cut_off_a_puff_is_the_image_sum() -> None:
-    """Cut at the lid it was reflected under, a puff is the one :func:`ground_factor` gives.
+    """Cut at the lid that reflected it, a puff is the one :func:`ground_factor` gives.
 
-    However far it has spread since and wherever it is, up to the well-mixed switch.
+    This is true however far it spread since and wherever it is, up to the well-mixed
+    switch.
     """
     lid = 800.0
     for z, sz, sz_cut in itertools.product(
@@ -261,9 +266,9 @@ def test_with_nothing_cut_off_a_puff_is_the_image_sum() -> None:
 def test_a_cut_puff_is_well_mixed_once_it_has_spread_far_enough() -> None:
     """Once its spread since the cut passes 1.6 times the lid, a cut puff is mixed through it.
 
-    Just under the switch it is already within 1e-5 of that, whatever was cut, so the
-    switch doesn't jump. Switching on sigma_z itself would have, by up to 15% here: a puff
-    cut just under the switch keeps the uneven profile it had below the cut.
+    Just under the switch, it is already within 1e-5 of that, whatever was cut, so the
+    switch doesn't jump. A switch on sigma_z itself jumps, by up to 15% here. A puff cut
+    just under the switch keeps the uneven profile that it had below the cut.
     """
     lid = 500.0
     worst = 0.0
@@ -291,8 +296,8 @@ def test_a_cut_puff_is_well_mixed_once_it_has_spread_far_enough() -> None:
 def test_a_cut_puff_far_out_in_the_tail() -> None:
     """Far above the cut the ground factor falls away smoothly; it never blows up.
 
-    The kept share is written with erfc, which keeps its digits about six sigma out, where
-    erf's round to nothing; where everything underflows the result is 0, not NaN.
+    The code writes the kept share with erfc, which keeps its digits about six sigma out,
+    where erf's round to nothing. Where everything underflows, the result is 0, not NaN.
     """
     lid, sz = 300.0, 20.0
     z = lid + np.linspace(0.0, 60.0, 601) * sz
@@ -312,8 +317,8 @@ def test_a_cut_puff_far_out_in_the_tail() -> None:
 def test_a_cut_puff_under_no_lid_spreads_into_the_free_air() -> None:
     """Under no lid (inf) only the ground reflects a cut puff; it doesn't come out NaN.
 
-    The same as under a lid too far up to reach. Before December 2026 the lid's images,
-    at 2 n lid, made inf - inf there.
+    The result is the same as under a lid too far up to reach. Before December 2026, the
+    lid's images, at 2 n lid, made inf - inf there.
     """
     for z, sz, sz_cut, top in itertools.product(
         (0.0, 300.0), (150.0, 400.0), (100.0,), (250.0, 450.0)
@@ -328,8 +333,9 @@ def _above_by_quadrature(
 ) -> float:
     """Return the share above ``new_top`` of a cut puff spread since, integrated.
 
-    The start below ``top``, spread by w between the ground and ``lid``, reaches between
-    ``new_top`` and ``lid`` from height y with the probability the image sum gives there.
+    The start below ``top`` spreads by w between the ground and ``lid``. From height y,
+    it reaches between ``new_top`` and ``lid`` with the probability that the image sum
+    gives there.
     """
     w = math.sqrt(sz**2 - sz_cut**2)
     s2 = math.sqrt(2) * w
@@ -364,10 +370,11 @@ def _above(*args: float) -> float:
 
 
 def _spread_cuts() -> list[tuple[float, ...]]:
-    """Cut puffs spread since, and new tops below their cut, as the model meets them.
+    """Return cut puffs spread since, and new tops below their cut, as the model meets them.
 
-    (new_top, z, sz, sz_cut, ref, top, lid): a few chosen by hand, then 40 at random with
-    the spread since the cut short of where the puff counts as mixed (1.6 lids).
+    Each case is (new_top, z, sz, sz_cut, ref, top, lid): a few chosen by hand, then 40 at
+    random. In the random ones, the spread since the cut is short of where the puff counts
+    as mixed (1.6 lids).
     """
     cases: list[tuple[float, ...]] = [
         (172.5, 100.0, 79.17, 25.0, math.inf, 65.0, 174.2),  # the lid back down near the top
@@ -403,8 +410,9 @@ def _spread_cuts() -> list[tuple[float, ...]]:
 def test_the_share_above_a_new_top_matches_quadrature() -> None:
     """:func:`share_above_cut` against adaptive quadrature: within 1e-10 of the puff.
 
-    It counted 6e-4 of the puff too much while it split the integral only at the peak and
-    the new top, for a puff hardly spread since its cut and cut again far below it.
+    While it split the integral only at the peak and the new top, it counted 6e-4 of the
+    puff too much. That happened for a puff hardly spread since its cut and cut again far
+    below it.
     """
     for case in _spread_cuts():
         assert _above(*case) == pytest.approx(_above_by_quadrature(*case), rel=0, abs=1e-10)
@@ -420,9 +428,13 @@ def test_the_share_above_a_new_top_matches_quadrature() -> None:
 def test_a_virtual_cut_gives_the_ground_factor_asked_for() -> None:
     """:func:`matching_cut` finds a cut whose ground factor is the target, to 1e-9.
 
-    The target is what a cut by a lid ``drop`` times lower leaves (the ground factor over
-    the share kept), as the model asks for it: along the path, a cut at its first leg
-    (the last cut lower), at its second or third (cut just now), and at its last.
+    The target is what a cut by a lid ``drop`` times lower leaves, as the model asks for
+    it. That is the ground factor over the share kept. Along the path, the test finds a
+    cut:
+
+    - at its first leg (the last cut lower);
+    - at its second or third (cut just now);
+    - at its last.
     """
     legs = set()
     for drop in (0.999, 0.9, 0.6):
@@ -453,10 +465,10 @@ def test_a_virtual_cut_of_a_puff_not_spread_since_is_the_cut() -> None:
 
 
 def test_a_target_off_the_path_takes_a_cut_on_it() -> None:
-    """A ground factor no cut on the path gives takes a cut on it that comes near.
+    """A ground factor that no cut on the path gives takes a cut on it that comes near.
 
-    Too high: one at least as high as the cut at the top, before or after spreading;
-    too low: one at least as low.
+    If the target is too high, it takes one at least as high as the cut at the top, before
+    or after the spread. If the target is too low, it takes one at least as low.
     """
     z, sz, sz_cut, ref, last, cut = 100.0, 80.0, 25.0, math.inf, 174.2, 170.0
     corners = [_cut(z, sz, sz_cut, ref, cut, cut), _cut(z, sz, sz, ref, cut, cut)]
@@ -472,14 +484,15 @@ def test_a_target_off_the_path_takes_a_cut_on_it() -> None:
 
 
 def test_a_virtual_cut_with_nothing_to_match_is_a_cut_now() -> None:
-    """With every ground factor below 1e-300, the puff is described as cut at top_max now.
+    """With every ground factor below 1e-300, the model describes the puff as cut at top_max now.
 
-    A puff at 1,210 m (sigma_z 19 m, cut before at sigma_z 10 m with no lid, under a lid
-    of 2,400 m since) cut at 1,270 m has no air at the ground to match, so it is taken as
-    the Gaussian it is, cut at 1,270 m, its sigma_z now, with no lid image, as at release.
-    A target within rounding of 1e-300 is the same: no point searched counts as a hit.
-    In a version never on the site the first point searched counted as a match, a cut at 635 m that
-    keeps nothing.
+    The puff here is at 1,210 m, with sigma_z 19 m. It had a cut before, at sigma_z 10 m
+    with no lid, and since then it is under a lid of 2,400 m. Cut at 1,270 m, it has no
+    air at the ground to match. So the model takes it as the Gaussian it is: cut at
+    1,270 m, with its sigma_z now and no lid image, as at release. A target within
+    rounding of 1e-300 is the same: no point searched counts as a hit. In a version never
+    on the site, the first point searched counted as a match: a cut at 635 m that keeps
+    nothing.
     """
     for target in (0.0, 1e-300, 1.0000000000001e-300):
         got = matching_cut(
@@ -526,11 +539,11 @@ def test_phi_between_keeps_its_digits_in_both_tails() -> None:
 def _ermak_airborne(h: float, k: float, t: float, v_s: float, v_d: float) -> float:
     """Share of a unit puff still airborne after ``t`` s in Ermak's (1977) exact solution.
 
-    The solution of the advection-diffusion equation with constant vertical diffusivity
-    ``k``, settling at ``v_s``, and the ground condition ``k dC/dz + v_s C = v_d C``, where
-    ``v_d`` is the total deposition velocity, settling included; written for a puff
-    (``sigma^2 = 2 k t``) as Lushi and Stockie (2010, eqs. 8 and 9) give it, then
-    integrated over height.
+    This is the solution of the advection-diffusion equation with constant vertical
+    diffusivity ``k`` and settling at ``v_s``. Its ground condition is
+    ``k dC/dz + v_s C = v_d C``, where ``v_d`` is the total deposition velocity, settling
+    included. The function writes it for a puff (``sigma^2 = 2 k t``) as Lushi and
+    Stockie (2010, eqs. 8 and 9) give it, then integrates it over height.
 
     References
     ----------
@@ -564,9 +577,14 @@ SETTLING_TIMES = (3600.0, 14400.0)
 def _tilted_puff_deposited(*, with_settling: bool, dt: float = 120.0) -> dict[float, FloatArray]:
     """Share deposited by the model's vertical step for every case in SETTLING_CASES.
 
-    The step in ``run_model``: grow sigma_z, sink the center at v_s (stopping at the
-    ground), take the reflected ground factor, and remove ``1 - exp(-v_d g dt)`` of the
-    mass. It starts one step after release from the exact solution's airborne share.
+    The step in ``run_model``:
+
+    - grow sigma_z;
+    - sink the center at v_s, and stop at the ground;
+    - take the reflected ground factor;
+    - remove ``1 - exp(-v_d g dt)`` of the mass.
+
+    It starts one step after release from the exact solution's airborne share.
     """
     h, k, v_s, v_t = SETTLING_CASES.T
     v_d = v_t + (v_s if with_settling else 0.0)
@@ -592,11 +610,11 @@ def _exact_deposited() -> dict[float, FloatArray]:
 
 
 def test_tilted_puff_deposits_as_the_exact_solution() -> None:
-    """Settling is counted once: the tilted puff with v_d including v_s matches Ermak (1977).
+    """The model counts settling once: the tilted puff with v_s in v_d matches Ermak (1977).
 
-    The ground reflection would return the settling flux to the air; the v_s in v_d is
-    what takes it out. Over 108 cases (1 and 4 hours) the share deposited is within 0.081
-    of the exact solution, with a median of 0.015 (MODEL.md, Limitations).
+    The ground reflection returns the settling flux to the air, and the v_s in v_d is what
+    takes it out. Over 108 cases (1 and 4 hours), the share deposited is within 0.081 of
+    the exact solution, with a median of 0.015 (MODEL.md, Limitations).
 
     References
     ----------

@@ -1,9 +1,13 @@
 """End-to-end properties of the puff model (network-free runs).
 
-These are the properties the published maps rely on: mass is conserved, the model is
-linear in the mass released (the site's tooltip scales between release cases on that
-basis), the plume goes where the wind blows, and the numerics agree with the
-closed-form Gaussian puff (Scire et al. 2000, Eqs. 2-1 and 2-2; Turner 1970).
+The published maps rely on these properties:
+
+- The model conserves mass.
+- The model is linear in the mass released. The site's tooltip scales between release
+  cases on that basis.
+- The plume goes where the wind blows.
+- The numerics agree with the closed-form Gaussian puff (Scire et al. 2000, Eqs. 2-1 and
+  2-2; Turner 1970).
 
 References
 ----------
@@ -73,10 +77,10 @@ def test_linear_in_release_mass() -> None:
     for name in ("conc", "peak", "snap", "dep"):
         a, b = full["_arrays"][name], part["_arrays"][name]
         assert np.allclose(b, 0.07 * a, rtol=1e-10, atol=0), name
-    # The 60-minute mean is a running sum (add the new step, drop the oldest), which
-    # leaves rounding residue of about 1e-16 of a cell's earlier peak. That residue
-    # isn't proportional between runs, so compare relative to the field's maximum;
-    # the map shows only the 9 decades below it.
+    # The 60-minute mean is a running sum (add the new step, drop the oldest). This leaves
+    # rounding residue of about 1e-16 of a cell's earlier peak. That residue isn't
+    # proportional between runs, so the test compares values relative to the field's maximum.
+    # The map shows only the 9 decades below it.
     a, b = full["_arrays"]["m60"], part["_arrays"]["m60"]
     assert np.allclose(b, 0.07 * a, rtol=1e-10, atol=1e-12 * b.max())
 
@@ -127,9 +131,9 @@ def test_turning_the_wind_turns_the_plume() -> None:
 def test_averages_never_exceed_the_peak() -> None:
     """Means can't top the short-term peak they average.
 
-    The running 60-minute mean reaches back into the previous hour, so in the hour
-    after a cloud passes it is bounded by the peak of that hour and the one before,
-    not by the current hour's peak alone (validate_explosion check 7).
+    The running 60-minute mean reaches back into the previous hour. So in the hour after a
+    cloud passes, its upper bound is the peak of that hour and the one before. The current
+    hour's peak alone is not its bound (validate_explosion check 7).
     """
     _, out = run_puff([*STEADY, "--particle-diameter", "1um", "--release-duration", "1"])
     f = out["_arrays"]
@@ -144,15 +148,16 @@ def test_averages_never_exceed_the_peak() -> None:
 def test_matches_the_analytic_gaussian_puff() -> None:
     """validate_explosion check 2: HotSpot's 5-layer cloud vs the closed form, beyond 5 km.
 
-    The ratios are the ones in validation_output.txt and MODEL.md (0.87 to 0.99); the model
-    reads lower near the source because each grid cell is averaged. With the earlier cloud,
-    five even layers 0.25 x the top wide, they were 0.89 to 1.00. The share of each layer
-    above the 800 m lid at release (0.8% of the top one, see the next test) is held in the
-    residual layer, and the lid is steady, so it stays there: far out the model reads
-    0.9948 where it read 0.9956 when that share was reflected under the lid. Before the
-    residual layer ignored rounding in the lid, moving a sliver of each puff there and back
-    marked the puffs as mixed through the layer, and the ratios came out 0.99 to 1.08 with
-    scipy's erf.
+    The ratios are the ones in validation_output.txt and MODEL.md (0.87 to 0.99). The model
+    reads lower near the source because each grid cell's value is an average. With the
+    earlier cloud, five even layers 0.25 x the top wide, they were 0.89 to 1.00.
+
+    The share of each layer above the 800 m lid at release (0.8% of the top one, see the
+    next test) is held in the residual layer. The lid is steady, so that share stays there.
+    Far out, the model reads 0.9948, where it read 0.9956 when the model reflected that
+    share under the lid. Before the residual layer ignored rounding in the lid, the model
+    moved a sliver of each puff there and back. This marked the puffs as mixed through the
+    layer, and the ratios came out 0.99 to 1.08 with scipy's erf.
     """
     ratios = validate_explosion.check_analytic()
     assert max(abs(r - 1) for r in ratios) < validate_explosion.ANALYTIC_TOL
@@ -163,11 +168,15 @@ def test_a_steady_lid_cuts_its_puffs_only_at_release(monkeypatch: pytest.MonkeyP
     """Check 2's run, with one wind and a steady lid, cuts its puffs only at release.
 
     HotSpot's cloud starts at 0, 123, 246, 370 and 493 m, with sigma_z about 128 m by the
-    first step. At release each layer loses the share of its Gaussian, reflected at the
-    ground, above the 800 m lid: 8.4e-3 of the top layer, 3.9e-4, 7.5e-6 and 5.4e-8 of the
-    next three, and none of the layer at the ground (3e-10 of it, under the billionth that
-    stays). That goes to the residual layer. After that the lid holds, and no puff's held
-    mass grows; it only settles back, by under 1e-4 of it.
+    first step. At release, each layer loses the share of its Gaussian, reflected at the
+    ground, that is above the 800 m lid:
+
+    - 8.4e-3 of the top layer;
+    - 3.9e-4, 7.5e-6 and 5.4e-8 of the next three;
+    - none of the layer at the ground (3e-10 of it, under the billionth that stays).
+
+    That mass goes to the residual layer. After that, the lid holds, and no puff's held mass
+    grows. The held mass only settles back, by under 1e-4 of it.
     """
     held, total = [], []
     real_step = model._residual_layer_step
@@ -192,9 +201,9 @@ def test_a_steady_lid_cuts_its_puffs_only_at_release(monkeypatch: pytest.MonkeyP
 def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPatch) -> None:
     """The lid falls from 800 m to 300 m over an hour and grows back over the next.
 
-    Mass is conserved, with dry and wet removal from both shares of a puff. Residual mass
-    that mixes back down joins a mixed share, and the rest of the puff keeps its profile,
-    so some puffs end up partly mixed; the mixed share never exceeds the puff.
+    The model conserves mass, with dry and wet removal from both shares of a puff. Residual
+    mass that mixes back down joins a mixed share, and the rest of the puff keeps its
+    profile. So some puffs end up partly mixed. The mixed share never exceeds the puff.
     """
     steady = dispersal_met._constant_wind_met
 
@@ -296,12 +305,13 @@ def _ground_air_under_a_night_lid(monkeypatch: pytest.MonkeyPatch, returns: str)
 def test_held_lead_settling_under_a_steady_lid_keeps_its_profile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """With ``--residual-return height`` settled lead isn't mixed to the ground at once.
+    """With ``--residual-return height``, the model doesn't mix settled lead to the ground at once.
 
-    Mixed evenly through the layer, lead settling out of the residual layer under a lid
-    that stays put makes ground-level air of about 1e-6 per kg within an hour, even in
-    class F; kept at its own height under the lid, spreading as the puff does from when it
-    settled in, it stays near the puff's own 1e-22.
+    In this case, lead settles out of the residual layer under a lid that stays put. If the
+    model mixes it evenly through the layer, it makes ground-level air of about 1e-6 per kg
+    within an hour, even in class F. If the model keeps it at its own height under the lid,
+    it spreads as the puff does from when it settled in. Then it stays near the puff's own
+    1e-22.
     """
     mixed = _ground_air_under_a_night_lid(monkeypatch, "mixed")
     profile = _ground_air_under_a_night_lid(monkeypatch, "height")
@@ -314,15 +324,19 @@ def test_a_falling_lid_passes_a_puff_center_without_a_jump(monkeypatch: pytest.M
     """The lid falls from 800 m to 300 m over an hour, past a puff released at 450 m.
 
     The puff's share above the top keeps going to the residual layer after the lid passes
-    its center, and its air at the ground carries on as before: the step-to-step change
-    there is the same as in the steps before. Against a direct solution of the same
-    spread on a 1 m grid (:func:`tests.conftest.column_under_a_falling_lid`), the share
-    held aloft is at most 0.027 too high, and the air at the ground (once it is over 1e-3
-    of the well-mixed air) between 5.1% too low and 0.05% too high. Once the lid holds, the
-    top of the part kept sinks with the particles. Before the fixes of December 2026 the
-    puff counted as in the free air once the lid passed its center, and nothing more of
-    it moved; then each later cut took one of two profiles near its own, and the share
-    held was up to 0.050 too low and the air up to 11.6% too high.
+    its center. Its air at the ground carries on as before: the step-to-step change there
+    is the same as in the steps before.
+
+    Against a direct solution of the same spread on a 1 m grid
+    (:func:`tests.conftest.column_under_a_falling_lid`), the share held aloft is at most
+    0.027 too high. The air at the ground (once it is over 1e-3 of the well-mixed air) is
+    between 5.1% too low and 0.05% too high. Once the lid holds, the top of the part kept
+    sinks with the particles.
+
+    Before the fixes of December 2026, the puff counted as in the free air once the lid
+    passed its center, and nothing more of it moved. Then each later cut took one of two
+    profiles near its own. The share held was up to 0.050 too low, and the air was up to
+    11.6% too high.
     """
     steady = dispersal_met._constant_wind_met
 
@@ -369,7 +383,8 @@ def test_a_falling_lid_passes_a_puff_center_without_a_jump(monkeypatch: pytest.M
 def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, list[Any]]:
     """Log what each step of the next run computes; give each puff a mixed share at its first step.
 
-    The share is mixed from the ground to the lid, as residual mass that came back down would be.
+    The spy mixes the share from the ground to the lid, as the model mixes residual mass that
+    came back down.
     """
     log: dict[str, list[Any]] = {"gz": [], "vd": [], "cap": [], "res": [], "runs": []}
     seen: set[int] = set()
@@ -409,10 +424,10 @@ def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, l
 def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.MonkeyPatch) -> None:
     """A puff's two shares are removed, and add to ground-level air, each at its own rate.
 
-    At its first step each puff is given a mixed share of 30% (mixed from the ground to
-    the 800 m lid), as residual mass that came back down would be; the rest keeps its
-    Gaussian profile. Over the next steps, under the spray and in rain, the model's own
-    records must show, for each puff still partly mixed:
+    At its first step, the test gives each puff a mixed share of 30%. It mixes this share
+    from the ground to the 800 m lid, as for residual mass that came back down. The rest
+    keeps its Gaussian profile. Over the next steps, under the spray and in rain, the
+    model's own records must show these things for each puff that is still partly mixed:
 
     - the spray takes from both shares in proportion;
     - each share's removal rate differs from the other's only by its dry deposition,
@@ -420,8 +435,8 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
     - the air recorded at the ground is each share's mid-step mass times its own ground
       factor.
 
-    Mass conservation alone can't show any of this: it holds however the removal is
-    split between the shares.
+    Mass conservation alone can't show any of this: it holds however the model splits the
+    removal between the shares.
     """
     log = _spy_on_shares(monkeypatch, share=0.3)
     argv = [*STEADY, "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
@@ -430,8 +445,8 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
     steps = log["res"]
     assert len(log["gz"]) == len(log["vd"]) == len(steps)
     caps = dict(log["cap"])
-    # One record per step: the air and deposition under each puff (rain's wash-out of
-    # residual mass included), then, while the spray runs, what it caught.
+    # The model writes one record per step: the air and deposition under each puff (rain's
+    # wash-out of residual mass included), then, while the spray runs, what it caught.
     assert len(records) == len(steps)
     main = []
     for s, rec in enumerate(records):
@@ -475,8 +490,8 @@ def test_running_hour_spans_an_hour_in_rain_and_under_the_spray() -> None:
     """The highest running 60-minute mean is never below the clock-hour mean.
 
     The gridder's window counts records, so each step must write exactly one, also while
-    rain washes residual lead out and the spray runs. Until Dec. 8, 2026 those wrote extra
-    records, and the window then spanned half an hour or less (check 7 of
+    rain washes residual lead out and the spray runs. Until Dec. 8, 2026, those steps wrote
+    extra records, and the window then spanned half an hour or less (check 7 of
     validate_explosion.py).
     """
     argv = [*STEADY, "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]

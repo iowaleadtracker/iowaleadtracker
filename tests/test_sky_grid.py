@@ -22,8 +22,8 @@ def response(
 ) -> list[dict[str, Any]]:
     """Return a fake Open-Meteo answer for ``n`` points: ``n_hours`` hours from ``day``.
 
-    Values after hour ``missing_after`` are None, as when a model's run doesn't reach them;
-    values before hour ``missing_before`` are None, as for a run that starts late.
+    Values after hour ``missing_after`` are None, as when a model's run doesn't reach them.
+    Values before hour ``missing_before`` are None, as for a run that starts late.
     """
     t0 = dt.datetime.fromisoformat(day)
     times = [(t0 + dt.timedelta(hours=k)).strftime("%Y-%m-%dT%H:%M") for k in range(n_hours)]
@@ -45,7 +45,7 @@ def query(u: str) -> dict[str, str]:
 
 
 class FakeApi:
-    """Offline Open-Meteo: records the URLs asked for; can fail, and HRRR can be short."""
+    """Offline Open-Meteo: it records the URLs asked for, it can fail, and HRRR can be short."""
 
     def __init__(self) -> None:
         self.asked: list[str] = []
@@ -53,7 +53,7 @@ class FakeApi:
         self.fail = False  # raise like an HTTP error (rate limit, bad request)
 
     def __call__(self, u: str) -> list[dict[str, Any]]:
-        """Answer one request, as http_json would."""
+        """Answer one request, as http_json does."""
         self.asked.append(u)
         if self.fail:
             raise OSError("HTTP Error 429: Too Many Requests")
@@ -121,7 +121,7 @@ def test_urls_split_the_grid_into_short_requests() -> None:
 def test_covers_needs_every_hour_of_the_day() -> None:
     day = "2026-11-25"
     assert sky_grid.covers(response(day, 3), day)
-    # the window starts at 8:00 CST (14 UTC); a run ending at 18 UTC misses most of it
+    # the window starts at 8:00 CST (14 UTC); a run that ends at 18 UTC misses most of it
     assert not sky_grid.covers(response(day, 3, missing_after=18), day)
     assert not sky_grid.covers(response(day, 3), "2026-11-26")  # data ends before its window
     # values only from 11:00 CST (17 UTC), the old window's start, miss the morning blasts
@@ -130,8 +130,8 @@ def test_covers_needs_every_hour_of_the_day() -> None:
 
 
 def test_window_covers_every_blast_time() -> None:
-    # From the hour of the earliest blast to the latest plus the 8-hour run, for the site
-    # and the staged days alike.
+    # The window runs from the hour of the earliest blast to the latest plus the 8-hour run,
+    # for the site and the staged days alike.
     import make_map_picker as site  # noqa: PLC0415
     import staged  # noqa: PLC0415
 
@@ -177,7 +177,7 @@ def test_near_asks_hrrr_then_gfs_for_what_it_misses(api: FakeApi) -> None:
     assert chosen == dict.fromkeys(DAYS, "gfs_seamless")  # the fake HRRR ends too soon
     saved = sky_grid.load()
     assert saved is not None
-    assert list(saved["__sets__"]) == ["gfs_seamless"]  # an unused answer isn't saved
+    assert list(saved["__sets__"]) == ["gfs_seamless"]  # sky_grid doesn't save an unused answer
 
 
 def test_hrrr_draws_the_days_it_covers(api: FakeApi) -> None:
@@ -270,7 +270,7 @@ def test_export_without_saved_grid(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 
 def model_args(path: Path | None) -> Any:
-    """Options with just what _sky_grid_output reads: a 12:15 CST start, 3 hours."""
+    """Return options with just what _sky_grid_output reads: a 12:15 CST start, 3 hours."""
     start = dt.datetime(2026, 11, 25, 12, 15, tzinfo=dt.timezone(dt.timedelta(hours=-6)))
     return type("A", (), {"sky_grid": path, "start": start, "hours": 3})()
 
@@ -286,8 +286,8 @@ def series(model: str, times: list[str], first: float | None = 0.0) -> dict[str,
 
 
 def test_sky_grid_output_takes_the_hour_after_each_middle(tmp_path: Path) -> None:
-    # hours 12:15-13:15, 13:15-14:15, 14:15-15:15 CST: middles 12:45, 13:45, 14:45, so
-    # the values stamped 13:00, 14:00 and 15:00 CST (19, 20 and 21 UTC)
+    # hours 12:15-13:15, 13:15-14:15, 14:15-15:15 CST have middles 12:45, 13:45 and 14:45,
+    # so the output takes the values stamped 13:00, 14:00 and 15:00 CST (19, 20 and 21 UTC)
     times = [f"2026-11-25T{h:02d}:00Z" for h in range(17, 23)]
     f = write_series(tmp_path / "s.json", [series("gfs_seamless", times)])
     meta, hours = puff._sky_grid_output(model_args(f))
@@ -372,4 +372,4 @@ def test_refresh_goes_on_when_the_weather_grid_fails(
     monkeypatch.setattr(refresh_forecast, "run", run)
     assert refresh_forecast.refresh(cache, ["build.py"], golden=True) == 0
     assert steps == ["sky_grid.py --fetch", "build.py", "-m tests.test_regression"]
-    assert sky.read_text() == "old grid"  # put back, and the refresh went on
+    assert sky.read_text() == "old grid"  # the refresh put it back and went on

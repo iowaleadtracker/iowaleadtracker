@@ -1,4 +1,4 @@
-"""Summarizing EPA's public layers for the map (tools/refresh_epa.py), without the network."""
+"""How tools/refresh_epa.py summarizes EPA's public layers for the map, without the network."""
 
 from __future__ import annotations
 
@@ -220,8 +220,9 @@ def test_water_sites_are_circles_one_per_spot_with_each_lab_result(
         ("W-4", "IA5640019", "2026-11-25", "post", "", "finished"),
         ("W-3", "IA5640019", "2026-11-26", "post", "", "raw"),
     ]
-    # every result above the 1 µg/L EPA gives U-flagged ones is counted, flagged or not; the
-    # label is the highest after the blast (W-6, 7.5, flagged UB), never hidden by one before
+    # the refresh counts every result above the 1 µg/L EPA gives U-flagged ones, flagged or
+    # not. The label is the highest after the blast (W-6, 7.5, flagged UB), and a result from
+    # before never hides it.
     assert (r["floor"], r["above"]) == (1, 4)
     assert r["aboveMax"] == {"v": 7.5, "date": "2026-11-25", "when": "post", "flag": "UB"}
     r = w["recreational water (143)"]["readings"]["water"]
@@ -323,8 +324,8 @@ def test_water_results_for_a_location_epa_doesnt_list_are_left_off_and_counted(
         "place, so they are not on this map; 1 is above 1 µg/L, the highest 7.54 µg/L, from "
         "before the blast." in out["instruments"]["water"]["text"]
     )
-    # only results above the U/UJ value count as a highest; an unplaced row's own U value
-    # doesn't stop the refresh, as it is never shown
+    # only results above the U/UJ value count as a highest. An unplaced row's own U value
+    # doesn't stop the refresh, as the map never shows it.
     flagged = [*WATER_LAB, _water_lab("47", "W-9", "11/25/2026", "Post", 0.5, "U")]
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=flagged)
     text = out["instruments"]["water"]["text"]
@@ -359,8 +360,9 @@ def _earlier(sample: str, when: str | None, lat: float, lon: float, result: str)
     }
 
 
-# The layer's times are Iowa clock times (CST) stored as UTC (epa.WATER_CLOCK), so these are
-# written as EPA stores them: "12:00" is noon CST, 18:00Z, after the 9 a.m. blast.
+# The layer's times are Iowa clock times (CST) that EPA stores as UTC (epa.WATER_CLOCK). So
+# these records give them as EPA stores them: "12:00" is noon CST, 18:00Z, after the 9 a.m.
+# blast.
 EARLIER = [
     _earlier("SW-72-", "2026-11-25 12:00", 39.51, -91.84, "NON DETECT"),  # not in the new layers
     _earlier("SW-72-FD", "2026-11-25 12:30", 39.51, -91.84, "NON DETECT"),  # same spot
@@ -373,7 +375,7 @@ EARLIER = [
 def test_earlier_water_results_stay_where_the_new_layers_have_no_location(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """EPA's earlier water results are kept, as their own kind, at spots EPA's map dropped."""
+    """EPA's earlier water results stay, as their own kind, at spots EPA's map dropped."""
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB, water_earlier=EARLIER)
     [e] = [s for s in out["sites"] if s["kind"] == "water_earlier"]
     assert e["id"] == "SW-72, SW-72-FD"
@@ -426,7 +428,7 @@ def test_earlier_water_results_are_kept_as_saved_once_epa_makes_the_layer_privat
         "EPA has since made that layer private"
         not in before["instruments"]["water_earlier"]["text"]
     )
-    # a saved spot whose location EPA now lists is left out, with a warning
+    # the refresh leaves out a saved spot whose location EPA now lists, and warns
     assert not epa.saved_earlier_sites(path, {"72"})
     assert "left out saved earlier water spot SW-72, SW-72-FD" in capsys.readouterr().err
     assert epa.saved_earlier_sites(tmp_path / "missing.json", set()) == []
@@ -469,7 +471,7 @@ def test_earlier_water_results_the_map_cant_show_stop_the_refresh(
     for text in ("nan", "inf"):
         with pytest.raises(ValueError, match="unknown water result"):
             epa.water_result(text)
-    # 8 a.m. CST comes before the blast, which EPA says none of these do: warned
+    # 8 a.m. CST comes before the blast, which EPA says none of these do: the refresh warns
     epa.earlier_water_sites([_earlier("SW-1-", "2026-11-25 08:00", 40.7, -91.4, "ND")], set())
     assert "earlier water results before the blast, check WATER_CLOCK: SW-1" in (
         capsys.readouterr().err
@@ -503,7 +505,7 @@ def test_soil_says_before_the_blast_until_a_later_sample() -> None:
 
 
 def test_new_epa_layers_are_reported() -> None:
-    """EPA adds layers without notice: any IAAAP service the refresh doesn't know is named."""
+    """EPA adds layers without notice: the refresh names any IAAAP service it doesn't know."""
     base = "https://services.arcgis.com/x/arcgis/rest/services"
     items = [
         {"type": "Feature Service", "url": f"{base}/{name}/FeatureServer"}
@@ -539,7 +541,8 @@ def test_the_water_description_and_note_follow_the_data() -> None:
     assert "\u201craw\u201d or \u201cfinished\u201d" in text
     assert "flags some results U or UB and leaves others without a flag" in text  # as posted
     assert "up to about half a mile from where the water was taken" in text  # two decimals
-    # the line results are counted above, how many, and what EPA says, attributed
+    # the text gives the line above which it counts results, how many are above it, and what
+    # EPA says, attributed
     assert "flags U or UJ as 1 µg/L. 4 results are above that, at 1 location;" in text
     assert "only four samples from three locations in its data set then had detectable lead" in text
     assert "it hasn't said which samples it counted (EPA, Dec. 3)" in text
@@ -551,7 +554,7 @@ def test_the_water_description_and_note_follow_the_data() -> None:
     text = epa.summarize(SITES, READINGS, [], NOW, exact, water_lab=WATER_LAB[:2])
     text = text["instruments"]["water"]["text"]
     assert "half a mile" not in text
-    assert "It flags its results U." in text  # every result there is flagged
+    assert "It flags its results U." in text  # EPA flags every result there
     # with nothing posted anywhere, the note says so plainly
     assert epa.posted_text([], []) == "None of the sites on EPA's map have posted results."
     note = epa.summarize(SITES, [], [], NOW)["note"]
@@ -577,7 +580,7 @@ CASSETTES = [_cassette("AS-1", 40.70001, -91.3), _cassette("AS-2", 40.606, -91.3
 
 
 def test_air_cassette_results_go_to_the_nearest_air_site_one_per_location() -> None:
-    """EPA's air cassette results are shown at their air sites, matched by coordinates."""
+    """The refresh puts EPA's air cassette results at their air sites, matched by coordinates."""
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, CASSETTES, water_lab=WATER_LAB)
     by_id = {s["id"]: s for s in out["sites"] if s["kind"] in {"lead", "filter"}}
     assert sum(s["kind"] in {"lead", "filter", "realtime"} for s in out["sites"]) == 2  # none added
@@ -611,7 +614,7 @@ def test_air_cassette_results_go_to_the_nearest_air_site_one_per_location() -> N
 def test_air_cassette_results_are_matched_by_place_not_name(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A result named for one station but at another goes where it is, and is reported."""
+    """A result named for one station but at another goes where it is; the refresh reports it."""
     out = epa.summarize(SITES, READINGS, [], NOW, None, [_cassette("AS-7", 40.6, -91.3)])
     as02 = next(s for s in out["sites"] if s.get("id") == "AS02")
     assert as02["readings"]["cassette"]["samples"][0]["id"] == "AS-7"
@@ -704,7 +707,7 @@ def test_soil_results_go_to_the_nearest_soil_spot_or_their_own() -> None:
     alone = soil["SS-D-1-03"]
     assert "start" not in alone
     assert alone["readings"]["soil"]["samples"][0]["id"] == "SS-D-1-03"
-    # the soil sites without results stay as they were, and the module's own list is untouched
+    # the soil sites without results stay as they were, and the module's own list stays untouched
     assert epa.sample_spots(SOIL, "soil")[0]["readings"] == {"soil": None}
 
 
@@ -723,7 +726,7 @@ def test_soil_results_change_what_the_soil_details_say() -> None:
     assert "doesn't say which results are from samples taken after the blast" in text
     assert "doesn't say whether these samples were taken before or after" not in text
     assert "hasn't posted locations or results" not in text
-    assert "lab's lead result" not in text  # no table of lab results was read
+    assert "lab's lead result" not in text  # the refresh read no table of lab results
     assert "2 soil sampling spots have posted results" in out["note"]
 
 
@@ -765,11 +768,11 @@ def test_soil_lab_results_are_listed_at_their_locations_spot() -> None:
         ("L-02", "SS-01-A", "2026-11-25", "post", 9.5, "D"),
         ("L-03", "SS-01-A", "2026-11-26", "post", 4.9, "U"),
     ]
-    # the two EPA labels post-detonation count as since the blast, so the site is filled
+    # the two that EPA labels post-detonation count as since the blast, so the map fills the site
     assert (r["posted"], r["before"], r["flagged"], r["unit"]) == (2, 1, 1, "mg/kg")
     assert r["labMax"] == {"v": 9.5, "date": "2026-11-25"}  # the flagged one is not a highest
     assert r["max"] is None  # the map labels sites by it, in the air monitors' unit
-    # EPA's own verdict for the location is kept as it was
+    # EPA's own verdict for the location stays as it was
     assert (r["untimed"], r["background"], r["pending"]) == (1, 1, 1)
     assert [x["id"] for x in r["samples"]] == ["SS-01-A", "SS-D-1-T5"]
     alone = soil["SS-D-1-03"]

@@ -1,14 +1,19 @@
 """The turbulence-based spread (``--spread turbulence``, :mod:`dispersal.turbulence`).
 
-Checks of the published formulas (exact where the formula gives a closed form, otherwise
-signs and orderings), model-level properties, and the scheme's crosswind spread against
-measured tracer data (Prairie Grass, Barad 1958; Project Sagebrush Phase 1, Finn et al.
-2016) from ``tests/data/tracer/``, and its vertical spread against the air Prairie Grass
-measured at the ground (Irwin's analysis of the same runs). The tracer tolerances are
-this repository's acceptance bands around the results documented in TURBULENCE.md, not
-published values. The
-surface-layer scaling (:func:`scaling`) is not checked against measurements: the tracer
-checks use each test's measured u*, L and w*.
+These tests check:
+
+- the published formulas: exact values where the formula gives a closed form, otherwise
+  signs and orderings;
+- model-level properties;
+- the scheme's crosswind spread against measured tracer data (Prairie Grass, Barad 1958;
+  Project Sagebrush Phase 1, Finn et al. 2016) from ``tests/data/tracer/``;
+- its vertical spread against the air Prairie Grass measured at the ground (Irwin's
+  analysis of the same runs).
+
+The tracer tolerances are this repository's acceptance bands around the results that
+TURBULENCE.md documents, not published values. The tests do not check the surface-layer
+scaling (:func:`scaling`) against measurements: the tracer checks use each test's
+measured u*, L and w*.
 
 References
 ----------
@@ -111,7 +116,7 @@ def test_night_heat_loss_is_capped() -> None:
 
 
 def test_scalar_and_array_inputs_mix() -> None:
-    """A scalar wind with an array temperature broadcasts instead of failing."""
+    """A scalar wind with an array temperature broadcasts and does not fail."""
     us, ell, _ = scaling(5.0, 300.0, 0.0, 800.0, 0.02, np.array([270.0, 290.0]))
     assert us.shape == ell.shape == (2,)
 
@@ -130,10 +135,10 @@ def test_entrainment_layer_is_continuous() -> None:
 
 
 def mo_residual(us: FloatArray, ell: FloatArray, u10: FloatArray, z0: float) -> FloatArray:
-    """How far daytime u* is from solving u* = k u / (ln(z/z0) - psi(z/L) + psi(z0/L)).
+    """How far daytime u* is from a solution of u* = k u / (ln(z/z0) - psi(z/L) + psi(z0/L)).
 
-    The equation the iteration in :func:`scaling` solves (EPA 2026a, Eq. 6), with the
-    returned L, which already satisfies Eq. 8 for the returned u*.
+    The iteration in :func:`scaling` solves this equation (EPA 2026a, Eq. 6). The check
+    uses the returned L, which already satisfies Eq. 8 for the returned u*.
 
     References
     ----------
@@ -150,7 +155,7 @@ def mo_residual(us: FloatArray, ell: FloatArray, u10: FloatArray, z0: float) -> 
 def test_daytime_u_star_and_l_are_converged(land_use: str) -> None:
     """Light wind under strong sun converges too, on every surface.
 
-    It converges slowly there: twelve fixed steps, as before, left L up to 3.8% off over
+    It converges slowly there. Twelve fixed steps, as before, left L up to 3.8% off over
     forest and urban ground at the 0.5 m/s wind floor.
     """
     z0 = LAND_USE[land_use][0]
@@ -177,7 +182,7 @@ def test_wind_makes_the_day_more_neutral() -> None:
 
 
 def test_turbulence_minimums() -> None:
-    """sigma_v never below its minimum; above the mixing height both fall to the minimums."""
+    """sigma_v is never below its minimum; above the mixing height both fall to the minimums."""
     us, ell, ws = np.array([0.01, 0.4]), np.array([5.0, -50.0]), np.array([0.0, 1.0])
     sv, sw = sigma_vw(
         us, ell, ws, np.array([10.0, 2000.0]), np.array([50.0, 800.0]), np.array([5, 2])
@@ -202,7 +207,7 @@ def test_convection_adds_crosswind_turbulence() -> None:
         np.array([800.0]),
         np.array([1]),
     )
-    z = 1.0  # heights below 1 m are taken as 1 m
+    z = 1.0  # the model takes heights below 1 m as 1 m
     want = math.sqrt(4 * 0.3**2 * math.exp(-1.8 * z / 800) + 0.35 * 1.5**2)
     assert sv[0] == pytest.approx(want, rel=1e-9)
 
@@ -276,8 +281,8 @@ def test_briggs_runs_carry_no_spread_note() -> None:
 def test_sagebrush_sigma_y() -> None:
     """Sagebrush Phase 1 (169 values): default scheme 0.65-0.95x measured, >= 85% within 2x.
 
-    The documented result is 0.78x and 93% (the 10-minute default is deliberately narrow;
-    the 60-minute basis gives 1.13x); the original Briggs curves give 0.55x and 60%
+    The documented result is 0.78x and 93%. The 10-minute default is deliberately narrow;
+    the 60-minute basis gives 1.13x. The original Briggs curves give 0.55x and 60%
     (Finn et al. 2016 report the curves about 2x too narrow).
 
     References

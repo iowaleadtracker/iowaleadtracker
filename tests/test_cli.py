@@ -210,7 +210,7 @@ def test_the_saved_epa_sites_load() -> None:
     assert {x["status"] for x in samples} <= {"background", "pending"}
     assert all(x["t"] is None and x["when"] for x in samples)
     # EPA's lab results for soil (Dec. 2): a number, a flag, a date and Pre or Post for each
-    # sample; the ones EPA labels post-detonation count as since the blast
+    # sample. The ones that EPA labels post-detonation count as since the blast.
     lab = [x for r in soil for x in r.get("lab", [])]
     assert len(lab) == 117
     assert {x["flag"] for x in lab} <= {"D", "U", "UJ"}
@@ -218,7 +218,7 @@ def test_the_saved_epa_sites_load() -> None:
     assert all(r["posted"] == sum(x["when"] == "post" for x in r.get("lab", [])) for r in soil)
     assert all(r["max"] is None for r in soil)  # soil doesn't label the map
     # EPA's water lab results (Dec. 2): a number in µg/L, a flag (or none), a date, Pre or
-    # Post and raw or finished for each sample; only the lab's results, no text ones
+    # Post and raw or finished for each sample. There are only the lab's results, no text ones.
     water = [s["readings"]["water"] for s in out["sites"] if s["kind"] == "water"]
     assert water
     assert all(r["unit"] == "µg/L" and r["samples"] == [] and r["lab"] for r in water)
@@ -228,8 +228,9 @@ def test_the_saved_epa_sites_load() -> None:
     assert all(r["posted"] == sum(x["when"] == "post" for x in r["lab"]) for r in water)
     assert all(r["max"] is None for r in water)  # water labels the map by aboveMax, not max
     assert "not model estimates" in out["note"]
-    # filled only once results are posted, in EPA's colors: one per kind, two breaks for lead;
-    # below 32 µg/m³ a neutral gray, not EPA's green, so the map doesn't read as "safe"
+    # Fills show only once EPA posts results, in EPA's colors: one per kind, two breaks for
+    # lead. Below 32 µg/m³ the fill is a neutral gray, not EPA's green, so the map doesn't read
+    # as "safe".
     fills = {k: v["fill"] for k, v in out["kinds"].items()}
     assert fills["lead"]["breaks"][0] == {
         "below": 32,
@@ -302,7 +303,7 @@ def test_reference_outlines_are_checked(tmp_path: Path) -> None:
     for bad in (
         {"name": "x"},
         {"name": "x", "air": {"zones": [{"label": "", "lines": []}]}},
-        unsafe,  # a link that isn't https would run in the page
+        unsafe,  # a link that isn't https can run in the page
         one_point_mark,  # the page draws a mark between two points
         text_point,
         [good],  # a list, not one object
