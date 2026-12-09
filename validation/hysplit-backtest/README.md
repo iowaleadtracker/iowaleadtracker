@@ -140,6 +140,13 @@ NOAA's HRRR had rain over the cloud that day was not checked.
 To rerun one, put its HRRR file next to the `CONTROL` file (renamed to `CONTROL`),
 with `SETUP.CFG` and HYSPLIT's `bdyfiles` (`ASCDATA.CFG`, `LANDUSE.ASC`, `ROUGLEN.ASC`),
 and run `hycs_std`. Each run took about 10 minutes on one CPU.
+[`run_backtest.sh`](run_backtest.sh) does all of it: it downloads the four HRRR files, runs
+the published inputs and the same inputs with HYSPLIT working out settling from the
+particles and dry deposition by its resistance scheme (`tools/hysplit_control.py
+--deposition resistance`, which sets each size's line 28 to `0.0 1.0 0.0 0.0 0.0`; NOAA ARL
+2025, S314), and scores every run on this model's maps (`tools/score_hysplit.py`). The
+published inputs' scores should match the HYSPLIT numbers in TURBULENCE.md, which checks
+the scoring. These new runs have not been made yet.
 
 **Comparison.** HYSPLIT's packed `cdump` was read, summed over the four particle sizes,
 and sampled at each of our map's cells (about 0.67 km). Air is the highest hourly mean on

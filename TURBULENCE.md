@@ -1019,6 +1019,16 @@ python3 tools/four_day_hysplit.py OUT_DIR --score-only --figure docs/turbulence/
 python3 tools/hysplit_settling.py OUT_DIR       # HYSPLIT's settling: 16 particle runs, ~30 min
 ```
 
+HYSPLIT's side, with HYSPLIT installed (`HYSPLIT_DIR`):
+
+```bash
+validation/hysplit-backtest/run_backtest.sh WORK   # 12 HYSPLIT runs, scored: WORK/hysplit_scores.json
+```
+
+It downloads NOAA ARL's HRRR files, runs the published inputs and the same inputs with
+settling worked out from the particles and HYSPLIT's resistance scheme, and scores them all
+on this model's maps.
+
 One run by hand:
 
 ```bash

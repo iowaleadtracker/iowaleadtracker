@@ -64,6 +64,8 @@ maps' own cells, and keeps only the area the cloud reaches.
 
 ```bash
 # in a folder with the two weather files, CONTROL, SETUP.CFG and HYSPLIT's bdyfiles
+# (optional) settling from the particles and HYSPLIT's resistance scheme, not fixed speeds:
+python3 "$REPO/tools/hysplit_control.py" --deposition resistance CONTROL
 $HYSPLIT_DIR/exec/hycs_std
 $HYSPLIT_DIR/exec/con2asc -icdump -d -x          # one text file per hour
 python3 make_overlay.py . overlay_0900.npz

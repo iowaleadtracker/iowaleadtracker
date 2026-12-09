@@ -9,6 +9,8 @@
 #
 # Needs HYSPLIT (hycs_std) and its bdyfiles: set HYSPLIT_DIR to the unpacked
 # distribution (the folder holding exec/ and bdyfiles/). WORK defaults to ./work.
+# HYSPLIT_DEPOSITION=resistance works settling out from the particles and dry deposition by
+# HYSPLIT's resistance scheme, instead of the inputs' fixed speeds (tools/hysplit_control.py).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$HERE/work}
@@ -33,6 +35,8 @@ run() {  # run <name>: one HYSPLIT run in its own folder
   : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
   mkdir -p "$dir"
   cp "$HERE/$name.CONTROL" "$dir/CONTROL"
+  python3 "$HERE/../../../tools/hysplit_control.py" --deposition "${HYSPLIT_DEPOSITION:-fixed}" \
+    "$dir/CONTROL"
   cp "$HERE/SETUP.CFG" "$dir/"
   for f in ASCDATA.CFG LANDUSE.ASC ROUGLEN.ASC; do ln -sf "$HYSPLIT_DIR/bdyfiles/$f" "$dir/$f"; done
   for f in "${FILES[@]}" hrrr_nowcast_20261125.arl; do

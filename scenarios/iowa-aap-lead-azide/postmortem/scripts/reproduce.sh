@@ -12,6 +12,9 @@
 # HYSPLIT_FORECAST_FIELDS=/path/file.npz saves HYSPLIT's runs on the forecast weather
 # (hysplit_forecast.py).
 # SENSITIVITY_FIELDS=/path/file.npz saves the sensitivity runs' fields (sensitivity.py).
+# HYSPLIT_DEPOSITION=resistance runs every HYSPLIT run with settling worked out from the
+# particles and dry deposition by HYSPLIT's resistance scheme, instead of the inputs' fixed
+# speeds (tools/hysplit_control.py; use a new WORK folder).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -49,6 +52,7 @@ hysplit() {  # hysplit RUN_NAME CONTROL_NAME WEATHER_FILE...
   [[ -s $r/cdump ]] && return
   mkdir -p "$r"
   cp "$BD/$2.CONTROL" "$r/CONTROL"
+  python3 tools/hysplit_control.py --deposition "${HYSPLIT_DEPOSITION:-fixed}" "$r/CONTROL"
   if [[ $1 == src* ]]; then (cd "$P/scripts" && python3 place_sources.py "$r/CONTROL"); fi
   cp "$BD/SETUP.CFG" "$r/"
   for f in ASCDATA.CFG LANDUSE.ASC ROUGLEN.ASC; do ln -sf "$HYSPLIT_DIR/bdyfiles/$f" "$r/$f"; done
