@@ -9,14 +9,15 @@ FORECAST_MAPS holds the site's maps rebuilt from the forecast it showed at 9 a.m
 (``low-0900.html``, ``mid-0900.html``, ``permit-0900.html``). ANALYSIS_MAPS holds the
 tracker rerun on HRRR's analyzed hours (``an_low.html``, ``an_mid.html``,
 ``an_permit.html``) and the sensitivity runs (``an_mid_*.html``). HYSPLIT_ZHANG and
-HYSPLIT_EMERSON are the run directories on NOAA ARL's archived HRRR (native levels), the
-reference runs, keyed ``hysplit analysis``; HYSPLIT_PRESSURE is the run on the raw
-pressure-level analyses, keyed ``hysplit pressure levels``. EPA_DIR holds ``epa_fetch.py``
-output.
+HYSPLIT_EMERSON are the run directories on NOAA ARL's archived HRRR (native levels). They
+are the reference runs, keyed ``hysplit analysis``. HYSPLIT_PRESSURE is the run on the raw
+pressure-level analyses, keyed ``hysplit pressure levels``. EPA_DIR holds the output of
+``epa_fetch.py``.
 
 The model-with-model numbers (zones, overlap, centers, the sensitivity runs) don't depend
-on where the source is, so they use the runs from the nominal point, unmoved. The values
-at EPA's monitors do. They use the tracker's fields moved to the modeled sources
+on where the source is. Thus they use the runs from the nominal point, unmoved. The values
+at EPA's monitors do depend on it. They use the tracker's fields moved to the modeled
+sources
 (``data/source.json``) and the SOURCES_* runs, which are the same HYSPLIT cases released
 from those sources.
 """

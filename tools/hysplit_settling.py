@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""How much HYSPLIT's settling at its fixed deposition speeds moves Check 2's numbers.
+"""Measure how much HYSPLIT's settling at its fixed deposition speeds moves Check 2's numbers.
 
     python3 tools/hysplit_settling.py OUT_DIR
     python3 tools/hysplit_settling.py OUT_DIR evening-zhang overcast-emerson
 
 HYSPLIT's runs in TURBULENCE.md's Check 2 gave each particle size a fixed dry deposition
-speed, and HYSPLIT then takes that speed as the size's settling speed too, in place of
-the one it would work out from the size and density (NOAA ARL 2025, S314). Their 0.3 and
-1 um lead fell 3 to 40 times faster than it settles. HYSPLIT is not run here. Instead the
-model runs each case with ``--vertical particles``, HYSPLIT's particles in the vertical,
-twice: with each size settling at its own speed, and at the speed that case's
-``validation/hysplit-backtest/inputs/*.CONTROL`` gives it. Dry deposition is the model's
-in both, so only the settling differs. Writes the maps and ``OUT_DIR/settling.json``, and
-prints the second run's numbers divided by the first's as a Markdown table. The runs take
-a few minutes each, four at a time, on the saved weather with downloads off.
+speed. HYSPLIT then also takes that speed as the size's settling speed. It uses it in place
+of the speed that it otherwise works out from the size and density (NOAA ARL 2025, S314).
+Their 0.3 and 1 um lead fell 3 to 40 times faster than it settles.
+
+This script does not run HYSPLIT. Instead, the model runs each case twice with
+``--vertical particles``, HYSPLIT's particles in the vertical. In the first run, each size
+settles at its own speed. In the second run, each size settles at the speed that the
+case's ``validation/hysplit-backtest/inputs/*.CONTROL`` gives it. Dry deposition is the
+model's in both runs, so only the settling is different.
+
+The script writes the maps and ``OUT_DIR/settling.json``. It prints the second run's
+numbers divided by the first run's numbers as a Markdown table. Each run takes a few
+minutes, and four runs go at a time, on the saved weather with downloads off.
 
 References
 ----------
@@ -59,7 +63,7 @@ SETTLING = ("own", "hysplit")
 
 
 def hysplit_speeds(control: Path) -> list[float]:
-    """Return the dry deposition speed (m/s) a CONTROL file gives each size, smallest first.
+    """Return the dry deposition speed (m/s) that a CONTROL file gives each size, smallest first.
 
     Each pollutant's deposition lines start with its diameter, density and shape, then the
     deposition speed and four more numbers (NOAA ARL 2025, S314).
@@ -80,8 +84,8 @@ def hysplit_speeds(control: Path) -> list[float]:
 def settle_at(speeds: list[float]) -> None:
     """Make particles settle at ``speeds``, smallest size first, in this process.
 
-    Wraps :func:`dispersal.hybrid.move_vertically` so that each size's own settling speed
-    is replaced by its entry in ``speeds``; deposition is left as it is.
+    The function wraps :func:`dispersal.hybrid.move_vertically` and puts each size's entry
+    in ``speeds`` in place of its own settling speed. It does not change deposition.
     """
     from dispersal import hybrid, model  # noqa: PLC0415 - patched in the child process only
 
@@ -114,7 +118,7 @@ def settle_at(speeds: list[float]) -> None:
 
 
 def model_args(case: str, dep: str, html: Path) -> list[str]:
-    """Return the command-line options of one case's particle run, writing ``html``."""
+    """Return the command-line options of one case's particle run, which writes ``html``."""
     argv = [*fd.MODEL_ARGS, "--time", fd.CASES[case], "--spread", "turbulence"]
     argv += ["--met-cache", str(fd.WEATHER / f"{case}.json"), "-o", str(html)]
     argv += ["--vertical", "particles"]

@@ -1,8 +1,9 @@
-# Downloads fresh weather forecasts for the Iowa scenario every 3 hours through
-# Wednesday, Nov. 25 (the court filing leaves the blast day open), and proposes them as a pull request (main takes changes only through a
-# reviewed pull request). Run by hand with the `branch` input, it refreshes that branch
-# instead and pushes the new forecasts onto it. It never deploys; merging the pull request does
-# (.github/workflows/deploy.yml), so check the news before merging.
+# This workflow downloads fresh weather forecasts for the Iowa scenario every 3 hours
+# through Wednesday, Nov. 25 (the court filing leaves the blast day open). It proposes
+# them as a pull request, because main takes changes only through a reviewed pull
+# request. If you run it by hand with the `branch` input, it refreshes that branch
+# instead and pushes the new forecasts onto it. It never deploys. A merge of the pull
+# request deploys (.github/workflows/deploy.yml), so check the news before you merge.
 name: Refresh forecast
 
 on:
@@ -16,7 +17,7 @@ on:
         default: ""
   schedule:
     # Every 3 hours: one run downloads 4 models (8 until Nov. 23) for a 25-point grid and
-    # each modeled day (DAYS), and hourly runs hit Open-Meteo's free daily limit on Nov. 22.
+    # each modeled day (DAYS). Hourly runs hit Open-Meteo's free daily limit on Nov. 22.
     - cron: "40 */3 * * *"
 
 permissions:
@@ -87,7 +88,8 @@ jobs:
         id: refresh
         if: steps.when.outputs.go == 'true'
         env:
-          # Open-Meteo commercial key (repository secret); without it, the free API.
+          # Open-Meteo commercial key (repository secret). Without it, the run uses the
+          # free API.
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: |
           set +e

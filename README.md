@@ -2,19 +2,20 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24777340.svg)](https://doi.org/10.5281/zenodo.24777340)
 
-Open, unofficial model of where lead from the Army's planned lead azide detonation at the
-Iowa Army Ammunition Plant could travel and settle. The maps are at
-**https://iowaleadtracker.com**.
+The Iowa Lead Tracker is an open, unofficial model. It shows where lead from the Army's
+planned lead azide detonation at the Iowa Army Ammunition Plant could travel and settle.
+The maps are at **https://iowaleadtracker.com**.
 
-The Army hasn't released the inputs, data, or model runs behind its public safety maps.
-This repo holds everything behind ours: the model, the weather forecasts it used, the
-assumptions, and the sources, so anyone can check, test, and improve it.
+The Army didn't release the inputs, data, or model runs behind its public safety maps.
+This repo holds everything behind our maps: the model, the weather forecasts it used,
+the assumptions, and the sources. With them, anyone can check, test, and improve the
+model.
 
 ## This is not official
 
 The U.S. Army, the Iowa Army Ammunition Plant, and government agencies didn't make this
-model, and none of them have checked it. The numbers are estimates built on assumptions
-that may be wrong. Don't use it to decide if you're safe; follow the instructions of local
+model, and none of them checked it. The numbers are estimates built on assumptions that
+may be wrong. Don't use it to decide if you're safe. Follow the instructions of local
 officials.
 
 ## What's here
@@ -39,12 +40,12 @@ officials.
 
 ## Run it
 
-Python 3.10 or newer.
+You need Python 3.10 or newer.
 
 ```bash
 pip install -r requirements.txt
 
-# one map: the EPA permit case, noon, using the saved forecasts
+# one map: the EPA permit case, noon, with the saved forecasts
 python3 puff_dispersal.py --lat 40.825518 --lon -91.266502 \
     --time 2026-11-23T12:00-06:00 --release-case permit-100 \
     --material lead-azide --explosive-mass 9700lb --specific-energy 1.64 \
@@ -58,18 +59,27 @@ python3 scenarios/iowa-aap-lead-azide/make_map_picker.py --build
 ```
 
 Open the HTML file in a browser. The saved forecasts in `met_cache/` reproduce the live
-site on any date (the site build passes `--as-of`, the time they were pulled); delete the
-cache file to download fresh forecasts from Open-Meteo. `--weather-at LAT,LON` centers the
-weather grid on another point, so a run can reuse weather saved for a nearby release point.
-`--dep-scale-min 5ug/ft2` hides deposition below a level until the reader unticks a box, as
-`--scale-min` does for air. `--reference-outlines FILE` adds outlines from another source, such as an agency's published
-map, that readers can switch on. `--hysplit-overlay FILE` adds a saved NOAA HYSPLIT run for the same release to the map, as a
-second view readers can switch to (see `scenarios/iowa-aap-lead-azide/hysplit-archived/`). A mirror of the site, built from
-this repository, is at https://iowaleadtracker.github.io/ for readers who can't reach
-iowaleadtracker.com. The `--publish`
-and `--deploy` options are for the maintainer (merges to `main` deploy through
-`.github/workflows/deploy.yml`); anyone else can serve `outputs/site/` from
-any static web host.
+site on any date. The site build passes `--as-of`, the time when the forecasts were
+pulled. To download fresh forecasts from Open-Meteo, delete the cache file.
+
+These options are also available:
+
+- `--weather-at LAT,LON` centers the weather grid on another point, so a run can reuse
+  weather saved for a nearby release point.
+- `--dep-scale-min 5ug/ft2` hides deposition below a level until the reader unticks a
+  box, as `--scale-min` does for air.
+- `--reference-outlines FILE` adds outlines from another source, such as an agency's
+  published map, that readers can switch on.
+- `--hysplit-overlay FILE` adds a saved NOAA HYSPLIT run for the same release to the
+  map, as a second view that readers can switch to (see
+  `scenarios/iowa-aap-lead-azide/hysplit-archived/`).
+
+A mirror of the site, built from this repository, is at
+https://iowaleadtracker.github.io/ for readers who can't reach iowaleadtracker.com.
+
+The `--publish` and `--deploy` options are for the maintainer. Merges to `main` deploy
+through `.github/workflows/deploy.yml`. Anyone else can serve `outputs/site/` from any
+static web host.
 
 ## Development
 
@@ -78,22 +88,23 @@ pip install -r requirements.txt -r requirements-dev.txt
 pre-commit install          # lint, format, type-check and fast tests on every commit
 
 pytest -m "not slow"        # fast tests, under a second
-pytest                      # everything, including full model runs (about 10 s)
+pytest                      # all tests, with the full model runs (about 10 s)
 pre-commit run --all-files  # every check on every file
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same hooks, the full test suite and
-an offline build of the site on every branch push (a pull request shows its branch's checks).
+an offline build of the site on every push to a branch. A pull request shows the checks
+of its branch.
 
-Linting is ruff with nearly every rule on, plus mypy type checking; the settings and the
-reasons for each exception are in `pyproject.toml`. Tests never use the network: model
-runs use a steady wind or the saved forecasts. Physics tests name the published source
-of each reference value in their docstrings.
+Ruff lints the code with nearly every rule on, and mypy checks the types. The settings
+and the reason for each exception are in `pyproject.toml`. Tests never use the network:
+model runs use a steady wind or the saved forecasts. Physics tests name the published
+source of each reference value in their docstrings.
 
-`tests/test_regression.py` pins the numbers of one published map (EPA permit case, noon).
-If a change is meant to alter the maps, regenerate it with `python -m tests.test_regression`
-and say why in the commit. For a change that should *not* alter any map, rebuild the site
-and compare it with a build from before the change:
+`tests/test_regression.py` pins the numbers of one published map (EPA permit case,
+noon). If you want a change to alter the maps, regenerate these numbers with
+`python -m tests.test_regression`. Then say why in the commit. If a change should *not*
+alter any map, rebuild the site. Then compare it with a build from before the change:
 
 ```bash
 python3 tools/compare_site.py OLD/outputs/site scenarios/iowa-aap-lead-azide/outputs/site
@@ -102,8 +113,8 @@ python3 tools/compare_site.py OLD/outputs/site scenarios/iowa-aap-lead-azide/out
 ## Questions and corrections
 
 Open an issue. Corrections to the inputs, physics, or sources are especially welcome. If
-you measure lead after the detonation, a comparison with the model is welcome too, good or
-bad.
+you measure lead after the detonation, a comparison with the model is also welcome, good
+or bad.
 
 ## Mentions of the Iowa Lead Tracker
 

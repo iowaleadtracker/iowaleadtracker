@@ -4,15 +4,17 @@ Usage (from the repository root, ``HYSPLIT_DIR`` set; needs the network for the 
 
     python aerial_map.py FORECAST_MAPS ANALYSIS_MAPS HYSPLIT_RUN ARMY_DIR EPA_DIR OUT.png
 
-Outlines where the highest hourly mean air at the ground is 0.18 µg/m³ or more for the
-lowest case (7% of the lead airborne), from the modeled source, for the tracker's forecast,
-the tracker on analyzed weather and HYSPLIT on NOAA ARL's archived weather. The two runs
-on analyzed weather are dashed. The zones traced from the Army's final ground map (lead
-on the ground of 5 and 100 µg/ft² or more, its 26% case) are shaded. They are placed by
-the county lines on the Army's map (``georeference.py``, saved in
-``data/army_georef.json``), which is good to about a pixel, 0.6 mile. The zones' first
-miles are hidden under the plant marker on the Army's map and are not drawn. The imagery
-is Esri World Imagery, fetched as map tiles when the figure is drawn.
+The figure outlines where the highest hourly mean air at the ground is 0.18 µg/m³ or
+more. This is for the lowest case (7% of the lead airborne), from the modeled source. The
+outlines are for the tracker's forecast, the tracker on analyzed weather and HYSPLIT on
+NOAA ARL's archived weather. The two runs on analyzed weather are dashed.
+
+The figure shades the zones traced from the Army's final ground map (lead on the ground of
+5 and 100 µg/ft² or more, its 26% case). The county lines on the Army's map give their
+position (``georeference.py``, saved in ``data/army_georef.json``). This position is good
+to about a pixel, 0.6 mile. The plant marker on the Army's map hides the zones' first
+miles, so the figure does not draw them. The imagery is Esri World Imagery, which the
+script fetches as map tiles when it draws the figure.
 """
 
 from __future__ import annotations
@@ -70,7 +72,7 @@ def army_zones(army_dir: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.nda
 
 
 def basemap() -> tuple[Image.Image, tuple[float, float, float, float]]:
-    """Fetch and stitch the imagery tiles covering BOX; return the image and its extent."""
+    """Fetch and stitch the imagery tiles that cover BOX; return the image and its extent."""
     west, east, south, north = BOX
     n = 2**ZOOM
 

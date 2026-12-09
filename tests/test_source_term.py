@@ -1,8 +1,8 @@
 """Explosion source term: TNT equivalence, the Church cloud-top height, the starting cloud.
 
 HotSpot's user's guide (Homann and Aluzzi 2014) uses ``H_top = 76 W^(1/4)`` (m, W in
-pounds of TNT) for the cloud top; its worked examples are checked in
-validate_explosion.py, and the model uses its starting cloud (pp. 7-27 to 7-28).
+pounds of TNT) for the cloud top. The script validate_explosion.py checks its worked
+examples, and the model uses its starting cloud (pp. 7-27 to 7-28).
 
 References
 ----------
@@ -33,7 +33,7 @@ def test_tnt_energy_equivalence() -> None:
 
 @pytest.mark.parametrize(("tnt_lb", "published_m"), [(113, 248), (40, 191)])
 def test_church_height_matches_hotspot_examples(tnt_lb: float, published_m: float) -> None:
-    """HotSpot's worked examples, which report whole metres."""
+    """HotSpot's worked examples, which report whole meters."""
     src = explosion_source(tnt_lb * LB, TNT_MJ_PER_KG)
     assert src["cloudTop"] == pytest.approx(published_m, abs=validate_explosion.HOTSPOT_TOL_M)
 
@@ -78,9 +78,9 @@ def test_validation_script_source_checks_pass() -> None:
 def test_the_cloud_starts_as_hotspot_starts_it() -> None:
     """HotSpot's starting cloud, as in its figure on p. 7-27.
 
-    4, 16, 25, 35 and 20% of the material at the ground and at 0.2, 0.4, 0.6 and 0.8 x the
-    cloud top; sigma-z 0.2 x the top, sigma-y half the cloud radius of 0.2 x the top. Each
-    layer's mass is split across the size bins.
+    4, 16, 25, 35 and 20% of the material start at the ground and at 0.2, 0.4, 0.6 and
+    0.8 x the cloud top. Its sigma-z is 0.2 x the top, and its sigma-y is half the cloud
+    radius of 0.2 x the top. The model splits each layer's mass across the size bins.
     """
     a = argparse.Namespace(
         dt=60.0, explosion={"cloudTop": 250.0}, source_sigma=5.0, cloud_radius_frac=0.1

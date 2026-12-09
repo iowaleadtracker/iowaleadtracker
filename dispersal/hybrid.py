@@ -1,52 +1,65 @@
 """Puffs across, particles up and down: HYSPLIT's hybrid of the two (``--vertical particles``).
 
 HYSPLIT can carry a release as particles in the vertical that are each a Gaussian puff in
-the horizontal (Draxler and Hess 1997, sec. 4.5 to 4.7). Each puff of this model is cut
-into ``--particles-per-puff`` such particles. Each moves with the wind at its own height,
-and up and down with HYSPLIT's turbulent velocity: a Langevin equation in the velocity
-scaled by the local sigma_w (Eq. 57), with the Kantha and Clayson (2000) variances HYSPLIT
-uses by default (Eqs. 61 to 73), HYSPLIT's vertical Lagrangian time scales and least
-mixing depth (User's Guide S625), its step rule (Eqs. 54 and 55), full reflection at the
-ground and the model top, and the mixed layer's top as a lid to the turbulence (but not
-to settling). There is no residual-layer bookkeeping: particles the lid falls below are
-simply above it, in the weak turbulence of the free air, until it rises past them again.
-The air at the ground is the mass of the particles in the bottom ``--particle-layer``
-metres over that depth (Eq. 86), a layer mean, not the air at the ground itself; dry
+the horizontal (Draxler and Hess 1997, sec. 4.5 to 4.7). This mode cuts each puff of this
+model into ``--particles-per-puff`` such particles. Each particle moves with the wind at
+its own height. It moves up and down with HYSPLIT's turbulent velocity. The method has
+these parts:
+
+- a Langevin equation in the velocity scaled by the local sigma_w (Eq. 57);
+- the Kantha and Clayson (2000) variances that HYSPLIT uses by default (Eqs. 61 to 73);
+- HYSPLIT's vertical Lagrangian time scales and least mixing depth (User's Guide S625);
+- its step rule (Eqs. 54 and 55);
+- full reflection at the ground and the model top;
+- the mixed layer's top as a lid to the turbulence (but not to settling).
+
+There is no residual-layer bookkeeping. Particles that the lid falls below are simply
+above it, in the weak turbulence of the free air, until it rises past them again. The air
+at the ground is the mass of the particles in the bottom ``--particle-layer`` meters over
+that depth (Eq. 86). This is a layer mean, not the air at the ground itself. Dry
 deposition takes mass from the particles in the surface layer at v_d over its depth
 (Eqs. 88 and 94).
 
 Where HYSPLIT's documents are silent or this mode differs from HYSPLIT, the choices are:
 
-- The turbulence is integrated in steps short against both T_L and the variance's
-  gradient, so it mixes as sigma_w^2 T_L (:func:`turbulence_step_length`). How HYSPLIT
-  ties its vertical step to its 1 to 60 minute advection step (Eq. 20) isn't documented;
-  the memo says its time scales give "a random walk (R~0) vertical dispersion for most of
-  the longer time steps", and a random walk in steps of length dt mixes as
-  sigma_w^2 dt / 2. With T_L 5 s and 60 s steps that is six times faster, so in stable
-  and neutral air HYSPLIT may mix the layer faster than this mode does.
+- This mode integrates the turbulence in steps that are short against both T_L and the
+  variance's gradient. Thus it mixes as sigma_w^2 T_L (:func:`turbulence_step_length`).
+
+  HYSPLIT's advection step is 1 to 60 minutes. HYSPLIT sets it each hour from the fastest
+  transport speed and the grid spacing (Eq. 20; User's Guide S610, DELT and TRATIO). The
+  memo sets its particles' step from the vertical grid spacing (Eqs. 54 and 55). The
+  User's Guide names a separate "dispersion time step" (S640, KRAND). It ties this step to
+  T_L only in the STILT scheme (TLFRAC, 0.1). Neither document says whether the default
+  scheme keeps that step short against T_L.
+
+  The memo says that its time scales give "a random walk (R~0) vertical dispersion for
+  most of the longer time steps". A random walk in steps of length dt mixes as
+  sigma_w^2 dt / 2. With T_L 5 s, a 60 s step mixes six times faster than sigma_w^2 T_L.
+  Thus in stable and neutral air, HYSPLIT may mix the layer faster than this mode does.
 - A boundary layer with L >= 0 (stable or neutral) takes the stable time scale, 5 s.
-- sigma_w has a floor, and above the lid is that floor with the stable time scale: the
-  floor is the puff model's least sigma_w for the class
-  (``turbulence.SIGMA_W_MIN``); the memo states none.
-- Settling acts in each turbulence step, before the turbulence, reflected at the ground;
-  the memo applies it "to the pollutant's vertical position each time step" without the
-  order.
-- Each particle's sigma_y grows as its puff's would (Briggs or the turbulence spread),
-  not by Eq. 80; particles move with the model's horizontal wind at their height, one
-  forward step at a time, without Eqs. 18 and 19's averaging or vertical motion; puffs
-  don't split across.
-- Rain removes lead at every height, as in the puff model, with no cloud layer
-  (Eqs. 95 to 97 are not used).
-- z/L is kept within -2 to 10 at the surface layer's top, as in Eq. 25, for the variances.
-- Particles of one puff close together are laid on the map as one Gaussian
-  (:func:`merge_records`); HYSPLIT lays each down.
+- sigma_w has a floor. Above the lid, sigma_w is that floor, with the stable time scale.
+  The floor is the puff model's least sigma_w for the class (``turbulence.SIGMA_W_MIN``).
+  The memo states none.
+- Settling acts in each turbulence step, before the turbulence, reflected at the ground.
+  The memo applies it "to the pollutant's vertical position each time step", but does not
+  give the order.
+- Each particle's sigma_y grows as its puff's sigma_y grows in the puff mode (Briggs or
+  the turbulence spread), not by Eq. 80. Particles move with the model's horizontal wind
+  at their height, one forward step at a time. They do not use the average or the
+  vertical motion of Eqs. 18 and 19. Puffs don't split across.
+- Rain removes lead at every height, as in the puff model, with no cloud layer (this mode
+  does not use Eqs. 95 to 97).
+- For the variances, this mode keeps z/L within -2 to 10 at the surface layer's top, as
+  in Eq. 25.
+- This mode lays particles of one puff that are close together on the map as one
+  Gaussian (:func:`merge_records`). HYSPLIT lays each one down.
 
 References
 ----------
 Draxler and Hess (1997), Description of the HYSPLIT_4 modeling system, NOAA Tech. Memo.
-ERL ARL-224, rev. 2014; NOAA ARL (2025), HYSPLIT User's Guide, version 5.4, S625;
-Kantha and Clayson (2000), as given by Draxler and Hess (1997); Wilson, Legg and Thomson
-(1983), as given by Draxler and Hess (1997).
+ERL ARL-224, rev. 2014; NOAA ARL (2025), HYSPLIT User's Guide, version 5.4, S610,
+S625 and S640; Kantha and Clayson (2000), as given by Draxler and Hess (1997); Wilson,
+Legg and Thomson (1983), as given by Draxler and Hess (1997).
 """
 
 from __future__ import annotations
@@ -85,42 +98,44 @@ MIN_MIXING_DEPTH = 150.0
 # Kantha and Clayson's ratio of the heat flux at the inversion to that at the surface,
 # "assumed to be constant at about 0.2" (Draxler and Hess 1997, Eq. 71).
 KC_FLUX_RATIO = 0.2
-# The variances' surface layer is the bottom tenth of the boundary layer, where HYSPLIT's
-# diffusivities switch to their surface form (Draxler and Hess 1997, Eqs. 41 and 42; the
-# memo doesn't say where Eqs. 64 and 73 take over).
+# The variances' surface layer is the bottom tenth of the boundary layer. There, HYSPLIT's
+# diffusivities switch to their surface form (Draxler and Hess 1997, Eqs. 41 and 42). The
+# memo doesn't say where Eqs. 64 and 73 take over.
 SURFACE_LAYER = 0.1
 # HYSPLIT's surface layer, "usually defined internally to the model as the second
 # meteorological data level" (Draxler and Hess 1997, sec. 5.2), at 75 m on its default
-# levels (its Eq. 2); m. Dry deposition takes mass from the particles in it, and z/L at
-# its top is kept within -2 to 10 (Eq. 25).
+# levels (its Eq. 2); m. Dry deposition takes mass from the particles in it. The model keeps
+# z/L at its top within -2 to 10 (Eq. 25).
 DEPOSITION_LAYER = 75.0
 ZL_MIN, ZL_MAX = -2.0, 10.0
-# The heights (fractions of the mixing depth) where the variances are worked out; sigma_w
-# is linear between them, as HYSPLIT's is between its weather's levels, so its gradient
-# (Eq. 57's drift) is defined everywhere, and their spacing is Eq. 55's grid spacing.
+# The heights (fractions of the mixing depth) where the model calculates the variances.
+# sigma_w is linear between them, as HYSPLIT's is between its weather's levels. Thus its
+# gradient (Eq. 57's drift) is defined everywhere. Their spacing is Eq. 55's grid spacing.
 PROFILE_ETA = np.array([0.0, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
 # HYSPLIT's model top (m), where particles reflect too (CONTROL's default 10000 m).
 MODEL_TOP = 10000.0
-# Two limits on the turbulence step besides Eq. 55's. At most this share of T_L: the
-# memo's particles grow as dsigma_z^2/dt = 2 sigma_w^2 T_L (its Eq. 79) only for steps
-# short against T_L; a step of half T_L spreads them 2% faster, one of T_L 8%, and one
-# of 60 s with T_L 5 s six times (a random walk, sigma_w dt a step), and in long steps the
-# drift no longer keeps them well mixed. And at most this share of 1/|dsigma_w/dz|, so
-# sigma_w changes by at most a few percent of itself within a step, near the ground and
-# under the lid where it changes fastest. Both were set by the well-mixed test
-# (tests/test_vertical_options.py).
+# Two limits on the turbulence step besides Eq. 55's:
+# - STEP_TL_SHARE: at most this share of T_L. The memo's particles grow as
+#   dsigma_z^2/dt = 2 sigma_w^2 T_L (its Eq. 79) only for steps short against T_L. A step
+#   of half T_L spreads them 2% faster, one of T_L 8%, and one of 60 s with T_L 5 s six
+#   times (a random walk, sigma_w dt a step). In long steps, the drift no longer keeps them
+#   well mixed.
+# - STEP_GRADIENT: at most this share of 1/|dsigma_w/dz|. Thus sigma_w changes by at most a
+#   few percent of itself within a step, near the ground and under the lid where it
+#   changes fastest.
+# Both values come from the well-mixed test (tests/test_vertical_options.py).
 STEP_TL_SHARE = 0.5
 STEP_GRADIENT = 0.05
 # The shortest turbulence step, s: a guard on the run time. Eq. 55 asks for less near the
 # ground of a shallow convective layer (0.035 s at the bottom of a 150 m one, sigma_w
-# 0.5 m/s), the gradient limit where sigma_w changes by more than 0.5 m/s a metre; the
-# well-mixed tests pass with it.
+# 0.5 m/s). The gradient limit asks for less where sigma_w changes by more than 0.5 m/s a
+# meter. The well-mixed tests pass with it.
 DT_MIN = 0.1
 # Transport heights stop here, m, as in ``model.TRANSPORT_TOP``.
 TRANSPORT_TOP = 3000.0
 # The map lays each particle near the ground down as its puff (HYSPLIT's Gaussian in the
-# horizontal); a step's particles of one puff that lie within this share of their
-# smallest sigma_y of each other are laid down as one (:func:`merge_records`).
+# horizontal). In a step, the particles of one puff that lie within this share of their
+# smallest sigma_y of each other go down as one (:func:`merge_records`).
 MERGE_SHARE = 0.25
 
 
@@ -131,13 +146,16 @@ def sigma_w_nodes(
     zi: FloatArray,
     sw_min: FloatArray,
 ) -> FloatArray:
-    """sigma_w (m/s) at the heights ``PROFILE_ETA`` x ``zi`` over each point, (points, nodes).
+    """Return sigma_w (m/s) at heights ``PROFILE_ETA`` x ``zi`` over each point, (points, nodes).
 
-    Kantha and Clayson's variances as HYSPLIT gives them: in a stable or neutral boundary
-    layer (L >= 0) w'^2 = 3.0 u*^2 (1 - z/z_i)^(3/2) (Eq. 61), and 3.0 u*^2 in its surface
-    layer (Eq. 64); in an unstable one w'^2 = w*^2 (z/z_i)^(2/3) (1 - z/z_i)^(2/3)
-    (1 + 0.5 R^(2/3)) with R = 0.2 (Eq. 71), and 1.74 u*^2 (1 - 3 z/L)^(2/3) in its surface
-    layer (Eq. 73); at least ``sw_min``.
+    The function uses Kantha and Clayson's variances as HYSPLIT gives them:
+
+    - in a stable or neutral boundary layer (L >= 0), w'^2 = 3.0 u*^2 (1 - z/z_i)^(3/2)
+      (Eq. 61), and 3.0 u*^2 in its surface layer (Eq. 64);
+    - in an unstable one, w'^2 = w*^2 (z/z_i)^(2/3) (1 - z/z_i)^(2/3) (1 + 0.5 R^(2/3))
+      with R = 0.2 (Eq. 71), and 1.74 u*^2 (1 - 3 z/L)^(2/3) in its surface layer (Eq. 73).
+
+    sigma_w is at least ``sw_min``.
 
     References
     ----------
@@ -164,10 +182,11 @@ def sigma_w_nodes(
 def sigma_w_profile(
     z: FloatArray, zi: FloatArray, nodes: FloatArray, sw_min: FloatArray
 ) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """sigma_w (m/s), its gradient (1/s) and the local grid spacing (m) at heights ``z``.
+    """Return sigma_w (m/s), its gradient (1/s) and the local grid spacing (m) at heights ``z``.
 
-    Linear between the nodes (:func:`sigma_w_nodes`) up to the mixing depth ``zi``; above
-    it ``sw_min``, with no gradient and a spacing of a tenth of ``zi``.
+    sigma_w is linear between the nodes (:func:`sigma_w_nodes`) up to the mixing depth
+    ``zi``. Above it, sigma_w is ``sw_min``, with no gradient and a spacing of a tenth of
+    ``zi``.
     """
     eta = z / zi
     k = np.clip(np.searchsorted(PROFILE_ETA, eta, side="right") - 1, 0, len(PROFILE_ETA) - 2)
@@ -190,13 +209,16 @@ def langevin_step(
     h: FloatArray,
     rng: np.random.Generator,
 ) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """One turbulence step of ``h`` s: return the new height and velocities, unreflected.
+    """Return the new height and velocities after one turbulence step of ``h`` s, unreflected.
 
-    ``wn`` is W'/sigma_w and ``wp`` is W' (m/s) at the last step; ``profile`` is sigma_w, its
-    gradient and the spacing at ``z`` (:func:`sigma_w_profile`). Eq. 57:
-    W'/sigma_w(t+h) = R W'/sigma_w(t) + lambda (1 - R^2)^(1/2) + T_L (1 - R) dsigma_w/dz with
-    R = exp(-h / T_L) (Eq. 58) and lambda a standard Gaussian; sigma_w(t+h) = sigma_w(t) +
-    W'(t) h dsigma_w/dz (Wilson et al. 1983); then the height moves by W'(t+h) h (Eq. 53).
+    ``wn`` is W'/sigma_w and ``wp`` is W' (m/s) at the last step. ``profile`` is sigma_w,
+    its gradient and the spacing at ``z`` (:func:`sigma_w_profile`). The step has three
+    parts:
+
+    1. Eq. 57: W'/sigma_w(t+h) = R W'/sigma_w(t) + lambda (1 - R^2)^(1/2) + T_L (1 - R)
+       dsigma_w/dz, with R = exp(-h / T_L) (Eq. 58) and lambda a standard Gaussian.
+    2. sigma_w(t+h) = sigma_w(t) + W'(t) h dsigma_w/dz (Wilson et al. 1983).
+    3. The height moves by W'(t+h) h (Eq. 53).
 
     References
     ----------
@@ -216,11 +238,11 @@ def turbulence_step_length(
 ) -> FloatArray:
     """Return the turbulence step (s) for each particle.
 
-    HYSPLIT's Eq. 55, dt = dz^2 / (8 sigma_w^2 T_L) with dz the grid spacing, so that a
-    step spreads particles by less than half of it (Eq. 54); at most ``STEP_TL_SHARE``
-    T_L and ``STEP_GRADIENT`` / |dsigma_w/dz|, and at least ``DT_MIN``. (A longer step,
-    dz / (2 sigma_w), where that is longer than Eq. 55's, ran faster but gathered 6 to
-    14% too many particles in the bottom 10 m of a convective layer.)
+    The step is HYSPLIT's Eq. 55, dt = dz^2 / (8 sigma_w^2 T_L), with dz the grid spacing.
+    Thus a step spreads particles by less than half of dz (Eq. 54). The step is at most
+    ``STEP_TL_SHARE`` T_L and ``STEP_GRADIENT`` / |dsigma_w/dz|, and at least ``DT_MIN``.
+    (A longer step, dz / (2 sigma_w), where that is longer than Eq. 55's, ran faster. But
+    it gathered 6 to 14% too many particles in the bottom 10 m of a convective layer.)
 
     References
     ----------
@@ -243,14 +265,19 @@ def move_vertically(
 ) -> None:
     """Move particles up and down by settling and turbulence for ``dt_s`` s, in place.
 
-    ``turbulence`` is, for each particle, the mixing depth z_i (m), sigma_w at the
-    profile's nodes (:func:`sigma_w_nodes`), the least sigma_w (m/s, above z_i), the
-    Lagrangian time scale (s) in the boundary layer (above it the stable one) and the
-    settling speed (m/s). Each particle takes steps (:func:`turbulence_step_length`) at
-    its own height until ``dt_s`` is used up: in each it settles, reflected at the ground,
-    then moves by the turbulence. Particles reflect at the ground and the model top, and
-    at z_i, which is a lid to the turbulence (but not to settling) on both sides: a
-    particle that is under it after settling stays under it, one above stays above.
+    ``turbulence`` holds these values for each particle:
+
+    - the mixing depth z_i (m);
+    - sigma_w at the profile's nodes (:func:`sigma_w_nodes`);
+    - the least sigma_w (m/s, above z_i);
+    - the Lagrangian time scale (s) in the boundary layer (above it, the stable one);
+    - the settling speed (m/s).
+
+    Each particle takes steps (:func:`turbulence_step_length`) at its own height until it
+    uses up ``dt_s``. In each step, it settles, reflected at the ground, then moves by the
+    turbulence. Particles reflect at the ground and the model top, and at z_i. z_i is a lid
+    to the turbulence (but not to settling) on both sides. A particle that is under it
+    after settling stays under it, and one above stays above.
 
     References
     ----------
@@ -269,7 +296,7 @@ def move_vertically(
         above = za >= zia
         zn, wn_a, wp_a = langevin_step(za, wn[act], wp[act], prof, tl, h, rng)
         # full reflection: off the lid (from whichever side the particle started on), the
-        # ground and the model top; a step can't jump the boundary layer twice (Eq. 54)
+        # ground and the model top. A step can't jump the boundary layer twice (Eq. 54).
         flip = np.where(above, zn < zia, zn > zia)
         zn = np.where(flip, 2.0 * zia - zn, zn)
         low = zn < 0.0
@@ -295,20 +322,27 @@ def merge_records(
 ) -> tuple[IntArray, FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
     """Merge one step's particles of each puff that lie close together into one Gaussian.
 
-    Each puff's particles are put in square cells ``share`` times their smallest sigma_y
-    across, those that give air at the ground (``air`` > 0) apart from those that only
-    lose mass (``lost``, to the ground or the rain). A cell's particles of each kind become
-    one record at their centre weighted by what they give (the air, or else the mass
-    lost), with the air and the mass lost summed and a sigma_y whose square is their
-    weighted mean square plus half their centres' weighted variance about the centre, so
-    the merged Gaussian keeps their amount, centre and spread (second moment). Particles
-    of one puff that give air are all in the surface layer (``--particle-layer`` is at most
-    ``DEPOSITION_LAYER``), and in one cell they lose about the same share of their mass, so
-    the mass a record of that kind lost lies where its air does. With ``share`` 0.25 the centres lie
-    within a third of sigma_y of each other and the merged shape is within about 1% of
-    theirs. ``share`` 0 merges nothing.
+    The function puts each puff's particles in square cells ``share`` times their smallest
+    sigma_y across. It keeps the particles that give air at the ground (``air`` > 0) apart
+    from those that only lose mass (``lost``, to the ground or the rain).
 
-    Returns each record's puff, x, y, sigma_y, air and mass lost.
+    In a cell, the particles of each kind become one record:
+
+    - its center is their center, weighted by what they give (the air, or else the mass
+      lost);
+    - its air and its mass lost are their sums;
+    - the square of its sigma_y is their weighted mean square plus half their centers'
+      weighted variance about the center.
+
+    Thus the merged Gaussian keeps their amount, center and spread (second moment).
+
+    Particles of one puff that give air are all in the surface layer (``--particle-layer``
+    is at most ``DEPOSITION_LAYER``). In one cell, they lose about the same share of their
+    mass. Thus the mass that a record of that kind lost lies where its air does. With
+    ``share`` 0.25, the centers lie within a third of sigma_y of each other, and the merged
+    shape is within about 1% of theirs. ``share`` 0 merges nothing.
+
+    The function returns each record's puff, x, y, sigma_y, air and mass lost.
     """
     if share <= 0 or len(owner) < 2:
         return owner, x, y, sy, air, lost
@@ -343,14 +377,19 @@ def run_particles(  # noqa: PLR0915 - one time step, kept in one place on purpos
 ) -> tuple[list[Record], list[Json]]:
     """Run the model with HYSPLIT's particles in the vertical (see the module's docstring).
 
-    The puffs (:func:`model.build_puffs`) are released as before; each is cut into
-    ``--particles-per-puff`` particles of equal mass with heights drawn from its starting
-    profile (reflected at the ground). Each step: release; weather at each particle;
-    sigma_y grown as the puff's would be; settling, then turbulence
-    (:func:`move_vertically`); dry deposition at v_d / (surface-layer depth) for the
-    particles in the surface layer and washout for all; record the air at the ground
-    (the particles in the bottom ``--particle-layer`` metres) and what fell; advect each
-    particle with the wind at its height.
+    The function releases the puffs (:func:`model.build_puffs`) as before. It cuts each
+    puff into ``--particles-per-puff`` particles of equal mass, with heights drawn from its
+    starting profile (reflected at the ground). Each step has these parts:
+
+    1. release;
+    2. weather at each particle;
+    3. sigma_y grown as for the puff;
+    4. settling, then turbulence (:func:`move_vertically`);
+    5. dry deposition at v_d / (surface-layer depth) for the particles in the surface
+       layer, and washout for all;
+    6. a record of the air at the ground (the particles in the bottom ``--particle-layer``
+       meters) and of what fell;
+    7. advection of each particle with the wind at its height.
 
     References
     ----------
@@ -448,7 +487,7 @@ def run_particles(  # noqa: PLR0915 - one time step, kept in one place on purpos
             nodes = sigma_w_nodes(u_star, obukhov_h, w_star, zi, sw_min)
             tl_bl = np.where(obukhov < 0, TL_UNSTABLE, TL_STABLE)
             wn_a, wp_a = wn[idx], wp[idx]
-            # a particle's first W' is drawn at its release (HYSPLIT's VINIT = 1)
+            # the model draws a particle's first W' at its release (HYSPLIT's VINIT = 1)
             first = new[idx]
             if first.any():
                 prof = sigma_w_profile(zp[first], zi[first], nodes[first], sw_min[first])
@@ -504,9 +543,10 @@ def _hour_summary(
     origin: tuple[float, float, float],
     budget: object,
 ) -> Json:
-    """Summarise the hour as :func:`model._hour_summary` does, each puff from its particles.
+    """Summarize the hour as :func:`model._hour_summary` does, each puff from its particles.
 
-    A puff's position and height are its particles' mass-weighted means, its sigma_y theirs.
+    A puff's position and height are its particles' mass-weighted means. Its sigma_y is the
+    mass-weighted mean of theirs.
     """
     x, y, z, sy, m, released = state
     lat0, lon0, coslat0 = origin

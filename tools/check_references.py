@@ -1,19 +1,20 @@
 """Check that docstrings list the sources they name in a numpy-style References section.
 
 A docstring that names a source by author and year, such as ``Slinn (1984)``, ``Zhang et
-al. 2001`` or ``EPA (2026a)``, must list it in a References section: the heading
-underlined with dashes, as numpydoc writes it, after the other sections and before
-Examples only. Each work named elsewhere in the docstring must appear there by the same
-name and year. A ``References:`` paragraph is not the numpy form. Text in double backticks
-is code, not a citation. Code comments are not checked; ruff checks the sections' layout
-(pydocstyle, numpy convention).
+al. 2001`` or ``EPA (2026a)``, must list it in a References section. That section has a
+heading underlined with dashes, as numpydoc writes it. It comes after the other sections,
+and only Examples can come after it. Each work named elsewhere in the docstring must
+appear there by the same name and year. A ``References:`` paragraph is not the numpy form.
+
+Text in double backticks is code, not a citation. This script does not check code
+comments. Ruff checks the layout of the sections (pydocstyle, numpy convention).
 
 Usage::
 
     python tools/check_references.py [FILE ...]
 
-With no files it checks every Python file git tracks. It prints one line per problem and
-exits 1 if there are any.
+With no files, it checks every Python file that git tracks. It prints one line for each
+problem, and exits 1 if there are any.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parent.parent
 
-#: numpydoc's sections in their order; References may be followed only by Examples.
+#: numpydoc's sections in their order. Only Examples can follow References.
 SECTIONS = (
     "Parameters",
     "Attributes",
@@ -80,7 +81,7 @@ def citations(text: str) -> Iterator[tuple[str, str]]:
 
 
 def _listed(name: str, year: str, refs: str) -> bool:
-    """Whether ``refs`` lists ``name``'s work of ``year`` (in one entry, before a ';')."""
+    """Return whether ``refs`` lists ``name``'s work of ``year`` (in one entry, before a ';')."""
     flat = " ".join(refs.split())
     return re.search(rf"\b{re.escape(name)}\b[^;]*?\b{re.escape(year)}\b", flat) is not None
 
@@ -135,7 +136,7 @@ def check_source(source: str, filename: str = "<string>") -> list[str]:
 
 
 def tracked_python_files() -> list[Path]:
-    """Every Python file git tracks in the repository."""
+    """Return every Python file that git tracks in the repository."""
     names = subprocess.run(
         ["git", "ls-files", "*.py"],  # noqa: S607 - git from PATH, as pre-commit runs it
         cwd=ROOT,

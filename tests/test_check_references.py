@@ -52,7 +52,7 @@ def test_dates_code_and_unnamed_years_are_not_sources() -> None:
         "Blast of November 28, 2026; data from Nov 2026 and since 2019.\n\n"
         "Run ``Zhang (2001)`` as code.\n"
     )
-    assert list(citations(doc)) == [("Zhang", "2001")]  # code is removed by the check
+    assert list(citations(doc)) == [("Zhang", "2001")]  # the check removes code
     assert check_docstring(doc) == []
 
 

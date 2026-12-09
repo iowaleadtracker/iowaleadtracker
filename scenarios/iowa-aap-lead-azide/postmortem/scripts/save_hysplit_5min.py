@@ -5,13 +5,14 @@ Usage (from this folder)::
     python save_hysplit_5min.py sites EPA_DIR SITES.npz NAME=RUN[+RUN2] ...
     python save_hysplit_5min.py frames OUT_DIR NAME=RUN[+RUN2] ...
 
-The runs are the ones ``save_hysplit_fields.py`` saves (its docstring says what they are
-and how ``NAME=RUN+RUN2`` is read): the lowest case, 7% of the lead airborne, with
-5-minute means on the main grid. That script keeps each run's hourly fields, 10-minute
-frames and highest 5- and 15-minute means. These two keep the 5-minute record itself.
+The runs are the ones that ``save_hysplit_fields.py`` saves. Its docstring says what they
+are and how the script reads ``NAME=RUN+RUN2``. They are the lowest case, 7% of the lead
+airborne, with 5-minute means on the main grid. That script keeps each run's hourly
+fields, 10-minute frames and highest 5- and 15-minute means. These two keep the 5-minute
+record itself.
 
-``sites`` writes one file (``hy_sites_5min.npz`` beside the field files) with, for every
-run, the 5-minute series in the nine cells around each of seven EPA sites:
+``sites`` writes one file (``hy_sites_5min.npz`` beside the field files). For every run,
+the file has the 5-minute series in the nine cells around each of seven EPA sites:
 
 - ``sites`` (7 names), ``site_lat``, ``site_lon``; ``cell_lat`` and ``cell_lon`` (site,
   3): the centers of the three rows and three columns of cells around each site;
@@ -22,9 +23,10 @@ run, the 5-minute series in the nine cells around each of seven EPA sites:
   runs with the blast at another time start ten minutes off.
 
 ``frames`` writes ``NAME_5min.npz`` for each run into OUT_DIR, on the same cells as
-``NAME.npz``: ``lat``, ``lon``, ``end_min`` as above, and ``air_5min_ugm3`` (steps, rows,
-columns) float16, the mean of each 5 minutes in µg/m³ with values under 0.0001 set to
-zero. Files over the repository's size limit are written in parts, as the others are.
+``NAME.npz``. Each file has ``lat``, ``lon`` and ``end_min`` as above. It also has
+``air_5min_ugm3`` (steps, rows, columns) float16, the mean of each 5 minutes in µg/m³,
+with values under 0.0001 set to zero. The script writes files over the repository's size
+limit in parts, as for the others.
 """
 
 from __future__ import annotations

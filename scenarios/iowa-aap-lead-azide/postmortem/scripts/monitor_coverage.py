@@ -6,9 +6,9 @@ Usage (from the repository root, ``HYSPLIT_DIR`` set)::
         > coverage.json
 
 HYSPLIT_LOFTED is a 4-hour HYSPLIT run with the cloud released between the modeled cloud
-top (251 m) and twice that height, the open-air value of the cloud-rise formula
-(``blast-day/2026-11-25-9am-zhang-lofted.CONTROL``). It tests a cloud that started above
-the morning mixed layer.
+top (251 m) and twice that height. Twice that height is the open-air value of the
+cloud-rise formula (``blast-day/2026-11-25-9am-zhang-lofted.CONTROL``). It tests a cloud
+that started above the morning mixed layer.
 
 For each model run (with all of the lead airborne; other releases scale in proportion):
 
@@ -16,15 +16,17 @@ For each model run (with all of the lead airborne; other releases scale in propo
   the lead that would put an hourly mean at or above two levels there: 0.18 µg/m³ (the
   Army map's "detection limit" line) and 0.01 µg/m³ (the highest reading the real-time
   monitors posted, before or after the detonation);
-- a direction sweep: the modeled cloud is turned about the plant in 1° steps and the four
-  real-time monitors are sampled again, giving the highest hourly mean any of them would
-  read for each cloud direction. Turning the cloud rigidly ignores how its shape would
-  change with a different wind, so this is a sensitivity test, not a forecast;
-- a source-shift test: every distance and bearing here is from one point taken for the
-  whole plant, and the site of the detonation is not public. The modeled cloud is moved,
-  without turning it, so that it starts 1, 2 and 3 km from that point in each of 24
-  directions, and the real-time monitors are sampled again. Moving the cloud rigidly
-  ignores how the wind differs a few kilometers away, so this too is a sensitivity test;
+- a direction sweep. The script turns the modeled cloud about the plant in 1° steps and
+  samples the four real-time monitors again. This gives the highest hourly mean that any
+  of them would read for each cloud direction. A rigid turn of the cloud ignores how its
+  shape would change with a different wind. Thus this is a sensitivity test, not a
+  forecast;
+- a source-shift test. Every distance and bearing here is from one point taken for the
+  whole plant, and the site of the detonation is not public. The script moves the modeled
+  cloud, without a turn, so that it starts 1, 2 and 3 km from that point in each of 24
+  directions. Then it samples the real-time monitors again. A rigid move of the cloud
+  ignores how the wind is different a few kilometers away. Thus this too is a sensitivity
+  test;
 - a 1% case: the ground zones, the lead on the ground and the reach of hourly air at or
   above 0.18 µg/m³ if 1% of the lead became airborne (the 100% run scaled, which is exact).
 """
@@ -113,7 +115,7 @@ def source_shift(f: lib.Fields, field: np.ndarray, monitors: list[dict[str, Any]
 
 
 def sites(epa: Path) -> list[dict[str, Any]]:
-    """Return EPA's sampling sites; the four real-time monitors are flagged."""
+    """Return EPA's sampling sites, with a flag on the four real-time monitors."""
     out = []
     with (epa / "epa_air_stations.csv").open() as f:
         for r in csv.DictReader(f):

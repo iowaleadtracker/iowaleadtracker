@@ -1,12 +1,13 @@
 """Golden numbers for one published map: the EPA permit case at the default blast time.
 
-Runs the site's exact model options on the saved forecasts (met_cache/), so it needs
-no network, and compares field totals and maxima with tests/data/. A change here means
-the published maps would change: if that is intended, regenerate with
+The test runs the site's exact model options on the saved forecasts (met_cache/), so it
+needs no network. It compares field totals and maxima with tests/data/. A change here
+means that the published maps change too. If you intend that change, regenerate the
+golden file with
 
     python -m tests.test_regression
 
-and say why in the commit message.
+Then say why in the commit message.
 """
 
 from __future__ import annotations
@@ -23,13 +24,13 @@ import pytest
 from . import conftest
 from .conftest import run_puff
 
-# The map the page opens on (site.DEFAULT): its forecast is always in the saved file, which a
-# refresh downloads only for the blast times the site builds.
+# The map the page opens on (site.DEFAULT). Its forecast is always in the saved file. A
+# refresh downloads that file only for the blast times that the site builds.
 GOLDEN = Path(__file__).with_name("data") / f"golden_permit_{site.DEFAULT.replace(':', '')}.json"
 FIELDS = ("conc", "peak", "dep", "m60", "env_conc", "env_dep")
-# Field totals and maxima agree to about 1e-6 between machines, not to the last bit: numpy
-# picks different vectorized math (exp, log) for different CPUs, and a last-digit difference
-# can move a puff across a cutoff. Any real change to the model moves them far more.
+# Field totals and maxima agree to about 1e-6 between machines, not to the last bit. Numpy
+# picks different vectorized math (exp, log) for different CPUs. A last-digit difference can
+# move a puff across a cutoff. Any real change to the model moves them far more.
 FIELD_REL = 1e-5
 
 
@@ -87,8 +88,8 @@ def test_permit_default_time_matches_golden() -> None:
 def test_saved_forecasts_replay_on_a_later_date(monkeypatch: pytest.MonkeyPatch) -> None:
     """With --as-of, a build months later uses the same saved forecasts.
 
-    Without it, the model would treat the run as historical and ask the weather
-    archive for data the saved file doesn't have. The site build (make_map_picker.py)
+    Without it, the model treats the run as historical and asks the weather archive for
+    data that the saved file doesn't have. The site build (make_map_picker.py)
     passes --as-of so the Cloudflare and GitHub Pages copies always match.
     """
     later = conftest.FORECAST_PULLED + dt.timedelta(days=60)

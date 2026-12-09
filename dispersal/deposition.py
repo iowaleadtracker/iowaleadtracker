@@ -1,8 +1,8 @@
 """Removal at the ground and by water drops.
 
-Size-resolved dry deposition after Zhang et al. (2001); drop collection efficiency after
-Slinn (1984), Fig. 11.5, with one factor of the interception term as given by Wang,
-Zhang and Moran (2014), Table 1 (see :func:`slinn_efficiency`).
+The module computes size-resolved dry deposition after Zhang et al. (2001). The drop
+collection efficiency follows Slinn (1984), Fig. 11.5. One factor of its interception term
+is as given by Wang, Zhang and Moran (2014), Table 1 (see :func:`slinn_efficiency`).
 
 References
 ----------
@@ -24,12 +24,12 @@ if TYPE_CHECKING:
 
 
 # Zhang et al. (2001) dry-deposition parameters by land use: roughness length z0 (m),
-# collector radius A (m; None = smooth surface), alpha, gamma. From the paper's Table 3
-# (p. 553), seasonal category 3, "late autumn after frost, no snow" (its Table 2), for a
-# late-November blast; checked against the paper on Nov. 23, 2026. Land-use categories:
-# grass 6, crops 7 ("crops, mixed farming"), forest 5 ("mixed broadleaf and needleleaf
-# trees"), urban 15, desert 8, water 13/14. For water the paper gives z0 as a function of
-# wind speed; a fixed calm-sea value stands in.
+# collector radius A (m; None = smooth surface), alpha, gamma. The values come from the
+# paper's Table 3 (p. 553), seasonal category 3, "late autumn after frost, no snow" (its
+# Table 2), for a late-November blast. Checked against the paper on Nov. 23, 2026.
+# Land-use categories: grass 6, crops 7 ("crops, mixed farming"), forest 5 ("mixed
+# broadleaf and needleleaf trees"), urban 15, desert 8, water 13/14. For water, the paper
+# gives z0 as a function of wind speed. The model uses a fixed calm-sea value in its place.
 LAND_USE: dict[str, tuple[float, float | None, float, float]] = {
     "grass": (0.05, 5e-3, 1.2, 0.54),
     "crops": (0.02, 5e-3, 1.2, 0.54),
@@ -39,16 +39,19 @@ LAND_USE: dict[str, tuple[float, float | None, float, float]] = {
     "water": (0.0002, None, 100.0, 0.50),
 }
 
-# Emerson et al. (2020), SI Appendix Table S1, "Revised": the same resistance framework and
-# land-use table as Zhang et al. (2001), with six collection-efficiency coefficients refit,
-# independent of land use, to size-resolved flux measurements over forest, grassland and
-# water. Brownian C_B Sc^-gamma; interception C_In (d/A)^nu; impaction
-# C_Im (St/(alpha + St))^beta (the paper's Eqs. 3 to 5; tests/test_deposition.py checks the
-# curve against its Fig. 2B). The six values and the use of Zhang's land-use parameters
-# unchanged were checked against the paper and its SI Appendix (Table S1 and Sec. S1) on
-# Dec. 8, 2026. It moves the deposition minimum from about 1-2 um down to about 0.05 um: the
-# smallest particles deposit more slowly than with Zhang, and particles from about 0.5-1 um
-# up faster.
+# Emerson et al. (2020), SI Appendix Table S1, "Revised". It has the same resistance
+# framework and land-use table as Zhang et al. (2001). Emerson et al. refit its six
+# collection-efficiency coefficients, independent of land use, to size-resolved flux
+# measurements over forest, grassland and water. The terms are (the paper's Eqs. 3 to 5):
+# Brownian C_B Sc^-gamma; interception C_In (d/A)^nu; impaction C_Im (St/(alpha + St))^beta.
+#
+# tests/test_deposition.py checks the curve against the paper's Fig. 2B. The six values and
+# the use of Zhang's land-use parameters unchanged were checked against the paper and its
+# SI Appendix (Table S1 and Sec. S1) on Dec. 8, 2026.
+#
+# The scheme moves the deposition minimum from about 1-2 um down to about 0.05 um. The
+# smallest particles deposit more slowly than with Zhang. Particles from about 0.5-1 um up
+# deposit faster.
 EMERSON_C_B = 0.2
 EMERSON_GAMMA = 2.0 / 3.0
 EMERSON_C_IN = 2.5
@@ -70,11 +73,12 @@ DEPOSITION_CITES = {
     "aermod": "EPA (2004), AERMOD Method 1",
 }
 
-# The regulatory schemes' constants, each from its own guide; where CALPUFF's guide gives
-# none, from the code of CALPUFF 5.8.5, the version EPA approved (Exponent 2015).
-# All three: v_d = 1 / (r_a + r_d + r_a r_d v_g) + v_g (Slinn and Slinn 1980 and Pleim et
-# al. 1984, as given by EPA 1995 and Scire et al. 2000), with r_d from the Schmidt and
-# Stokes numbers (Pleim et al. 1984, with Slinn's 1982 impaction term, as given by EPA 1995).
+# The regulatory schemes' constants, each from its own guide. Where CALPUFF's guide gives
+# none, the constant comes from the code of CALPUFF 5.8.5, the version EPA approved
+# (Exponent 2015). All three schemes use v_d = 1 / (r_a + r_d + r_a r_d v_g) + v_g (Slinn
+# and Slinn 1980 and Pleim et al. 1984, as given by EPA 1995 and Scire et al. 2000). They
+# take r_d from the Schmidt and Stokes numbers (Pleim et al. 1984, with Slinn's 1982
+# impaction term, as given by EPA 1995).
 # ISC3: EPA (1995), Vol. II, Sec. 1.3.2.
 ISC3_Z_D_MIN = 1.0  # m, deposition reference height max(1 m, 20 z0) (p. 1-38)
 ISC3_Z_D_PER_Z0 = 20.0
@@ -98,19 +102,19 @@ CALPUFF_NEUTRAL_L = 9990.0  # m, |L| from which psi_H = 0 (VDCOMP)
 CALPUFF_RA_MIN = 1.0  # s/m (VDCOMP)
 CALPUFF_K1 = 0.01  # boundary-layer diffusivity k1 u* h, Eq. 2-232 (p. 2-115)
 CALPUFF_K2 = 0.1  # and k2 w* h, Eq. 2-233
-# u* below this would make the resistances infinite; CALPUFF's own floor (VDCOMP), used
-# for all three schemes. The model's u* is above it (it is floored at 0.5 m/s of wind).
+# A u* below this can make the resistances infinite. This is CALPUFF's own floor (VDCOMP),
+# used for all three schemes. The model's u* is above it (its wind has a floor of 0.5 m/s).
 U_STAR_MIN = 1.0e-5  # m/s
 DYER_GAMMA = 16.0  # unstable r_a, ISC3 Eq. 1-82 and AERMOD Eq. 3b
 
 
 def schmidt_number(d_p: FloatArray, rho_p: FloatArray | float, T: float = T_REF) -> FloatArray:
-    """Schmidt number of each particle, the per-particle constant of Zhang's and Emerson's schemes.
+    """Return the Schmidt number, the per-particle constant of Zhang's and Emerson's schemes.
 
-    ``Sc = nu / D_B`` with the Stokes-Einstein Brownian diffusivity
-    ``D_B = k T Cc / (3 pi mu d_p)``, which is the ISC3 models' ``8.09e-10 T SCF / d_p``
-    (cm2/s, d_p in um) with their air viscosity. ``rho_p`` is accepted for a uniform
-    signature.
+    ``Sc = nu / D_B``, with the Stokes-Einstein Brownian diffusivity
+    ``D_B = k T Cc / (3 pi mu d_p)``. This is the ISC3 models' ``8.09e-10 T SCF / d_p``
+    (cm2/s, d_p in um) with their air viscosity. The function accepts ``rho_p`` for a
+    uniform signature.
 
     References
     ----------
@@ -131,14 +135,16 @@ def deposition_velocity(
     land_use: str,
     scheme: str = "zhang",
 ) -> FloatArray:
-    """Size-resolved dry deposition velocity (m/s).
+    """Return the size-resolved dry deposition velocity (m/s).
 
-    ``v_d = v_g + 1 / (R_a + R_s)``: gravitational settling plus transfer through a
-    neutral-stability aerodynamic resistance from the 10 m wind and a surface
-    resistance from Brownian diffusion, impaction and interception. Arrays broadcast
-    together. The model's puffs also sink at ``v_g``; the ``v_g`` here removes what
-    settles onto the ground, which the puff's ground reflection would otherwise return to
-    the air, so settling is counted once (Ermak 1977; see MODEL.md, Vertical).
+    ``v_d = v_g + 1 / (R_a + R_s)``: gravitational settling plus transfer through two
+    resistances. R_a is a neutral-stability aerodynamic resistance from the 10 m wind. R_s
+    is a surface resistance from Brownian diffusion, impaction and interception. Arrays
+    broadcast together.
+
+    The model's puffs also sink at ``v_g``. The ``v_g`` here removes what settles onto the
+    ground. Without it, the puff's ground reflection returns that mass to the air. Thus the
+    model counts settling once (Ermak 1977; see MODEL.md, Vertical).
 
     Parameters
     ----------
@@ -181,10 +187,11 @@ def deposition_velocity(
 
 
 def _dyer_unstable(z: FloatArray | float, z0: float, ell: FloatArray) -> FloatArray:
-    """``ln[((s_z - 1)(s_0 + 1)) / ((s_z + 1)(s_0 - 1))]``, ``s = sqrt(1 + 16 z / |L|)``.
+    """Return ``ln[((s_z - 1)(s_0 + 1)) / ((s_z + 1)(s_0 - 1))]``, ``s = sqrt(1 + 16 z / |L|)``.
 
-    The integrated unstable profile of ISC3's Eq. 1-82 and AERMOD's Eq. 3b, with
-    ``s - 1`` written ``x / (sqrt(1 + x) + 1)`` so that it keeps its digits as |L| grows.
+    This is the integrated unstable profile of ISC3's Eq. 1-82 and AERMOD's Eq. 3b. The
+    function writes ``s - 1`` as ``x / (sqrt(1 + x) + 1)`` so that it keeps its digits as
+    |L| grows.
 
     References
     ----------
@@ -200,11 +207,13 @@ def _dyer_unstable(z: FloatArray | float, z0: float, ell: FloatArray) -> FloatAr
 
 
 def _calpuff_psi_h(z: float, ell: FloatArray) -> FloatArray:
-    """CALPUFF's stability term of its atmospheric resistance, Eq. 2-237 (phi_H there).
+    """Return CALPUFF's stability term of its atmospheric resistance, Eq. 2-237 (phi_H there).
 
-    The guide gives no formula for it; CALPUFF 5.8.5's code (subroutine VDCOMP, psih) uses
-    ``exp(0.598 + 0.39 ln(r) - 0.090 ln(r)^2)`` with ``r = min(-z/L, 1)`` when unstable,
-    ``-5 min(z/L, 1)`` when stable, and 0 once |L| reaches 9990 m.
+    The guide gives no formula for it. CALPUFF 5.8.5's code (subroutine VDCOMP, psih) uses:
+
+    - ``exp(0.598 + 0.39 ln(r) - 0.090 ln(r)^2)`` with ``r = min(-z/L, 1)`` when unstable;
+    - ``-5 min(z/L, 1)`` when stable;
+    - 0 when |L| is 9990 m or more.
 
     References
     ----------
@@ -228,36 +237,38 @@ def regulatory_deposition_velocity(
     z0: float,
     t_air: FloatArray | float,
 ) -> FloatArray:
-    """Dry deposition velocity (m/s) of particles by ISC3's, CALPUFF's or AERMOD's scheme.
+    """Return the particles' dry deposition velocity (m/s) by ISC3's, CALPUFF's or AERMOD's scheme.
 
     All three use ``v_d = 1 / (r_a + r_d + r_a r_d v_g) + v_g`` (Slinn and Slinn 1980 and
-    Pleim et al. 1984) with the deposition-layer resistance
+    Pleim et al. 1984). The deposition-layer resistance is
     ``r_d = 1 / ((Sc^-2/3 + 10^(-3/St)) u*)`` (Pleim et al. 1984, with Slinn's 1982
-    impaction term; AERMOD divides it further by ``1 + 0.24 w*^2 / u*^2``),
-    ``Sc = nu / D_B``, ``St = v_g u*^2 / (g nu)`` and
-    ``D_B = k T C_c / (3 pi mu d_p)``, which ISC3's and AERMOD's guides give as
-    ``8.09e-10 T SCF / d_p`` in cm2/s (CALPUFF's code computes it as here).
-    They differ in the aerodynamic resistance r_a, its reference height and stability
-    terms, in nu and the temperature of D_B, and ISC3 adds 0.01 cm/s for phoretic
-    effects:
+    impaction term). AERMOD divides it further by ``1 + 0.24 w*^2 / u*^2``. Here
+    ``Sc = nu / D_B``, ``St = v_g u*^2 / (g nu)`` and ``D_B = k T C_c / (3 pi mu d_p)``.
+    ISC3's and AERMOD's guides give D_B as ``8.09e-10 T SCF / d_p`` in cm2/s. CALPUFF's
+    code computes it as here.
+
+    The schemes differ in the aerodynamic resistance r_a, its reference height and
+    stability terms, nu, and the temperature of D_B. ISC3 also adds 0.01 cm/s for phoretic
+    effects. The differences are:
 
     - ``isc3``: r_a at ``z_d = max(1 m, 20 z0)``, ``ln(z_d/z0) + 4.7 z_d/L`` when stable
       and Dyer's unstable form, with |L| at least 1 m; nu = 0.15 cm2/s; D_B at the air
       temperature.
     - ``calpuff``: r_a at z_s = 10 m, ``ln(z_s/z0) - psi_H``, at least 1 s/m
       (:func:`_calpuff_psi_h`); nu = 0.15 cm2/s; D_B at 20 C. For a puff mixed through the
-      layer the model also applies :func:`calpuff_mixed_layer_factor`.
+      layer, the model also applies :func:`calpuff_mixed_layer_factor`.
     - ``aermod``: r_a at ``z_r = z0 + 1 m``, ``ln(z_r/z0) + 5 z_r/L`` when stable and
       Dyer's unstable form; nu from Eq. 5 at the air temperature (with the pressure at its
       reference 101.3 kPa: the model has no surface pressure); D_B at the air temperature;
       g = 9.80616 m/s2 in St, as its guide gives it.
 
     The settling velocity, slip correction and air viscosity are the model's
-    (:mod:`dispersal.particles`), so the puff sinks at the v_g it deposits with (Ermak
-    1977); the guides' Stokes v_g is the same below about 10 um and faster above, where
-    drag matters. The ISC3 models' slip correction is the model's (EPA 1995, Eq. 1-85).
-    Neither the plume depletion of ISC3 and AERMOD nor CALPUFF's averaging over a size
-    distribution applies: the model depletes each puff and tracks each particle size.
+    (:mod:`dispersal.particles`). Thus the puff sinks at the v_g that it deposits with
+    (Ermak 1977). The guides' Stokes v_g is the same below about 10 um and faster above,
+    where drag matters. The ISC3 models' slip correction is the model's (EPA 1995,
+    Eq. 1-85). The plume depletion of ISC3 and AERMOD and CALPUFF's average over a size
+    distribution do not apply, because the model depletes each puff and tracks each
+    particle size.
 
     Parameters
     ----------
@@ -310,8 +321,8 @@ def regulatory_deposition_velocity(
     diff = K_BOLTZ * t_d * _cunningham_slip_array(d_p) / (3.0 * math.pi * MU_AIR * d_p)
     sc = nu / diff
     st = v_g * u_s**2 / ((AERMOD_G if scheme == "aermod" else G) * nu)
-    # 10^(-3/St) is under 1e-300 once St < 0.01, and underflows to 0 a little below that;
-    # St = 0 (no settling) gives 0
+    # 10^(-3/St) is under 1e-300 when St < 0.01, and underflows to 0 a little below that.
+    # St = 0 (no settling) gives 0.
     inertial = np.where(st > 0, 10.0 ** (-3.0 / np.where(st > 0, st, 1.0)), 0.0)
     transfer = (sc ** (-2.0 / 3.0) + inertial) * u_s
     if scheme == "aermod":
@@ -326,15 +337,17 @@ def regulatory_deposition_velocity(
 def calpuff_mixed_layer_factor(
     v_d: FloatArray, u_star: FloatArray, w_star: FloatArray, mixing_height: FloatArray
 ) -> FloatArray:
-    """CALPUFF's ``v_d' / v_d`` for mass mixed evenly through the layer, Eq. 2-234.
+    """Return CALPUFF's ``v_d' / v_d`` for mass mixed evenly through the layer, Eq. 2-234.
 
-    ``v_d' = D v_d / (D + v_d (h - z_s))``: the deposition velocity of a puff mixed through
-    the layer of depth h, slowed by the transfer through that layer, with the layer's eddy
-    diffusivity ``D = k1 u* h`` when stable and ``max(k1 u* h, k2 w* h)`` otherwise
-    (Eqs. 2-232 and 2-233, k1 = 0.01, k2 = 0.1). CALPUFF applies it only to a puff
-    uniformly mixed through the layer, as here to the share mixed evenly
-    (:func:`dispersal.model._residual_layer_step`); a Gaussian puff keeps v_d (p. 2-115).
-    ``h - z_s`` is at least 1e-5 m, as in CALPUFF's code.
+    ``v_d' = D v_d / (D + v_d (h - z_s))`` is the deposition velocity of a puff mixed
+    through the layer of depth h. The transfer through that layer slows it. The layer's
+    eddy diffusivity is ``D = k1 u* h`` when stable and ``max(k1 u* h, k2 w* h)`` otherwise
+    (Eqs. 2-232 and 2-233, k1 = 0.01, k2 = 0.1).
+
+    CALPUFF applies the factor only to a puff uniformly mixed through the layer. Here, the
+    model applies it to the share mixed evenly (:func:`dispersal.model._residual_layer_step`).
+    A Gaussian puff keeps v_d (p. 2-115). ``h - z_s`` is at least 1e-5 m, as in CALPUFF's
+    code.
 
     References
     ----------
@@ -355,20 +368,24 @@ def calpuff_mixed_layer_factor(
 def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) -> float:
     """Return the collection efficiency of a falling water drop for an aerosol particle.
 
-    The sum of Brownian diffusion, interception and inertial impaction terms
-    (impaction only above the critical Stokes number), capped at 1.
+    The efficiency is the sum of the Brownian diffusion, interception and inertial
+    impaction terms (impaction only above the critical Stokes number), capped at 1.
 
-    Checked against Slinn (1984), Fig. 11.5, p. 475: the same diffusion and impaction
-    terms, Reynolds number on the drop radius, ``Pe = Re Sc``, Stokes number
-    ``tau (V_t - v_p) / R`` and critical Stokes number. Slinn writes the interception term
-    ``4 phi [f + (1 + 2 Re^0.5) phi]`` with ``f`` the drop's peak internal circulation
-    speed over its fall speed, which depends on the ratio of the viscosities of water
-    and air (p. 474) but is left general in the figure; here ``f = mu_air / mu_water``,
-    as Wang, Zhang and Moran (2014), Table 1, p. 802, give Slinn's formula, with the same
-    Reynolds, Schmidt and Stokes numbers (their relaxation time has ``rho_p - rho_air``
-    where the code has ``rho_p``). For the lead preset's particles (9,500 kg/m3) and
-    0.5-2 mm drops, ``4 phi f`` is 8-28% of the efficiency at 0.3-1 um and under 0.15% at
-    1.5-10 um.
+    A check against Slinn (1984), Fig. 11.5, p. 475, found the same items:
+
+    - the diffusion and impaction terms;
+    - the Reynolds number on the drop radius, and ``Pe = Re Sc``;
+    - the Stokes number ``tau (V_t - v_p) / R`` and the critical Stokes number.
+
+    Slinn writes the interception term ``4 phi [f + (1 + 2 Re^0.5) phi]``. Here ``f`` is the
+    drop's peak internal circulation speed over its fall speed. It depends on the ratio of
+    the viscosities of water and air (p. 474), but the figure leaves it general. This code
+    uses ``f = mu_air / mu_water``, as Wang, Zhang and Moran (2014), Table 1, p. 802, give
+    Slinn's formula. They use the same Reynolds, Schmidt and Stokes numbers. Their
+    relaxation time has ``rho_p - rho_air`` where the code has ``rho_p``.
+
+    For the lead preset's particles (9,500 kg/m3) and 0.5-2 mm drops, ``4 phi f`` is 8-28%
+    of the efficiency at 0.3-1 um. It is under 0.15% at 1.5-10 um.
 
     Parameters
     ----------
@@ -405,12 +422,12 @@ def slinn_efficiency(d_p: float, rho_p: float, drop_d: float, T: float = T_REF) 
 
 
 def spray_coefficient(d_p: float, rho_p: float, flux_m_s: float, drop_d: float) -> float:
-    """Below-drop scavenging coefficient (1/s) for a water spray: ``3 J E / (2 D)``.
+    """Return the below-drop scavenging coefficient (1/s) for a water spray: ``3 J E / (2 D)``.
 
-    ``J`` is the water flux (m/s), ``E`` the Slinn collection efficiency and ``D`` the
-    drop diameter (m). For drops of one size this is Slinn's scavenging rate, his
-    Eq. 11.29, ``E A_x v_t N`` with cross-section ``A_x = pi R^2``, divided by his
-    rainfall rate, Eq. 11.31, ``(4/3) pi R^3 v_t N``, times ``J``.
+    ``J`` is the water flux (m/s), ``E`` is the Slinn collection efficiency and ``D`` is the
+    drop diameter (m). For drops of one size, this is Slinn's scavenging rate divided by his
+    rainfall rate, times ``J``. His scavenging rate, Eq. 11.29, is ``E A_x v_t N`` with
+    cross-section ``A_x = pi R^2``. His rainfall rate, Eq. 11.31, is ``(4/3) pi R^3 v_t N``.
 
     References
     ----------

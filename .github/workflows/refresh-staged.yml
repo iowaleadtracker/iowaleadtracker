@@ -1,12 +1,13 @@
-# Downloads GFS and ECMWF forecasts for the staged Wednesday-Friday maps
-# (scenarios/iowa-aap-lead-azide/staged.py) and proposes them as a pull request. Runs
-# every 6 hours through Wednesday, Nov. 25, the blast day, at :10 (the main refresh runs every 3 hours
-# at :40), and by hand: Actions → "Refresh staged forecast" → Run workflow (optionally on a
-# branch: see the `branch` input). It never deploys;
-# merging the pull request does (.github/workflows/deploy.yml), so check the news first.
+# This workflow downloads GFS and ECMWF forecasts for the staged Wednesday-Friday maps
+# (scenarios/iowa-aap-lead-azide/staged.py) and proposes them as a pull request. It runs
+# every 6 hours at :10 through Wednesday, Nov. 25, the blast day. (The main refresh runs
+# every 3 hours at :40.) You can also run it by hand:
+# Actions → "Refresh staged forecast" → Run workflow (optionally on a branch: see the
+# `branch` input). It never deploys. A merge of the pull request deploys
+# (.github/workflows/deploy.yml), so check the news first.
 #
-# It touches only met_cache/staged_forecasts.json, so the public maps and the hourly
-# refresh's pull requests are unaffected.
+# It touches only met_cache/staged_forecasts.json, so it doesn't change the public maps
+# or the pull requests of the hourly refresh.
 name: Refresh staged forecast
 
 on:
@@ -89,7 +90,8 @@ jobs:
         id: refresh
         if: steps.when.outputs.go == 'true'
         env:
-          # Open-Meteo commercial key (repository secret); without it, the free API.
+          # Open-Meteo commercial key (repository secret). Without it, the run uses the
+          # free API.
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: |
           set +e

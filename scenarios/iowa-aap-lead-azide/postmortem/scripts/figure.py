@@ -5,18 +5,20 @@ Usage (from the repository root, ``HYSPLIT_DIR`` set)::
     python figure.py FORECAST_MAPS ANALYSIS_MAPS HYSPLIT_RUN ARMY_DIR EPA_DIR COVERAGE.json \
         FORECAST_CACHE ANALYSIS_CACHE OUT_DIR
 
-Figures 1, 2 and 4 are maps for the 26% case (the Army's emission factor): lead on the
-ground, hourly mean air, and end-of-hour snapshots against the Army's final air map. Figure 3 is
-the air at EPA's four real-time monitors, readings against the 7% (lowest) case. Figure 5 is the
-direction sweep from ``monitor_coverage.py``. Figure 6 charts the numbers ``snapshots.py``
-and ``army_map.py`` saved next to COVERAGE.json: how far out and in what direction each
-source has the cloud at the Army map's four time marks. Every map shows EPA's 43 sampling sites; the
-four with public readings are labeled.
+Figures 1, 2 and 4 are maps for the 26% case (the Army's emission factor). They show lead
+on the ground, hourly mean air, and end-of-hour snapshots against the Army's final air map.
+Figure 3 is the air at EPA's four real-time monitors, readings against the 7% (lowest)
+case. Figure 5 is the direction sweep from ``monitor_coverage.py``. Figure 6 charts the
+numbers that ``snapshots.py`` and ``army_map.py`` saved next to COVERAGE.json. These
+numbers tell how far out and in what direction each source has the cloud at the Army map's
+four time marks.
 
-One color per source throughout: tracker forecast, tracker on analyzed weather, HYSPLIT
-on NOAA ARL's archived HRRR, and the Army's map. The palette passed the dataviz skill's
-validator (color-vision separation); the legend and the paper's tables carry the same
-information without color.
+Every map shows EPA's 43 sampling sites. The four with public readings have labels.
+
+Each source has one color throughout: tracker forecast, tracker on analyzed weather,
+HYSPLIT on NOAA ARL's archived HRRR, and the Army's map. The palette passed the dataviz
+skill's validator (color-vision separation). The legend and the paper's tables carry the
+same information without color.
 """
 
 from __future__ import annotations
@@ -167,7 +169,7 @@ def outline(
 def legend(
     ax: Axes, keys: list[str], notes: dict[str, str] | None = None, loc: str = "upper left"
 ) -> None:
-    """Legend: one entry per source, plus the EPA markers and the plant."""
+    """Draw the legend: one entry per source, plus the EPA markers and the plant."""
     notes = notes or {}
     h: list[Any] = [
         Line2D([], [], color=C[k], lw=2, label=NAMES[k] + notes.get(k, ""))
@@ -216,7 +218,7 @@ def legend(
 
 
 def title(fig: Figure, text: str) -> None:
-    """Left-aligned figure title, and the source line along the bottom of every figure."""
+    """Add a left-aligned figure title, and the source line along the bottom of every figure."""
     fig.suptitle(text, fontsize=11, color=INK, x=0.01, ha="left")
     engine = fig.get_layout_engine()
     if engine is not None:
@@ -493,7 +495,7 @@ MARK_ROWS = (
 
 
 def _mark_panel(ax: Axes, hour: str, cut: dict[str, float], sn: dict[str, Any]) -> None:
-    """One time mark of figure 6: each source's cloud as a range of distance, with its center."""
+    """Draw one time mark of figure 6: each source's cloud as a distance range, with its center."""
     ax.axvline(cut["miles"], color=C["army"], lw=1.2, zorder=1)
     ax.plot(cut["miles"], 0, "o", ms=9, mfc="white", mec=C["army"], mew=2.5, zorder=5)
     note = {"xytext": (7, 0), "textcoords": "offset points", "va": "center", "fontsize": 7.5}

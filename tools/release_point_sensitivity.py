@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """Rerun the default map from release points moved around the plant, with the same weather.
 
-The Army has not published where in the plant the lead azide magazines are, so the maps
+The Army did not publish where in the plant the lead azide magazines are. Thus the maps
 start the cloud at one point for the plant (``make_map_picker.LAT, LON``). This tool asks
-how much that choice matters: it reruns the default blast time from a ring of points
-around that point and reports, for each, how far the 5, 40 and 100 ug/ft2 ground lines
-reach, the area inside them, which listed towns are inside them, and the peak air level.
+how much that choice matters. It reruns the default blast time from a ring of points
+around that point. For each point, it reports how far the 5, 40 and 100 ug/ft2 ground
+lines reach and the area inside them. It also reports which listed towns are inside
+them, and the peak air level.
 
-The weather is held fixed: forecasts are looked up for the published point (where the
-saved forecasts are keyed), and only the release point moves. The ring is generic (3 km
-in eight directions and 5 km in four); it is not based on the plant boundary or on where
-any building is, so some points may lie outside the plant.
+The weather stays fixed. The tool looks up forecasts for the published point, which is
+the point that the saved forecasts use as their key. Only the release point moves. The
+ring is generic (3 km in eight directions and 5 km in four). It does not come from the
+plant boundary or from where any building is, so some points may lie outside the plant.
 
     python3 tools/release_point_sensitivity.py OUT_DIR [--cases permit-100,army-26]
 
-Runs use the saved forecasts only (no downloads) and write ``OUT_DIR/<point>_<case>.html``
-(replacing any from an earlier run)
-plus ``OUT_DIR/results.json``. About 30 s per run, four at a time.
+The runs use only the saved forecasts (no downloads). They write
+``OUT_DIR/<point>_<case>.html`` (each replaces any from an earlier run) and
+``OUT_DIR/results.json``. Each run takes about 30 s, and four runs go at a time.
 """
 
 from __future__ import annotations

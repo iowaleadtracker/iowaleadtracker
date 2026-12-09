@@ -1,4 +1,4 @@
-"""The page data: field encoding and safe embedding in the HTML."""
+"""The page data: how the model encodes fields and embeds them safely in the HTML."""
 
 import base64
 import json
@@ -108,7 +108,7 @@ def _overlay_file(tmp_path: Path) -> Path:
 
 
 def test_hysplit_overlay_lands_on_the_map_grid_scaled(tmp_path: Path) -> None:
-    """Values are read at the map's cell centers and scaled by the mass released."""
+    """The overlay reads values at the map's cell centers and scales them by the mass released."""
     import datetime as dt  # noqa: PLC0415
 
     start = dt.datetime(2026, 11, 25, 9, 0, tzinfo=dt.timezone(dt.timedelta(hours=-6)))

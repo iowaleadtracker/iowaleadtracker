@@ -1,11 +1,11 @@
-// ESLint for the site's HTML and CSS. JavaScript is checked by oxlint (.oxlintrc.json).
-// Both read what tools/lint_pages.py writes under .lint/: run `pnpm lint`.
+// ESLint checks the site's HTML and CSS, and oxlint (.oxlintrc.json) checks the JavaScript.
+// Both read what tools/lint_pages.py writes under .lint/. Run them with `pnpm lint`.
 import css from "@eslint/css";
 import html from "@html-eslint/eslint-plugin";
 
 // Every @html-eslint rule (correctness, accessibility, security) except these.
 const HTML_OFF = [
-  // layout and formatting: the pages are hand-formatted, and partly written by Python
+  // layout and formatting: the pages are hand-formatted, and Python writes parts of them
   "indent", "attrs-newline", "element-newline", "require-closing-tags", "quotes", "lowercase",
   "no-extra-spacing-attrs", "no-extra-spacing-text", "no-trailing-spaces",
   "no-multiple-empty-lines", "sort-attrs", "class-spacing", "max-element-depth",
@@ -16,12 +16,12 @@ const HTML_OFF = [
   "require-explicit-size",         // the map frame's size comes from CSS
   // only for pages a search engine should list: the 404 and staged pages aren't
   "require-meta-description", "require-open-graph-protocol",
-  // empty in the HTML, filled in by the page's script (the map's subtitle)
+  // empty in the HTML: the page's script fills in the text (the map's subtitle)
   "require-content",
   // browser-support rules: the site supports current browsers; see the CSS block below
   "use-baseline",
-  // the legend's path icon: on phones the legend squeezes it, and with a viewBox its dashes
-  // would shrink instead of being cropped as now (a visible change)
+  // the legend's path icon: on phones the legend squeezes it, which now crops its dashes.
+  // With a viewBox, the dashes would shrink instead (a visible change).
   "svg-require-viewbox",
   // these need a project-specific list to mean anything
   "no-restricted-attrs", "no-restricted-attr-values", "no-restricted-tags",

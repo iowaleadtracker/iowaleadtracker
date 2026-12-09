@@ -4,29 +4,28 @@ Usage (from this folder)::
 
     python sensitivity.py FINE_DIR FIELDS.npz
 
-HYSPLIT's sensitivity runs (``sens_control.py``) are saved whole by
-``save_hysplit_fields.py`` (``../data/fields/hy_an_*.npz``). The tracker has only two of
-those tests:
+``save_hysplit_fields.py`` saves HYSPLIT's sensitivity runs (``sens_control.py``) whole
+(``../data/fields/hy_an_*.npz``). The tracker has only two of those tests:
 
 - the blast at another time: ``fc_t0850.html`` and ``fc_t0910.html`` on the 9 a.m.
-  forecast and ``an_t0910.html`` on analyzed weather (the saved analyzed weather can't
-  serve an 8:50 start: that run ends before midnight UTC and asks for one day of weather,
-  and the file holds only the two-day request the 9:00 run made);
-- the sources moved 300 m: the tracker's saved weather is for the plant's point, so its
-  source can't be moved by rerunning it. The published field is shifted 300 m each way,
-  as ``lib.tracker`` moves it to the magazines.
+  forecast and ``an_t0910.html`` on analyzed weather. The saved analyzed weather can't
+  serve an 8:50 start. That run ends before midnight UTC and asks for one day of weather.
+  The file holds only the two-day request that the 9:00 run made;
+- the sources moved 300 m. The tracker's saved weather is for the plant's point, so a
+  rerun can't move its source. The script shifts the published field 300 m each way, as
+  ``lib.tracker`` moves it to the magazines.
 
-It has no option for where the lead sits in the cloud's height, for a release spread over
-time, or for HYSPLIT's turbulence settings. All are the lowest published case, 7% of the
-lead airborne, on the fine cells the brief reads the tracker on (``fine_grid.py``):
-FINE_DIR holds the published runs ``fc_251.html`` and ``an_251.html`` and the three above,
-all made with ``--grid 600 --extent-km 50`` (``reproduce.sh``).
+The tracker has no option for where the lead sits in the cloud's height, for a release
+spread over time, or for HYSPLIT's turbulence settings. All are the lowest published case,
+7% of the lead airborne, on the fine cells that the brief reads the tracker on
+(``fine_grid.py``). FINE_DIR holds the published runs ``fc_251.html`` and ``an_251.html``
+and the three above. All were made with ``--grid 600 --extent-km 50`` (``reproduce.sh``).
 
 FIELDS.npz (``sensitivity_fields.npz`` in the brief's ``data`` folder) gets each run's
-highest hourly mean air at the ground, cut to the brief's map as ``low_top.py`` cuts its
-fields: ``forecast_NAME`` and ``analysis_NAME`` on ``forecast_lat``/``lon`` and
-``analysis_lat``/``lon``, with NAME one of ``base`` (the published run), ``north``,
-``south``, ``east``, ``west``, ``t0850`` and ``t0910``.
+highest hourly mean air at the ground. The script cuts it to the brief's map as
+``low_top.py`` cuts its fields. The arrays are ``forecast_NAME`` and ``analysis_NAME`` on
+``forecast_lat``/``lon`` and ``analysis_lat``/``lon``. NAME is one of ``base`` (the
+published run), ``north``, ``south``, ``east``, ``west``, ``t0850`` and ``t0910``.
 """
 
 from __future__ import annotations

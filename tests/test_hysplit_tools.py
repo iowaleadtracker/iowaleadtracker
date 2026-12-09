@@ -35,7 +35,7 @@ def test_every_input_switches_only_its_deposition_lines(path: Path, mode: str) -
     rows = hysplit_control.deposition_lines(old_lines)
     assert changed == rows
     assert all(new_lines[k] == hysplit_control.DEPOSITION[mode] for k in rows)
-    # each size's particle line, just above, is kept: settling is worked out from it
+    # the tool keeps each size's particle line, just above: HYSPLIT works out settling from it
     assert all(len(new_lines[k - 1].split()) == 3 for k in rows)
 
 
@@ -46,7 +46,7 @@ def test_fixed_keeps_the_file() -> None:
 
 
 def test_rejects_a_file_without_a_deposition_block() -> None:
-    """A truncated file is refused rather than half rewritten."""
+    """The tool refuses a truncated file and does not rewrite half of it."""
     text = (BACKTEST / "2026-11-19-6pm-zhang.CONTROL").read_text()
     with pytest.raises(ValueError, match="deposition block"):
         hysplit_control.set_deposition("\n".join(text.split("\n")[:-4]), "resistance")
@@ -69,8 +69,9 @@ def _record(body: bytes) -> bytes:
 def _cdump(path: Path, grid: tuple[int, int, float, float, float], hours: list[Any]) -> None:
     """Write a concentration file in HYSPLIT's packed format: two pollutants, levels 0 and 10.
 
-    ``hours`` holds, for each hour after 18 UTC on Nov. 23, 2026, the cells of both levels
-    as {level: [(row, col, value), ...]}, split evenly between the two pollutants.
+    ``hours`` holds the cells of both levels for each hour after 18 UTC on Nov. 23, 2026,
+    as {level: [(row, col, value), ...]}. The function splits each value evenly between the
+    two pollutants.
     """
     nlat, nlon, d, lat0, lon0 = grid
     out = [_record(b"HRRR" + struct.pack(">5i", 26, 11, 23, 18, 0) + struct.pack(">2i", 2, 1))]
@@ -91,7 +92,7 @@ def _cdump(path: Path, grid: tuple[int, int, float, float, float], hours: list[A
 
 
 def _map() -> dict[str, Any]:
-    """Return a 0.01 degree map grid, 101 cells a side, centred on the release point."""
+    """Return a 0.01 degree map grid, 101 cells a side, centered on the release point."""
     lat, lon, n, d = 40.8255, -91.2665, 101, 0.01
     return {
         "grid": {
@@ -112,7 +113,7 @@ def test_scores_a_synthetic_run(tmp_path: Path) -> None:
     control = (BACKTEST / "2026-11-23-noon-zhang.CONTROL").read_text()
     (tmp_path / "CONTROL").write_text(control)  # two release points: one line, scale 1
     lat, lon, d = 40.8255, -91.2665, 0.01
-    n = 201  # HYSPLIT's grid: 0.01 degrees, centred on the plant too
+    n = 201  # HYSPLIT's grid: 0.01 degrees, centered on the plant too
     grid = (n, n, d, lat - 100 * d, lon - 100 * d)
     c, east = 100, 100 + 30  # the plant's cell, and one 30 cells (about 25 km) east
     air = 40e-9  # kg/m3, above PAC-1

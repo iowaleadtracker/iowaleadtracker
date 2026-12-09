@@ -8,13 +8,15 @@ Usage (from the repository root)::
         STEPS.npz FORECAST_WORKTREE [puff_dispersal options]
 
 The tracker's map pages hold hourly means. A monitor that reports every few minutes sees
-the cloud pass in less than an hour, so a like-for-like comparison needs the model's
-shorter averages (``short_peaks.py``). This runs the lowest case exactly as
-``run_tracker.sh`` (``analysis``) or ``run_forecast_case.py`` (``forecast``) does, with
-any extra options added, and writes the page as they do. It also catches each model
-step's field of air at the ground as the model grids it, and saves them in STEPS.npz:
-``air`` (steps, rows north first, columns) in the model's own units, and ``dt`` in seconds.
-Nothing in the model is changed. No network is used.
+the cloud pass in less than an hour. Thus a like-for-like comparison needs the model's
+shorter averages (``short_peaks.py``).
+
+This script runs the lowest case exactly as ``run_tracker.sh`` (``analysis``) or
+``run_forecast_case.py`` (``forecast``) does, with any extra options added. It writes the
+page as they do. It also catches each model step's field of air at the ground as the
+model grids it. It saves these fields in STEPS.npz: ``air`` (steps, rows north first,
+columns) in the model's own units, and ``dt`` in seconds. The script changes nothing in
+the model, and it does not use the network.
 """
 
 from __future__ import annotations

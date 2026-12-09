@@ -7,12 +7,13 @@ Usage::
 ``MAP.html`` is the site's archived-weather map for the Low case
 (``outputs/site/maps/archived-low-0900.html`` after ``make_map_picker.py --build``).
 ``OVERLAY.npz`` is the saved HYSPLIT run for the same blast (``overlay_0900.npz``, made by
-the scenario's ``hysplit-archived/make_overlay.py``), which is for all of the lead and is
-scaled here to the Low case.
+the scenario's ``hysplit-archived/make_overlay.py``). This run is for all of the lead, and
+the script scales it to the Low case.
 
-Writes ``data/ground_fields.npz``: lead on the ground eight hours after the blast, in
-kg/m2, for the lowest published case (7% of the lead airborne as fine dust), from the two
-models, cut to where either has 0.1 µg/ft2 or more. ``brief.py`` reads it.
+The script writes ``data/ground_fields.npz``: lead on the ground eight hours after the
+blast, in kg/m2, from the two models. The values are for the lowest published case (7% of
+the lead airborne as fine dust). The script cuts them to where either model has
+0.1 µg/ft2 or more. ``brief.py`` reads the file.
 """
 
 from __future__ import annotations

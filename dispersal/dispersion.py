@@ -1,8 +1,11 @@
 """Atmospheric dispersion: stability, puff growth and ground reflection.
 
-Pasquill (1961) stability classes as tabulated by Turner (1970), Briggs (1973) rural
-sigma curves with CALPUFF's virtual-distance growth (Scire et al. 2000), ground and
-mixing-lid reflection, and the error function used to integrate Gaussians.
+The module has:
+
+- Pasquill (1961) stability classes as tabulated by Turner (1970);
+- Briggs (1973) rural sigma curves with CALPUFF's virtual-distance growth (Scire et al. 2000);
+- ground and mixing-lid reflection;
+- the error function that integrates Gaussians.
 
 References
 ----------
@@ -22,10 +25,9 @@ if TYPE_CHECKING:
 
 
 # Briggs (1973) rural dispersion curves, sigma = c * x * (1 + k x)^e (x in m), for
-# Pasquill classes A-F, checked against Briggs:
-# his App. D (p. 38) gives the half-widths R, which he sets at 1.25 sigma (p. 50), so c is
-# his coefficient divided by 1.25 and rounded to two decimals (class F's sz, 0.016, is
-# not rounded); k and e are his.
+# Pasquill classes A-F, checked against Briggs. His App. D (p. 38) gives the half-widths R,
+# which he sets at 1.25 sigma (p. 50). Thus c is his coefficient divided by 1.25 and rounded
+# to two decimals (class F's sz, 0.016, is not rounded). k and e are his.
 SY_C = np.array([0.22, 0.16, 0.11, 0.08, 0.06, 0.04])
 
 
@@ -46,43 +48,48 @@ SZ_E = np.array([0.0, 0.0, -0.5, -0.5, -1.0, -1.0])
 
 # Wind-profile power-law exponents by class A-F: the ISC3 models' rural defaults (EPA 1995,
 # User's Guide for the ISC3 Dispersion Models, Vol. II, EPA-454/B-95-003b, Sec. 1.1.3,
-# p. 1-5). Used where the weather has no wind at the height wanted (MODEL.md, Model).
+# p. 1-5). The model uses them where the weather has no wind at the height that it needs
+# (MODEL.md, Model).
 PROFILE_P = np.array([0.07, 0.07, 0.10, 0.15, 0.35, 0.55])
 
 
 # Mixing height (m) by class A-F, used only where neither the weather model nor its stand-in
-# (met.MIXING_HEIGHT_FROM) gives one. Round values assumed here, deep by day and shallow
-# at night, not taken from a source.
+# (met.MIXING_HEIGHT_FROM) gives one. These are round values assumed here, deep by day and
+# shallow at night. They do not come from a source.
 DEFAULT_BLH = np.array([1500.0, 1200.0, 1000.0, 800.0, 400.0, 200.0])
 
 
-# Once sigma_z exceeds 1.6 times the mixing height, the puff is taken as uniformly mixed
-# between the ground and the lid: the ISC3 models' criterion (EPA 1995, User's Guide for
-# the ISC3 Dispersion Models, Vol. II, EPA-454/B-95-003b, Sec. 1.1.6.1, Eq. 1-51, p. 1-33).
+# When sigma_z exceeds 1.6 times the mixing height, the model takes the puff as uniformly
+# mixed between the ground and the lid. This is the ISC3 models' criterion (EPA 1995, User's
+# Guide for the ISC3 Dispersion Models, Vol. II, EPA-454/B-95-003b, Sec. 1.1.6.1, Eq. 1-51,
+# p. 1-33).
 WELL_MIXED_SIGMA_Z = 1.6
 # Below that, the ground factor sums images of the puff reflected between the ground and
 # the lid, this many on each side. Six reach double precision (within 3e-15) all the way up
-# to sigma_z = 1.6 lid; two, as before December 2026, were off by up to 0.4% there.
+# to sigma_z = 1.6 lid. Two, as before December 2026, were off by up to 0.4% there.
 LID_IMAGES = 6
-# A virtual cut (matching_cut) is searched for in at most this many steps of regula
-# falsi; the permit map at 9:00 needs 9 at most (2 to 9 per search).
+# matching_cut searches for a virtual cut in at most this many steps of regula falsi. The
+# permit map at 9:00 needs 9 at most (2 to 9 per search).
 MATCH_STEPS = 60
-# Ground factors (1/m) at or below this can't be told apart in matching_cut's search, so
-# a target there (or within rounding of it) has nothing to be matched by.
+# matching_cut's search cannot tell apart ground factors (1/m) at or below this. Thus
+# nothing can match a target there (or within rounding of it).
 MATCH_FLOOR = 1e-300
 
 
 # Pasquill (1961) stability classes as tabulated by Turner (1970), Table 3-1, p. 6 (checked
 # against the original). Rows: 10 m wind bands split at WIND_BANDS (m/s). Day columns:
-# strong, moderate, slight insolation. Night columns: cloudy (>= 50 %), clear; Turner's are
-# thinly overcast or >= 4/8 low cloud, and <= 3/8 cloud. Overcast skies (>= 90 % here) are
-# neutral (D) day and night, as in Turner. These choices are the model's, not Turner's:
-# his half classes (A-B, B-C, C-D) are resolved to the more unstable class; at night he
-# gives no class below 2 m/s (p. 7: estimates there are "nearly impossible"), and E and F
-# are used as for 2-3 m/s; and the day and insolation thresholds below are set on
-# shortwave radiation, where Turner goes by the sun's height (strong above 60 degrees and
-# slight at 15-35 degrees with clear skies, lowered by cloud) and counts the hour after
-# sunrise and the hour before sunset as night (p. 6).
+# strong, moderate, slight insolation. Night columns: cloudy (>= 50 %), clear. Turner's
+# night columns are thinly overcast or >= 4/8 low cloud, and <= 3/8 cloud. Overcast skies
+# (>= 90 % here) are neutral (D) day and night, as in Turner.
+#
+# These choices are the model's, not Turner's:
+# - The model resolves his half classes (A-B, B-C, C-D) to the more unstable class.
+# - At night, he gives no class below 2 m/s (p. 7: estimates there are "nearly
+#   impossible"). The model uses E and F as for 2-3 m/s.
+# - The model sets the day and insolation thresholds below on shortwave radiation. Turner
+#   goes by the sun's height (strong above 60 degrees and slight at 15-35 degrees with
+#   clear skies, lowered by cloud). He counts the hour after sunrise and the hour before
+#   sunset as night (p. 6).
 WIND_BANDS = [2.0, 3.0, 5.0, 6.0]
 
 
@@ -108,11 +115,12 @@ OVERCAST = 90
 
 
 def stability_class(u: ArrayOrFloat, sw: ArrayOrFloat, cloud: ArrayOrFloat) -> IntArray:
-    """Pasquill stability class index 0..5 (A..F) from wind, sunshine and cloud.
+    """Return the Pasquill stability class index 0..5 (A..F) from wind, sunshine and cloud.
 
-    The screening method of Pasquill (1961) as tabulated by Turner (1970), with
-    incoming shortwave radiation standing in for insolation: :data:`DAY_TABLE` by day,
-    :data:`NIGHT_TABLE` by night, and neutral (D) under overcast skies.
+    The function uses the screening method of Pasquill (1961) as tabulated by Turner (1970).
+    Incoming shortwave radiation takes the place of insolation. The function uses
+    :data:`DAY_TABLE` by day, :data:`NIGHT_TABLE` by night, and neutral (D) under overcast
+    skies.
 
     Parameters
     ----------
@@ -139,7 +147,7 @@ def stability_class(u: ArrayOrFloat, sw: ArrayOrFloat, cloud: ArrayOrFloat) -> I
 
 
 def briggs(c: ArrayOrFloat, k: ArrayOrFloat, e: ArrayOrFloat, x: ArrayOrFloat) -> FloatArray:
-    """Briggs (1973) dispersion curve ``sigma = c x (1 + k x)^e`` at downwind distance x (m).
+    """Return the Briggs (1973) curve ``sigma = c x (1 + k x)^e`` at downwind distance x (m).
 
     References
     ----------
@@ -159,15 +167,15 @@ def grow_sigma(
 ) -> FloatArray:
     """Advance puff sizes by travel distance ``ds`` with the virtual-distance method.
 
-    Each puff's current sigma is matched to the distance at which the Briggs curve for
-    its present stability class gives that sigma (bisection on log10 x); the puff
+    The function matches each puff's current sigma to the distance at which the Briggs
+    curve for its present stability class gives that sigma (bisection on log10 x). The puff
     then grows along that curve. Sigma never shrinks when the class changes.
 
-    This is CALPUFF's virtual source: the distance is "defined implicitly by the
-    requirement that the sigmas match those at the end of the previous step", so a
-    puff's growth depends "only on the current size of the puff and not on how it
-    reached that size". The ISC3 models solve the same curves for a virtual distance to
-    start a source with an initial size (EPA 1995).
+    This is CALPUFF's virtual source. The distance is "defined implicitly by the
+    requirement that the sigmas match those at the end of the previous step". Thus a puff's
+    growth depends "only on the current size of the puff and not on how it reached that
+    size". The ISC3 models solve the same curves for a virtual distance to start a source
+    with an initial size (EPA 1995).
 
     References
     ----------
@@ -188,17 +196,17 @@ def grow_sigma(
 
 
 def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
-    """Vertical Gaussian density at the ground (1/m) for puffs at height ``h``.
+    """Return the vertical Gaussian density at the ground (1/m) for puffs at height ``h``.
 
-    Includes the ground reflection and, under a finite mixing lid, the images reflected
-    between ground and lid (``LID_IMAGES`` on each side). Once ``sz > 1.6 * lid`` the
-    puff is taken as uniformly mixed, ``1 / lid``: the full image sum is then within
-    7e-6 of that.
+    The density includes the ground reflection. Under a finite mixing lid, it also includes
+    the images reflected between ground and lid (``LID_IMAGES`` on each side). When
+    ``sz > 1.6 * lid``, the function takes the puff as uniformly mixed, ``1 / lid``. The
+    full image sum is then within 7e-6 of that.
 
-    The image sum and the switch at 1.6 are the ISC3 models' (checked against EPA 1995),
-    which write the images as an infinite series and drop the lid images for classes E
-    and F; here they are kept for every class. Turner (1970) gives the ground reflection
-    only.
+    The image sum and the switch at 1.6 are the ISC3 models' (checked against EPA 1995).
+    The ISC3 models write the images as an infinite series and drop the lid images for
+    classes E and F. This model keeps them for every class. Turner (1970) gives the ground
+    reflection only.
 
     References
     ----------
@@ -220,8 +228,8 @@ def ground_factor(h: FloatArray, sz: FloatArray, lid: FloatArray) -> FloatArray:
 def phi_between(lo: FloatArray, hi: FloatArray) -> FloatArray:
     """Return the standard normal probability between ``lo`` and ``hi`` (lo <= hi).
 
-    Written with erfc on the side away from zero, so a sliver far out in either tail keeps
-    its digits instead of being the difference of two numbers next to 1.
+    The function uses erfc on the side away from zero. Thus a sliver far out in either tail
+    keeps its digits, and is not the difference of two numbers next to 1.
     """
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     up, down = lo >= 0, hi <= 0
@@ -233,12 +241,13 @@ def phi_between(lo: FloatArray, hi: FloatArray) -> FloatArray:
     return out
 
 
-def _image_centres(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArray]:
-    """Centres and weights of a ground-reflected puff's images under a lid ``ref``.
+def _image_centers(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Return the centers and weights of a ground-reflected puff's images under a lid ``ref``.
 
-    A puff at height ``h`` reflected at the ground and, under a finite ``ref``, between the
-    ground and that lid (``LID_IMAGES`` each way): centres ``+-h + 2 m ref``. Without a lid
-    only ``+-h`` count (weight 0 for the rest). Shapes (..., 2 (2 LID_IMAGES + 1)).
+    The puff is at height ``h``. It reflects at the ground and, under a finite ``ref``,
+    between the ground and that lid (``LID_IMAGES`` each way). The centers are
+    ``+-h + 2 m ref``. Without a lid, only ``+-h`` count (weight 0 for the rest). Shapes
+    (..., 2 (2 LID_IMAGES + 1)).
     """
     m = np.arange(-LID_IMAGES, LID_IMAGES + 1)
     finite = np.isfinite(ref)[..., None]
@@ -246,19 +255,20 @@ def _image_centres(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArr
     shift = np.where(finite, shift, 0.0)
     weight = np.where(finite | (m == 0), 1.0, 0.0)
     h = np.asarray(h)[..., None]
-    centres = np.concatenate([h + shift, -h + shift], axis=-1)
-    weights = np.concatenate([weight, weight], axis=-1) * np.ones_like(centres)
-    return centres, weights
+    centers = np.concatenate([h + shift, -h + shift], axis=-1)
+    weights = np.concatenate([weight, weight], axis=-1) * np.ones_like(centers)
+    return centers, weights
 
 
 def share_below(top: FloatArray, h: FloatArray, sz: FloatArray, ref: FloatArray) -> FloatArray:
-    """Share of a puff's vertical profile between the ground and ``top``.
+    """Return the share of a puff's vertical profile between the ground and ``top``.
 
-    The profile is the puff at height ``h`` (sigma ``sz``) reflected at the ground and,
-    under a finite ``ref``, between the ground and that lid, as :func:`ground_factor` sums
-    it (``top`` <= ``ref``); with ``ref`` infinite, the ground-reflected Gaussian.
+    The profile is the puff at height ``h`` (sigma ``sz``), reflected at the ground. Under a
+    finite ``ref``, it also reflects between the ground and that lid, as
+    :func:`ground_factor` sums it (``top`` <= ``ref``). With ``ref`` infinite, the profile
+    is the ground-reflected Gaussian.
     """
-    a, w = _image_centres(h, ref)
+    a, w = _image_centers(h, ref)
     s = np.asarray(sz)[..., None]
     t = np.asarray(top)[..., None]
     out: FloatArray = np.sum(w * phi_between(-a / s, (t - a) / s), axis=-1)
@@ -266,10 +276,11 @@ def share_below(top: FloatArray, h: FloatArray, sz: FloatArray, ref: FloatArray)
 
 
 def _wall_images(lid: FloatArray) -> tuple[FloatArray, FloatArray]:
-    """Offsets ``2 n lid`` of the images a spreading puff makes between the ground and ``lid``.
+    """Return the offsets ``2 n lid`` of the walls' images between the ground and ``lid``.
 
-    ``LID_IMAGES`` each way, with weights; under no lid (inf) only the puff itself counts.
-    Shapes (..., 2 LID_IMAGES + 1).
+    These are the images that a puff makes as it spreads between the walls: ``LID_IMAGES``
+    each way, with weights. Under no lid (inf), only the puff itself counts. Shapes
+    (..., 2 LID_IMAGES + 1).
     """
     n = np.arange(-LID_IMAGES, LID_IMAGES + 1)
     lid = np.asarray(lid, float)[..., None]
@@ -287,24 +298,29 @@ def ground_factor_cut(
     top: FloatArray,
     lid: FloatArray,
 ) -> FloatArray:
-    """Ground factor (1/m) of a puff whose top was cut off, as it has spread since.
+    """Return the ground factor (1/m) of a puff whose top was cut off, as it spread since then.
 
-    At the cut (sigma_z ``sz_cut``), the puff's profile, the one :func:`share_below`
-    describes for ``ref`` (the lid it was under, or none), lost everything above ``top``.
-    Since then it has spread by ``w = sqrt(sz^2 - sz_cut^2)`` between the ground and the
-    lid ``lid`` (>= ``top``), both of which reflect. That is the heat equation's exact
-    solution for this start: each image of the start, cut at ``top``, convolved with the
-    walls' images. Every term is a Gaussian times the share of a narrower Gaussian on
-    ``[0, top]``. Right at the cut it is the profile's density at the ground divided by
-    its share below ``top`` (the cut leaves the air at the ground as it was); as ``w``
-    grows it tends to the image sum under ``lid`` (:func:`ground_factor`) and to
-    ``1/lid``; with nothing cut off (``top = ref = lid``) it is the image sum exactly.
-    Once ``w > 1.6 lid`` it is ``1/lid``: the result is the image sum of width ``w`` from
-    each height in the start, averaged over the start, and each of those is then within
-    7e-6 of ``1/lid`` (:func:`ground_factor`). Switching on ``sz`` instead would jump by up
-    to 15% for a puff cut just under the switch, whose part below the cut isn't even yet.
+    At the cut (sigma_z ``sz_cut``), the puff's profile lost everything above ``top``. This
+    profile is the one that :func:`share_below` describes for ``ref`` (the lid it was
+    under, or none). After the cut, it spread by ``w = sqrt(sz^2 - sz_cut^2)`` between the
+    ground and the lid ``lid`` (>= ``top``). Both of these reflect.
+
+    The result is the heat equation's exact solution for this start: each image of the
+    start, cut at ``top``, convolved with the walls' images. Every term is a Gaussian times
+    the share of a narrower Gaussian on ``[0, top]``.
+
+    Exactly at the cut, the factor is the profile's density at the ground divided by its
+    share below ``top`` (the cut leaves the air at the ground as it was). As ``w`` grows, it
+    tends to the image sum under ``lid`` (:func:`ground_factor`) and to ``1/lid``. With
+    nothing cut off (``top = ref = lid``), it is the image sum exactly.
+
+    When ``w > 1.6 lid``, the factor is ``1/lid``. The result is the image sum of width
+    ``w`` from each height in the start, averaged over the start. Each of those sums is
+    then within 7e-6 of ``1/lid`` (:func:`ground_factor`). If the switch used ``sz``
+    instead, the factor can jump by up to 15% for a puff cut just under the switch. The
+    part of that puff below the cut is not yet even.
     """
-    a, wt = _image_centres(h, ref)  # (..., K): the start's images
+    a, wt = _image_centers(h, ref)  # (..., K): the start's images
     c, cw = _wall_images(lid)  # (..., N): the walls' images
     s = np.asarray(sz)[..., None, None]
     sc = np.asarray(sz_cut)[..., None, None]
@@ -324,7 +340,7 @@ def ground_factor_cut(
 
 
 def spread_since_cut(sz: FloatArray, sz_cut: FloatArray) -> FloatArray:
-    """Return how far a puff cut at sigma_z ``sz_cut`` has spread since, m: sqrt(sz² - sz_cut²)."""
+    """Return how far a puff cut at sigma_z ``sz_cut`` spread since then, m: sqrt(sz² - sz_cut²)."""
     out: FloatArray = np.sqrt(np.maximum(np.asarray(sz) ** 2 - np.asarray(sz_cut) ** 2, 0.0))
     return out
 
@@ -342,16 +358,19 @@ def share_above_cut(
     top: FloatArray,
     lid: FloatArray,
 ) -> FloatArray:
-    """Share above ``new_top`` (below ``lid``) of a cut puff's profile, as it has spread since.
+    """Return the share above ``new_top`` (below ``lid``) of a cut puff's profile after it spread.
 
-    The profile is :func:`ground_factor_cut`'s: the start, the profile :func:`share_below`
-    describes cut off above ``top``, spread by ``w`` between the ground and ``lid``. A part
-    of the start at height x ends above ``new_top`` with the probability the walls' images
-    give, so the share is that probability averaged over the start: an integral over x,
-    done with 24 Gauss-Legendre nodes in each of five pieces, split around the start's
-    peak, at ``new_top`` and 9 w above it; from below ``new_top - 9 w`` nothing reaches
-    it. Up to the spread at which the puff counts as mixed (1.6 times the lid), it agrees
-    with adaptive quadrature to 1e-10 of the puff (tests/test_dispersion.py).
+    The profile is :func:`ground_factor_cut`'s. The start is the profile that
+    :func:`share_below` describes, cut off above ``top``. It spread by ``w`` between the
+    ground and ``lid``.
+
+    A part of the start at height x ends above ``new_top`` with the probability that the
+    walls' images give. Thus the share is that probability averaged over the start. This is
+    an integral over x, with 24 Gauss-Legendre nodes in each of five pieces. The pieces
+    split around the start's peak, at ``new_top`` and at 9 w above it. Nothing from below
+    ``new_top - 9 w`` reaches it. Up to the spread at which the puff counts as mixed (1.6
+    times the lid), the result agrees with adaptive quadrature to 1e-10 of the puff
+    (tests/test_dispersion.py).
     """
     h, sz, sz_cut, ref, top, lid, new_top = (
         np.asarray(v, float) for v in (h, sz, sz_cut, ref, top, lid, new_top)
@@ -364,7 +383,7 @@ def share_above_cut(
     mid, half = 0.5 * (cuts[..., 1:] + cuts[..., :-1]), 0.5 * (cuts[..., 1:] - cuts[..., :-1])
     x = (mid[..., None] + half[..., None] * _GL_NODES).reshape(*mid.shape[:-1], -1)
     weight = (half[..., None] * _GL_WEIGHTS).reshape(*mid.shape[:-1], -1)
-    a, wt = _image_centres(h, ref)
+    a, wt = _image_centers(h, ref)
     start = np.sum(
         wt[..., None, :]
         * np.exp(-0.5 * ((x[..., :, None] - a[..., None, :]) / sz_cut[..., None, None]) ** 2),
@@ -401,41 +420,48 @@ def matching_cut(
 ) -> tuple[FloatArray, FloatArray, FloatArray]:
     """Find a virtual cut (its height, sigma_z and lid then) with the ground factor ``target``.
 
-    A puff cut again, after it has spread since its last cut (at sigma_z ``sz_cut``, under
-    ``ref``) under ``last_lid``, has a profile no single cut describes. What stays below the
-    new cut is described as one: the profile :func:`share_below` gives for some lid, cut
-    at some height when its sigma_z was some value, and spread since to ``sz`` under
-    ``lid`` (:func:`ground_factor_cut`), chosen to give the ground factor the cut leaves.
-    The choice runs along one path, and the first match on it is taken, so that a small
-    cut changes the description a little:
+    After its last cut (at sigma_z ``sz_cut``, under ``ref``), a puff spreads under
+    ``last_lid``. If the model cuts it again, no single cut describes its profile. The
+    function describes what stays below the new cut as one cut. This is the profile that
+    :func:`share_below` gives for some lid, cut at some height when its sigma_z had some
+    value. That profile then spread to ``sz`` under ``lid`` (:func:`ground_factor_cut`).
+    The function chooses it to give the ground factor that the cut leaves.
+
+    The choice runs along one path, and the function takes the first match on it. Thus a
+    small cut changes the description a little. The path has four legs:
 
     1. the last cut, lower than ``top_max`` (the lower the cut, the nearer the ground what
        is left): the shape it had, with less on top;
-    2. cut at ``top_max``, its sigma_z rising from the last cut's to ``sz``: less and less
+    2. cut at ``top_max``, with its sigma_z from the last cut's up to ``sz``: less and less
        spread since, for what was just cut off sharply;
-    3. cut at ``top_max`` just now, reflected under a lid moving from ``ref`` to
+    3. cut at ``top_max`` just now, reflected under a lid that moves from ``ref`` to
        ``last_lid`` (evenly in 1/lid): the profile as the last lid folded it;
     4. that, lower than ``top_max``.
 
-    This is the virtual-source idea the puff's growth uses (Scire et al. 2000, Sec. 2.2):
-    the profile's further spread depends on where it is now, not on how it got there.
-    Each leg is searched in 8 steps, then by regula falsi to 1e-13 of the ground factor
-    (or to ``MATCH_STEPS`` steps); the cuts go down to as low as the profile reaches (25
-    sigma_z below its centre, or ``top_max`` if that is lower). A target off the path
-    takes the point searched that comes nearest. A target at or below 1e-300 (a puff far
-    above the ground for its sigma_z) gives nothing to match: any cut leaves its air at
-    the ground as it was, nil, and where on the path a ground factor falls through 1e-300
-    says little about how the profile will spread. Such a puff is described as the
-    Gaussian it is, reflected at the ground only, cut at ``top_max`` now, as a puff is at
-    its release: a lid image there would fold back below the cut what the last lid has
-    already cut off, when that lid is below the puff's centre.
-    Returns the height of the cut, its sigma_z and its lid (inf for no lid).
+    This is the virtual-source idea that the puff's growth uses (Scire et al. 2000,
+    Sec. 2.2). The profile's further spread depends on where it is now, not on how it got
+    there.
 
-    In an earlier version, never on the site, two ground factors below 1e-300 counted as a
-    match, at the first point searched, and the lowest cut searched was at most half
-    ``top_max``, which could be tens of sigma_z below the centre: a puff far above the
-    ground could be described as cut where it keeps nothing, and its air at the ground then
-    stayed zero until it filled the layer.
+    The function searches each leg in 8 steps, then by regula falsi to 1e-13 of the ground
+    factor (or to ``MATCH_STEPS`` steps). The cuts go down as low as the profile reaches
+    (25 sigma_z below its center, or ``top_max`` if that is lower). For a target off the
+    path, the function takes the point searched that comes nearest.
+
+    A target at or below 1e-300 (a puff far above the ground for its sigma_z) gives nothing
+    to match. Any cut leaves the puff's air at the ground as it was, nil. Also, the point on
+    the path where a ground factor falls through 1e-300 says little about how the profile
+    will spread. The function describes such a puff as the Gaussian it is, reflected at the
+    ground only and cut at ``top_max`` now, as a puff is at its release. It uses no lid
+    image there, because a lid image folds back below the cut what the last lid already cut
+    off, when that lid is below the puff's center.
+
+    The function returns the height of the cut, its sigma_z and its lid (inf for no lid).
+
+    An earlier version, never on the site, counted two ground factors below 1e-300 as a
+    match, at the first point searched. Its lowest cut searched was at most half
+    ``top_max``, which could be tens of sigma_z below the center. Thus it could describe a
+    puff far above the ground as cut where it keeps nothing. The puff's air at the ground
+    then stayed zero until it filled the layer.
 
     References
     ----------
@@ -489,8 +515,8 @@ def matching_cut(
     m_b = np.take_along_axis(m, first[..., None] + 1, axis=-1)[..., 0]
     # nothing to match (see above), and no point searched taken as a hit for it
     blind = target <= MATCH_FLOOR * (1.0 + 1e-6)
-    # regula falsi, Illinois variant: the root stays between a and b, and halving the
-    # value at the end kept twice keeps the search from closing in from one side only
+    # regula falsi, Illinois variant: the root stays between a and b. The search halves the
+    # value at an end that it kept twice, so that it does not close in from one side only.
     done = ~found | on_point | blind
     for _ in range(MATCH_STEPS):
         done |= (np.abs(m_b) <= 1e-13) | (np.abs(b - a) <= 1e-13)
@@ -513,12 +539,12 @@ def matching_cut(
 
 
 def erf(v: FloatArray) -> FloatArray:
-    """Error function, scipy's: accurate to double precision (about 1e-16).
+    """Return scipy's error function, accurate to double precision (about 1e-16).
 
     NumPy has no erf of its own, and ``math.erf`` takes one number at a time. Until
-    December 2026, wherever scipy wasn't installed (CI and the site build among them), the
-    model used Abramowitz and Stegun's (1964) formula 7.1.26 instead: good only to 1.5e-7,
-    with no correct digits for arguments near zero.
+    December 2026, the model used Abramowitz and Stegun's (1964) formula 7.1.26 wherever
+    scipy was not installed (CI and the site build among them). That formula is good only to
+    1.5e-7, with no correct digits for arguments near zero.
 
     References
     ----------

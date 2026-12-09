@@ -1,7 +1,7 @@
 """The GitHub Pages mirror of the site, for readers who can't reach iowaleadtracker.com.
 
-Some networks block Cloudflare or the domain itself, so the same
-build is also published at https://iowaleadtracker.github.io/. This module turns the built
+Some networks block Cloudflare or the domain itself, so the mirror workflow also
+publishes the same build at https://iowaleadtracker.github.io/. This module turns the built
 site (``outputs/site``) into that copy:
 
 - a notice at the top of the page names the main site and says why the copy exists;
@@ -11,7 +11,7 @@ site (``outputs/site``) into that copy:
   send the response headers that ``_headers`` gives Cloudflare;
 - ``.nojekyll`` tells GitHub Pages to serve the files as they are.
 
-It is called by ``make_map_picker.py --mirror DIR`` and by the GitHub Action in the
+``make_map_picker.py --mirror DIR`` calls it, and so does the GitHub Action in the
 iowaleadtracker/iowaleadtracker.github.io repository.
 """
 
@@ -40,13 +40,13 @@ NOTICE = (
     "This copy, built from the same "
     f'<a href="{SOURCE_URL}" rel="noopener">source code</a>, is for people who can&rsquo;t '
     "reach that address, for example on networks that block Cloudflare. GitHub Pages "
-    "hosts it and sees visitors&rsquo; IP addresses; it "
+    "hosts it and sees visitors&rsquo; IP addresses. This copy "
     "doesn&rsquo;t count visits.</div>"
 )
 LLMS_NOTE = (
-    f"> Mirror: the canonical site is {CANONICAL_URL}. This copy at {MIRROR_URL} is built "
-    "from the same source for readers who can't reach that domain (for example on "
-    "networks that block Cloudflare).\n"
+    f"> Mirror: the canonical site is {CANONICAL_URL}. This copy at {MIRROR_URL} uses the "
+    "same source. It is for readers who can't reach that domain (for example on networks "
+    "that block Cloudflare).\n"
 )
 
 
@@ -54,7 +54,7 @@ def meta_csp(csp: str) -> str:
     """Return the policy as a ``<meta>`` tag, without directives a meta tag can't carry.
 
     Browsers ignore ``frame-ancestors`` (and ``report-uri``/``sandbox``) in a meta
-    policy and warn about it, so those are dropped.
+    policy and warn about it, so this function drops them.
     """
     unsupported = ("frame-ancestors", "report-uri", "report-to", "sandbox")
     kept = [
@@ -88,7 +88,7 @@ def mirror_staged_page(html: str, csp: str) -> str:
 def mirror_index(html: str, csp: str) -> str:
     """Return the landing page with the mirror notice and the meta security policy.
 
-    The canonical link is left pointing at the main site.
+    The canonical link still points at the main site.
     """
     if NOTICE_ID in html:
         raise ValueError("page already has a mirror notice")
@@ -112,8 +112,8 @@ def mirror_llms(text: str) -> str:
 def write_mirror(site: Path, out: Path, csp: str) -> int:
     """Copy the built site to ``out`` as the GitHub Pages mirror; return pages changed.
 
-    ``out`` is replaced. Cloudflare's ``_headers`` is left out (GitHub Pages ignores
-    it); the policy is carried in each page instead.
+    This function replaces ``out``. It leaves out Cloudflare's ``_headers`` (GitHub Pages
+    ignores it); each page carries the policy instead.
     """
     if not (site / "index.html").exists():
         raise SystemExit(f"no built site in {site}; run make_map_picker.py first")

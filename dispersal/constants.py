@@ -9,21 +9,22 @@ G = 9.81  # m/s2
 
 
 # Air at 20 C and 1013.25 hPa, from the U.S. Standard Atmosphere, 1976 (NOAA, NASA and USAF,
-# NOAA-S/T 76-1562), checked against it: density from its Eq. 42 (p. 15), 1.204 kg/m3, and
-# viscosity from Sutherland's law, its Eq. 51 (p. 19), 1.813e-5 Pa s. The ISC3 models use
-# the same 1.2 kg/m3 and 1.81e-5 Pa s (EPA 1995, Vol. II, Eq. 1-84, p. 1-61).
+# NOAA-S/T 76-1562), checked against it. Its Eq. 42 (p. 15) gives a density of 1.204 kg/m3.
+# Sutherland's law, its Eq. 51 (p. 19), gives a viscosity of 1.813e-5 Pa s. The ISC3 models
+# use the same 1.2 kg/m3 and 1.81e-5 Pa s (EPA 1995, Vol. II, Eq. 1-84, p. 1-61).
 RHO_AIR = 1.2  # kg/m3
 
 
 MU_AIR = 1.81e-5  # Pa s, dynamic viscosity of air
 
 
-# Mean free path of air molecules, defined from the viscosity as 2 mu / (rho c) with c the
-# mean molecular speed: 0.0651 um at 20 C. ISC3 (EPA 1995, Vol. II, Eq. 1-85, p. 1-61) uses
-# 0.065 um with the slip-correction coefficients in particles.py, so the model does too;
-# CALPUFF's guide (Scire et al. 2000, Eq. 2-251, p. 2-121) gives 0.0653 um with the same
-# ones, though the code of CALPUFF 5.8.5 (Exponent 2015, VDP1) uses 0.065 um. The
-# Standard Atmosphere's kinetic definition (its Eq. 47, p. 17) gives 0.0675 um, about 4% more.
+# Mean free path of air molecules, defined from the viscosity as 2 mu / (rho c), with c the
+# mean molecular speed. This gives 0.0651 um at 20 C. ISC3 (EPA 1995, Vol. II, Eq. 1-85,
+# p. 1-61) uses 0.065 um with the slip-correction coefficients in particles.py, so the model
+# also uses 0.065 um. CALPUFF's guide (Scire et al. 2000, Eq. 2-251, p. 2-121) gives
+# 0.0653 um with the same coefficients. But the code of CALPUFF 5.8.5 (Exponent 2015, VDP1)
+# uses 0.065 um. The Standard Atmosphere's kinetic definition (its Eq. 47, p. 17) gives
+# 0.0675 um, about 4% more.
 MFP_AIR = 0.065e-6  # m
 
 

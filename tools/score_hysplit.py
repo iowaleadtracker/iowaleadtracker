@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""Score a HYSPLIT run of TURBULENCE.md's Check 2 the way the model's maps are scored.
+"""Score a HYSPLIT run of TURBULENCE.md's Check 2 in the same way as the model's maps.
 
     python3 tools/score_hysplit.py MAP.html RUN_DIR [RUN_DIR ...] [--into SCORES.json]
 
-Each RUN_DIR holds a run's ``CONTROL`` and its ``cdump``; MAP.html is one of the model's
-maps of the same case (``tools/four_day_hysplit.py`` writes them), whose grid HYSPLIT is
-sampled on. HYSPLIT's concentrations are summed over the particle sizes and taken at each
-map cell's centre from the HYSPLIT cell it falls in. Air is HYSPLIT's 0-10 m layer.
+Each RUN_DIR holds a run's ``CONTROL`` and its ``cdump``. MAP.html is one of the model's
+maps of the same case (``tools/four_day_hysplit.py`` writes them). The script samples
+HYSPLIT on the grid of that map. It adds HYSPLIT's concentrations over the particle sizes.
+At the center of each map cell, it takes the value of the HYSPLIT cell that the center
+falls in. Air is HYSPLIT's 0-10 m layer.
 
-Prints a JSON object, or adds it to ``--into``'s, of each run's numbers by the name of its
-folder, in the order of ``four_day_hysplit.METRICS``: the highest hourly mean on the map in
-hours 1, 2, 3 and 5 (ug/m3); the farthest an hourly mean in hours 1-5 reached DOE PAC-1
-(mi); the farthest the ground reached 100, 40 and 5 ug/ft2 after 5 hours (mi); and the lead
-deposited in 5 hours over HYSPLIT's whole grid (lb).
+The script prints a JSON object of each run's numbers, by the name of the run's folder, or
+adds it to the object in ``--into``. The numbers are in the order of
+``four_day_hysplit.METRICS``:
+
+- the highest hourly mean on the map in hours 1, 2, 3 and 5 (ug/m3);
+- the farthest an hourly mean in hours 1-5 reached DOE PAC-1 (mi);
+- the farthest the ground reached 100, 40 and 5 ug/ft2 after 5 hours (mi);
+- the lead deposited in 5 hours over HYSPLIT's whole grid (lb).
 
 HYSPLIT writes each hour's deposition, so the ground is their sum. It gives each vertical
-line source (two release points) the full emission rate, so its fields are divided by the
-number of lines. The file format is read by the monitor-placement analysis's ``cdump.py``.
+line source (two release points) the full emission rate. Thus the script divides its
+fields by the number of lines. The monitor-placement analysis's ``cdump.py`` reads the
+file format.
 """
 
 from __future__ import annotations
@@ -45,7 +50,7 @@ AIR_LEVEL = 10
 #: The hours whose peak air is scored, and the hours of the run.
 PEAK_HOURS = (1, 2, 3, 5)
 HOURS = 5
-#: Earth's radius as HYSPLIT's cells are measured here (km per degree of latitude).
+#: Earth's radius as this script measures HYSPLIT's cells (km per degree of latitude).
 KM_PER_DEG = fs.KM_PER_DEG_LAT
 
 
@@ -59,7 +64,7 @@ def release(control: str) -> tuple[datetime, int]:
 def hourly(run: Path) -> tuple[cdump.Header, dict[int, FloatArray], dict[int, FloatArray]]:
     """Return a run's header, and its air (kg/m3) and ground (kg/m2) after each hour."""
     start, points = release((run / "CONTROL").read_text())
-    scale = 2 / points  # every vertical line source is given the full emission rate
+    scale = 2 / points  # HYSPLIT gives every vertical line source the full emission rate
     reader = cdump.Reader(run / "cdump")
     h = reader.header
     air: dict[int, FloatArray] = {}
@@ -76,7 +81,7 @@ def hourly(run: Path) -> tuple[cdump.Header, dict[int, FloatArray], dict[int, Fl
 
 
 def on_map(d: dict[str, Any], h: cdump.Header, field: FloatArray) -> FloatArray:
-    """Return a HYSPLIT field at the centre of each map cell (ny, nx; north first)."""
+    """Return a HYSPLIT field at the center of each map cell (ny, nx; north first)."""
     g = d["grid"]
     lat = g["north"] - (np.arange(g["ny"]) + 0.5) / g["ny"] * (g["north"] - g["south"])
     lon = g["west"] + (np.arange(g["nx"]) + 0.5) / g["nx"] * (g["east"] - g["west"])

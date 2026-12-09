@@ -1,11 +1,14 @@
 """Dry deposition (Zhang et al. 2001) and drop scavenging (Slinn 1984).
 
-These check the qualitative behavior of the schemes, not tabulated numbers:
-deposition velocity is lowest around 1 um, where neither Brownian diffusion (small
-particles) nor settling and impaction (large ones) is efficient, never falls below
-gravitational settling, and rises with wind speed; drop collection efficiency has the
-"Greenfield gap" minimum between diffusion-dominated small particles and
-impaction-dominated large ones, as in Slinn (1984), Fig. 11.5.
+These tests check the qualitative behavior of the schemes, not tabulated numbers:
+
+- Deposition velocity is lowest around 1 um, where neither Brownian diffusion (small
+  particles) nor settling and impaction (large ones) is efficient.
+- Deposition velocity never falls below gravitational settling, and rises with wind
+  speed.
+- Drop collection efficiency has the "Greenfield gap" minimum between
+  diffusion-dominated small particles and impaction-dominated large ones, as in
+  Slinn (1984), Fig. 11.5.
 
 References
 ----------
@@ -51,7 +54,7 @@ def test_deposition_never_below_settling() -> None:
         assert np.all(vd >= vg), land_use
 
 
-def test_deposition_minimum_near_one_micrometre() -> None:
+def test_deposition_minimum_near_one_micrometer() -> None:
     fine = np.array([0.01, 0.03, 0.1, 0.3, 0.5, 1.0, 2.0, 3.0, 10.0, 30.0])
     vd, _ = deposition(fine, 5.0)
     low = int(np.argmin(vd))
@@ -138,10 +141,11 @@ def test_zhang_is_the_default_and_unchanged() -> None:
 def test_emerson_matches_its_figure_2b() -> None:
     """Emerson et al. (2020) Fig. 2B (needleleaf forest, u* = 0.4 m/s, 1,500 kg/m3).
 
-    Minimum near 0.05 um at about 0.1-0.2 cm/s; about 0.6 cm/s at 1 um and about 3 cm/s
-    at 10 um. Zhang's minimum (Fig. 2A) is near 1-2 um. The figure's curves seem to leave
-    out the aerodynamic resistance: without it the model's Zhang curve gives the figure's
-    5 cm/s at 0.01 um, with it 3 cm/s; the Emerson curve changes by under 10%.
+    Fig. 2B has its minimum near 0.05 um, at about 0.1-0.2 cm/s. It shows about 0.6 cm/s
+    at 1 um and about 3 cm/s at 10 um. Zhang's minimum (Fig. 2A) is near 1-2 um. The
+    figure's curves seem to leave out the aerodynamic resistance. Without it, the model's
+    Zhang curve gives the figure's 5 cm/s at 0.01 um, and with it, 3 cm/s. The Emerson
+    curve changes by under 10%.
 
     References
     ----------
@@ -176,8 +180,8 @@ def test_unknown_scheme_is_refused() -> None:
         deposition_velocity(d, d, d, d, "grass", "other")
 
 
-# --- The regulatory models' particle schemes, each checked against its guide's equations
-# written out here in the guide's own units, apart from the code.
+# --- The regulatory models' particle schemes. The tests check each against its guide's
+# equations, written out here in the guide's own units, apart from the code.
 
 
 def _scf(d_um: float) -> float:
@@ -277,7 +281,7 @@ CASES = [
 def test_regulatory_schemes_follow_their_guides(
     d_um: float, us: float, ell: float, ws: float
 ) -> None:
-    """Each scheme against its guide's equations in the guide's units.
+    """Each scheme matches its guide's equations, in the guide's units.
 
     The code's Brownian diffusivity is ISC3's and AERMOD's 8.09e-10 T SCF / d_p to 0.05%,
     and CALPUFF's code's own form with its constants to 0.04%.

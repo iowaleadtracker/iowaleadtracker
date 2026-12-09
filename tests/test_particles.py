@@ -1,10 +1,13 @@
 """Particle settling: Stokes' law with the Cunningham slip correction and inertial drag.
 
-Reference values are worked out by hand, apart from the model: the slip correction from
-the ISC3 models' formula (EPA 1995, Vol. II, Eq. 1-85, with its mean free path of
-0.065 um), and the settling speed of unit-density spheres from Stokes' law,
-``v = rho g d^2 Cc / (18 mu)``, with the model's g = 9.81 m/s2 and mu = 1.81e-5 Pa s.
-ISC3's Eq. 1-84 has ``rho - rho_air`` where this has ``rho``, 0.12% less here; the
+The reference values are hand calculations that do not use the model:
+
+- the slip correction from the ISC3 models' formula (EPA 1995, Vol. II, Eq. 1-85, with
+  its mean free path of 0.065 um);
+- the settling speed of unit-density spheres from Stokes' law,
+  ``v = rho g d^2 Cc / (18 mu)``, with the model's g = 9.81 m/s2 and mu = 1.81e-5 Pa s.
+
+ISC3's Eq. 1-84 has ``rho - rho_air`` where this has ``rho``, 0.12% less here. The
 model's Stokes regime uses ``rho``.
 
 References
@@ -69,7 +72,7 @@ def test_large_particles_fall_slower_than_stokes_predicts() -> None:
     stokes = 1000.0 * G * d**2 / (18 * MU_AIR)
     assert re_ > STOKES_RE_MAX
     assert 0.6 * stokes < v < stokes
-    # force balance holds at the solution: weight = drag
+    # the force balance holds at the solution: weight = drag
     cd = _drag_coefficient(re_)
     weight = (1000.0 - RHO_AIR) * G * math.pi * d**3 / 6
     drag = 0.5 * RHO_AIR * v**2 * cd * math.pi * d**2 / 4

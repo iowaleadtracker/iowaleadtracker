@@ -6,21 +6,23 @@ Usage::
     python3 make_boundary.py --check    # prints what would change, writes nothing
 
 The boundary is the plant's polygon in DoD's Military Installations, Ranges, and Training
-Areas (MIRTA) data set: the boundaries of DoD sites compiled by the Defense Installations
-Spatial Data Infrastructure (DISDI) Program from the Military Services' real property
-records, a National Geospatial Data Asset. It is read from the copy the U.S. Army Corps of
-Engineers hosts (its "DoD Sites - Boundary" layer), the DoD-hosted one; Esri's U.S. federal
-data copy of MIRTA has the same polygon.
+Areas (MIRTA) data set, a National Geospatial Data Asset. This data set has the boundaries
+of DoD sites. The Defense Installations Spatial Data Infrastructure (DISDI) Program
+compiled them from the Military Services' real property records. The script reads the
+polygon from the copy that the U.S. Army Corps of Engineers hosts (its "DoD Sites -
+Boundary" layer), which is the DoD-hosted copy. Esri's U.S. federal data copy of MIRTA has
+the same polygon.
 
-DoD says the boundaries are "intended for planning purposes only, and do not represent the
-legal or surveyed land parcel boundaries", and that they take in land that is "federally
-owned or otherwise managed". So the outline covers about 21,500 acres, more than the
-19,011 acres of the Army and EPA's April 2026 proposed plan for Operable Unit 11, or the
-19,127 of EPA's Superfund site narrative (both in the scenario README's plant history).
+DoD says that the boundaries are "intended for planning purposes only, and do not
+represent the legal or surveyed land parcel boundaries". It also says that they take in
+land that is "federally owned or otherwise managed". Thus the outline covers about 21,500
+acres. This is more than the 19,011 acres of the Army and EPA's April 2026 proposed plan
+for Operable Unit 11. It is also more than the 19,127 acres of EPA's Superfund site
+narrative (both are in the scenario README's plant history).
 
-Writes ``boundary.json``, which ``make_map_picker.py`` hands to every map
-(``--site-boundary``). Refreshing it is a deliberate step, like the saved forecasts: a
-build with it makes the same maps on any machine.
+The script writes ``boundary.json``, which ``make_map_picker.py`` gives to every map
+(``--site-boundary``). A refresh of this file is a deliberate step, as for the saved
+forecasts. A build with it makes the same maps on any machine.
 """
 
 from __future__ import annotations

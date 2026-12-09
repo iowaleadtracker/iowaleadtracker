@@ -3,18 +3,20 @@
 #
 #   HYSPLIT_DIR=/path/to/hysplit scenarios/iowa-aap-lead-azide/postmortem/scripts/reproduce.sh WORK
 #
-# Run from the repository root. WORK is a scratch folder; steps whose outputs are already
-# there are skipped. Needs HYSPLIT 5.4.2 with ecCodes (for the weather conversion), and
-# the packages in requirements.txt plus matplotlib, scipy and Pillow. FETCH_EPA=1 downloads
-# EPA's layers again instead of using the copy in data/epa. LOW_TOP_FIELDS=/path/file.npz
-# also saves the lower-cloud fields for the monitor-placement brief (see low_top.py), and
-# TOP115_FIELDS=/path/file.npz the fields with the top at 115 m, and top115.json (top115.py).
+# Run it from the repository root. WORK is a scratch folder. The script skips steps whose
+# outputs are already there. It needs HYSPLIT 5.4.2 with ecCodes (for the weather
+# conversion), and the packages in requirements.txt plus matplotlib, scipy and Pillow.
+#
+# FETCH_EPA=1 downloads EPA's layers again, in place of the copy in data/epa.
+# LOW_TOP_FIELDS=/path/file.npz also saves the lower-cloud fields for the monitor-placement
+# brief (see low_top.py). TOP115_FIELDS=/path/file.npz saves the fields with the top at
+# 115 m, and top115.json (top115.py).
 # HYSPLIT_FORECAST_FIELDS=/path/file.npz saves HYSPLIT's runs on the forecast weather
 # (hysplit_forecast.py).
 # SENSITIVITY_FIELDS=/path/file.npz saves the sensitivity runs' fields (sensitivity.py).
 # HYSPLIT_DEPOSITION=resistance runs every HYSPLIT run with settling worked out from the
-# particles and dry deposition by HYSPLIT's resistance scheme, instead of the inputs' fixed
-# speeds (tools/hysplit_control.py; use a new WORK folder).
+# particles, and dry deposition by HYSPLIT's resistance scheme. This replaces the inputs'
+# fixed speeds (tools/hysplit_control.py; use a new WORK folder).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)
@@ -47,7 +49,8 @@ for f in "${ARCHIVE[@]}"; do
 done
 [[ -f $WORK/$ARL ]] || WORK=$WORK "$BD/nowcast_hrrr.sh" 15 23
 hysplit() {  # hysplit RUN_NAME CONTROL_NAME WEATHER_FILE...
-  # Runs named src* release from the modeled sources; the others from the nominal point.
+  # Runs named src* release from the modeled sources. The others release from the nominal
+  # point.
   local r=$WORK/$1
   [[ -s $r/cdump ]] && return
   mkdir -p "$r"
@@ -101,7 +104,8 @@ print(' '.join(sens_control.VARIANTS))"); do
   (( $(jobs -r | wc -l) < 4 )) || wait -n
 done
 wait
-# The by-height runs for KBLT 1 and 3 need their SETUP.CFG, so they are set up and then run here
+# The by-height runs for KBLT 1 and 3 need their SETUP.CFG, so the script sets them up and
+# runs them here
 for n in kblt1 kblt1_top115 kblt3 kblt3_top115; do
   r=$WORK/vert_$n
   [[ -s $r/cvert ]] && continue
@@ -251,8 +255,8 @@ AN_CACHE=$(ls "$PWD/$P"/data/met_hrrr_asof_*.json)
 (cd "$P/scripts" && python3 georeference.py ../data/army > ../data/army_georef.json)
 
 # 6 and 7. Figures, and the tables in the paper's README.md. The paper's text and figures
-#    are not in this repository (it is being written separately); without them these two
-#    steps are skipped.
+#    are not in this repository (the paper is a separate work in progress). Without them,
+#    the script skips these two steps.
 if [[ -f $P/README.md ]]; then
   mkdir -p "$P/figures"
   (cd "$P/scripts" && python3 figure.py "$FC" "$WORK/maps" "$WORK/src_arl_zhang" ../data/army ../data/epa \

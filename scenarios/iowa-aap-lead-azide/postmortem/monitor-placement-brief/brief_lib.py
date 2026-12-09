@@ -1,8 +1,8 @@
 """Shared pieces of the monitor-placement brief.
 
-The modeled source, distances and bearings from it, the saved model fields, and the
-Army's final ground map: how its shaded zones are picked out of the picture and where the
-picture sits on the ground.
+They are the modeled source, distances and bearings from it, the saved model fields, and
+the Army's final ground map. For the Army's map, this module picks the shaded zones out
+of the picture and finds where the picture sits on the ground.
 """
 
 from __future__ import annotations
@@ -24,9 +24,10 @@ KM_PER_MI = 1.609344
 ARMY_AIR = 0.18e-9  # kg/m³, the line on the Army's air map
 UG = 1e9  # kg/m³ to µg/m³
 
-# The release is modeled from the sources in data/source.json: two magazines, half of the
-# lead each, given as offsets from the point the site used for the whole plant. LAT0, LON0
-# is their share-weighted midpoint; every distance and bearing is measured from it.
+# The models release the lead from the sources in data/source.json: two magazines, half
+# of the lead each. The file gives them as offsets from the point that the site used for
+# the whole plant. LAT0, LON0 is their share-weighted midpoint. The scripts measure every
+# distance and bearing from it.
 _SRC = json.loads((DATA / "source.json").read_text())
 _NOMINAL_LAT, _NOMINAL_LON = _SRC["nominal_point"]["lat"], _SRC["nominal_point"]["lon"]
 _KM_PER_DEG_LON = KM_PER_DEG * math.cos(math.radians(_NOMINAL_LAT))
@@ -60,7 +61,7 @@ def dist_brg(lat: float, lon: float) -> tuple[float, float]:
 
 
 def load_fields() -> dict[str, Grid]:
-    """Read the three modeled fields the map is drawn from (see data/README.md)."""
+    """Read the three modeled fields that the map is drawn from (see data/README.md)."""
     z = np.load(DATA / "model_fields.npz")
     return {k: (z[f"{k}_lon"], z[f"{k}_lat"], z[f"{k}_air"].astype(float)) for k in RUNS}
 
@@ -112,10 +113,11 @@ def open_fields(stem: str) -> dict[str, np.ndarray]:
 def load_sensitivity() -> dict[str, Any]:
     """Read the sensitivity runs' fields: highest hourly mean air at the ground, by run.
 
-    Returns ``{model: {run: Grid}}``. HYSPLIT's are the files ``hy_an_NAME.npz`` saved for
-    maps, each on its own cut of HYSPLIT's cells; the tracker's two models' are in
-    ``sensitivity_fields.npz`` (data/README.md). Under ``five``: for the published top and
-    the 61 m one, HYSPLIT's saved file itself, for its short means.
+    The function returns ``{model: {run: Grid}}``. HYSPLIT's fields are the files
+    ``hy_an_NAME.npz`` saved for maps, each on its own cut of HYSPLIT's cells. The tracker's
+    two models' fields are in ``sensitivity_fields.npz`` (data/README.md). Under ``five``,
+    it gives HYSPLIT's saved file itself for the published top and the 61 m one, for its
+    short means.
     """
     out: dict[str, Any] = {"hysplit": {}}
     short: dict[str, Grid] = {}
@@ -140,7 +142,7 @@ def load_sensitivity() -> dict[str, Any]:
 def _nearest_piece(mask: np.ndarray) -> np.ndarray:
     """Return the connected piece of a mask that starts nearest the plume tip.
 
-    Drops other map features of the same color (rivers and lakes are blue).
+    The function drops other map features of the same color (rivers and lakes are blue).
     """
     lab, n = label(mask, structure=np.ones((3, 3)))
     best, best_d = mask, math.inf
@@ -157,9 +159,9 @@ def _nearest_piece(mask: np.ndarray) -> np.ndarray:
 def army_zones() -> dict[str, np.ndarray]:
     """Return pixel masks of the Army map's ground zones and its plant marker.
 
-    Along the plume the 100 µg/ft² wedge is blue (hue 195-270), turning purple (270-298)
-    where it lies over the magenta marker; the 5 µg/ft² zone is green (92-135) and
-    contains the 100 zone. The marker hides whatever the map shows under it.
+    Along the plume, the 100 µg/ft² wedge is blue (hue 195-270). It turns purple (270-298)
+    where it lies over the magenta marker. The 5 µg/ft² zone is green (92-135) and contains
+    the 100 zone. The marker hides whatever the map shows under it.
     """
     rgb = np.asarray(Image.open(ARMY_GROUND_MAP).convert("RGB")).astype(float) / 255
     hsv = rgb_to_hsv(rgb)

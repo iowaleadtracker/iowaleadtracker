@@ -7,9 +7,9 @@ Usage::
 ARL_FILE holds the 15 and 16 UTC analyses (nowcast_hrrr.sh). OBS_DIR holds the Iowa
 Environmental Mesonet downloads in ``data/obs``: station positions (station_coords.csv),
 airport reports (asos_region_20261125.csv) and Iowa DOT road weather
-(rwis_IA_20261125.csv). Reports within 20 minutes of the hour are vector-averaged; the
-analysis is its 10 m wind, rotated from grid to true north with the rotation HYSPLIT's
-profile tool reports for the lowest level.
+(rwis_IA_20261125.csv). The script vector-averages the reports within 20 minutes of the
+hour. The analysis is its 10 m wind, rotated from grid to true north with the rotation
+that HYSPLIT's profile tool reports for the lowest level.
 """
 
 from __future__ import annotations

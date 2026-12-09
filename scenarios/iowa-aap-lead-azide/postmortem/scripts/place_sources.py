@@ -1,13 +1,13 @@
-"""Rewrite a HYSPLIT CONTROL file so it releases from the modeled sources.
+"""Rewrite a HYSPLIT CONTROL file so that it releases from the modeled sources.
 
 Usage::
 
     python place_sources.py CONTROL
 
 The CONTROL files in ``validation/hysplit-backtest/blast-day`` release from one vertical
-line at the nominal point. This replaces that line with one vertical line per source in
-``data/source.json``, keeping the two release heights. HYSPLIT gives each line the full
-emission rate; ``lib.hysplit`` divides the result by the number of lines.
+line at the nominal point. This script replaces that line with one vertical line for each
+source in ``data/source.json``. It keeps the two release heights. HYSPLIT gives each line
+the full emission rate. ``lib.hysplit`` divides the result by the number of lines.
 """
 
 from __future__ import annotations

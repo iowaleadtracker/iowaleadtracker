@@ -49,8 +49,8 @@ def block_network(monkeypatch: pytest.MonkeyPatch) -> None:
 def freeze_clock(monkeypatch: pytest.MonkeyPatch, at: dt.datetime = FORECAST_PULLED) -> dt.datetime:
     """Make the model believe it is the time the saved forecasts were pulled.
 
-    The model picks forecast or archive data by comparing the run with "now"; without
-    this, runs on the saved forecasts would stop matching them a week later.
+    The model compares the run with "now" to pick forecast or archive data. Without this,
+    runs on the saved forecasts stop matching them a week later.
     """
 
     class FrozenDatetime(dt.datetime):
@@ -107,15 +107,21 @@ def column_under_a_falling_lid(
 ) -> list[tuple[float, float]]:
     """Work out a puff's profile directly on a grid, to check the model's cuts against.
 
-    ``steps`` gives the lid and sigma_z at each step. At the first the profile is a
-    Gaussian at ``z`` reflected at the ground, with whatever is above the lid cut off.
-    At each later step it spreads by that step's growth in sigma_z squared (the heat
-    equation, Crank-Nicolson on cells ``dz`` deep, at most 2 dz^2 of it at a time) between
-    the ground and the last lid, both reflecting, and whatever is above the new lid is
-    cut off. Returns, after each step, the share cut off so far and the density at the
-    ground (1/m). On 1 m cells these are within 1e-4 of the puff, and 0.4% of the
-    density once it is over 1e-6 of the well-mixed one, of the same on cells half as
-    deep; further out in the tail the density is off by up to 20%.
+    ``steps`` gives the lid and sigma_z at each step. At the first step, the profile is a
+    Gaussian at ``z``, reflected at the ground, with whatever is above the lid cut off. At
+    each later step, it spreads by that step's growth in sigma_z squared between the ground
+    and the last lid, which both reflect. The spread solves the heat equation with
+    Crank-Nicolson on cells ``dz`` deep, at most 2 dz^2 of it at a time. Then the function
+    cuts off whatever is above the new lid.
+
+    The function returns, after each step, the share cut off so far and the density at the
+    ground (1/m). On 1 m cells, these values agree with the same values on cells half as
+    deep:
+
+    - the share within 1e-4 of the puff;
+    - the density within 0.4%, once it is over 1e-6 of the well-mixed one.
+
+    Further out in the tail, the density is off by up to 20%.
     """
     lid, sz = steps[0]
     top = max(lid for lid, _ in steps)

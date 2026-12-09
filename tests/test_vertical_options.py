@@ -1,11 +1,11 @@
 """The two optional vertical treatments: CALPUFF's split and HYSPLIT's particles.
 
-``--transport-height depth`` moves a puff with the wind averaged over the depth its mass
-fills, and ``--puff-split calpuff`` cuts the lead a collapsed lid leaves aloft into puffs of
-their own, as CALPUFF does (Scire et al. 2000, sec. 2.2.4). ``--vertical particles``
-carries each puff up and down as HYSPLIT's particles (Draxler and Hess 1997, sec. 4.5).
-Neither is on by default, and with the wind the same at every height neither the depth
-wind nor the split may change a map.
+``--transport-height depth`` moves a puff with the wind averaged over the depth that its
+mass fills. ``--puff-split calpuff`` cuts the lead that a collapsed lid leaves aloft into
+puffs of their own, as CALPUFF does (Scire et al. 2000, sec. 2.2.4).
+``--vertical particles`` carries each puff up and down as HYSPLIT's particles (Draxler
+and Hess 1997, sec. 4.5). Neither is on by default. With the wind the same at every
+height, neither the depth wind nor the split may change a map.
 
 References
 ----------
@@ -82,7 +82,7 @@ def test_the_layer_wind_is_the_profile_averaged_exactly(n_lev: int) -> None:
         )
         assert um[i] == pytest.approx(np.trapezoid(ui, s), abs=1e-6)
         assert vm[i] == pytest.approx(np.trapezoid(vi, s), abs=1e-6)
-    # a layer under a millimetre deep gets the wind at its bottom
+    # a layer under a millimeter deep gets the wind at its bottom
     assert col.mean(z, z, rows)[0] == pytest.approx(col.at(z, rows)[0], abs=0)
 
 
@@ -98,8 +98,8 @@ def _one_wind(field: MetField) -> MetField:
 def _evening(*, shear: bool) -> Any:
     """Return weather for STEADY with a lid that collapses in the evening.
 
-    Two unstable hours under an 800 m lid, which mixes the puffs through it, then a lid
-    collapsed to 150 m for two stable hours, then 900 m.
+    The weather has two unstable hours under an 800 m lid, which mixes the puffs through
+    it. Then the lid collapses to 150 m for two stable hours, and then rises to 900 m.
     """
     steady = dispersal_met._constant_wind_met
 
@@ -133,13 +133,13 @@ EVENING = [
 def test_without_shear_the_depth_wind_and_the_split_change_nothing(
     monkeypatch: pytest.MonkeyPatch, returns: str
 ) -> None:
-    """With one wind at every height every option moves the lead the same way.
+    """With one wind at every height, every option moves the lead the same way.
 
-    Exactly, but for the split where held lead settles back in (``height``, ``mixed``):
-    lead the falling lid cuts off can share a 20 m bin with lead held before, and a bin
-    spreads its mass evenly between its bounds, but once the split puts the two in
-    different puffs they stay apart, so some comes back a step or two sooner (up to 1e-5
-    of the highest value here).
+    The match is exact, except for the split where held lead settles back in (``height``,
+    ``mixed``). There, lead that the falling lid cuts off can share a 20 m bin with lead
+    held before. A bin spreads its mass evenly between its bounds. But once the split puts
+    the two in different puffs, they stay apart. So some lead comes back a step or two
+    sooner (up to 1e-5 of the highest value here).
     """
     monkeypatch.setattr(dispersal_met, "_constant_wind_met", _evening(shear=False))
     made: list[int] = []
@@ -168,11 +168,11 @@ def test_without_shear_the_depth_wind_and_the_split_change_nothing(
 
 @pytest.mark.slow
 def test_with_shear_the_pieces_go_their_own_ways(monkeypatch: pytest.MonkeyPatch) -> None:
-    """With the wind growing with height the pieces held aloft run ahead."""
+    """When the wind grows with height, the pieces held aloft run ahead."""
     monkeypatch.setattr(dispersal_met, "_constant_wind_met", _evening(shear=True))
     _, whole = _fields([*EVENING, "--transport-height", "depth"])
     _, hours = _fields([*EVENING, "--puff-split", "calpuff"])
-    # the lead's centre runs ahead of the whole puffs' (east, with the wind from the west)
+    # the lead's center runs ahead of the whole puffs' (east, with the wind from the west)
     assert hours[3]["centroid"][1] > whole[3]["centroid"][1] + 1e-3
     for hour in hours:
         total = hour["airborne"] + hour["dry"] + hour["wet"]
@@ -183,7 +183,7 @@ def test_with_shear_the_pieces_go_their_own_ways(monkeypatch: pytest.MonkeyPatch
 
 @pytest.mark.slow
 def test_a_steady_lid_never_splits_a_puff(monkeypatch: pytest.MonkeyPatch) -> None:
-    """CALPUFF splits only once the lid has fallen to a quarter of its highest."""
+    """CALPUFF splits only once the lid falls to a quarter of its highest."""
     made: list[int] = []
     real = model._split_puffs
 
@@ -222,9 +222,14 @@ def _even_column(lid: float, top: float) -> model.PuffState:
 def test_the_split_needs_its_conditions() -> None:
     """A puff splits only under CALPUFF's conditions, into pieces cut at H/2 and H/4.
 
-    It must be mixed through the layer with mass under the lid, its flag on, and the lid
-    at its last step at least ZISPLIT and at most ROLDMAX of the top of its column, H;
-    the pieces hold its bins.
+    These conditions must all hold:
+
+    - The puff is mixed through the layer, with mass under the lid.
+    - Its flag is on.
+    - At its last step, the lid is at least ZISPLIT and at most ROLDMAX of the top of its
+      column, H.
+
+    The pieces hold its bins.
     """
     st = _even_column(160.0, 800.0)  # H = 800 m, 4 kg aloft
     idx = np.array([0])
@@ -255,10 +260,13 @@ def test_the_split_needs_its_conditions() -> None:
 def test_the_split_cuts_the_column_the_puff_fills() -> None:
     """H is the top of the column the puff fills, as CALPUFF's ZIMAX.
 
-    A top-hat with the column's mass, mean height and highest density: for lead mixed
-    evenly, the top of the layer; for a Gaussian cut by the lid, its centre plus
-    (pi/2)^(1/2) sigma_z, not the top of its far tail. ZISPLIT and ROLDMAX hold near
-    their limits; settled lead counts where it is now.
+    It is the top of a top-hat with the column's mass, mean height and highest density:
+
+    - for lead mixed evenly, the top of the layer;
+    - for a Gaussian cut by the lid, its center plus (pi/2)^(1/2) sigma_z, not the top of
+      its far tail.
+
+    ZISPLIT and ROLDMAX hold near their limits. Settled lead counts where it is now.
 
     References
     ----------
@@ -350,9 +358,9 @@ def test_sigma_w_follows_kantha_and_clayson(kind: str) -> None:
 def test_particles_stay_well_mixed(kind: str) -> None:
     """Particles spread evenly through the boundary layer stay evenly spread.
 
-    That holds however the turbulence varies with height (the well-mixed condition);
-    without Eq. 57's drift term they would gather where it is weak (Legg and Raupach
-    1982, as given by Draxler and Hess 1997).
+    That holds however the turbulence varies with height (the well-mixed condition).
+    Without Eq. 57's drift term, they gather where it is weak (Legg and Raupach 1982, as
+    given by Draxler and Hess 1997).
 
     References
     ----------
@@ -382,10 +390,10 @@ def test_particles_stay_well_mixed(kind: str) -> None:
 def test_particles_stay_well_mixed_near_the_ground() -> None:
     """In a convective layer, the bottom 10, 50 and 100 m don't gather particles.
 
-    With 150,000 particles, no more than 3 standard errors over their even share: a step
-    longer than Eq. 55's where sigma_w changes fast near the ground gathered 5 to 11% too
-    many there (4 to 7 standard errors). Eq. 55's steps leave them about 2% short (2 to 3
-    standard errors over 8 seeds), so a shortfall may reach 5.
+    With 150,000 particles, the layers hold no more than 3 standard errors over their even
+    share. A step longer than Eq. 55's, where sigma_w changes fast near the ground,
+    gathered 5 to 11% too many there (4 to 7 standard errors). Eq. 55's steps leave them
+    about 2% short (2 to 3 standard errors over 8 seeds), so a shortfall may reach 5.
 
     References
     ----------
@@ -410,11 +418,11 @@ def test_particles_stay_well_mixed_near_the_ground() -> None:
 
 @pytest.mark.slow
 def test_coarse_particles_settle_to_the_same_layer_at_any_model_step() -> None:
-    """Coarse lead settling onto the ground gathers in the same layer at any model step.
+    """Coarse lead that settles onto the ground gathers in the same layer at any model step.
 
-    With no deposition it gathers in a layer K / v_s deep, K = sigma_w^2 T_L, whatever
-    the model's step; settling once per step would thin it out (Draxler and Hess 1997,
-    Eqs. 53 and 57).
+    With no deposition, it gathers in a layer K / v_s deep, K = sigma_w^2 T_L, whatever
+    the model's step. With only one settling move per step, the layer gets thinner
+    (Draxler and Hess 1997, Eqs. 53 and 57).
 
     References
     ----------
@@ -468,12 +476,12 @@ def test_particles_keep_the_budget_and_track_the_puffs() -> None:
     assert fell == pytest.approx(fell_puffs, rel=0.2)
 
 
-def test_merged_particles_keep_their_amounts_centre_and_spread() -> None:
-    """Particles of a puff laid down as one keep their air, centre and second moment.
+def test_merged_particles_keep_their_amounts_center_and_spread() -> None:
+    """Particles of a puff laid down as one keep their air, center and second moment.
 
-    Those that give air are merged apart from those that only lose mass, each weighted by
-    what it gives, so the map of either is within about 1% of the one they make one by
-    one, even where the two kinds share a cell.
+    merge_records merges those that give air apart from those that only lose mass, and
+    weights each by what it gives. So the map of either kind is within about 1% of the map
+    they make one by one, even where the two kinds share a cell.
     """
     rng = np.random.default_rng(3)
     n = 400
@@ -525,7 +533,7 @@ def test_merged_particles_keep_their_amounts_centre_and_spread() -> None:
         ["--particles-per-puff", "200"],
         ["--particle-seed", "3"],
         ["--puff-split", "calpuff", "--transport-height", "lid"],
-        ["--puff-split", "calpuff", "--transport-height", "centre"],
+        ["--puff-split", "calpuff", "--transport-height", "center"],
         ["--puff-split", "calpuff", "--no-residual-layer"],
         ["--transport-height", "depth", "--no-residual-layer"],
     ],

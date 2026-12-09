@@ -1,23 +1,31 @@
 # Iowa AAP lead azide scenario, Mon Nov 23, 2026 (first planned for Fri Nov 20)
 
-Everything needed to rerun the maps for the planned
-detonation at Iowa Army Ammunition Plant (40.825518° N, 91.266502° W).
+This folder holds everything that you need to rerun the maps for the planned detonation
+at Iowa Army Ammunition Plant (40.825518° N, 91.266502° W).
 
-**Why Monday:** on Nov. 19, 2026, the Army postponed the detonation from Friday, Nov. 20, to
-Monday, Nov. 23, "until the latest possible moment prior to a forecasted temperature drop,"
-which "would risk further destabilization of the material." Source: Army Sustainment Command,
-"Postponed: Lead Azide Detonation," https://www.army.mil/article/296926. The article gives no
-time, so the maps covered 9 a.m. to 1 p.m., hourly. (On Nov. 23 the Acting Secretary of the
-Army said on X that the detonation will be "Wednesday morning," still with no clock time.
-On Nov. 24 a FEMA emergency alert sent to phones near the plant set it for "Wed, Nov 25 at
-9 AM"; the maps now open on 9 a.m.)
+**Why Monday:** on Nov. 19, 2026, the Army postponed the detonation from Friday, Nov. 20,
+to Monday, Nov. 23. It postponed it "until the latest possible moment prior to a
+forecasted temperature drop," which "would risk further destabilization of the material."
+Source: Army Sustainment Command, "Postponed: Lead Azide Detonation,"
+https://www.army.mil/article/296926. The article gives no time, so the maps covered
+9 a.m. to 1 p.m., hourly.
 
-Inputs: about 9,700 lb of lead azide in 68 drums (Army Sustainment Command spokesperson via
-ABC News, 19 Nov 2026; 68 drums per EPA's emergency permit, which redacts the weight), two
-blasts around noon inside earth-covered magazines (Iowa HHS fact sheet; EPA permit), cloud
-height halved, and 7%, 26%, 55% or 100% of the lead airborne in breathable sizes. The 100% case
-matches the emission factor of 1.00 EPA's permit requires for the Army's own plume maps (see [Release cases](#release-cases-research-notes)). This is a screening model,
-not official guidance.
+(On Nov. 23 the Acting Secretary of the Army said on X that the detonation will be
+"Wednesday morning," still with no clock time. On Nov. 24 a FEMA emergency alert sent to
+phones near the plant set it for "Wed, Nov 25 at 9 AM". The maps now open on 9 a.m.)
+
+The inputs are:
+
+- about 9,700 lb of lead azide in 68 drums (Army Sustainment Command spokesperson via ABC
+  News, 19 Nov 2026; 68 drums per EPA's emergency permit, which redacts the weight);
+- two blasts around noon inside earth-covered magazines (Iowa HHS fact sheet; EPA
+  permit);
+- cloud height halved;
+- 7%, 26%, 55% or 100% of the lead airborne in breathable sizes.
+
+The 100% case matches the emission factor of 1.00 that EPA's permit requires for the
+Army's own plume maps (see [Release cases](#release-cases-research-notes)). This is a
+screening model, not official guidance.
 
 ## What is here
 
@@ -70,84 +78,96 @@ Useful changes:
 - **Near the site:** add `--extent-km 15 --hours 2`.
 
 The site's maps use four models (`WEATHER` in `make_map_picker.py`): `--weather-model
-ncep_rrfs_conus,gfs_global,ncep_hrrr_conus,ecmwf_ifs025`. The first that covers the whole
-run is shown, and the rest make up the spread. Within 18 hours of a blast (counted from when
-the saved forecasts were pulled, so a rebuild picks the same order) HRRR goes first instead
-(`WEATHER_SHORT_RANGE`). Why these four, as of Nov. 23, 2026:
+ncep_rrfs_conus,gfs_global,ncep_hrrr_conus,ecmwf_ifs025`. The map shows the first model
+that covers the whole run, and the rest make up the spread. Within 18 hours of a blast,
+HRRR goes first instead (`WEATHER_SHORT_RANGE`). The 18 hours start at the download time
+of the saved forecasts, so a rebuild picks the same order. These are the reasons for
+these four models, as of Nov. 23, 2026:
 
 - **HRRR** (3 km, rerun hourly with the newest observations) has the best near-surface
-  wind in the first hours; its 48-hour runs reach about two days.
+  wind in the first hours. Its 48-hour runs reach about two days.
 - **RRFS** (3 km, NOAA's successor to HRRR, out to about 60 hours) leads from about a day
   to two and a half days out.
 - **GFS** reaches farthest. It, RRFS and HRRR are the only models that give the mixing
-  height through Open-Meteo; for the others the model assumes one from the stability class.
-  The site asks for `gfs_global`, the GFS alone: Open-Meteo's `gfs_seamless` serves HRRR
-  for the first two days over the US, so until Nov. 25 the spread's "GFS" was HRRR again
-  on Wednesday.
+  height through Open-Meteo. For the others, the model assumes one from the stability
+  class. The site asks for `gfs_global`, the GFS alone, because Open-Meteo's
+  `gfs_seamless` serves HRRR for the first two days over the US. So until Nov. 25, the
+  spread's "GFS" was HRRR again on Wednesday.
 - **ECMWF** is the best global model for the large-scale pattern, so it stays in the
-  spread, but it isn't shown. Its 0.25&deg; data (`ecmwf_ifs025`) has no mixing height and
-  only the 1000, 925, 850 and 700 hPa levels near the ground (ECMWF publishes no others);
-  since Nov. 25 the mixing height comes from the same forecast's 9 km data (`ecmwf_ifs`),
-  instead of a fixed value for the stability class.
+  spread, but the map doesn't show it. Its 0.25&deg; data (`ecmwf_ifs025`) has no mixing
+  height and only the 1000, 925, 850 and 700 hPa levels near the ground (ECMWF publishes
+  no others). Since Nov. 25, the mixing height comes from the same forecast's 9 km data
+  (`ecmwf_ifs`), instead of a fixed value for the stability class.
 
-ICON, GEM, UKMO and Météo-France were dropped: no mixing height (UKMO also has no 120 m
-wind), coarse over Iowa, and they doubled the downloads, which hit Open-Meteo's free daily
-limit on Nov. 22. A model counts as covering a day if it has 80% of the run's hours; hours
-after the run don't count, so HRRR's 48-hour runs qualify sooner.
+The site dropped ICON, GEM, UKMO and Météo-France. They give no mixing height (UKMO also
+has no 120 m wind) and are coarse over Iowa. They also doubled the downloads, which hit
+Open-Meteo's free daily limit on Nov. 22. The site counts a model as one that covers a
+day if it has 80% of the run's hours. Hours after the run don't count, so HRRR's 48-hour
+runs qualify sooner.
 
 In the page, "Levels of concern" with the "weather-model spread" box ticked shows
 everywhere any model puts lead.
 
 ## The site (iowaleadtracker.com)
 
-The home page has a Weather dropdown (archived weather, or the forecast from before the
-blast; see "What the page opens on"), a "Lead in the air" dropdown (Low, U.S. Army
-mitigated, High, EPA permit), and a U.S./metric switch. Since Nov. 26 it models only the
-9 a.m. blast, so the blast-time dropdown is hidden (8:30 and 9:30 a.m. were dropped then;
-10 a.m. to 1 p.m. on Nov. 24). It loads
-one map at a time, so the first visit stays small. The settings for the model runs (place,
-date, mass, weather models, and since Nov. 24 the turbulence-based cloud spread,
-`--spread turbulence`; see `TURBULENCE.md` in the repository root) are at the top of
-`make_map_picker.py`.
+The home page has these controls:
+
+- a Weather dropdown (archived weather, or the forecast from before the blast; see "What
+  the page opens on");
+- a "Lead in the air" dropdown (Low, U.S. Army mitigated, High, EPA permit);
+- a U.S./metric switch.
+
+Since Nov. 26, it models only the 9 a.m. blast, so the page hides the blast-time
+dropdown. The site dropped 8:30 and 9:30 a.m. on that day, and 10 a.m. to 1 p.m. on
+Nov. 24. It loads one map at a time, so the first visit stays small.
+
+The settings for the model runs are at the top of `make_map_picker.py`. They are the
+place, date, mass and weather models, and since Nov. 24 the turbulence-based cloud spread
+(`--spread turbulence`; see `TURBULENCE.md` in the repository root).
 
 ```bash
 python3 make_map_picker.py --build --publish --deploy
 ```
 
 - `--build` runs the model for the 8 main maps (4 cases, on the forecast and on archived
-  weather) and the staged maps. With
-  the forecasts saved it runs up to 4 at a time with downloads off, and skips any blast
-  time whose forecast isn't saved yet (a time added since the last refresh) until the next
-  refresh downloads it, so a deploy never downloads. Without them (a refresh), the first map
-  of each blast hour runs alone and downloads that hour's forecasts, one at a time; the rest
-  then run up to 4 at a time from what those saved.
-  With `met_cache/map_met_all.json` present, each run gets
-  `--as-of` set to when those forecasts were pulled, so a rebuild on any later date or
-  machine replays the same weather offline and makes the same maps.
+  weather) and the staged maps:
+  - With the forecasts saved, it runs up to 4 at a time with downloads off. It skips a
+    blast time that has no saved forecast yet (a time added since the last refresh) until
+    the next refresh downloads it. So a deploy never downloads.
+  - Without saved forecasts (a refresh), the first map of each blast hour runs alone and
+    downloads that hour's forecasts, one at a time. The rest then run up to 4 at a time
+    from what those saved.
+  - With `met_cache/map_met_all.json` present, each run gets `--as-of` set to the
+    download time of those forecasts. So a rebuild on any later date or machine replays
+    the same weather offline and makes the same maps.
 - `--publish` copies the site files to the folder named by `publish_dir` in
   `deploy.local.json` (or `IOWALEADTRACKER_PUBLISH_DIR`). Only the maintainer needs it.
-- `--deploy` uploads `outputs/site/` to the Cloudflare Worker on the account that owns the
-  domain, with the workers.dev and preview addresses turned off. It needs
-  `deploy.local.json` next to the script (git-ignored), holding
-  `{"cf_account_id": "..."}`, or `IOWALEADTRACKER_CF_ACCOUNT_ID` set. Wrangler is pinned
-  (`WRANGLER` in the script), every `CLOUDFLARE_*`/`CF_*` variable is dropped from the
-  environment so wrangler uses its own login (or the token in
-  `IOWALEADTRACKER_CF_API_TOKEN`), and dotfiles are never uploaded. It then starts the
-  GitHub Pages mirror build (below) with `gh`, if installed.
+- `--deploy` uploads `outputs/site/` to the Cloudflare Worker on the account that owns
+  the domain, with the workers.dev and preview addresses turned off. It needs
+  `deploy.local.json` next to the script (git-ignored) with `{"cf_account_id": "..."}` in
+  it, or `IOWALEADTRACKER_CF_ACCOUNT_ID` set. The script pins Wrangler (`WRANGLER` in the
+  script). It drops every `CLOUDFLARE_*`/`CF_*` variable from the environment, so
+  wrangler uses its own login (or the token in `IOWALEADTRACKER_CF_API_TOKEN`). It never
+  uploads dotfiles. It then starts the GitHub Pages mirror build (below) with `gh`, if
+  `gh` is installed.
 
-**Deploying from GitHub.** `.github/workflows/deploy.yml` does the same on every merge to
-`main` that touches the model or the site, and on demand: full tests, an offline build
-from the saved forecasts, `--deploy`, then a check that the live page shows that build.
+**Deployment from GitHub.** `.github/workflows/deploy.yml` does the same on every merge
+to `main` that touches the model or the site, and on demand. It runs the full tests, an
+offline build from the saved forecasts and `--deploy`. Then it checks that the live page
+shows that build.
+
 It skips the tests and the build (about 20 minutes) when CI already built and tested the
-same files: CI saves its site as `site-<key>` (`tools/site_key.py` hashes everything the
-build reads), and the deploy downloads it after checking the CI run passed and its commit
-has the same key. `--deploy` still rewrites the landing page, so "Last updated" is the
-deploy time. Merging a pull request that isn't up to date with `main`, or before its CI
-finishes, falls back to building.
-Its secrets live in the `cloudflare` environment, which only `main` can use:
-`CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" token template),
-`CLOUDFLARE_ACCOUNT_ID`, and optionally `MIRROR_DISPATCH_TOKEN` (a fine-grained GitHub token
-with Actions read and write on the mirror repository) to start the mirror at once.
+same files. CI saves its site as `site-<key>` (`tools/site_key.py` hashes everything that
+the build reads). The deploy downloads this site after it checks that the CI run passed
+and that its commit has the same key. `--deploy` still rewrites the landing page, so
+"Last updated" is the deploy time. If you merge a pull request that isn't up to date with
+`main`, or before its CI finishes, the deploy makes its own build.
+
+Its secrets are in the `cloudflare` environment, which only `main` can use. They are
+`CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" token template) and
+`CLOUDFLARE_ACCOUNT_ID`. An optional `MIRROR_DISPATCH_TOKEN` (a fine-grained GitHub token
+with Actions read and write on the mirror repository) lets the deploy start the mirror at
+once.
 - `--mirror DIR` writes the GitHub Pages copy of the site to `DIR` (see `mirror.py`).
 
 **The mirror.** https://iowaleadtracker.github.io/ serves the same site for readers who
@@ -155,12 +175,14 @@ can't reach iowaleadtracker.com, for example on networks that block Cloudflare. 
 workflow in
 [iowaleadtracker/iowaleadtracker.github.io](https://github.com/iowaleadtracker/iowaleadtracker.github.io)
 checks out this repository's `main`, runs `make_map_picker.py --build --mirror`, and
-publishes the result: on demand, when `--deploy` starts it, and within 15 minutes whenever
-`main` has a new commit. It builds from `main`, so a merge updates the public mirror
-even without a deploy. The mirror adds a notice naming the
-main site, keeps `rel=canonical` on iowaleadtracker.com, carries the security policy in a
-`<meta>` tag (GitHub Pages can't send `_headers`), and fails without publishing if the build
-would have to download weather the saved forecasts don't have.
+publishes the result. It runs on demand, when `--deploy` starts it, and within 15 minutes
+whenever `main` has a new commit. It builds from `main`, so a merge updates the public
+mirror even without a deploy.
+
+The mirror adds a notice that names the main site, and keeps `rel=canonical` on
+iowaleadtracker.com. It carries the security policy in a `<meta>` tag, because GitHub
+Pages can't send `_headers`. If the build needs weather that the saved forecasts don't
+have, the mirror build fails and does not publish.
 
 What `outputs/site/` holds:
 
@@ -175,28 +197,32 @@ What `outputs/site/` holds:
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | site icons from `make_icons.py`: "Pb" (lead's chemical symbol) in amber on the header slate; the 180 px home-screen icon adds the atomic number 82 so it reads as a periodic-table cell. Rerun the script only to change the design |
 | `brand/profile.svg`, `brand/profile-{400,1024,2048}.png` | profile images for social media and GitHub, also from `make_icons.py`; the mark is shrunk to fit a circular crop |
 
-On screens under 820 px the page works like a phone maps app, with two views that a bar
-fixed to the bottom ("Map · What it shows · Questions") switches between. The map view fills
-the screen between a one-line warning bar ("Unofficial estimate ... Don't use it to decide if
-you're safe", with About this map) and the bottom bar; the page doesn't scroll under it, and
-one finger moves the map. The map page puts its time controls, legend, options and technical
-panel in a sheet over the bottom of the map (`#sheet` in `template.html`). It rests at a peek
-(the time slider and the color key), half the screen, or nearly full. Its handle is a
-labeled button: a tap raises it a step, the arrow keys move it, a drag is optional, Escape
-lowers it, and tabbing from the peek to a control it hides raises it. Tapping a site raises it to half,
-with the site's details at its top. The page's menus (day, time, weather, lead in the air,
-units) move from the header into a "Lead and weather" sheet that a button over the map opens.
-The other view is the page's text: the header (warnings, the official word, the analysis),
-the summary and the questions. The technical panel sections fold into "Model details",
-closed on narrow screens. Desktop keeps the sticky header and a full-height map.
+On screens under 820 px, the page works like a phone maps app. It has two views, and a
+bar fixed to the bottom ("Map · What it shows · Questions") switches between them. The
+map view fills the screen between a one-line warning bar ("Unofficial estimate ... Don't
+use it to decide if you're safe", with About this map) and the bottom bar. The page
+doesn't scroll under it, and one finger moves the map.
+
+The map page puts its time controls, legend, options and technical panel in a sheet over
+the bottom of the map (`#sheet` in `template.html`). The sheet rests at a peek (the time
+slider and the color key), half the screen, or nearly full. Its handle is a labeled
+button. A tap raises the sheet a step, the arrow keys move it, Escape lowers it, and a
+drag is optional. When you tab from the peek to a control that the sheet hides, the sheet
+rises. A tap on a site raises the sheet to half, with the site's details at its top.
+
+The page's menus (day, time, weather, lead in the air, units) move from the header into a
+"Lead and weather" sheet. A button over the map opens this sheet. The other view is the
+page's text: the header (warnings, the official word, the analysis), the summary and the
+questions. The technical panel sections fold into "Model details", which is closed on
+narrow screens. Desktop keeps the sticky header and a full-height map.
 
 On the live site, `.html` addresses redirect to the address without it, so the page asks
-for `m/...` without the extension; on a local server or `file://` it adds `.html`.
+for `m/...` without the extension. On a local server or `file://`, it adds `.html`.
 
-Third parties: map tiles load from Esri, and Cloudflare Web Analytics (cookieless) is
-injected by Cloudflare. Both are named in the page's privacy note and allowed in the CSP.
-Settings in the Cloudflare dashboard, not in this repo: **Always Use HTTPS**, and a
-redirect from `www` to the bare domain.
+Third parties: map tiles load from Esri, and Cloudflare injects Cloudflare Web Analytics
+(cookieless). The page's privacy note names both, and the CSP allows both. Two settings
+are in the Cloudflare dashboard, not in this repo: **Always Use HTTPS**, and a redirect
+from `www` to the bare domain.
 
 ### What the page opens on
 
@@ -205,60 +231,67 @@ Since Nov. 26, after the blast, the page opens on a 9 a.m. blast, the **low** ca
 case, the most conservative one, and showed only the forecast.
 
 - **Weather menu** (`SOURCES` in `make_map_picker.py`). "Archived weather (after the
-  blast)" is first and is what the page opens on. "Forecast (before the blast)" is the set
-  of maps the site showed before the blast; those maps are unchanged and keep their file
-  names, so old links to `maps/permit-0900.html` still open them.
+  blast)" is first and is what the page opens on. "Forecast (before the blast)" is the
+  set of maps that the site showed before the blast. Those maps are unchanged and keep
+  their file names, so old links to `maps/permit-0900.html` still open them.
 - **Archived weather** is one source: NOAA's HRRR model as Open-Meteo served it at
-  6:51 p.m. CST on Nov. 25, when every modeled hour had passed. It is saved in `met_cache/archived_hrrr.json` and replayed with
-  `--as-of 2026-11-26T00:51:31+00:00`. A build never downloads it. These maps keep the two
-  deposition schemes but have no weather-model spread, and the sky cover and rain layer is
-  left off (`--no-sky-layer`), because the map labels that layer a forecast. Their weather
-  line reads "archived NOAA HRRR" (`--weather-label`).
+  6:51 p.m. CST on Nov. 25, when every modeled hour was over.
+  `met_cache/archived_hrrr.json` holds it, and the build replays it with
+  `--as-of 2026-11-26T00:51:31+00:00`. A build never downloads it. These maps keep the
+  two deposition schemes but have no weather-model spread. They also leave off the sky
+  cover and rain layer (`--no-sky-layer`), because the map labels that layer a forecast.
+  Their weather line reads "archived NOAA HRRR" (`--weather-label`).
 - **Release point.** The archived-weather maps start the cloud midway between the two
-  magazines the blasts were in (`ARCHIVED_LAT`, `ARCHIVED_LON`: 40.8096, −91.2692), from a
-  reader's tip checked against published imagery and video; no official source confirms it.
-  The forecast maps keep the point for the whole plant (`LAT`, `LON`), about 1.1 miles
-  north, so they stay as they were shown. The archived weather was saved for a grid
-  centered on the plant point; `--weather-at` lets the run reuse it from the new point.
+  magazines that the blasts were in (`ARCHIVED_LAT`, `ARCHIVED_LON`: 40.8096, −91.2692).
+  This point comes from a reader's tip checked against published imagery and video. No
+  official source confirms it. The forecast maps keep the point for the whole plant
+  (`LAT`, `LON`), about 1.1 miles north, so they stay as the site showed them. The site
+  saved the archived weather for a grid centered on the plant point. `--weather-at` lets
+  the run reuse it from the new point.
 - **HYSPLIT view.** The archived-weather maps carry NOAA's HYSPLIT result for the same
   blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`), and open on it (since
-  Dec. 2, maintainer's choice). Under the map, a button switches between "NOAA HYSPLIT" and
-  "Iowa Lead Tracker"; the map remembers a reader's choice (`puffmap.prefs`), and a map
+  Dec. 2, maintainer's choice). Under the map, a button switches between "NOAA HYSPLIT"
+  and "Iowa Lead Tracker". The map remembers a reader's choice (`puffmap.prefs`). A map
   without a HYSPLIT run (the forecast maps) shows this site's model and leaves the choice
-  alone. The summary's path, distances and towns are Iowa Lead Tracker's, and the summary,
-  About box and questions say so. The HYSPLIT view uses the four colors of HYSPLIT's own
-  plots, between the same lowest and highest levels as the site's map. It has the hourly
-  mean and deposition only.
-  The build reads the saved file; it doesn't run HYSPLIT. See `hysplit-archived/README.md`.
-- **Army's final forecast.** The maps for the 9 a.m. blast, on either weather, carry the zones
-  of the Army's final maps (`army-final-maps/outlines.json`, `--reference-outlines`). A
-  box under the map, off by default, shades them green over either model's result: the 0.18 µg/m³
-  path and its time marks on the air views, the 5 and 100 µg/ft² zones on the deposition
-  view. They are the Army's forecast for 26% of the lead airborne, whichever case is
-  shown. See `army-final-maps/README.md`.
-- **Deposition minimum.** The deposition view opens showing 5 µg/ft² or more
-  (`--dep-scale-min 5ug/ft2`), in both models' views, the way the air views open at
-  0.15 µg/m³. 5 µg/ft² is EPA's lowest dust-lead action level, for indoor floors
+  alone. The summary's path, distances and towns are Iowa Lead Tracker's, and the
+  summary, About box and questions say so.
+
+  The HYSPLIT view uses the four colors of HYSPLIT's own plots, between the same lowest
+  and highest levels as the site's map. It has the hourly mean and deposition only. The
+  build reads the saved file and doesn't run HYSPLIT. See `hysplit-archived/README.md`.
+- **Army's final forecast.** The maps for the 9 a.m. blast, on either weather, carry the
+  zones of the Army's final maps (`army-final-maps/outlines.json`,
+  `--reference-outlines`). A box under the map, off by default, shades them green over
+  either model's result. On the air views, these are the 0.18 µg/m³ path and its time
+  marks. On the deposition view, they are the 5 and 100 µg/ft² zones. They are the Army's
+  forecast for 26% of the lead airborne, whichever case the map shows. See
+  `army-final-maps/README.md`.
+- **Deposition minimum.** The deposition view opens and shows 5 µg/ft² or more
+  (`--dep-scale-min 5ug/ft2`), in both models' views. The air views open at 0.15 µg/m³ in
+  the same way. 5 µg/ft² is EPA's lowest dust-lead action level, for indoor floors
   (40 CFR 745.227), which the page already uses as a rough comparison. Labs in EPA's lead
   accreditation program must be able to measure a dust wipe at 80% of the lowest action
-  level for the surface sampled, so 4 µg/ft² for a floor wipe, and need not go lower
+  level for the surface sampled. For a floor wipe, that is 4 µg/ft², and labs need not
+  go lower
   ([EPA NLLAP, Laboratory Quality Standards for Recognition 4.0, 2024](https://www.epa.gov/system/files/documents/2024-10/final-lqsr-4.0_document_10.10.2024.pdf)).
-  Before, the view's colors ran four powers of ten below the map's highest value: in the
-  Low case, down to 0.012 µg/ft², over about 4,000 square miles, of which about 26 are at
-  5 µg/ft² or more. The "show only" box under the map brings the lower values back. They
-  are hidden, not zero, and the level is a display choice, not a line between safe and
-  unsafe.
-- **Blast time.** Only 9:00 a.m. is built (`TIMES`), so the time menu and its Earlier and
-  Later buttons are hidden. The 8:30 and 9:30 maps are gone; an old link to one opens
-  9:00.
-- **Links.** `#0900-low` is archived weather; `#0900-low-forecast` is the forecast. A
+
+  Before, the view's colors ran four powers of ten below the map's highest value. In the
+  Low case, they went down to 0.012 µg/ft², over about 4,000 square miles. Of these,
+  about 26 square miles are at 5 µg/ft² or more. The "show only" box under the map brings
+  the lower values back. They are hidden, not zero, and the level is a display choice,
+  not a line between safe and unsafe.
+- **Blast time.** The build makes only the 9:00 a.m. maps (`TIMES`), so the page hides
+  the time menu and its Earlier and Later buttons. The 8:30 and 9:30 maps are gone. An
+  old link to one opens 9:00.
+- **Links.** `#0900-low` is archived weather, and `#0900-low-forecast` is the forecast. A
   link without a weather name opens archived weather.
-- **Text.** The summary, the questions, and `llms.txt` first say what the page opens on and
-  what the archived-weather maps show, then describe the forecast maps under "What the
-  forecast showed before the blast". Wherever the text says the page opens on the low
-  case (About box, summary, questions, `llms.txt`, change log), it also says this is not a
-  finding that little lead got out (`forecast_summary.default_view` and `about_weather`;
-  `tests/test_site.py` checks).
+- **Text.** The summary, the questions, and `llms.txt` first say what the page opens on
+  and what the archived-weather maps show. Then they describe the forecast maps under
+  "What the forecast showed before the blast". Some places in the text say that the page
+  opens on the low case: the About box, summary, questions, `llms.txt` and change log. In
+  each of these places, the text also says that this is not a finding that little lead
+  got out (`forecast_summary.default_view` and `about_weather`; `tests/test_site.py`
+  checks).
 - Archived weather is a weather model's account of the day, not a measurement. The page
   says so in the About box and the summary.
 
@@ -268,42 +301,57 @@ Most crawlers, and nearly all AI crawlers, don't run JavaScript, so the map itse
 invisible to them. Each build also writes plain text from the map data
 (`forecast_summary.py`):
 
-- **"What the forecast shows"** section under the map: why the date is Monday (with the
-  Army citation), wind and cloud path with nearby towns, how far each EPA dust-lead level
-  reaches per case, towns inside the yellow zone, air levels against PAC-1, and how sure
-  the estimate is. Distances follow the U.S./metric switch.
+- **"What the forecast shows"** section under the map. Its distances follow the
+  U.S./metric switch. It gives:
+  - why the date is Monday (with the Army citation);
+  - wind and cloud path with nearby towns;
+  - how far each EPA dust-lead level reaches per case;
+  - towns inside the yellow zone;
+  - air levels against PAC-1;
+  - how sure the estimate is.
 - **Questions** section, repeated as FAQPage structured data (JSON-LD) next to the WebPage
   data.
 - **`llms.txt`** at the site root with the same facts and the sources.
-- Head tags: title, description, canonical, Open Graph/Twitter card with `og.png`;
-  `robots.txt` allows all crawlers and lists `sitemap.xml`; the map files are `noindex`.
+- Head tags: title, description, canonical, and Open Graph/Twitter card with `og.png`.
+  `robots.txt` allows all crawlers and lists `sitemap.xml`. The map files are `noindex`.
 
-- **Methodology and References** pop-over (link next to "What the forecast shows"): a
-  short "How the map works." note (`works_cited.method_intro`), then one alphabetical list
-  in AMS author-date style (the format of the dispersion and meteorology literature it
-  draws on) covering the event, the dispersion and deposition methods, the release-fraction
-  sources, the levels of concern, weather data and software, then data and map credits, a
-  key-assumptions table with in-text citations, and a suggested citation for the site. Edit the entries in `works_cited.py`; each was
-  checked against the publisher, a library index or the issuing agency on Nov. 20, 2026.
+- **Methodology and References** pop-over (link next to "What the forecast shows"). It
+  has these parts, in this order:
+  - a short "How the map works." note (`works_cited.method_intro`);
+  - one alphabetical list in AMS author-date style (the format of the dispersion and
+    meteorology literature it draws on). It covers the event, the dispersion and
+    deposition methods, the release-fraction sources, the levels of concern, and weather
+    data and software;
+  - data and map credits;
+  - a key-assumptions table with in-text citations;
+  - a suggested citation for the site.
 
-Every statement repeats that this is an unofficial estimate and to follow official
-instructions, since answer engines quote sentences out of context. The towns list
-(`TOWNS` in `forecast_summary.py`) uses approximate town centers; add towns there.
+  Edit the entries in `works_cited.py`. Each entry was checked against the publisher, a
+  library index or the issuing agency on Nov. 20, 2026.
+
+Every statement repeats that this is an unofficial estimate and tells readers to follow
+official instructions, because answer engines quote sentences out of context. The towns
+list (`TOWNS` in `forecast_summary.py`) uses approximate town centers. Add new towns to
+that list.
 
 ## Writing style for the site
 
-Everything the public reads (page header, About box, summary, FAQ, References, map labels,
-`llms.txt`) follows these rules. The copy lives in `make_map_picker.py` (header, About box),
-`forecast_summary.py` (`ABOUT_WHO`, `CAVEAT`, `WHY_MONDAY`, `time_note`, summary, FAQ,
-`llms.txt`), `works_cited.py` (References), `../../template.html` (map UI), and
-`postmortem/monitor-placement-brief/README.md` (the page at `/monitor-placement/`).
+Everything the public reads (page header, About box, summary, FAQ, References, map
+labels, `llms.txt`) follows these rules. The text is in these files:
+
+- `make_map_picker.py` (header, About box);
+- `forecast_summary.py` (`ABOUT_WHO`, `CAVEAT`, `WHY_MONDAY`, `time_note`, summary, FAQ,
+  `llms.txt`);
+- `works_cited.py` (References);
+- `../../template.html` (map UI);
+- `postmortem/monitor-placement-brief/README.md` (the page at `/monitor-placement/`).
 
 **Language**
-- American English spelling and usage: center, color, labeled, traveled; "a.m." and "p.m.";
-  "Nov. 20" in running text; "U.S." with periods.
-- Plain, everyday words and short sentences. It should read like a person wrote it, not a
-  form or a press release. Avoid stock phrases such as "independent screening model",
-  "not affiliated with", "provided as is", and "leverage".
+- Use American English spelling and usage: center, color, labeled, traveled. Write "a.m."
+  and "p.m.", "Nov. 20" in running text, and "U.S." with periods.
+- Use plain, everyday words and short sentences. Write so that the text reads like a
+  person wrote it, not a form or a press release. Avoid stock phrases such as
+  "independent screening model", "not affiliated with", "provided as is", and "leverage".
 - Say "detonation" in formal text and "blast" in short UI labels. Say "lead in the air" and
   "lead on the ground" rather than "airborne fraction" or "deposition" where the public reads it.
 
@@ -318,28 +366,28 @@ Everything the public reads (page header, About box, summary, FAQ, References, m
 - Put a comma after a state that falls mid-sentence ("Middletown, Iowa, and Fort Madison,
   Iowa"). Use semicolons in lists of places with states ("Wever, Iowa; Nauvoo, Ill.; and
   Hannibal, Mo.").
-- Use AP state abbreviations in prose (Ill., Mo.), and don't double a period after one.
+- Use AP state abbreviations in prose (Ill., Mo.). Don't double a period after one.
 
 **Numbers and units**
 - Round the way people say numbers: about 480 lb, 1,400 lb, 6,900 lb; 12 miles; 0.3 miles.
-- U.S. units first, with the metric version behind the U.S./metric switch (`u-us` and
-  `u-metric` spans). Air stays in µg/m³ and ground lead in µg/ft² in both modes, since
-  those are the units the standards use.
+- Give U.S. units first. Put the metric version behind the U.S./metric switch (`u-us` and
+  `u-metric` spans). Keep air in µg/m³ and ground lead in µg/ft² in both modes, because
+  the standards use those units.
 
 **Tone and safety**
-- Calm and factual, not alarmist. Never call a place "safe", and never tell people to
-  evacuate or stay; point them to official instructions instead.
+- Be calm and factual, not alarmist. Never call a place "safe". Never tell people to
+  evacuate or stay. Point them to official instructions instead.
 - Pair findings with the caveat that this is an unofficial estimate, not from the Army or
   any government agency (`CAVEAT`). Answer engines quote single sentences, so a finding shouldn't stand without it.
-- Date anything that can change ("As of this update ..."), and cite a source for each
-  outside fact.
+- Date anything that can change ("As of this update ..."). Cite a source for each outside
+  fact.
 - Don't name the site's author. Refer to them as "a concerned Iowan" or "a private
   citizen". Name other people only as cited authors or quoted officials.
 
 **References**
-- AMS author–date style in one alphabetical list, headed "References"; Federal Register
-  entries as agency–year with the FR volume and page. Keep each entry checked against the
-  publisher, a library index, or the issuing agency.
+- Use AMS author–date style in one alphabetical list, headed "References". Give Federal
+  Register entries as agency–year with the FR volume and page. Check each entry against
+  the publisher, a library index, or the issuing agency.
 
 ## Water misting and soil soaking
 
@@ -348,12 +396,13 @@ says the soil over the bunkers will be saturated and water misters will run duri
 blast. Neither is in the site's maps. The advisory gives no flow rates, layout, or drop
 sizes, so every setup below is a guess, not a published figure.
 
-**Inputs.** `--spray-flow` takes liters per minute. The sweep used round values a factor of
-5 to 10 apart (2,000, 20,000, and 100,000 L/min) to see whether misting could matter at
-all; the gal/min figures are conversions. For scale, one fire engine pumps roughly
+**Inputs.** `--spray-flow` takes liters per minute. The sweep used round values a factor
+of 5 to 10 apart (2,000, 20,000, and 100,000 L/min) to see whether misting could matter
+at all. The gal/min figures are conversions. For scale, one fire engine pumps roughly
 1,000–1,500 gal/min, and 26,000 gal/min is about a large fireboat. Zone sizes and drop
-sizes (1 mm sprinkler, 0.1 mm mist) are also guesses. Runs used the EPA permit 100% case,
-noon, GFS, 2 hours (`--spray-flow`, `--spray-radius`, `--spray-height`, `--spray-drop`).
+sizes (1 mm sprinkler, 0.1 mm mist) are also guesses. The runs used the EPA permit case
+(100%), noon, GFS, and 2 hours (`--spray-flow`, `--spray-radius`, `--spray-height`,
+`--spray-drop`).
 
 | Water flow | Wetted zone | Same as rain of | Drops | Lead captured |
 |---|---|---|---|---|
@@ -368,47 +417,56 @@ noon, GFS, 2 hours (`--spray-flow`, `--spray-radius`, `--spray-height`, `--spray
 **Method** (`puff_dispersal.py`, `slinn_efficiency`, `spray_coefficient`, and the spray
 block in the puff loop):
 
-1. Single-drop collection efficiency E from Slinn (1984), Fig. 11.5: Brownian diffusion,
-   interception, and inertial impaction. For lead-azide-density particles, E is about
-   0.02–0.03% for 0.3–1 µm particles with 1 mm drops and 0.3% with 0.1 mm drops, but
-   93–98% at 10 µm (the "Greenfield gap" for fine particles). One factor of the
-   interception term, the ratio of the viscosities of air and water, is as Wang, Zhang
-   and Moran (2014, Table 1) give Slinn's formula.
-2. Washout coefficient λ = 1.5 · J · E / D, where J is the water flux (m/s) over the zone
-   and D the drop diameter: for drops of one size, Slinn's scavenging rate (his Eq. 11.29)
-   over his rainfall rate (Eq. 11.31), times J. λ scales linearly with flow.
-3. The zone is a square of the same area as the chosen circle, from the ground to the spray
-   height, with uniform spray. Each 30 s step is split into 24 sub-steps; at each one, the
-   share of each puff inside the box (Gaussian overlap in x, y, and z, with a ground image)
-   loses 1 − exp(−λ·τ). Captured lead is deposited in the zone.
+1. The model takes the single-drop collection efficiency E from Slinn (1984), Fig. 11.5.
+   It includes Brownian diffusion, interception, and inertial impaction. For
+   lead-azide-density particles, E is about 0.02–0.03% for 0.3–1 µm particles with 1 mm
+   drops, and 0.3% with 0.1 mm drops. But E is 93–98% at 10 µm (the "Greenfield gap" for
+   fine particles).
 
-**What it leaves out**, all of which make misting look more effective than it likely is:
-one drop size falling at terminal speed (real mist drifts and evaporates), even coverage
-(real misters are lines or rings with gaps), and no interaction with the blast itself.
-The conclusion that misters barely touch breathable-size lead is robust; the exact
+   One factor of the interception term is the ratio of the viscosities of air and water.
+   This factor is as Wang, Zhang and Moran (2014, Table 1) give Slinn's formula.
+2. The washout coefficient is λ = 1.5 · J · E / D, where J is the water flux (m/s) over
+   the zone and D is the drop diameter. For drops of one size, this is Slinn's scavenging
+   rate (his Eq. 11.29) over his rainfall rate (Eq. 11.31), times J. λ scales linearly
+   with flow.
+3. The zone is a square of the same area as the chosen circle, from the ground to the
+   spray height, with uniform spray. The model splits each 30 s step into 24 sub-steps.
+   At each sub-step, the share of each puff inside the box (Gaussian overlap in x, y, and
+   z, with a ground image) loses 1 − exp(−λ·τ). The model deposits the captured lead in
+   the zone.
+
+**What it leaves out.** All of these make misting look more effective than it likely is:
+
+- one drop size that falls at terminal speed (real mist drifts and evaporates);
+- even coverage (real misters are lines or rings with gaps);
+- no interaction with the blast itself.
+
+The conclusion that misters barely touch breathable-size lead is robust. The exact
 percentages are not.
 
 The cloud rises to about 820 ft within seconds and crosses the wetted zone in under a
-minute, and drops catch 0.3–1 µm particles poorly. Soaking, the earth cover, and the sand
-barriers act before the lead is airborne, so they belong in the airborne share (the four
-cases), not in the spray option. If the Army publishes its mister flow, layout, and drop
-size, add a case with those values. The page says this in one paragraph (`MISTING` in
-`forecast_summary.py`).
+minute. Also, drops catch 0.3–1 µm particles poorly. Soil soaking, the earth cover, and
+the sand barriers act before the lead is airborne. So they belong in the airborne share
+(the four cases), not in the spray option. If the Army publishes its mister flow, layout,
+and drop size, add a case with those values. The page says this in one paragraph
+(`MISTING` in `forecast_summary.py`).
 
 ## Why the numbers move between forecast updates
 
-Comparing the Nov. 20 1:11 a.m. and 4:10 a.m. pulls for the same run (EPA permit case,
-noon blast): ground winds dropped about 15–20% (8.4 to 6.9 mph in the first hour), and the
-evening went from overcast to clear. Lighter wind raised the peak air and ground values
-by about 20–30% (highest one-hour air average 876 to 1,145 µg/m³). The clear sunset made
-the air near the ground stable (class F) and shrank the mixing layer from about 525–600 ft
-to 260–350 ft just as the cloud was 60–100 miles south, so more lead settled there.
-(Those runs predate the residual layer below, which removed most of that evening effect.)
+A comparison of the Nov. 20 1:11 a.m. and 4:10 a.m. pulls for the same run (EPA permit
+case, noon blast) showed two changes. Ground winds dropped about 15–20% (8.4 to 6.9 mph
+in the first hour), and the evening went from overcast to clear. Lighter wind raised the
+peak air and ground values by about 20–30% (highest one-hour air average 876 to
+1,145 µg/m³). The clear sunset made the air near the ground stable (class F). It shrank
+the mixing layer from about 525–600 ft to 260–350 ft just as the cloud was 60–100 miles
+south, so more lead settled there. (Those runs predate the residual layer below, which
+removed most of that evening effect.)
 
-**Residual layer (added Nov. 20, 2026).** The model used to fold the whole cloud into the
-shallow night layer when the mixing height fell, which overstated ground-level air and
+**Residual layer (added Nov. 20, 2026).** Before, the model folded the whole cloud into
+the shallow night layer when the mixing height fell. This overstated ground-level air and
 deposition downwind after sunset. Now the part above the new top stays aloft (see
-"Residual layer" in `MODEL.md`). Same forecast (Nov. 20, 4:10 a.m. pull), GFS, noon:
+"Residual layer" in `MODEL.md`). The table below uses the same forecast (Nov. 20,
+4:10 a.m. pull), GFS, and noon:
 
 | Case | Zone | Before | After |
 |---|---|---|---|
@@ -420,195 +478,221 @@ deposition downwind after sunset. Now the part above the new top stays aloft (se
 | Middle | yellow | 80 mi | 38 mi |
 | Low | yellow | 61 mi | 13 mi |
 
-Near the plant nothing changed: the highest air and ground values are the same, because
+Near the plant, nothing changed. The highest air and ground values are the same, because
 the mixing layer is still about 2,500 ft deep for the first three hours. In the default
-map, the highest ground-level air value at 5–6 p.m. fell from about 75 to 15–19 µg/m³, and
-dry deposition by 8 p.m. fell from 21% to 10.5% of the lead; the rest stays aloft. A few
-"any forecast" reaches grew slightly (for example middle-case PAC-1, 24 to 29 mi), because
-less lead deposits early and more is left to travel. `--no-residual-layer` restores the old
-behavior for comparison.
+map, the highest ground-level air value at 5–6 p.m. fell from about 75 to 15–19 µg/m³.
+Dry deposition by 8 p.m. fell from 21% to 10.5% of the lead, and the rest stays aloft. A
+few "any forecast" reaches grew slightly (for example middle-case PAC-1, 24 to 29 mi),
+because less lead deposits early and more remains to travel. `--no-residual-layer`
+restores the old behavior for comparison.
 
 
-Far downwind the ground lead is a long, flat band close to the 5, 40 and 100 µg/ft² lines,
-so a 20–30% change can move a contour tens of miles: the low case's yellow reach went from
-10 to 56 miles at noon while its highest ground value only rose from 110 to 131 µg/ft².
-The page says so in one sentence (`REACH_NOTE` in `forecast_summary.py`) and also shows the
-farthest reach in any of the five forecasts.
+Far downwind, the ground lead is a long, flat band close to the 5, 40 and 100 µg/ft²
+lines. So a 20–30% change can move a contour tens of miles. For example, the low case's
+yellow reach went from 10 to 56 miles at noon. But its highest ground value only rose
+from 110 to 131 µg/ft². The page says so in one sentence (`REACH_NOTE` in
+`forecast_summary.py`) and also shows the farthest reach in any of the five forecasts.
 
 ## Open-Meteo limits
 
-With an Open-Meteo commercial API key in the `OPEN_METEO_API_KEY` environment variable
-(in GitHub, the repository secret of that name, which both refresh workflows pass on),
-downloads go to Open-Meteo's customer servers under the subscription's limits instead of
-the free ones below. The key is never written to `met_cache/`: responses are saved under
-the free-API address, so saved forecasts match with or without it. Without the variable,
-everything uses the free API as before.
+You can put a commercial API key from Open-Meteo in the `OPEN_METEO_API_KEY` environment
+variable. In GitHub, this is the repository secret of that name, which both refresh
+workflows pass on. With the key, downloads go to Open-Meteo's customer servers under the
+subscription's limits instead of the free ones below. The code never writes the key to
+`met_cache/`. It saves responses under the free-API address, so saved forecasts match
+with or without the key. Without the variable, everything uses the free API as before.
 
 Open-Meteo's free API allows about 10,000 requests a day per IP address, and counts a
 request for many locations or variables as several. A six-model run for one start
 time costs a few hundred.
 
-- Every response is cached in `met_cache/`, so repeating a run costs nothing.
+- The code caches every response in `met_cache/`, so a repeated run costs nothing.
 - If you see "Daily API request limit exceeded", wait for the daily reset or run from
-  another network. The cloud sandbox this was built in shares its address with other
+  another network. The cloud sandbox that this was built in shares its address with other
   users and ran out several times.
-- Each blast hour costs its own grid downloads: the model sizes the 5 x 5 wind grid from
-  the winds over that run, so every start hour is a separate request of about 85 (25
-  points x 3.3, for 33 variables counted per 10; about 65 before 1000 and 975 hPa were
-  added on Nov. 25) per weather model and day; times within the same hour share it.
-  With 8:30, 9:00 and 9:30 a.m. (2 start hours; 9:30 shares 9:00's), as built until Nov. 26, the main refresh cost
-  about 400-550 per run; with hourly times from 9 a.m. to 1 p.m. it was about 1,000-1,300
-  (Wednesday only, 3-4 models, 5 hours; about 800 with the earlier 11 a.m.-12:30 p.m.
-  window and Thursday)
-  and the staged refresh about 800 (3 days, 2 models, 2 start hours; 2,000 with 5 hours,
-  about 1,200 before; an estimated 1,500 since Nov. 25, with Wednesday's three later start
-  hours, the two extra pressure levels and ECMWF's mixing height). Each run
-  stays under the hourly limit (5,000). Over a day, the 3-hourly main refresh, the
-  6-hourly staged refresh and the weather grid add up to about 22,000, twice the
-  daily limit, so this only works because GitHub's runners don't usually share one
-  address (they did hit the limit on Nov. 22 with hourly runs). A run that is refused
-  fails and keeps the saved forecasts, so the site never breaks; if that happens, space
-  out the schedules.
+- Each blast hour costs its own grid downloads. The model sizes the 5 x 5 wind grid from
+  the winds over that run. So every start hour is a separate request of about 85 per
+  weather model and day (25 points x 3.3, for 33 variables counted per 10). It was about
+  65 before Nov. 25, when the site added the 1000 and 975 hPa levels. Times within the
+  same hour share the request.
+
+  With 8:30, 9:00 and 9:30 a.m. (2 start hours; 9:30 shares 9:00's), as built until
+  Nov. 26, the main refresh cost about 400-550 per run. With hourly times from 9 a.m. to
+  1 p.m., it was about 1,000-1,300 (Wednesday only, 3-4 models, 5 hours). With the
+  earlier 11 a.m.-12:30 p.m. window and Thursday, it was about 800. The staged refresh
+  was about 800 (3 days, 2 models, 2 start hours; 2,000 with 5 hours, about 1,200
+  before). Since Nov. 25, it is an estimated 1,500, with Wednesday's three later start
+  hours, the two extra pressure levels and ECMWF's mixing height. Each run stays under
+  the hourly limit (5,000).
+
+  Over a day, the 3-hourly main refresh, the 6-hourly staged refresh and the weather grid
+  add up to about 22,000, twice the daily limit. This only works because GitHub's runners
+  don't usually share one address. (They did hit the limit on Nov. 22 with hourly runs.)
+  If Open-Meteo refuses a run, the run fails and keeps the saved forecasts, so the site
+  never breaks. If that happens, space out the schedules.
 - Move or delete `met_cache/map_met_all.json` to download fresh forecasts (see below).
-- The weather layer's grid (`sky_grid.py --fetch`) counts as one request per point:
-  about 770 per model. It skips days that are over, asks HRRR only for days within 48
-  hours, and reuses each model's saved grid (HRRR for 6 hours, GFS for 12), so with the
-  3-hourly refresh it costs at most about 4,600 a day, while both models are needed. Its
-  requests are 25 seconds apart, for the per-minute limit (2 seconds with a commercial key
-  in `OPEN_METEO_API_KEY`). A failed download keeps the
-  saved grid and never stops the forecast refresh.
+- The weather layer's grid (`sky_grid.py --fetch`) counts as one request per point: about
+  770 per model. It skips days that are over, asks HRRR only for days within 48 hours,
+  and reuses each model's saved grid (HRRR for 6 hours, GFS for 12). So with the 3-hourly
+  refresh, it costs at most about 4,600 a day, while both models are needed. Its requests
+  are 25 seconds apart, for the per-minute limit (2 seconds with a commercial key in
+  `OPEN_METEO_API_KEY`). A failed download keeps the saved grid and never stops the
+  forecast refresh.
 
 ### The weather layer
 
 Each map has an optional "sky cover & rain" layer (off by default): forecast cloud cover
 in white or gray, and precipitation as NWS radar reflectivity (dBZ). It is for display only.
 
-The forecast gives a rain rate, not reflectivity, so the map converts it with
-Z = 300R^1.4, the NWS default for the WSR-88D radars (Fournier 1999), and colors it in 5 dBZ
-steps sampled from the reflectivity scale in NOAA (2025), "Radar images: Reflectivity"
-(65 dBZ and up stay that scale's pink; its 70+ purple is left out). The legend also marks
-light, moderate and heavy rain as the AMS Glossary of Meteorology defines them (AMS 2026,
-"Rain": up to 0.25 cm an hour, 0.26 to 0.76, over 0.76). All three are in `works_cited.py`,
-checked against the pages on Nov. 23, 2026. Snow is shown as if it were rain, and an hour's
-total is lighter than a radar's instant peaks. Between points the map uses cubic
-interpolation, clamped to the surrounding points, so it never draws rain heavier or lighter
-than the forecast around it; rows are placed in the map's Web Mercator projection, like the
-lead layer. Deposition is brown: NOAA's scale draws light rain in blues and violets, so a blue
-or purple deposition ramp could be mistaken for rain.
-model keeps its own 5x5 grid (points about 90 miles apart); the layer uses a finer grid
-from `sky_grid.py`: 24 x 32 points 0.35° apart (about 24 miles), shown at full strength
-over 37.0-43.5°N, 96.7-87.5°W (all of Iowa, northern Missouri, western Illinois and every
-map's area) and fading out over two more points on each side. One model per map: HRRR
-when its run covers the map's hours (it reaches 18 to 48 hours ahead, depending on the
-run, so it is only asked for days within 48 hours); otherwise GFS. The legend names the model and when
-it was pulled, and says that the lead's path uses its own forecast.
+The forecast gives a rain rate, not reflectivity. So the map converts it with
+Z = 300R^1.4, the NWS default for the WSR-88D radars (Fournier 1999). It colors the
+result in 5 dBZ steps sampled from the reflectivity scale in NOAA (2025), "Radar images:
+Reflectivity". Values of 65 dBZ and up stay that scale's pink, and the map leaves out its
+70+ purple. The legend also marks light, moderate and heavy rain as the AMS Glossary of
+Meteorology defines them (AMS 2026, "Rain": up to 0.25 cm an hour, 0.26 to 0.76, over
+0.76). All three are in `works_cited.py`, checked against the pages on Nov. 23, 2026.
+
+The map shows snow as if it were rain, and an hour's total is lighter than a radar's
+instant peaks. Between points, the map uses cubic interpolation, clamped to the
+surrounding points. So it never draws rain heavier or lighter than the forecast around
+it. The map places rows in its Web Mercator projection, like the lead layer. Deposition
+is brown, because NOAA's scale draws light rain in blues and violets. A reader could
+mistake a blue or purple deposition ramp for rain.
+
+The lead model keeps its own 5x5 grid (points about 90 miles apart). The layer uses a
+finer grid from `sky_grid.py`: 24 x 32 points 0.35° apart (about 24 miles). The layer is
+at full strength over 37.0-43.5°N, 96.7-87.5°W (all of Iowa, northern Missouri, western
+Illinois and every map's area), and fades out over two more points on each side.
+
+Each map uses one model. It uses HRRR when HRRR's run covers the map's hours, and
+otherwise GFS. HRRR reaches 18 to 48 hours ahead, depending on the run, so the layer asks
+it only for days within 48 hours. The legend names the model and the time of its
+download. It also says that the lead's path uses its own forecast.
 
 `met_cache/sky_grid.json` holds the download. The site build only reads it (a deploy
 never downloads), and without it the maps fall back to the lead model's coarse points.
 `sky_grid.py --fetch` downloads it again (or keeps it, as above; `--force` always
-downloads); `sky_grid.py` says what is saved.
+downloads). `sky_grid.py` says what is saved.
 
 ## Refreshing on the day
 
 Forecasts improve as the event approaches. The page and `met_cache/map_met_all.json`
-(`__fetched__`) say when the saved ones were downloaded.
+(`__fetched__`) give the download time of the saved forecasts.
 
-1. Run `python3 tools/refresh_forecast.py` from the repository root. It moves the saved
-   file into a dated `met_cache_retrieved_*` folder, downloads new forecasts and the
-   weather layer's grid (`sky_grid.py --fetch`), rebuilds the
-   site and regenerates the golden test numbers. It exits with status 3, keeping the
-   saved file, if the forecasts haven't changed.
-2. Check the news for the dated statements and open a pull request. Merging it deploys
-   both sites (`.github/workflows/deploy.yml`).
-3. RRFS is shown a day or more out, and HRRR within 18 hours of the blast (see the weather
-   models above); GFS is shown if neither covers the whole run.
+1. Run `python3 tools/refresh_forecast.py` from the repository root. The script does
+   these steps:
+   - It moves the saved file into a dated `met_cache_retrieved_*` folder.
+   - It downloads new forecasts and the weather layer's grid (`sky_grid.py --fetch`).
+   - It rebuilds the site and regenerates the golden test numbers.
 
-`.github/workflows/refresh-forecast.yml` does step 1 every 3 hours through
-Wednesday, Nov. 25, and pushes the result to the `forecast-refresh` branch with a pull request. It
-never deploys; merging the pull request does.
+   If the forecasts haven't changed, it exits with status 3 and keeps the saved file.
+2. Check the news for the dated statements. Then open a pull request. A merge of the pull
+   request deploys both sites (`.github/workflows/deploy.yml`).
+3. The map shows RRFS a day or more out, and HRRR within 18 hours of the blast (see the
+   weather models above). It shows GFS if neither covers the whole run.
 
-To refresh a branch that isn't merged yet (a change that alters the weather requests, so
-its saved forecasts must be pulled again), run the workflow by hand: Actions → "Refresh
-forecast" (or "Refresh staged forecast") → Run workflow, pick the branch under "Use workflow
-from" and type it again as `branch`. It checks out that branch, refreshes and tests it,
-and pushes the new forecasts onto it as one commit, with no separate pull request. It uses
-the repository's Open-Meteo key, so it avoids the free limit a shared address can hit.
-`main` is refused: it only changes through a reviewed pull request.
+`.github/workflows/refresh-forecast.yml` does step 1 every 3 hours through Wednesday,
+Nov. 25. It pushes the result to the `forecast-refresh` branch with a pull request. It
+never deploys. A merge of the pull request deploys.
+
+To refresh a branch that isn't merged yet, run the workflow by hand. Such a branch is a
+change that alters the weather requests, so you must pull its saved forecasts again. Do
+these steps:
+
+1. Go to Actions → "Refresh forecast" (or "Refresh staged forecast") → Run workflow.
+2. Pick the branch under "Use workflow from".
+3. Type the branch name again as `branch`.
+
+The workflow checks out that branch, refreshes and tests it, and pushes the new forecasts
+onto it as one commit. It opens no separate pull request. It uses the repository's
+Open-Meteo key, so it avoids the free limit that a shared address can hit. The workflow
+refuses `main`, because `main` only changes through a reviewed pull request.
 
 EPA's sampling sites and lead readings (`epa_sites.json`, from `tools/refresh_epa.py`)
-work the same way: `.github/workflows/refresh-epa.yml` pulls them every 6 hours and
-pushes them to the `epa-refresh` branch with a pull request, only when what EPA posted
-has changed (not just the download time). Run it by hand (Actions → "Refresh EPA data")
-with `branch` to refresh an unmerged branch instead; `main` is refused.
+work the same way. `.github/workflows/refresh-epa.yml` pulls them every 6 hours. It
+pushes them to the `epa-refresh` branch with a pull request only when what EPA posted
+changed (not just the download time). To refresh an unmerged branch instead, run it by
+hand (Actions → "Refresh EPA data") with `branch`. The workflow refuses `main`.
 
 ### More than one day
 
-`DAYS` in `make_map_picker.py` lists the days the main site models. Since Nov. 24 that is only
-Wednesday, Nov. 25 (the Army announced it late on Nov. 22 and said "Wednesday morning" on
-Nov. 23). Thursday, Nov. 26 was a menu-only day until then; it was dropped to halve the
-refresh's Open-Meteo requests and build time (the staged page still models it).
-`DATE` (Wednesday) is always built, its maps have no date in their names, and the page
-opens on it. Links carry the day (`#1200-permit-thu`); links without one open Wednesday.
-Monday and Tuesday, the earlier planned dates, and Thursday are no longer modeled
-(`PAST_DAYS` only lets an old `-mon`, `-tue` or `-thu` link say so by name), and their old
-maps are deleted on the next build. With one day the "Day" menu is hidden.
+`DAYS` in `make_map_picker.py` lists the days that the main site models. Since Nov. 24,
+that is only Wednesday, Nov. 25 (the Army announced it late on Nov. 22 and said
+"Wednesday morning" on Nov. 23). Thursday, Nov. 26 was a menu-only day until then. The
+site dropped it to halve the refresh's Open-Meteo requests and build time (the staged
+page still models it).
 
-`MENU_ONLY_DAYS` (none now; Thursday until Nov. 24) are built and in the "Day" menu, but the header, About box,
-summary, FAQ, References and `llms.txt` describe only Wednesday. A day that isn't menu-only
-would get its own section after the lead day ("If the blasts are on …"), saying its blast
-times are borrowed.
+The build always makes the maps for `DATE` (Wednesday). Its maps have no date in their
+names, and the page opens on it. Links carry the day (`#1200-permit-thu`). Links without
+one open Wednesday.
 
-Another day is built only if the saved forecasts include it (a refresh, which starts with
-no saved file, downloads every day). So adding a day changes nothing until the next
-refresh, and a deploy never has to download weather. `DATE` itself must be in the saved
-forecasts, so changing it needs a refresh in the same change.
+The site no longer models Monday and Tuesday, the earlier planned dates, or Thursday.
+`PAST_DAYS` only lets an old `-mon`, `-tue` or `-thu` link say so by name. The next build
+deletes their old maps. With one day, the page hides the "Day" menu.
 
-The staged page (`staged.py`, below) models Wednesday to Friday with GFS and ECMWF only and
-its own saved forecasts, so its Wednesday numbers differ from the main site's.
+The build makes maps for the `MENU_ONLY_DAYS` (none now; Thursday until Nov. 24) and puts
+these days in the "Day" menu. But the header, About box, summary, FAQ, References and
+`llms.txt` describe only Wednesday. A day that isn't menu-only gets its own section after
+the lead day ("If the blasts are on …"). The section says that its blast times are
+borrowed.
+
+The build makes maps for another day only if the saved forecasts include that day. A
+refresh starts with no saved file and downloads every day. So if you add a day, nothing
+changes until the next refresh, and a deploy never has to download weather. `DATE` itself
+must be in the saved forecasts, so a change to it needs a refresh in the same change.
+
+The staged page (`staged.py`, below) models Wednesday to Friday with only GFS and ECMWF
+and its own saved forecasts. So its Wednesday numbers differ from the main site's.
 
 ### Staged Wednesday-Friday maps
 
-`staged.py` builds a separate set of maps for blasts on Wednesday, Nov. 25, Thursday,
-Nov. 26 and Friday, Nov. 27, at 8:30, 9:00 and 9:30 a.m. (Wednesday also at 10 and 11
-a.m. and noon, in case the blast is pushed back: `EXTRA_TIMES`), all four cases, with only GFS and ECMWF
-(GFS shown, ECMWF as the weather-model spread). They sit in their own folder on the main
-site (`staged.DIR_NAME`), which nothing links to; the pages and the folder are noindex,
-and the sitemap, robots.txt, `llms.txt` and the GitHub Pages mirror leave them out.
-**Not private:** this repository is public, so the address is in it.
+`staged.py` builds a separate set of maps:
 
-Their forecasts are saved in `met_cache/staged_forecasts.json`, which the hourly refresh
-doesn't touch. Their own workflow refreshes them every 6 hours through Friday, Nov. 27,
-or by hand: Actions → "Refresh staged forecast" → Run workflow
-(`.github/workflows/refresh-staged.yml`, which runs `tools/refresh_forecast.py
---staged`). It opens a pull request on the `forecast-refresh-staged` branch; merging it
-deploys. Until that file exists, the build makes no staged maps. Locally,
+- for blasts on Wednesday, Nov. 25, Thursday, Nov. 26 and Friday, Nov. 27;
+- at 8:30, 9:00 and 9:30 a.m. (Wednesday also at 10 and 11 a.m. and noon, in case of a
+  delay to the blast: `EXTRA_TIMES`);
+- for all four cases;
+- with only GFS and ECMWF (GFS shown, ECMWF as the weather-model spread).
+
+They are in their own folder on the main site (`staged.DIR_NAME`), and nothing links to
+this folder. The pages and the folder are noindex. The sitemap, robots.txt, `llms.txt`
+and the GitHub Pages mirror leave them out. **Not private:** this repository is public,
+so the address is in it.
+
+`met_cache/staged_forecasts.json` holds their forecasts, and the hourly refresh doesn't
+touch it. Their own workflow (`.github/workflows/refresh-staged.yml`, which runs
+`tools/refresh_forecast.py --staged`) refreshes them every 6 hours through Friday,
+Nov. 27. You can also run it by hand: Actions → "Refresh staged forecast" → Run workflow.
+It opens a pull request on the `forecast-refresh-staged` branch, and a merge of that pull
+request deploys. Until that file exists, the build makes no staged maps. Locally,
 `python3 staged.py --build` builds only these maps.
 
 ## Limits
 
-- The share of lead that gets airborne is the largest unknown; the three release cases
+- The share of lead that gets airborne is the largest unknown. The three release cases
   bracket it (see below).
 - The 1 p.m. and 2 p.m. maps in `outputs/` are
   from the Friday, Nov 20 forecasts at the old location, with the old 20%-respirable case.
 - The release point is one point for the plant, not the magazines, whose location is not
-  public; the Army also plans to vent the blast across part of the plant. Moving the point a
-  few km changes which towns are inside the lines much more than how far the lines reach
-  (see [Release point](#release-point-sensitivity-check)).
+  public. The Army also plans to vent the blast across part of the plant. A move of the
+  point by a few km changes which towns are inside the lines much more than how far the
+  lines reach (see [Release point](#release-point-sensitivity-check)).
 
 ## Release point: sensitivity check
 
 `LAT, LON` (40.825518, -91.266502) is a point for the plant as a whole, about 400 m from
-Middletown's centre; it is not the magazines. Their location is not in any public source
+Middletown's center. It is not the magazines. Their location is not in any public source
 (the EPA permit redacts it), and the site does not try to find it. The Army also said on
-Nov. 24 that a vent in the barriers will direct the blast "into three miles of uninhabited
-area" of the plant, so the effective start of the cloud may be offset from the magazines.
+Nov. 24 that a vent in the barriers will direct the blast "into three miles of
+uninhabited area" of the plant. So the effective start of the cloud may be offset from
+the magazines.
 
 `tools/release_point_sensitivity.py` reruns the default map (9 a.m. Nov. 25, the saved
-forecasts pulled Nov. 24 at 6:06 PM CST, HRRR shown) from the published point and from a
-generic ring around it: 3 km in eight directions and 5 km in four. The weather is the same
-for every run; only the release point moves. The ring is not based on the plant boundary,
-so some points may be outside the plant. Results for the EPA permit and U.S. Army mitigated
-cases (13 points each):
+forecasts pulled Nov. 24 at 6:06 PM CST, HRRR shown). It runs this map from the published
+point and from a generic ring around it: 3 km in eight directions and 5 km in four. The
+weather is the same for every run. Only the release point moves. The ring is not based on
+the plant boundary, so some points may be outside the plant. The table gives the results
+for the EPA permit and U.S. Army mitigated cases (13 points each):
 
 | | EPA permit (100%) | U.S. Army mitigated (26%) |
 |---|---|---|
@@ -619,18 +703,20 @@ cases (13 points each):
 | Peak 60-min air | 801-883 µg/m³ | 208-230 µg/m³ |
 
 The cloud's path (southwest, about 138 mi in 8 hours) is the same from every point. Town
-lists are not stable: the plume is narrow, so a 3 km shift moves it on or off a town. In the
-EPA permit case, lead on the ground at West Point ranged from 0 to 175 µg/ft² (149 from the
-published point) and at Donnellson from 4 to 71 (56). From the point 3 km northeast the plume
-passes over Middletown (765 µg/ft² in the EPA permit case, 199 in the Army case); from every
-other point Middletown gets none, because the published point is just south of the town and
-the wind carries the cloud away from it.
+lists are not stable: the plume is narrow, so a 3 km shift moves it on or off a town. In
+the EPA permit case, lead on the ground at West Point ranged from 0 to 175 µg/ft² (149
+from the published point). At Donnellson, it ranged from 4 to 71 (56).
 
-So the reach and area numbers on the site hold up to the unknown release point; the towns in
-"towns at or above" lists, and numbers for single towns within about 25 mi, do not. The
-caveat after every list of towns covers this. One blast time and one weather model were
-checked, at each town's single grid cell; the published summary takes maxima over three
-times and the spread, which this does not.
+From the point 3 km northeast, the plume passes over Middletown (765 µg/ft² in the EPA
+permit case, 199 in the Army case). From every other point, Middletown gets none. This is
+because the published point is just south of the town and the wind carries the cloud away
+from it.
+
+So the reach and area numbers on the site hold up to the unknown release point. The towns
+in "towns at or above" lists, and numbers for single towns within about 25 mi, do not.
+The caveat after every list of towns covers this. This check used one blast time and one
+weather model, at each town's single grid cell. The published summary takes maxima over
+three times and the spread, but this check does not.
 
 ## Release cases: research notes
 
@@ -649,49 +735,65 @@ Lead azide, Pb(N3)2, is 71.1% lead by weight, so 9,700 lb holds about 6,900 lb o
 
 ### The Army's "Mitigated 0.26" maps (the middle case)
 
-The Army's two-page public advisory issued Nov. 24, 2026 (PDF metadata: Army Sustainment
-Command, created Nov. 24, 15:05 UTC; stamped "a/o 240848NOV26"; https://d34w7g4gy10iej.cloudfront.net/pubs/pdf_78382.pdf,
-linked from the Army's Nov. 24 public safety advisory, https://www.army.mil/article/297039, as
-the latest version of its maps) has a deposition map and an air map, each titled "Mitigated 0.26".
-Both say: "This model reflects taking deliberate steps (i.e., in a bunker with additional
-countermeasures) to reduce, contain and control the spread of hazardous dust or particles
-after a detonation has occurred." Detonation 25 Nov 2026, 0900 CST. Ground lines 100 and
-5 µg/ft² (27 and 148 sq mi); air line 0.18 µg/m³, the permit's edge, shown at +1, +4 and +8 h.
+The Army's two-page public advisory issued Nov. 24, 2026 has a deposition map and an air
+map, each titled "Mitigated 0.26". The PDF is at
+https://d34w7g4gy10iej.cloudfront.net/pubs/pdf_78382.pdf (PDF metadata: Army Sustainment
+Command, created Nov. 24, 15:05 UTC; stamped "a/o 240848NOV26"). The Army's Nov. 24
+public safety advisory, https://www.army.mil/article/297039, links it as the latest
+version of its maps.
 
-- **Emission factor 0.26:** the same measure as the 1.00 EPA's permit (Appendix B) requires
-  for the Army's unmitigated maps, where 1.00 means all of the lead airborne. So 0.26 is 26%
-  of the lead airborne. (The maps print the number as "Mitigated 0.26".)
-- **Mitigation the 0.26 covers** (Nov. 24 advisory): detonation inside earth-covered concrete
-  magazines; sand barriers about two stories high; a "water wall" and gel blocks; aqueous foam
-  barriers; soil above and around the magazines saturated by misters before and during the
-  blast. The model can't represent these, so the case applies the Army's 0.26 directly.
-- **Particle sizes** are not given; the case keeps the site's all-respirable fume sizes, so it
-  is not a reproduction of the Army's HPAC/SHARC/NARAC run.
-- **What the map labels say** (re-read Nov. 25 from the maintainer's copy of the same PDF):
-  100 µg/ft² is "EPA Maximum Allowed for Lead on Windows", 5 µg/ft² "EPA Maximum Allowed for
-  Lead on Floors", and 0.18 µg/m³ is "Lead Air Sampling Method Detection Limit".
-- **The advisory text** (army.mil/article/297039, by Lori McFate, Army Sustainment Command,
-  Nov. 24; read from the maintainer's browser print of the page, Nov. 24, 1:29 PM, because
-  army.mil refuses scripted downloads) adds to the list above "extensive drone surveillance of
-  lead levels" and says the foam barriers are there "to absorb thermal energy and reduce
-  airborne particulate dispersal," with "state-of-the-art atmospheric dispersion modeling to
-  determine the design of the controlled detonation." The evacuation cone follows "consequence
-  management modeling" by the Defense Threat Reduction Agency (DTRA). Maps were to be updated
-  six hours before the detonation and hourly after that, with "a final estimate of the extent
-  of the affected area" after it. The advisory gives no emission factor, no reduction estimate,
-  and none of the briefing details below (water tanks, coffer dam, tarp and screen, vent, the
-  1977 figure).
+Both maps say: "This model reflects taking deliberate steps (i.e., in a bunker with
+additional countermeasures) to reduce, contain and control the spread of hazardous dust
+or particles after a detonation has occurred." The maps give the detonation as
+25 Nov 2026, 0900 CST. The ground lines are at 100 and 5 µg/ft² (27 and 148 sq mi). The
+air line is at 0.18 µg/m³, the permit's edge, and the map shows it at +1, +4 and +8 h.
+
+- **Emission factor 0.26:** it is the same measure as the 1.00 that EPA's permit
+  (Appendix B) requires for the Army's unmitigated maps. There, 1.00 means all of the
+  lead airborne. So 0.26 is 26% of the lead airborne. (The maps print the number as
+  "Mitigated 0.26".)
+- **Mitigation the 0.26 covers** (Nov. 24 advisory):
+  - detonation inside earth-covered concrete magazines;
+  - sand barriers about two stories high;
+  - a "water wall" and gel blocks;
+  - aqueous foam barriers;
+  - soil above and around the magazines saturated by misters before and during the blast.
+
+  The model can't represent these, so the case applies the Army's 0.26 directly.
+- **Particle sizes:** the Army does not give them. The case keeps the site's
+  all-respirable fume sizes, so it is not a reproduction of the Army's HPAC/SHARC/NARAC
+  run.
+- **What the map labels say** (re-read Nov. 25 from the maintainer's copy of the same
+  PDF):
+  - 100 µg/ft² is "EPA Maximum Allowed for Lead on Windows";
+  - 5 µg/ft² is "EPA Maximum Allowed for Lead on Floors";
+  - 0.18 µg/m³ is "Lead Air Sampling Method Detection Limit".
+- **The advisory text** (army.mil/article/297039, by Lori McFate, Army Sustainment
+  Command, Nov. 24) adds "extensive drone surveillance of lead levels" to the list above.
+  This project read it from the maintainer's browser print of the page (Nov. 24,
+  1:29 PM), because army.mil refuses scripted downloads. It says the foam barriers are
+  there "to absorb thermal energy and reduce airborne particulate dispersal," with
+  "state-of-the-art atmospheric dispersion modeling to determine the design of the
+  controlled detonation."
+
+  The evacuation cone follows "consequence management modeling" by the Defense Threat
+  Reduction Agency (DTRA). The advisory says that the maps would get updates six hours
+  before the detonation and hourly after that. It also says that "a final estimate of the
+  extent of the affected area" would follow the detonation. The advisory gives no
+  emission factor, no reduction estimate, and none of the briefing details below (water
+  tanks, coffer dam, tarp and screen, vent, the 1977 figure).
 
 ### Nov. 24 briefing: the mitigation in more detail
 
 At the Nov. 24, 2026 news conference in Middletown, Col. Aaron Teller (commander, 71st
-Explosive Ordnance Disposal Group) described more than the advisory lists. From Alexa Lis,
-"Here's how Army plans to minimize toxic lead dust following Iowa ammunitions blast," Shaw
-Local, 24 Nov 2026 (https://www.shawlocal.com/news/2026/11/24/heres-how-army-plans-to-minimize-toxic-lead-dust-following-iowa-ammunitions-blast/),
+Explosive Ordnance Disposal Group) described more than the advisory lists. The details
+below come from Alexa Lis, "Here's how Army plans to minimize toxic lead dust following
+Iowa ammunitions blast," Shaw Local, 24 Nov 2026
+(https://www.shawlocal.com/news/2026/11/24/heres-how-army-plans-to-minimize-toxic-lead-dust-following-iowa-ammunitions-blast/),
 and Pepper Purpura, "What else could the lead azide blast release?", KCCI
-(https://www.kcci.com/article/what-else-could-a-lead-azide-detonation-release-in-eastern-iowa/74526545),
-both read in full on Nov. 25. These are news reports of what officials said, not the Army's
-own text (army.mil refuses scripted downloads).
+(https://www.kcci.com/article/what-else-could-a-lead-azide-detonation-release-in-eastern-iowa/74526545).
+This project read both in full on Nov. 25. These are news reports of what officials said,
+not the Army's own text (army.mil refuses scripted downloads).
 
 - **Barriers and a vent:** the two magazines are surrounded by "earthen-filled barriers that
   extend high above the tops of the magazines." "A vent opening was placed in the protective
@@ -704,57 +806,63 @@ own text (army.mil refuses scripted downloads).
   aqueous foam concentrate 380," Sandia's blast-mitigation foam. The magazine tops get "a
   tarp; a containment screen specifically designed to contain lead" and "a layer of foam at
   least two feet thick."
-- **The drums:** lead azide "in burlap bags and embedded in sawdust," in water and ethanol
-  (KCCI: "a water-and-ethanol mixture"), so the blast also burns sawdust, burlap and ethanol.
-  A search-result summary of other coverage said the charges include C-4 and diesel fuel;
-  no article read here says so.
-- **No reduction estimate:** "Our goal is to get to zero release," Teller said, and "we think
-  we have a very good chance of significantly reducing the last 25% of the lead release."
-  Shaw Local: the Army "did not give a specific estimate for the reduction." Hourly weather
-  balloons; EPA air monitoring before, during and after.
+- **The drums:** they hold lead azide "in burlap bags and embedded in sawdust," in water
+  and ethanol (KCCI: "a water-and-ethanol mixture"). So the blast also burns sawdust,
+  burlap and ethanol. A search-result summary of other coverage said the charges include
+  C-4 and diesel fuel. No article read here says so.
+- **No reduction estimate:** "Our goal is to get to zero release," Teller said, and "we
+  think we have a very good chance of significantly reducing the last 25% of the lead
+  release." Shaw Local: the Army "did not give a specific estimate for the reduction."
+  The briefing also named hourly weather balloons, and EPA air monitoring before, during
+  and after.
 
 ### The 1977 precedent: about 25% airborne with no mitigation
 
-Teller cited the last disposal of a lead azide stockpile, "in 1977, when approximately 7,000
-pounds of the material were exploded in open air in Colorado. With no mitigation efforts,
-Teller said only 25% of the lead particulate went into the atmosphere" (Shaw Local; KCCI:
-"about 75% of the lead particulate stayed at the site and 25% entered the atmosphere"). No
-report of the 1977 test has been found here, so the figure is the Army's account of it, and
-it does not say how much of that 25% was small enough to breathe in.
+Teller cited the last disposal of a lead azide stockpile, "in 1977, when approximately
+7,000 pounds of the material were exploded in open air in Colorado. With no mitigation
+efforts, Teller said only 25% of the lead particulate went into the atmosphere" (Shaw
+Local; KCCI: "about 75% of the lead particulate stayed at the site and 25% entered the
+atmosphere"). This project found no report of the 1977 test. So the figure is the Army's
+account of it, and it does not say how much of that 25% was small enough to breathe in.
 
-That is almost the same number as the Army's "Mitigated 0.26." The Army has not said how it
-derived 0.26. If it came from the 1977 figure, the mitigated maps give the barriers, water and
-foam little or no credit, which would make 0.26 cautious about the mitigation rather than a
-measure of it; Teller's "reducing the last 25%" reads that way. This is an inference, not
-something the Army has said. It also means the only measured figure cited for a blast like
-this is about 25%, which sits between the site's low (7%) and U.S. Army mitigated (26%) cases;
-the 100% of the EPA permit case is a regulatory bound, not an expected outcome.
+That is almost the same number as the Army's "Mitigated 0.26." The Army does not say how
+it derived 0.26. If it came from the 1977 figure, the mitigated maps give the barriers,
+water and foam little or no credit. In that case, 0.26 is cautious about the mitigation,
+not a measure of it. Teller's "reducing the last 25%" reads that way. This is an
+inference, not a statement from the Army.
+
+This also means that the only measured figure cited for a blast like this is about 25%.
+This figure sits between the site's low (7%) and U.S. Army mitigated (26%) cases. The
+100% of the EPA permit case is a regulatory bound, not an expected outcome.
 
 ### Aqueous foam (AFC-380): what the literature supports
 
 - Sandia's fact sheet "Aqueous Foam for Explosive Containment" (SAND 2004-4516 P; archived at
   https://webarchive.library.unt.edu/eot2008/20080916020955/http:/sandia.gov/mission/homeland/factsheets/Aqueous_foam_SANDDOC2004-4516P.pdf)
-  says the foam was "primarily engineered to capture explosively dispersed aerosols," that
-  "water drops suspended in the foam are the key," and that Sandia has an empirical
-  relationship for the capture fraction from explosive mass, foam expansion (60-300:1) and
-  thickness. It does not give the relationship or any capture numbers. Its enclosures are
-  sized "for up to several hundred pounds of HE"; its van test used "a 25-foot thickness of
-  aqueous foam" for 100 lb. The foam "requir[es] some sort of containment"; drainage is "only
-  10%" after 60 minutes.
+  says the foam was "primarily engineered to capture explosively dispersed aerosols,"
+  that "water drops suspended in the foam are the key," and that Sandia has an empirical
+  relationship for the capture fraction. The relationship uses explosive mass, foam
+  expansion (60-300:1) and thickness. The fact sheet does not give the relationship or
+  any capture numbers. Sandia sizes its enclosures "for up to several hundred pounds of
+  HE". Its van test used "a 25-foot thickness of aqueous foam" for 100 lb. The foam
+  "requir[es] some sort of containment", and drainage is "only 10%" after 60 minutes.
 - Frakes, "Containment Options for IEDs and RDDs Using Aqueous Foam," SAND2011-3462C
   (https://www.osti.gov/servlets/purl/1141006): "Scrubs particulate material," "Suppresses
   cloud buoyancy"; "Must be confined"; tests of 1-50 lb; best blast attenuation at 60-100:1.
 - Hoffman and Mitchell, "Development of Defoamers for Confinement Foam," LLNL
-  UCRL-CONF-214716, 2003 (supplied by the maintainer): diluted 6:94 with water, about 98%
-  water, expansion about 100; "stabile for between 1.5 and 2 hours"; collapses with heat near
-  60 °C. No aerosol data; nothing on cold weather.
-- **For the 0.26:** about 9,700 lb of lead azide is about 3,800 lb TNT equivalent, some 10
-  times the fact sheet's design range and 38 times its van test. Cube-root scaling from that
-  test would call for roughly 85 ft of foam; the plan is a foam-filled coffer dam plus at least
-  2 ft on the magazine tops, over earth cover. Water drops also catch particles of about
-  0.1-1 µm least well (standard aerosol physics), which is the size lead fume condensed from
-  vapour tends to be. The published record supports the foam reducing airborne lead but gives
-  no number, so the site does not adjust the Army's 0.26 for it.
+  UCRL-CONF-214716, 2003 (supplied by the maintainer): the foam is diluted 6:94 with
+  water, is about 98% water, and has an expansion of about 100. It is "stabile for
+  between 1.5 and 2 hours" and collapses with heat near 60 °C. The report has no aerosol
+  data and nothing on cold weather.
+- **For the 0.26:** about 9,700 lb of lead azide is about 3,800 lb TNT equivalent. That
+  is some 10 times the fact sheet's design range and 38 times its van test. Cube-root
+  scaling from that test would call for roughly 85 ft of foam. The plan is a foam-filled
+  coffer dam plus at least 2 ft on the magazine tops, over earth cover.
+
+  Water drops also catch particles of about 0.1-1 µm least well (standard aerosol
+  physics), and lead fume condensed from vapor tends to be that size. The published
+  record supports a reduction of airborne lead by the foam but gives no number. So the
+  site does not adjust the Army's 0.26 for it.
 
 ### Amount and setup: sources
 
@@ -786,43 +894,48 @@ the 100% of the EPA permit case is a regulatory bound, not an expected outcome.
 - For detonations in or next to solid metal, the handbook takes a respirable release of
   inert material equal to the TNT-equivalent mass as bounding (p. 4-4; section 4.2.2.1,
   p. 4-45). It bases this on Steindler and Seefeldt's (1980) correlation of explosive
-  dispersal tests at mass ratios of 1 to 10, where the most respirable mass airborne came
-  at a mass ratio of 1; for liquids it adds "to a maximum of 100% release" and says the
-  rule bounds that correlation (section 3.2.2.1, p. 3-18). For this scenario: about 3,800
-  lb TNT equivalent against about 6,900 lb of lead, so 55%.
-- Steindler and Seefeldt's own Figure 2 (Allan's data, per gram of explosive rather than
-  of TNT equivalent) peaks at about 1.3 g of particles under 10 µm per gram of explosive,
-  at a mass ratio between 1 and 1.5, and is near 1 g per gram at a ratio of 2. So the rule
-  is the handbook's bounding judgment, not a strict bound on every point of that figure;
-  near this blast's mass ratio of about 1.8 the two roughly agree. (Read from the scanned
-  figure, Dec. 8, 2026.)
+  dispersal tests at mass ratios of 1 to 10. In those tests, the most respirable mass
+  airborne came at a mass ratio of 1. For liquids, it adds "to a maximum of 100% release"
+  and says that the rule bounds that correlation (section 3.2.2.1, p. 3-18). For this
+  scenario, that is about 3,800 lb TNT equivalent against about 6,900 lb of lead, so 55%.
+- Steindler and Seefeldt's own Figure 2 shows Allan's data, per gram of explosive rather
+  than of TNT equivalent. It peaks at about 1.3 g of particles under 10 µm per gram of
+  explosive, at a mass ratio between 1 and 1.5. It is near 1 g per gram at a ratio of 2.
+  So the rule is the handbook's bounding judgment, not a strict bound on every point of
+  that figure. Near this blast's mass ratio of about 1.8, the two roughly agree. (Read
+  from the scanned figure, Dec. 8, 2026.)
 - Poor fit: the handbook's blast data are for inert material shattered by a nearby
-  charge. Here the lead azide *is* the explosive; it breaks down into lead and nitrogen
+  charge. Here the lead azide *is* the explosive. It breaks down into lead and nitrogen
   at high temperature, and much of the lead likely condenses into fine fume.
-- **20% (the middle case until Nov. 24, now replaced by the Army's 0.26):** section 4.1, footnote 2 to "Shock Effects" (p. 4-4). The
-  footnote says the handbook's method does not cover high-explosive detonations of nuclear
-  weapons or their assemblies, where mass ratios can be "much less than 1", and that "an
-  estimate of 20% of weapon metal released as respirable particles has precedent as a
-  general upper bound for such events. However, specific configuration studies also
-  support respirable releases in the range of 1% to 10% of the metal." Here the mass ratio
-  is about 1.8 (6,900 lb of lead against 3,800 lb TNT equivalent), so this is a reference
-  point, not a fit. Not the same as the handbook's 20% *of the TNT-equivalent mass* for
-  powders in open air (p. 4-7), which here would be about 11% of the lead.
+- **20% (the middle case until Nov. 24, now replaced by the Army's 0.26):** section 4.1,
+  footnote 2 to "Shock Effects" (p. 4-4). The footnote says that the handbook's method
+  does not cover high-explosive detonations of nuclear weapons or their assemblies. In
+  these, mass ratios can be "much less than 1". It also says that "an estimate of 20% of
+  weapon metal released as respirable particles has precedent as a general upper bound
+  for such events. However, specific configuration studies also support respirable
+  releases in the range of 1% to 10% of the metal."
+
+  Here the mass ratio is about 1.8 (6,900 lb of lead against 3,800 lb TNT equivalent), so
+  this is a reference point, not a fit. It is not the same as the handbook's 20% *of the
+  TNT-equivalent mass* for powders in open air (p. 4-7). Here, that is about 11% of the
+  lead.
 - **Not found:** the site once said past tests ranged "from under 1% to about 22%". That
   range is not in the handbook (its 22% is concrete mass lost on heating), and the site no
   longer uses it.
 
 ### EPA AP-42 Chapter 15 (ordnance detonation tests)
 
-Army and EPA emission tests of real ordnance. Batches of 5 to 30 items (5 to 25 in EO 07;
-27 or 30 M15 caps in EO 11) were set off in a sealed test chamber of about 2,400 ft³ at
-Aberdeen Proving Ground, and the air was sampled for particulate
-(TSP, PM-10, PM-2.5) and metals (lead by a modified 40 CFR 50 Appendix G method).
-Factors are given per item and per pound of net explosive weight (NEW). The blasting-cap
-sections are still drafts. The reports were prepared by MACTEC Federal Programs for the
-U.S. Army Environmental Command and reviewed by EPA. Every figure in the table below was
-checked against EO 07 (Tables 2 and A1 to A6) and EO 11 (Tables 2 and A7, for the M15) on
-Dec. 8, 2026; the shares of TSP are worked out from the per-item factors.
+These are Army and EPA emission tests of real ordnance. The testers set off batches of 5
+to 30 items (5 to 25 in EO 07; 27 or 30 M15 caps in EO 11). They used a sealed test
+chamber of about 2,400 ft³ at Aberdeen Proving Ground. They sampled the air for
+particulate (TSP, PM-10, PM-2.5) and metals (lead by a modified 40 CFR 50 Appendix G
+method). The reports give factors per item and per pound of net explosive weight (NEW).
+The blasting-cap sections are still drafts.
+
+MACTEC Federal Programs prepared the reports for the U.S. Army Environmental Command, and
+EPA reviewed them. This project checked every figure in the table below against EO 07
+(Tables 2 and A1 to A6) and EO 11 (Tables 2 and A7, for the M15) on Dec. 8, 2026. It
+calculated the shares of TSP from the per-item factors.
 
 Blasting caps (report EO 07, Feb 2008; M15 from EO 11, Oct 2008):
 
@@ -843,18 +956,18 @@ What this means for the model:
 
 1. **The airborne lead is almost all breathable.** 96–98% of the dust from the plain caps
    was PM-10 and about 60–70% was PM-2.5, and lead was a large share of that dust. The
-   earlier `20-percent` case put 80% of the lead in coarse 30 and 100 µm pieces; the
-   tests show almost no coarse dust staying airborne. The new cases put all airborne lead
-   in fume sizes.
-2. **At least 7% of the lead got airborne.** If a cap were pure lead azide it would hold
-   0.711 lb of lead per lb NEW. Measured lead of 0.048–0.095 lb per lb NEW for the plain
-   caps (M6, M7, M11) means at least 7–13% of their lead got airborne (6.7% for the M11,
-   7.2% for the M6, 13% for the M7). Real caps hold other explosives too, so the true
-   share is higher; the reports don't give each cap's lead azide content, so how much
-   higher is unknown. The low case uses 7%.
-3. **Caveats.** The caps were set off in the open inside a chamber; earth-covered charges
-   should trap more lead in the crater and soil. Some measured lead may come from parts
-   other than lead azide. Tests of 5 to 30 small items may not scale to 9,700 lb.
+   earlier `20-percent` case put 80% of the lead in coarse 30 and 100 µm pieces. The
+   tests show that almost no coarse dust stays airborne. The new cases put all airborne
+   lead in fume sizes.
+2. **At least 7% of the lead got airborne.** A cap of pure lead azide holds 0.711 lb of
+   lead per lb NEW. Measured lead of 0.048–0.095 lb per lb NEW for the plain caps (M6,
+   M7, M11) means that at least 7–13% of their lead got airborne (6.7% for the M11, 7.2%
+   for the M6, 13% for the M7). Real caps hold other explosives too, so the true share is
+   higher. The reports don't give each cap's lead azide content, so how much higher is
+   unknown. The low case uses 7%.
+3. **Caveats.** The testers set off the caps in the open inside a chamber. Earth-covered
+   charges should trap more lead in the crater and soil. Some measured lead may come from
+   parts other than lead azide. Tests of 5 to 30 small items may not scale to 9,700 lb.
 
 ## Threat-zone levels: research notes
 
@@ -870,11 +983,11 @@ from Jan. 12, 2026 (they replaced 10, 100 and 400 µg/ft²):
 | Orange | 40 µg/ft² (431 µg/m²) | interior window sills |
 | Red | 100 µg/ft² (1,076 µg/m²) | window troughs |
 
-These are for indoor dust measured by wipe tests, so lead falling outdoors is only a rough
-comparison. The page says so under the zone table. The U.S./metric switch shows them in
-µg/ft² or µg/m².
+These are for indoor dust measured by wipe tests, so they are only a rough comparison for
+lead that falls outdoors. The page says so under the zone table. The U.S./metric switch
+shows them in µg/ft² or µg/m².
 
-**Air.** Compared against the highest 60-minute average:
+**Air.** The map compares the highest 60-minute average against these levels:
 
 | Zone | Level | What it is |
 |---|---|---|
@@ -894,15 +1007,15 @@ export (`PacData.xlsx`, last modified Dec. 3, 2025), which is available from tha
 | Lead oxide (PbO) | 1317-36-8 | 0.034 (0.032 as lead) | 130 | 750 |
 | Lead azide | 13424-46-9 | not listed | | |
 
-- PAC-1 is mild, short-lived effects; PAC-2 serious or lasting harm; PAC-3 danger to
-  life. All are 60-minute levels.
+- PAC-1 is for mild, short-lived effects. PAC-2 is for serious or lasting harm, and PAC-3
+  is for danger to life. All are 60-minute levels.
 - NOAA's CAMEO Chemicals page for lead (https://cameochemicals.noaa.gov/report?key=CH16140)
   lists PAC-1 as 0.15 mg/m³, citing "DOE, 2024". That doesn't match the DOE database,
   which is the primary source, so the map uses 0.032 mg/m³.
 - Highest modeled air levels (any blast time, Monday forecast): 60-minute average 73, 210
-  and 578 µg/m³ for the low, middle and high cases. PAC-1 is crossed near the plant in all
-  three; PAC-2 (120,000 µg/m³) is never reached. That's why the air zones use the NAAQS
-  levels for yellow and orange rather than PAC-2 and PAC-3.
+  and 578 µg/m³ for the low, middle and high cases. In all three, the air level crosses
+  PAC-1 near the plant. It never reaches PAC-2 (120,000 µg/m³). That's why the air zones
+  use the NAAQS levels for yellow and orange rather than PAC-2 and PAC-3.
 
 Other sources: EPA NAAQS table (https://www.epa.gov/criteria-air-pollutants/naaqs-table),
 40 CFR 745.227 (https://www.ecfr.gov/current/title-40/part-745/section-745.227), and the
@@ -926,8 +1039,9 @@ Nov. 12, 2024 Federal Register rule
 
 ## Plant history: published sources
 
-Read in full on Nov. 25, 2026. None of these looks at airborne lead off the plant; the
-off-site health reviews cover explosives (RDX, HMX) and nitrate in water.
+This project read these sources in full on Nov. 25, 2026. None of these looks at airborne
+lead off the plant. The off-site health reviews cover explosives (RDX, HMX) and nitrate
+in water.
 
 - **EPA, NPL Site Narrative for Iowa Army Ammunition Plant** (proposed July 14, 1989; listed
   Aug. 30, 1990), https://semspub.epa.gov/src/document/07/30296138. 19,127 acres; wastes
@@ -951,5 +1065,5 @@ off-site health reviews cover explosives (RDX, HMX) and nitrate in water.
 - **Army and EPA, Proposed Plan for Operable Unit 11, April 2026**,
   https://iaaaprestoration.com/wp-content/uploads/11005-PP-OU11_Proposed_Plan_Final-APR2026.pdf.
   No further action for 27 sites in 22 areas; 19,011 acres. Building 600-86, a laboratory from
-  1941 to 1986, analysed "primer mixes containing lead azide"; Line 6 made primers and
+  1941 to 1986, analyzed "primer mixes containing lead azide"; Line 6 made primers and
   detonators until 1992; Line 7 was the "primer line" until about 1970.
