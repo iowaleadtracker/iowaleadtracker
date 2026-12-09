@@ -144,6 +144,12 @@ them by hand:
   difference is within 8%, except for hour 5's low peak air. In the stable evening it is
   up to 1.5× (Zhang) and 2.2× (Emerson) on peak air.
 
+The inputs for ISC3, CALPUFF and AERMOD (`inputs/*-isc3.CONTROL` and so on) are copies of
+the Zhang inputs. Only the four deposition lines are different. They give each scheme's
+speeds at the model's 5 m/s reference wind in neutral air. For 0.3 / 1 / 3 / 10 µm, these
+are 0.027 / 0.048 / 0.93 / 5.51 cm/s (ISC3), 0.017 / 0.038 / 0.83 / 4.61 cm/s (CALPUFF)
+and 0.016 / 0.038 / 0.75 / 5.47 cm/s (AERMOD).
+
 The wet-removal line of each pollutant, `0.0 4.0E+04 5.0E-06`, is what the export wrote
 until Dec. 8, 2026 (the values of NOAA's test case 043). The export now writes the
 `0.0 8.0E-05 8.0E-05` that HYSPLIT's User's Guide suggests for particles
@@ -163,15 +169,16 @@ Each run took about 10 minutes on one CPU. [`run_backtest.sh`](run_backtest.sh) 
 of it:
 
 - It downloads the four HRRR files.
-- It runs the published inputs.
-- It runs the same inputs, but HYSPLIT works out settling from the particles and dry
+- It runs the inputs with fixed speeds: the published Zhang and Emerson inputs, and the
+  inputs for ISC3, CALPUFF and AERMOD.
+- It runs the Zhang inputs again, but HYSPLIT works out settling from the particles and dry
   deposition by its resistance scheme (`tools/hysplit_control.py --deposition resistance`,
   which sets each size's line 28 to `0.0 1.0 0.0 0.0 0.0`; NOAA ARL 2025, S314).
 - It scores every run on this model's maps (`tools/score_hysplit.py`).
 
-The script ran on Dec. 9, 2026. Its scores are in [`hysplit_scores.json`](hysplit_scores.json):
-nine numbers for each of the 12 runs, in the order of `METRICS` in
-`tools/four_day_hysplit.py`. The published inputs' scores are within 6% of the HYSPLIT
+That is six runs a day. The script ran on Dec. 9, 2026. Its scores are in
+[`hysplit_scores.json`](hysplit_scores.json): nine numbers for each of the 24 runs, in the
+order of `METRICS` in `tools/four_day_hysplit.py`. The published inputs' scores are within 6% of the HYSPLIT
 numbers in TURBULENCE.md, except the windy day's peak air in hour 5. There the reruns give
 0.70 and 0.88 µg/m³, and the table gives 1, rounded to a whole number. This match checks
 `tools/score_hysplit.py`, and `tests/test_four_day_hysplit.py` keeps the check.
@@ -180,6 +187,9 @@ In resistance mode, HYSPLIT deposits 2,678 lb on the overcast day. Its earlier r
 its own particle deposition scheme deposited 2,667 lb (see Results).
 [TURBULENCE.md](../../TURBULENCE.md#hysplit-with-its-own-settling-and-deposition) compares
 the resistance-mode runs with this model's.
+[TURBULENCE.md](../../TURBULENCE.md#hysplit-with-the-regulatory-schemes-speeds) also
+compares the runs with the regulatory schemes' speeds. With those speeds, this model's
+typical factor off HYSPLIT is 1.40–1.46 (1.36 with Zhang's and Emerson's).
 
 **Comparison.** We read HYSPLIT's packed `cdump`, summed it over the four particle sizes,
 and sampled it at each of our map's cells (about 0.67 km). Air is the highest hourly mean

@@ -956,7 +956,7 @@ deposit at the same speeds.
 
 The script also ran the published inputs again. Their numbers are within 6% of the HYSPLIT
 rows above. The only exception is the windy day's peak air in hour 5 (0.70 and
-0.88 µg/m³, against about 1). `tests/test_four_day_hysplit.py` checks this. The numbers of all 12 runs are in
+0.88 µg/m³, against about 1). `tests/test_four_day_hysplit.py` checks this. The numbers of these 12 runs are in
 [`hysplit_scores.json`](validation/hysplit-backtest/hysplit_scores.json).
 
 HYSPLIT in resistance mode ÷ HYSPLIT with the speeds of the rows above (both from the same
@@ -1014,9 +1014,9 @@ all four days, without the windy day's hour 5. A ratio counts as within 2× if i
 | Our runs | HYSPLIT, same speeds | HYSPLIT, resistance mode |
 |---|---|---|
 | Turbulence spread, Zhang and Emerson | 1.36; 66 of 70 | 1.59; 48 of 70 |
-| Turbulence spread, ISC3 | – | 1.51; 29 of 35 |
-| Turbulence spread, CALPUFF | – | 1.56; 26 of 35 |
-| Turbulence spread, AERMOD | – | 1.46; 29 of 35 |
+| Turbulence spread, ISC3 | 1.40; 33 of 35 | 1.51; 29 of 35 |
+| Turbulence spread, CALPUFF | 1.41; 31 of 35 | 1.56; 26 of 35 |
+| Turbulence spread, AERMOD | 1.46; 32 of 35 | 1.46; 29 of 35 |
 | Briggs curves, Zhang and Emerson | 1.91; 41 of 70 | 2.00; 40 of 70 |
 
 - **None of our schemes deposits as much.** By day, our five schemes deposit 660–1,733 lb,
@@ -1032,8 +1032,9 @@ all four days, without the windy day's hour 5. A ratio counts as within 2× if i
 - **What these runs don't show.** They don't show which deposition is nearer the truth,
   because no measurement of this lead exists. Later studies found that Zhang's scheme
   already overestimates the deposition of fine particles (MODEL.md, Limitations).
-  HYSPLIT's resistance mode deposits more than any of our five schemes, and these runs
-  don't show why.
+  HYSPLIT's resistance mode deposits more than any of our five schemes. The runs with
+  the regulatory schemes' speeds (next section) show that the choice of scheme does not
+  explain it.
 - **The site's HYSPLIT view keeps the fixed speeds.** The archived-weather run of that view
   also has a copy in resistance mode
   ([`hysplit-archived/`](scenarios/iowa-aap-lead-azide/hysplit-archived/README.md)). Its
@@ -1043,6 +1044,82 @@ all four days, without the windy day's hour 5. A ratio counts as within 2× if i
 
 `tools/four_day_hysplit.py OUT_DIR --deposition zhang,emerson,isc3,calpuff,aermod` makes
 these runs and prints these tables.
+
+### HYSPLIT with the regulatory schemes' speeds
+
+On Dec. 9, 2026, HYSPLIT also ran the four days with the fixed speeds of three regulatory
+schemes: ISC3, CALPUFF and AERMOD (12 runs,
+[`run_backtest.sh`](validation/hysplit-backtest/run_backtest.sh)). Each input is a copy of
+the day's Zhang input, and only the four deposition lines are different. The speeds are
+the ones that our model reports for each scheme at its 5 m/s reference wind in neutral
+air. As in the other runs with fixed speeds, HYSPLIT's particles also settle at these
+speeds. The numbers of all 24 runs are in
+[`hysplit_scores.json`](validation/hysplit-backtest/hysplit_scores.json).
+
+Fixed speed of each size in HYSPLIT's inputs (cm/s):
+
+| Scheme | 0.3 µm | 1 µm | 3 µm | 10 µm |
+|---|---|---|---|---|
+| Zhang | 0.16 | 0.10 | 0.32 | 3.66 |
+| Emerson | 0.11 | 0.26 | 0.73 | 3.91 |
+| ISC3 | 0.027 | 0.048 | 0.93 | 5.51 |
+| CALPUFF | 0.017 | 0.038 | 0.83 | 4.61 |
+| AERMOD | 0.016 | 0.038 | 0.75 | 5.47 |
+
+For the 0.3 and 1 µm lead, the regulatory speeds are 2–10 times lower than Zhang's and
+Emerson's. Thus in these runs, HYSPLIT's smallest particles settle nearer the speeds of
+our model (0.004 and 0.033 cm/s).
+
+HYSPLIT's lead deposited after 5 hours (lb), with each scheme's fixed speeds and in
+resistance mode. The Zhang and Emerson columns are the script's reruns of the published
+inputs.
+
+| Case | Zhang | Emerson | ISC3 | CALPUFF | AERMOD | Resistance mode |
+|---|---|---|---|---|---|---|
+| Overcast | 597 | 780 | 778 | 695 | 721 | 2,678 |
+| Sunny | 664 | 869 | 858 | 771 | 795 | 2,525 |
+| Windy | 515 | 673 | 686 | 608 | 637 | 2,708 |
+| Stable evening | 1,642 | 2,347 | 1,822 | 1,712 | 1,643 | 1,380 |
+
+Ours ÷ HYSPLIT with the same regulatory speeds, with the turbulence spread (the site's
+maps):
+
+| Case | Run | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Peak air h1 | Peak air h2 | Peak air h3 | Peak air h5 | Lead deposited |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Overcast | ISC3 | 1.59× | 1.52× | 1.50× | 0.90× | 0.78× | 1.92× | 1.19× | 0.73× | 1.16× |
+| Overcast | CALPUFF | 1.62× | 1.68× | 1.52× | 0.83× | 0.79× | 2.02× | 1.09× | 0.76× | 1.13× |
+| Overcast | AERMOD | 1.62× | 1.89× | 1.89× | 0.88× | 0.78× | 1.93× | 1.06× | 0.70× | 1.53× |
+| Sunny | ISC3 | 1.67× | 2.08× | 1.48× | 0.75× | 1.12× | 1.49× | 1.20× | 0.54× | 1.13× |
+| Sunny | CALPUFF | 1.67× | 2.40× | 1.45× | 0.72× | 1.13× | 1.59× | 1.21× | 0.48× | 1.06× |
+| Sunny | AERMOD | 1.67× | 2.63× | 1.76× | 0.78× | 1.12× | 1.54× | 1.15× | 0.46× | 1.43× |
+| Windy | ISC3 | 0.91× | 1.36× | 1.54× | 1.07× | 0.83× | 0.73× | 0.60× | 0.00× | 2.43× |
+| Windy | CALPUFF | 0.94× | 1.31× | 1.47× | 1.07× | 0.84× | 0.76× | 0.61× | 0.00× | 2.40× |
+| Windy | AERMOD | 0.91× | 1.47× | 1.62× | 1.07× | 0.84× | 0.73× | 0.60× | 0.00× | 2.72× |
+| Stable evening | ISC3 | 1.32× | 0.95× | 0.96× | 1.02× | 0.75× | 0.71× | 0.50× | 1.42× | 0.54× |
+| Stable evening | CALPUFF | 1.33× | 0.97× | 0.95× | 1.01× | 0.75× | 0.71× | 0.52× | 1.57× | 0.55× |
+| Stable evening | AERMOD | 1.33× | 0.98× | 1.10× | 1.02× | 0.76× | 0.75× | 0.52× | 1.54× | 0.59× |
+
+- **The regulatory schemes match HYSPLIT about as well as Zhang's and Emerson's.** With
+  the same speeds, our typical factor off HYSPLIT is 1.40–1.46, and 31–33 of 35 ratios
+  are within 2×. With Zhang's and Emerson's speeds, the factor is 1.36. Thus the
+  transport and spread agree with each of the five schemes.
+- **Most ratios outside 2× are on the ground.** On the windy day, ours deposits 2.4–2.7
+  times as much lead (2.2 and 2.1 times with Zhang's and Emerson's speeds). Rain in our
+  model's weather washes out part of it
+  ([`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md)). On the sunny
+  day, our ground above 100 µg/ft² reaches 2.1–2.6 times as far. The other ratios
+  outside 2× are the sunny day's peak air in hour 5 with CALPUFF and AERMOD (0.48 and
+  0.46 times) and the overcast day's in hour 2 with CALPUFF (2.02 times).
+- **In HYSPLIT, the five schemes' speeds give similar deposition.** By day, HYSPLIT
+  deposits 515–869 lb with the speeds of any of the five schemes. On each day, the largest
+  amount is at most 1.33 times the smallest. In resistance mode, it deposits 2.9–5.3
+  times as much. Thus the larger deposition of resistance mode does not
+  come from the choice among these schemes at a 5 m/s wind. These runs don't show its
+  cause.
+
+With the Briggs curves and the same speeds, the factor is 1.91–1.97 for the three
+regulatory schemes, and 1.91 for Zhang's and Emerson's. The same command prints all of
+these ratios.
 
 ## Sensitivity
 

@@ -22,6 +22,10 @@ CONTROLS = [
     *sorted(ROOT.glob("validation/hysplit-backtest/**/*.CONTROL")),
     ROOT / "scenarios" / "iowa-aap-lead-azide" / "hysplit-archived" / "CONTROL",
 ]
+#: The inputs with the speeds of ISC3, CALPUFF and AERMOD.
+REGULATORY = [
+    p for p in sorted(BACKTEST.glob("*.CONTROL")) if not p.stem.endswith(("zhang", "emerson"))
+]
 
 
 @pytest.mark.parametrize("path", CONTROLS, ids=lambda p: p.name)
@@ -37,6 +41,19 @@ def test_every_input_switches_only_its_deposition_lines(path: Path, mode: str) -
     assert all(new_lines[k] == hysplit_control.DEPOSITION[mode] for k in rows)
     # the tool keeps each size's particle line, just above: HYSPLIT works out settling from it
     assert all(len(new_lines[k - 1].split()) == 3 for k in rows)
+
+
+@pytest.mark.parametrize("path", REGULATORY, ids=lambda p: p.name)
+def test_regulatory_inputs_change_only_the_speeds(path: Path) -> None:
+    """Each regulatory scheme's input is its day's Zhang input with other deposition speeds."""
+    day, scheme = path.stem.rsplit("-", 1)
+    zhang = (BACKTEST / f"{day}-zhang.CONTROL").read_text().split("\n")
+    lines = path.read_text().split("\n")
+    changed = [k for k, (a, b) in enumerate(zip(zhang, lines, strict=True)) if a != b]
+    assert changed == hysplit_control.deposition_lines(lines)
+    # the same speeds on each day: the scheme's speeds at the 5 m/s reference wind
+    first = (BACKTEST / f"2026-11-19-noon-{scheme}.CONTROL").read_text().split("\n")
+    assert [lines[k] for k in changed] == [first[k] for k in changed]
 
 
 def test_fixed_keeps_the_file() -> None:

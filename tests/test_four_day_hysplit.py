@@ -24,6 +24,15 @@ def test_resistance_mode_has_every_number() -> None:
     assert all(math.isfinite(x) and x > 0 for v in res.values() for x in v)
 
 
+def test_hysplit_ran_every_regulatory_scheme() -> None:
+    """HYSPLIT ran each regulatory scheme's speeds on each day, so every run has both scores."""
+    same = fd.same_speeds()
+    for case in fd.CASES:
+        for dep in fd.REGULATORY_SCHEMES:
+            assert len(same[case, dep]) == len(fd.METRICS), (case, dep)
+            assert all(math.isfinite(x) and x > 0 for x in same[case, dep]), (case, dep)
+
+
 def test_published_inputs_give_the_published_numbers() -> None:
     """The reruns of the published inputs score within 6% of the HYSPLIT table.
 
