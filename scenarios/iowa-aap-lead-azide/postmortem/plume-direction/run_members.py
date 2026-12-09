@@ -6,27 +6,29 @@ Usage (from the repository root, after ``steer.py WORK``)::
     python3 .../run_members.py WORK --code SNAPSHOT --jobs 4 --only obs_
 
 Each run is the blast at 9 a.m. CST on Nov. 25, 2026, in the site's lowest case (7% of
-the lead airborne). It uses the site's settings, with at most one option changed. The script
+the lead airborne). It uses the site's settings, with at most one option changed. The
+option ``fine`` changes no physics: it is the run with the published settings again, on
+cells of about 0.17 km, as the brief reads the tracker. The script
 reads each run's page with the postmortem's ``lib.tracker``. This moves the release to
 the two magazines, as in the brief. It keeps the highest hourly mean air at the ground
 and the ground field after 8 hours in ``WORK/members/WEATHER__OPTION.npz``, and then
 deletes the page. A run whose file is there already is kept.
 
-A run with the published settings (``base``) also keeps ``air5``: the highest mean air
+A run with the published settings (``base`` and ``fine``) also keeps ``air5``: the highest mean air
 over any 5 minutes, as the brief's ``short_peaks.py`` finds it. It also keeps ``dose``:
 the sum of the air over the run times the hours, which is what a filter adds up. The run
 catches the field of each one-minute model step (``../scripts/step_run.py``) for these.
 
 The script makes no downloads. The weather comes from:
 
-- the forecast that the site showed at 9 a.m. (``FORECAST_COMMIT``, from git);
 - the HRRR that the brief uses (``../data/met_hrrr_asof_20261126_0051Z.json``);
 - the analyses in ``data/weather/`` (``analyses.py`` and ``fetch.py``);
 - the steered files of ``steer.py`` in ``WORK/weather/``.
 
 ``--code`` runs the model from another checkout, for example a snapshot of a commit. By
 default the script runs the model of this checkout. Each run takes about 5 seconds, and
-those with particles about 2 minutes. 208 runs, 4 at a time, take about 18 minutes.
+those with particles about 2 minutes. 252 runs, 4 at a time, take about 18 minutes. A
+run that keeps its steps needs up to about 1.5 GB of memory.
 """
 
 from __future__ import annotations
@@ -49,10 +51,6 @@ import lib  # noqa: E402
 import save_fields  # noqa: E402
 import short_peaks  # noqa: E402
 
-#: The commit whose saved forecast the site showed at 9 a.m. (pulled 8:36 a.m. CST).
-FORECAST_COMMIT = "c9f8e59"
-FORECAST_FILE = "scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json"
-FC_ASOF = "2026-11-25T14:36:44+00:00"
 AN_ASOF = "2026-11-26T00:51:31+00:00"
 #: The HRRR that the brief uses: Open-Meteo's, as served at 6:51 p.m. CST on Nov. 25.
 AN_FILE = "met_hrrr_asof_20261126_0051Z.json"
@@ -92,7 +90,13 @@ OPTIONS: dict[str, list[str]] = {
     # the cloud top at 115.0 and 61.0 m in place of 250.9 m (the brief's low_top.py)
     "top115": ["--church-factor", "0.22917"],
     "top61": ["--church-factor", "0.12155"],
+    # the cloud top at 501.8 m: Church's height with no cut for the earth cover
+    "top502": ["--church-factor", "1.0"],
+    # the published settings on the brief's fine cells (see the module's text)
+    "fine": ["--grid", "600", "--extent-km", "50"],
 }
+#: The runs that keep their one-minute steps, for ``air5`` and ``dose``.
+STEPS_OPTIONS = ("base", "fine")
 #: The flag of the hidden mode that runs a changed model (see ``patched``).
 PATCH_FLAG = "--run-patched"
 #: The variable that names the file of a run's step fields (see ``patched``).
@@ -112,7 +116,7 @@ def model_args(model: str | None, as_of: str) -> list[str]:
 def patches(weather: str, option: str) -> list[str]:
     """Return the changes that ``patched`` makes for a run (see there)."""
     out = ["briggs"] if option == "briggs" else []
-    out += ["steps"] if option == "base" else []
+    out += ["steps"] if option in STEPS_OPTIONS else []
     return [*out, "era5"] if weather.split("_")[1] == "era5" else out
 
 
@@ -132,27 +136,12 @@ def command(code: Path, weather: str, option: str) -> list[str]:
 
 def weather_sources(work: Path) -> dict[str, tuple[list[str], Path]]:
     """Return each weather source's options and saved weather file."""
-    fc = work / "weather" / "forecast_0900.json"
-    out = {"fc_hrrr": (model_args("hrrr", FC_ASOF), fc)}
-    out["an_hrrr"] = (model_args("hrrr", AN_ASOF), pl.POSTMORTEM / "data" / AN_FILE)
+    out = {"an_hrrr": (model_args("hrrr", AN_ASOF), pl.POSTMORTEM / "data" / AN_FILE)}
     for k in ANALYSES:
         out[f"now_{k}"] = (model_args(k, AN_ASOF), pl.DATA / "weather" / f"now_{k}.json")
     for path in sorted((work / "weather").glob("obs*.json")):
         out[path.stem] = (model_args(path.stem.split("_")[1], AN_ASOF), path)
     return out
-
-
-def forecast_file(work: Path) -> None:
-    """Write the site's 9 a.m. forecast weather from git, if it is not there yet."""
-    dest = work / "weather" / "forecast_0900.json"
-    if not dest.exists():
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        data = subprocess.run(  # noqa: S603 - a fixed git command
-            ["git", "-C", str(ROOT), "show", f"{FORECAST_COMMIT}:{FORECAST_FILE}"],  # noqa: S607
-            capture_output=True,
-            check=True,
-        ).stdout
-        dest.write_bytes(data)
 
 
 def one(code: Path, work: Path, weather: str, option: str, source: tuple[list[str], Path]) -> str:
@@ -163,11 +152,11 @@ def one(code: Path, work: Path, weather: str, option: str, source: tuple[list[st
         return f"{name}: kept"
     extra, cache = source
     # A run that keeps its steps has its own folder: short_peaks reads NAME.html and NAME.npz.
-    folder = work / "members" / name if option == "base" else work / "members"
+    folder = work / "members" / name if option in STEPS_OPTIONS else work / "members"
     folder.mkdir(exist_ok=True)
     page = folder / f"{name}.html"
     env = dict(os.environ, PUFF_MET_CACHE_ONLY="1", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
-    if option == "base":
+    if option in STEPS_OPTIONS:
         env[STEPS_ENV] = str(folder / f"{name}.npz")
     cmd = command(code, weather, option)
     cmd += [*BASE, *extra, "--met-cache", str(cache), *OPTIONS[option], "-o", str(page)]
@@ -183,7 +172,7 @@ def one(code: Path, work: Path, weather: str, option: str, source: tuple[list[st
         "ground": f.dep[max(f.dep)].astype(np.float32),
         "released_kg": f.released_kg,
     }
-    if option == "base":
+    if option in STEPS_OPTIONS:
         _, steps, dt = short_peaks.steps_at_sources(folder, name)
         fields["air5"] = save_fields.running_max(steps, 5 * round(60 / dt)).astype(np.float32)
         # the dose (the mean times the hours, kg·h/m³): what a filter adds up
@@ -278,7 +267,6 @@ def main(argv: list[str] | None = None) -> None:
     args = p.parse_args(argv)
     work, code = args.work.resolve(), args.code.resolve()
     (work / "members").mkdir(parents=True, exist_ok=True)
-    forecast_file(work)
     sources = weather_sources(work)
     jobs = [(w, o) for w in sources if w.startswith(args.only) for o in OPTIONS]
     failed = 0

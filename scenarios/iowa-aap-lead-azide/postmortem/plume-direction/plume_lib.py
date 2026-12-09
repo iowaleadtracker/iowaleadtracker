@@ -60,8 +60,8 @@ class Source:
     """One weather source of the report: its key in ``measure.json``, label and group.
 
     ``pooled`` is False for a source that the pooled numbers and the agreement maps leave
-    out. These are the references (the Army's map, the forecast at 9 a.m. and the HRRR as
-    Open-Meteo served it), and the two single tests of the steering.
+    out. These are the references (the two maps as published and the HRRR as Open-Meteo
+    served it) and the single tests of the steering.
     """
 
     key: str
@@ -70,31 +70,48 @@ class Source:
     pooled: bool = True
     #: Sources that share a value count as one weather source in the pooled numbers.
     same_as: str = ""
+    #: The one model option that the report keeps for a source, or "" for all of them.
+    only: str = ""
 
 
+#: The value of ``same_as`` for the sources on the HRRR: they share its errors.
+HRRR = "hrrr"
 SOURCES: tuple[Source, ...] = (
-    Source("army|army_fc", "Army's final ground map (5 µg/ft², 26% case)", REFERENCE, False),
     Source(
-        "tracker|saved_fc_site", "Tracker, site's 9 a.m. map (code of Nov. 25)", REFERENCE, False
+        "army|army_fc",
+        "Army's final ground map (5 µg/ft², 26% case), as published",
+        REFERENCE,
+        False,
     ),
-    Source("tracker|fc_hrrr", "Tracker, site's 9 a.m. HRRR forecast", REFERENCE, False),
+    Source(
+        "tracker|saved_fc_site",
+        "Site's 9 a.m. map, as published (code of Nov. 25)",
+        REFERENCE,
+        False,
+        only="251",
+    ),
     Source("tracker|saved_an_hrrr", "Tracker, brief's run (Open-Meteo HRRR)", REFERENCE, False),
     Source(
         "tracker|an_hrrr", "Tracker, Open-Meteo HRRR (served Nov. 25, 6:51 p.m.)", REFERENCE, False
     ),
-    Source("hysplit|hy_an", "HYSPLIT, NOAA ARL's archived HRRR", ANALYZED),
-    Source("tracker|now_hrrr0", "Tracker, HRRR analysis", ANALYZED),
+    Source("hysplit|hy_an", "HYSPLIT, NOAA ARL's archived HRRR", ANALYZED, same_as=HRRR),
+    Source("tracker|now_hrrr0", "Tracker, HRRR analysis", ANALYZED, same_as=HRRR),
     Source("tracker|now_rap0", "Tracker, RAP analysis", ANALYZED),
     Source("tracker|now_era5", "Tracker, ERA5 reanalysis", ANALYZED),
     Source("tracker|obs_hrrr0_surface", "Tracker, HRRR, near-ground wind only", AIRPORTS, False),
+    Source("tracker|obstri_hrrr0_turn", "Tracker, HRRR, triangle weights", AIRPORTS, False),
     Source("tracker|obs_hrrr0_turn", "Tracker, HRRR", AIRPORTS),
     Source("tracker|obs_rap0_turn", "Tracker, RAP", AIRPORTS),
     Source("tracker|obs_era5_turn", "Tracker, ERA5", AIRPORTS),
     Source("tracker|obsroad_hrrr0_turn", "Tracker, HRRR, road stations only", ALL_STATIONS, False),
+    Source("tracker|obsnormpi_hrrr0_turn", "Tracker, HRRR, without RMPI4", ALL_STATIONS, False),
     Source("tracker|obsall_hrrr0_turn", "Tracker, HRRR", ALL_STATIONS),
     Source("tracker|obsall_rap0_turn", "Tracker, RAP", ALL_STATIONS),
     Source("tracker|obsall_era5_turn", "Tracker, ERA5", ALL_STATIONS),
 )
+#: Runs that the pooled numbers and the option shifts leave out: ``fine`` is the run with
+#: the published settings again, on cells of about 0.17 km, for the values at EPA's sites.
+NOT_OPTIONS = ("fine",)
 #: Each model's run with the published settings, by model and by saved-field weather.
 BASE_OPTION = {"tracker": "base", "hysplit": "251", "army": "ground5_26pct"}
 BASE_SAVED = {"saved_fc_site": "251", "saved_an_hrrr": "251"}
@@ -265,6 +282,45 @@ def value_at(lon: np.ndarray, lat: np.ndarray, field: np.ndarray, la: float, lo:
     return float(map_coordinates(field, [rows, cols], order=1, cval=0.0)[0])
 
 
+def cells_at(
+    lon: np.ndarray, lat: np.ndarray, field: np.ndarray, la: float, lo: float
+) -> dict[str, float]:
+    """Return a field's value in the cell nearest to a place, and its 3 by 3 cells' range.
+
+    At the edge of a cloud, the value at a place depends on the cells' size and on how the
+    field is read. These values, with ``value_at``'s, show by how much.
+    """
+    i = int(np.clip(round((la - lat[0]) / (lat[1] - lat[0])), 0, len(lat) - 1))
+    j = int(np.clip(round((lo - lon[0]) / (lon[1] - lon[0])), 0, len(lon) - 1))
+    box = field[max(i - 1, 0) : i + 2, max(j - 1, 0) : j + 2]
+    return {"nearest": float(field[i, j]), "low": float(box.min()), "high": float(box.max())}
+
+
+def readings_at(v: dict[str, Any], site: str) -> dict[str, Any]:
+    """Return a published run's highest 5-minute means at a site (µg/m³), read four ways.
+
+    ``own`` and ``own_nearest`` are a bilinear reading and the nearest cell on the run's own
+    cells (about 0.66 km for the tracker). ``fine`` and ``fine_nearest`` are the same on
+    cells of about 0.17 km, where the run has them. ``low`` and ``high`` bound these four.
+    ``fine_box`` (or ``own_box``, without fine cells) is the range of the 3 by 3 cells
+    around the site: how much the value changes within about one cell.
+    """
+    cells = v["five_min_cells"][site]
+    out: dict[str, Any] = {
+        "own": v["five_min"][site],
+        "own_nearest": cells["nearest"],
+        "own_box": [cells["low"], cells["high"]],
+    }
+    if v["fine"]:
+        fine = v["fine"]["five_min_cells"][site]
+        out["fine"] = v["fine"]["five_min"][site]
+        out["fine_nearest"] = fine["nearest"]
+        out["fine_box"] = [fine["low"], fine["high"]]
+    reads = [out[k] for k in ("own", "own_nearest", "fine", "fine_nearest") if k in out]
+    out["low"], out["high"] = min(reads), max(reads)
+    return out
+
+
 def epa_sites() -> dict[str, tuple[float, float]]:
     """Return the latitude and longitude of EPA's sampling sites, from the brief's copy."""
     out = {}
@@ -275,14 +331,6 @@ def epa_sites() -> dict[str, tuple[float, float]]:
 
 
 # ---------------------------------------------------------------- pooled numbers
-
-
-def weighted_quantile(values: Sequence[float], weights: Sequence[float], q: float) -> float:
-    """Return the smallest value at which the weights' running share reaches ``q``."""
-    order = np.argsort(values)
-    v = np.asarray(values, dtype=float)[order]
-    w = np.cumsum(np.asarray(weights, dtype=float)[order])
-    return float(v[int(np.searchsorted(w / w[-1], q - 1e-12))])
 
 
 def source_weights(sources: Sequence[Source]) -> dict[str, float]:
@@ -300,25 +348,29 @@ def source_weights(sources: Sequence[Source]) -> dict[str, float]:
 def pool(
     runs: dict[str, list[dict[str, Any]]], sources: Sequence[Source], ring: str = "10"
 ) -> dict[str, Any] | None:
-    """Return the 10th, 50th and 90th percentiles of the paths of a set of sources.
+    """Return the paths of a set of sources at a ring: each published run's, and the range.
 
-    Each source has its share of ``source_weights``. Within a source, each run (one model
-    option) has the same part of that share. Runs with no path at the ring are left out.
+    ``published`` is each source's path with the published settings. ``lowest`` and
+    ``highest`` are over all the sources' option runs. ``sources`` counts the sources with
+    the same ``same_as`` as one. Runs with no path at the ring are left out. With three or
+    four sources, the report gives these values and their range, not percentiles.
     """
+    published: dict[str, float] = {}
     values: list[float] = []
-    weights: list[float] = []
-    for key, share in source_weights(sources).items():
-        paths = [r["rings"][ring]["path"] for r in runs.get(key, []) if r["rings"][ring]]
-        values += paths
-        weights += [share / len(paths) for _ in paths]
+    for s in sources:
+        for r in runs.get(s.key, []):
+            got = r["rings"][ring]
+            if not got or r["option"] in NOT_OPTIONS:
+                continue
+            values.append(got["path"])
+            if r["option"] == base_option(s.key):
+                published[s.key] = got["path"]
     if not values:
         return None
     return {
         "sources": len({s.same_as or s.key for s in sources}),
         "runs": len(values),
-        "p10": weighted_quantile(values, weights, 0.10),
-        "p50": weighted_quantile(values, weights, 0.50),
-        "p90": weighted_quantile(values, weights, 0.90),
+        "published": published,
         "lowest": min(values),
         "highest": max(values),
     }

@@ -77,14 +77,19 @@ def _row(ax: Axes, y: float, s: pl.Source, runs: list[dict[str, Any]]) -> None:
     """Draw one source's paths at 10 miles: a small dot per run, a large one for the base."""
     color = COLORS[s.group]
     base = pl.base_option(s.key)
-    paths = [(r["rings"]["10"]["path"], r["option"]) for r in runs if r["rings"]["10"]]
+    paths = [
+        (r["rings"]["10"]["path"], r["option"])
+        for r in runs
+        if r["rings"]["10"] and r["option"] not in pl.NOT_OPTIONS
+    ]
     jitter = (np.arange(len(paths)) % 3 - 1) * 0.09
     xs = [p for p, _ in paths]
     face = color if s.pooled else "white"
     ax.scatter(xs, y + jitter, s=14, facecolor=face, edgecolor=color, linewidths=0.6, zorder=3)
     for p, option in paths:
         if option == base:
-            ax.scatter([p], [y], s=48, facecolor=color, edgecolor="white", lw=1.2, zorder=4)
+            # a source that the pooled numbers leave out keeps a hollow dot, as in the legend
+            ax.scatter([p], [y], s=48, facecolor=face, edgecolor=color, lw=1.2, zorder=4)
 
 
 def paths(by: dict[str, list[dict[str, Any]]]) -> None:
@@ -410,12 +415,15 @@ def monitors(n: dict[str, Any]) -> None:
     """Draw Figure 4: what each published run puts at AS01 and AS02, against its path.
 
     The value is the highest 5-minute mean, the measure of the monitors' 5-minute reports.
+    A dot is the value on cells of about 0.17 km where the run has them, and else on its
+    own cells. A bar spans the four readings of ``plume_lib.readings_at``. AS01 is 3.6 miles
+    out, so its panel uses each run's path at 3 miles; AS02's uses the path at 10 miles.
     """
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.9), dpi=DPI, sharey=True, layout="constrained")
-    floor = 1e-3
+    floor = 3e-4  # below the posted readings' labels
     top = max(v["five_min"][x] for v in n["sites"].values() if v["five_min"] for x in pl.XACT)
     line = pl.LINE * pl.UG
-    for ax, site in zip(axes, ("AS01", "AS02"), strict=True):
+    for ax, site, ring in zip(axes, ("AS01", "AS02"), ("path3", "path"), strict=True):
         # the air-line label sits above its line unless a dot sits there, under the label
         above = True
         for s in pl.SOURCES:
@@ -423,11 +431,20 @@ def monitors(n: dict[str, Any]) -> None:
             if v is None or not v["five_min"]:
                 continue
             color = COLORS[s.group]
-            if v["path"] < 222 and line < v["five_min"][site] < line * 2.5:
+            got = pl.readings_at(v, site)
+            value = got.get("fine", got["own"])
+            if v[ring] < 222 and line < value < line * 2.5:
                 above = False
+            ax.plot(
+                [v[ring]] * 2,
+                [max(got["low"], floor), max(got["high"], floor)],
+                color=color,
+                lw=1.0,
+                zorder=3,
+            )
             ax.scatter(
-                [v["path"]],
-                [max(v["five_min"][site], floor)],
+                [v[ring]],
+                [max(value, floor)],
                 s=30,
                 zorder=4,
                 facecolor=color if s.pooled else "white",
@@ -436,13 +453,16 @@ def monitors(n: dict[str, Any]) -> None:
             )
         reading = n["epa"][site]["highest"]
         ax.axhline(reading, color=TEXT, lw=0.9, ls=(0, (4, 2)), zorder=2)
+        # AS01's label goes on the right, clear of the dots at the cells' edge on the left
+        x, ha = (239.5, "right") if site == "AS01" else (201, "left")
         ax.text(
-            201,
+            x,
             reading / 1.25,
             f"{site}'s highest posted reading, {reading:.4f} µg/m³",
             fontsize=6.5,
             color=TEXT,
             va="top",
+            ha=ha,
         )
         limit = n["epa"]["limit_5min"]
         ax.axhline(limit, color=TEXT, lw=0.9, ls=(0, (6, 2, 1, 2)), zorder=2)
@@ -482,7 +502,8 @@ def monitors(n: dict[str, Any]) -> None:
             fontsize=8.5,
             color=TEXT,
         )
-        ax.set_xlabel("Path at 10 miles (degrees)", fontsize=7.5, color=TEXT)
+        miles = 3 if ring == "path3" else 10
+        ax.set_xlabel(f"Path at {miles} miles (degrees)", fontsize=7.5, color=TEXT)
         ax.grid(color=GRID, lw=0.6, zorder=0)
         ax.tick_params(labelsize=6.5, colors=MUTED)
     axes[0].set_ylabel(

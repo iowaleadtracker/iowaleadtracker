@@ -12,12 +12,13 @@ and changes only the direction of its winds:
 
 1. For each station and each hour, it averages the wind vectors of the reports within
    20 minutes of the hour.
-2. It interpolates the stations' hourly winds to the modeled source. Three airports
-   (Burlington BRL, Fort Madison FSW and Mount Pleasant MPZ) make a triangle around the
-   plant, so they get linear (barycentric) weights. The two Iowa DOT road stations are on
-   US 34 at Burlington (RBUI4) and US 218 at Mount Pleasant (RMPI4). With them, or with
-   the road stations alone, there is no single triangle. So each station gets a weight in
-   proportion to 1 / distance².
+2. It interpolates the stations' hourly winds to the modeled source. Each station gets a
+   weight in proportion to 1 / distance². The three airports (Burlington BRL, Fort
+   Madison FSW and Mount Pleasant MPZ) also make a triangle around the plant. So one
+   single test gives them linear (barycentric) weights instead. The two Iowa DOT road
+   stations are on US 34 at Burlington (RBUI4) and US 218 at Mount Pleasant (RMPI4).
+   RMPI4's direction differs from MPZ's by much more than the other pair's, so one single
+   test leaves it out.
 3. ``turn``: it turns the wind at every level and every grid point by one angle. This is
    the angle from the analysis' 10 m wind at the source to the stations' wind. The speeds
    stay as analyzed,
@@ -47,17 +48,23 @@ import plume_lib as pl
 BASES = {k: pl.DATA / "weather" / f"now_{k}.json" for k in ("hrrr0", "rap0", "era5")}
 AIRPORT_IDS = ("BRL", "FSW", "MPZ")
 ROAD_IDS = ("RBUI4", "RMPI4")
+#: The station sets: name -> (stations, weights). ``linear`` is the triangle's weights;
+#: ``inverse_square`` is 1 / distance².
 STATION_SETS = {
-    "airports": AIRPORT_IDS,
-    "all": (*AIRPORT_IDS, *ROAD_IDS),
-    "road": ROAD_IDS,
+    "airports": (AIRPORT_IDS, "inverse_square"),
+    "triangle": (AIRPORT_IDS, "linear"),
+    "all": ((*AIRPORT_IDS, *ROAD_IDS), "inverse_square"),
+    "no_rmpi4": ((*AIRPORT_IDS, "RBUI4"), "inverse_square"),
+    "road": (ROAD_IDS, "inverse_square"),
 }
 #: The steered sources: name -> (base, station set, mode).
 STEERED = {
     **{f"obs_{k}_turn": (k, "airports", "turn") for k in BASES},
     "obs_hrrr0_surface": ("hrrr0", "airports", "surface"),
+    "obstri_hrrr0_turn": ("hrrr0", "triangle", "turn"),
     **{f"obsall_{k}_turn": (k, "all", "turn") for k in BASES},
     "obsroad_hrrr0_turn": ("hrrr0", "road", "turn"),
+    "obsnormpi_hrrr0_turn": ("hrrr0", "no_rmpi4", "turn"),
 }
 NEAR_GROUND = (
     "wind_direction_10m",
@@ -90,10 +97,12 @@ def hourly_winds(reports: list[pl.Report], station: str) -> dict[str, tuple[floa
     return out
 
 
-def weights(places: dict[str, tuple[float, float]], ids: tuple[str, ...]) -> list[float]:
+def weights(
+    places: dict[str, tuple[float, float]], ids: tuple[str, ...], scheme: str
+) -> list[float]:
     """Return the interpolation weights of a station set at the modeled source."""
     points = [places[s] for s in ids]
-    if len(ids) == len(AIRPORT_IDS) and ids == AIRPORT_IDS:
+    if scheme == "linear":
         w = pl.barycentric(points)
         if min(w) <= 0:
             raise ValueError("the modeled source is outside the airports' triangle")
@@ -119,7 +128,7 @@ def plant_point(data: dict[str, Any]) -> dict[str, Any]:
     """Return the single-point answer of a weather file, the one that has the 10 m wind."""
     for key, value in data.items():
         if (
-            key != "__fetched__"
+            not key.startswith("__")
             and isinstance(value, dict)
             and "wind_direction_10m" in value["hourly"]
         ):
@@ -130,7 +139,7 @@ def plant_point(data: dict[str, Any]) -> dict[str, Any]:
 def steer(data: dict[str, Any], turns: dict[int, float], mode: str) -> None:
     """Turn the wind directions of every answer in a weather file, at the given hours."""
     for key, value in data.items():
-        if key == "__fetched__":
+        if key.startswith("__"):  # the notes: __fetched__ and __levels_from__
             continue
         for point in value if isinstance(value, list) else [value]:
             hourly = point["hourly"]
@@ -180,9 +189,10 @@ def main(argv: list[str] | None = None) -> None:
     places = {r.station: (r.lat, r.lon) for r in reports}
     winds = {s: hourly_winds(reports, s) for s in (*AIRPORT_IDS, *ROAD_IDS)}
     sets: dict[str, dict[str, Any]] = {}
-    for name, ids in STATION_SETS.items():
-        w = weights(places, ids)
+    for name, (ids, scheme) in STATION_SETS.items():
+        w = weights(places, ids, scheme)
         sets[name] = {
+            "scheme": scheme,
             "weights": dict(zip(ids, w, strict=True)),
             "at_source": at_source(winds, ids, w),
         }
@@ -206,6 +216,7 @@ def main(argv: list[str] | None = None) -> None:
         "stations": stations,
         "sets": {
             k: {
+                "scheme": v["scheme"],
                 "weights": {s: round(x, 4) for s, x in v["weights"].items()},
                 "at_source": {
                     h: [round(d, 1), round(s, 2)] for h, (d, s) in v["at_source"].items()

@@ -10,10 +10,11 @@
 #
 #   python3 scenarios/iowa-aap-lead-azide/postmortem/plume-direction/analyses.py OUT_DIR
 #
-# and copy OUT_DIR/weather and OUT_DIR/skill into data/.
+# and copy OUT_DIR/weather and OUT_DIR/skill into data/. To fill ERA5's pressure levels
+# again from ARCO-ERA5 (network, about 0.5 GB), run era5_levels.py.
 #
 # 1. steer.py turns the analyses to the stations' winds (WORK/weather, data/steering.json).
-# 2. run_members.py runs the tracker 208 times (WORK/members). A run whose file is there
+# 2. run_members.py runs the tracker 252 times (WORK/members). A run whose file is there
 #    already is kept, so you can stop the script and start it again.
 # 3. measure.py measures every run (data/measure.json, footprints.npz, sites.json).
 # 4. station_skill.py scores the analyses at the stations (data/skill.json).

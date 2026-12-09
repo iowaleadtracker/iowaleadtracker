@@ -433,11 +433,22 @@ def _with_ground(analysis: Analysis) -> tuple[tuple[str, dict[str, str]], ...]:
     return ((tag, {**WIND_10M, "ground": SURFACE["ground"]}),)
 
 
-def _end_line(path: Path) -> None:
-    """End a file with a newline, as the repository's checks want; the tracker writes none."""
-    text = path.read_text(encoding="utf-8")
-    if not text.endswith("\n"):
-        path.write_text(text + "\n", encoding="utf-8")
+def mark(analysis: Analysis, dest: Path) -> None:
+    """Add a note to a weather file on where its values come from.
+
+    The file's addresses are Open-Meteo's, because the tracker asks with them. So the note
+    says that every answer is this script's, from NOAA's archive.
+    """
+    data = json.loads(dest.read_text(encoding="utf-8"))
+    data["__made_from__"] = {
+        "values": (
+            f"NOAA's {analysis.label}: hour 0 of each hourly run, from NOAA's archive on "
+            "Amazon's open data service. The hourly rain is MRMS's (pass 2)."
+        ),
+        "by": "analyses.py",
+        "addresses": "Open-Meteo's, as the tracker asks; no answer comes from Open-Meteo.",
+    }
+    dest.write_text(json.dumps(data) + "\n", encoding="utf-8")
 
 
 def weather(analysis: Analysis, dest: Path) -> dict[str, Any]:
@@ -449,7 +460,7 @@ def weather(analysis: Analysis, dest: Path) -> dict[str, Any]:
     if dest.exists():
         dest.unlink()
     run_tracker(lambda url: answer(url, table), dest)
-    _end_line(dest)
+    mark(analysis, dest)
     print(f"{dest}: {dest.stat().st_size:,} bytes")
     return table
 

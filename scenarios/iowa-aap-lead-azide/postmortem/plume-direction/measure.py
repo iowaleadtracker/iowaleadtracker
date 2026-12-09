@@ -13,7 +13,8 @@ Usage (after ``run_members.py``)::
   (``../../hysplit-archived``);
 - the Army's final ground map, as the monitor-placement brief places it.
 
-It keeps only the runs of the sources in ``plume_lib.SOURCES``.
+It keeps only the runs of the sources in ``plume_lib.SOURCES``. For a source with an
+``only`` option, as the two maps as published, it keeps only that run.
 
 Each field is the highest hourly mean lead in air at the ground for the 7% case (219 kg of
 lead airborne). The Army's map is its 5 µg/ft² ground zone for its 26% case. The script
@@ -27,7 +28,13 @@ writes three files in ``data/``:
   of ``run_members.py``); for a saved field, its ``air_5min_max``. For HYSPLIT, that is
   the highest of its 5-minute means. ``dose`` is the run's dose at each of EPA's 43 air
   sites (µg·h/m³): the air added up over the run, times the hours. A filter that ran
-  while the cloud passed holds this dose times its flow.
+  while the cloud passed holds this dose times its flow. These values come from a
+  bilinear reading of the field. ``hour_cells`` and ``five_min_cells`` give, for the
+  same sites, the value in the nearest cell and the range of the 3 by 3 cells around it.
+  ``fine`` holds the same values from the tracker's run on cells of about 0.17 km.
+
+The ``fine`` runs go only in ``sites.json``, and in ``measure.json`` for their paths. They
+are not in ``footprints.npz``.
 """
 
 from __future__ import annotations
@@ -35,7 +42,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 import plume_lib as pl
@@ -135,16 +142,21 @@ def army_run() -> Run:
     return Run("army", "army_fc", "ground5_26pct", ARMY_LON, ARMY_LAT, field)
 
 
-def site_values(run: Run, places: dict[str, tuple[float, float]]) -> dict[str, dict[str, float]]:
+def site_values(run: Run, places: dict[str, tuple[float, float]]) -> dict[str, dict[str, Any]]:
     """Return a run's lead in air at EPA's sites, 7% case.
 
-    ``hour`` and ``five_min`` are µg/m³ at the sites of ``SITES``. ``dose`` is µg·h/m³ at
-    every site of ``places``.
+    ``hour`` and ``five_min`` are µg/m³ at the sites of ``SITES``, and so are their
+    ``_cells`` values (see the module's text). ``dose`` is µg·h/m³ at every site of
+    ``places``.
     """
-    out = {"hour": {s: pl.value_at(run.lon, run.lat, run.field, *places[s]) * pl.UG for s in SITES}}
-    if run.five is not None:
-        out["five_min"] = {
-            s: pl.value_at(run.lon, run.lat, run.five, *places[s]) * pl.UG for s in SITES
+    out: dict[str, dict[str, Any]] = {}
+    for name, field in (("hour", run.field), ("five_min", run.five)):
+        if field is None:
+            continue
+        out[name] = {s: pl.value_at(run.lon, run.lat, field, *places[s]) * pl.UG for s in SITES}
+        out[f"{name}_cells"] = {
+            s: {k: v * pl.UG for k, v in pl.cells_at(run.lon, run.lat, field, *places[s]).items()}
+            for s in SITES
         }
     if run.dose is not None:
         out["dose"] = {
@@ -160,13 +172,14 @@ def main(argv: list[str]) -> None:
     members = Path(argv[0]).resolve() / "members"
     places = pl.epa_sites()
     base = {s.key: pl.base_option(s.key) for s in pl.SOURCES}
-    out, prints, sites = [], {}, {}
-    keys = {s.key for s in pl.SOURCES}
+    out, prints = [], {}
+    sites: dict[str, dict[str, Any]] = {}
+    only = {s.key: s.only for s in pl.SOURCES}
     # the saved fields also hold HYSPLIT on the 13Z HRRR forecast, which is not a source here
     runs = [
         r
         for r in (*tracker_runs(members), *saved_runs(), army_run())
-        if f"{r.model}|{r.weather}" in keys
+        if f"{r.model}|{r.weather}" in only and only[f"{r.model}|{r.weather}"] in ("", r.option)
     ]
     for run in runs:
         key = f"{run.model}|{run.weather}"
@@ -175,9 +188,12 @@ def main(argv: list[str]) -> None:
         out.append(
             {"model": run.model, "weather": run.weather, "option": run.option, "rings": rings}
         )
+        if run.option in pl.NOT_OPTIONS:
+            sites.setdefault(key, {})[run.option] = site_values(run, places)
+            continue
         prints[f"{key}|{run.option}"] = pl.footprint(run.lon, run.lat, run.field, line)
         if run.model != "army" and base.get(key) == run.option:
-            sites[key] = site_values(run, places)
+            sites.setdefault(key, {}).update(site_values(run, places))
     pl.DATA.joinpath("measure.json").write_text(json.dumps(out, indent=1) + "\n")
     np.savez_compressed(pl.DATA / "footprints.npz", lat=pl.GRID_LAT, lon=pl.GRID_LON, **prints)  # type: ignore[arg-type]
     pl.DATA.joinpath("sites.json").write_text(json.dumps(sites, indent=1) + "\n")
