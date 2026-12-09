@@ -194,7 +194,7 @@ def test_the_saved_epa_sites_load() -> None:
         assert url.startswith("https://experience.arcgis.com/experience/00329268")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
     posted = {"xact", "water", "water_earlier", "cassette", "soil"}
-    for s in out["sites"]:  # every instrument has an entry; results from these four only
+    for s in out["sites"]:  # each instrument has an entry; only the posted kinds have results
         assert set(s["readings"]) == set(s["instruments"])
         assert all(r is None for i, r in s["readings"].items() if i not in posted)
         assert all(s["readings"][i] is not None for i in {"xact", "water"} & set(s["readings"]))
