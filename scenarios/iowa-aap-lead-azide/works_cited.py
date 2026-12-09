@@ -1182,7 +1182,10 @@ CHANGES = [
             "collapses in the evening, so the lead left aloft moves with the faster winds "
             "there. As NOAA&rsquo;s HYSPLIT model can (Draxler and Hess 1997), it can carry "
             "the lead up and down as particles, each spreading sideways as a puff, with "
-            "HYSPLIT&rsquo;s turbulence. None of this changes the maps."
+            "HYSPLIT&rsquo;s turbulence. On the four past days the model is checked on "
+            "against HYSPLIT, the CALPUFF wind comes out about as close to HYSPLIT&rsquo;s "
+            "results as the maps&rsquo; own model, and the particles a little further from "
+            "them. None of this changes the maps."
         ),
     ),
     (

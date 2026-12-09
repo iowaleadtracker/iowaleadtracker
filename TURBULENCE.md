@@ -732,6 +732,69 @@ above 40 µg/ft² 44 instead of 39; the 100 µg/ft² zone ends at 22 mi instead 
 with Emerson's), and deposited lead falls by 0.8–1.1%. The three daytime days don't
 move.
 
+### CALPUFF's and HYSPLIT's verticals
+
+Two options take the vertical from the models these runs are checked against (MODEL.md,
+Puffs and Particles in the vertical); neither changes the default or the maps. As CALPUFF
+does (Scire et al. 2000, sec. 2.2.4), `--transport-height depth` moves each puff with the
+wind averaged over the heights its lead fills, and `--puff-split calpuff` also cuts a puff
+into three when the mixed layer collapses under it, so the lead left aloft moves with the
+wind up there. As HYSPLIT can (Draxler and Hess 1997, sec. 4.5–4.7), `--vertical
+particles` carries each puff's lead up and down as 1,000 particles, each a Gaussian puff
+across that moves with the wind at its own height, with HYSPLIT's turbulence; the air at
+the ground is then the lead in the bottom 10 m over that depth, as HYSPLIT's 0–10 m
+layer here. All three were run on the same saved HRRR as the rows above, with the Dec. 8
+rule. The split never happens on these days, so its runs are the depth wind's: the
+daytime runs end at 5 p.m., and a split needs a mixing height of at least 100 m, deeper
+than the stable evening's 50–65 m. Ours ÷ HYSPLIT, same deposition speeds (Emerson's
+daytime rows move like Zhang's):
+
+| Case | Run | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Peak air h1 | Peak air h2 | Peak air h3 | Peak air h5 | Lead deposited |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Overcast | Default, Zhang | 1.56× | 1.86× | 1.35× | 0.97× | 0.79× | 1.88× | 1.12× | 0.65× | 1.15× |
+| Overcast | **Depth wind**, Zhang | 1.53× | 1.86× | 1.42× | 0.95× | 0.80× | 1.92× | 1.14× | 0.67× | 1.15× |
+| Overcast | **Particles**, Zhang | 1.70× | 1.96× | 1.57× | 0.98× | 0.82× | 2.12× | 1.31× | 0.94× | 1.16× |
+| Sunny | Default, Zhang | 1.86× | 1.88× | 1.73× | 0.85× | 1.13× | 1.49× | 1.10× | 0.51× | 0.97× |
+| Sunny | **Depth wind**, Zhang | 1.86× | 1.99× | 1.73× | 0.85× | 1.13× | 1.52× | 1.11× | 0.51× | 0.97× |
+| Sunny | **Particles**, Zhang | 1.97× | 2.16× | 1.92× | 0.94× | 1.15× | 1.59× | 1.24× | 0.85× | 0.99× |
+| Windy | Default, Zhang | 0.97× | 1.07× | 1.23× | 1.07× | 0.85× | 0.73× | 0.58× | 0.00× | 2.23× |
+| Windy | **Depth wind**, Zhang | 1.01× | 1.07× | 1.23× | 1.06× | 0.85× | 0.76× | 0.60× | 0.00× | 2.19× |
+| Windy | **Particles**, Zhang | 0.97× | 1.07× | 1.29× | 1.06× | 0.85× | 0.81× | 0.69× | 0.02× | 2.21× |
+| Stable evening | Default, Zhang | 1.16× | 1.00× | 1.01× | 1.03× | 0.75× | 0.67× | 0.49× | 1.27× | 0.65× |
+| Stable evening | **Depth wind**, Zhang | 1.10× | 1.04× | 0.94× | 1.04× | 0.77× | 0.83× | 0.58× | 1.57× | 0.65× |
+| Stable evening | **Particles**, Zhang | 0.75× | 0.73× | 0.69× | 0.97× | 1.32× | 1.07× | 0.38× | 0.55× | 0.69× |
+| Stable evening | Default, Emerson | 1.33× | 0.89× | 0.97× | 0.98× | 0.70× | 0.57× | 0.43× | 1.03× | 0.50× |
+| Stable evening | **Depth wind**, Emerson | 1.28× | 0.95× | 1.00× | 0.98× | 0.72× | 0.70× | 0.53× | 1.53× | 0.50× |
+| Stable evening | **Particles**, Emerson | 0.74× | 0.73× | 0.83× | 0.93× | 1.23× | 0.91× | 0.32× | 0.44× | 0.56× |
+
+On the windy day HYSPLIT's peak air in hour 5 is about 1 µg/m³ and ours under 0.02 µg/m³
+with any of the three, so that column is left out of the summaries below.
+
+- **The depth wind** barely moves the daytime days: no distance or peak by more than 6%,
+  deposited lead by under 2%. On the stable evening it raises peak air in hours 2, 3 and
+  5 by 1.2–1.5×, which brings hours 2–3 nearer HYSPLIT's and takes hour 5 further from
+  it, and moves the zones' ends by 0.9–1.1×; deposited lead is as before.
+- **Particles** keep more lead near the ground in the daytime: peak air in hours 2–3 rises
+  by 7–18% and in hour 5 by 40–65% on the overcast and sunny days, and the zones reach
+  up to 18% farther; deposited lead moves by under 1.5%. On the stable evening they
+  change the most: peak air at hour 1 is 1.32× HYSPLIT's instead of 0.75× (1.23× instead
+  of 0.70× with Emerson's speeds), but by hours 3 and 5 it is 0.38× and 0.55× instead of
+  0.49× and 1.27× (0.32× and 0.44× with Emerson's). The zones shorten: air above PAC-1
+  to 34 mi (29 with Emerson's) instead of 52 (HYSPLIT: 45 and 39 mi) and the ground above
+  40 µg/ft² to 26 mi (33) instead of 39 (HYSPLIT: 38 and 40 mi). Lead near the ground
+  moves with the 10 m wind and stays near the source, where a puff carries all of its
+  lead at its centre's speed: on the night ERA5 check of `validate_explosion.py`, the
+  particles' air in the first two hours is 2.5–2.7 times the puffs', and 0.9–1.0 times
+  theirs when the particles move with their puff's wind instead (MODEL.md).
+- **Overall**, over the 70 ratios (every zone, peak air in hours 1, 2, 3 and 5, and the
+  deposited lead, for all four days and both deposition schemes; the windy day's hour 5
+  left out) the geometric mean of the factor off HYSPLIT is 1.36 by default, 1.36 with
+  the depth wind and 1.40 with particles, and 66, 68 and 61 of them are within 2×. On
+  these days the depth wind is about as near HYSPLIT's numbers as the default, and
+  particles a little further from them.
+- **Run time.** The depth wind and the split run about as fast as the default (3–9 s for
+  each five-hour run); particles take 2–5 minutes.
+
 ## Sensitivity
 
 Each effect below comes from Check 1, from Check 2's first comparison (the

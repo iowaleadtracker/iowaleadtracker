@@ -58,7 +58,7 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
 | `--transport-height` | `centre` | the height whose wind moves a puff: its centre; `lid`, no higher than the mixing height, a test of the sensitivity; or `depth`, the wind averaged over the depth each share of its lead fills, as CALPUFF moves a puff (see Puffs) |
 | `--puff-split` | `none` | `calpuff` cuts the lead a collapsing mixing height leaves aloft into puffs of their own, each moved by the wind over its own layer, as CALPUFF does (implies `--transport-height depth`; see Puffs) |
 | `--vertical` | `puff` | `particles` carries each puff up and down as HYSPLIT's particles, each a Gaussian puff across (HYSPLIT's puff–particle hybrid; see Particles in the vertical) |
-| `--particles-per-puff`, `--particle-layer`, `--particle-seed` | 1000, 10, 0 | with `--vertical particles`: particles per puff, the depth (m) of the bottom layer whose lead gives the air at the ground, and the random seed |
+| `--particles-per-puff`, `--particle-layer`, `--particle-seed` | 1000, 10, 0 | with `--vertical particles`: particles per puff, the depth (m) of the bottom layer whose lead gives the air at the ground (at most 75, the surface layer that deposits), and the random seed |
 | `--rain` | from weather | override precipitation everywhere (mm/h) to test wet removal; one scavenging coefficient applies to every particle size, so removal of 1–3 µm particles is overstated |
 
 ### Explosion source
@@ -334,9 +334,35 @@ assumed here, deep by day and shallow at night, not taken from a source.
   1.27× to 1.35× (Zhang's speeds), moves the zones' ends by 0.8–1.2× with any of the
   deposition schemes and lowers the deposited lead by 0.7–1.1% (0.1% with CALPUFF's
   scheme); on the three daytime days and in
-  both ERA5 checks of `validate_explosion.py` nothing moves. CALPUFF instead
-  splits a puff that fills the layer into pieces when the layer collapses at night, each
-  moved by its own wind (Scire et al. 2000, sec. 2.2.4); this model does not.
+  both ERA5 checks of `validate_explosion.py` nothing moves.
+  `--transport-height depth` moves a puff as CALPUFF does (Scire et al. 2000, sec. 2.2.4):
+  with the wind averaged over the depth its lead fills, each share over its own depth (the
+  Gaussian share from z − σz to z + σz, under the mixing height; the mixed share from the
+  ground to the depth it is mixed to; each 20 m bin held aloft or settled in, over that
+  bin), weighted by mass. Lead held aloft and lead below still move together, at that
+  mean. `--puff-split calpuff` (which implies `depth`) also splits a puff as CALPUFF does
+  when the mixing height collapses under it, so the lead left aloft goes its own way: once
+  an hour, a puff mixed through the layer that holds lead aloft, whose mixing height is at
+  least 100 m and at most a quarter of the top of the column it fills, H, is cut at H/2
+  and H/4 into three puffs, each moved by the wind over its own depth. A piece may split
+  again from 5 p.m. local standard time. These are CALPUFF's defaults (NSPLIT 3, ZISPLIT,
+  ROLDMAX and IRESPLIT; Scire et al. 2000, Input Group 12). H is the top of a top-hat with
+  the column's mass, mean height and highest density, which for lead mixed through a
+  layer is that layer's top, as CALPUFF holds it (CALPUFF 5.8.5's VMASS; Exponent 2015).
+  On the daytime days of the HYSPLIT comparison the depth wind moves nothing by more than
+  6%, and the split never happens on the four days: the daytime runs end at 5 p.m., and
+  the stable evening's mixing height, 50–65 m, is under 100 m. On the stable evening the
+  depth wind raises peak air in hours 1–3 from 0.75 / 0.67 / 0.49× HYSPLIT's to 0.77 /
+  0.83 / 0.58× and in hour 5 from 1.27× to 1.57× (Zhang's speeds; 0.70 / 0.57 / 0.43× to
+  0.72 / 0.70 / 0.53× and 1.03× to 1.53× with Emerson's), and moves the zones' ends by
+  0.9–1.1×; the deposited lead doesn't move
+  ([`TURBULENCE.md`](TURBULENCE.md), CALPUFF's and HYSPLIT's verticals). On the ERA5
+  checks the split does happen, in the evening (20 puffs become 50 on the daytime check,
+  38 on the night one). Against the default, peak hourly air is 0.92× (depth) and 0.88×
+  (split) by day and 1.07× and 1.04× by night, and the zones above 35 and 150 µg/m³ are
+  within 0.88–1.15× in area and reach. The ground above 1 mg/m² moves more: by day it
+  reaches 66 km (depth) and 30 km (split) instead of 54, and by night its area shrinks
+  from 666 km² to 527–535 km².
 - **Stability**: Pasquill–Gifford class (A–F) from wind speed, solar radiation and cloud
   cover (Turner method).
 - **Growth**: Briggs rural σy and σz curves, using CALPUFF's virtual-distance method
@@ -463,7 +489,56 @@ assumed here, deep by day and shallow at night, not taken from a source.
   count, and a share under a billionth of the puff stays in it: the mixing height is
   interpolated, so a steady one can come out a rounding error off the step before.
   Simplification: the residual mass moves with the puff's own transport wind, not the
-  wind at its height (see Puffs, above), and doesn't spread up or down while it is held.
+  wind at its height (see Puffs, above), unless `--puff-split calpuff` cuts it into puffs
+  of its own, and doesn't spread up or down while it is held.
+- **Particles in the vertical** (`--vertical particles`, an option for comparison):
+  HYSPLIT's hybrid of puffs across and particles up and down (Draxler and Hess 1997, sec.
+  4.5–4.7). Each puff is cut into `--particles-per-puff` particles (1,000), each a
+  Gaussian puff across that grows as its puff would and moves with the wind at its own
+  height (the 10 m wind below 10 m). Each settles and moves up and down with HYSPLIT's
+  turbulent velocity: a Langevin equation in the velocity scaled by the local σw (Eq. 57),
+  with the Kantha and Clayson (2000) variances HYSPLIT uses by default (as given by
+  Draxler and Hess), HYSPLIT's vertical Lagrangian time scales (200 s in an unstable
+  boundary layer, 5 s in any other) and least mixing depth (150 m) (its User's Guide,
+  NOAA ARL 2025, S625), full reflection at the ground, and the top of the mixed layer as
+  a lid to the turbulence but not to settling. Nothing is held in a residual layer: a
+  particle the lid falls below is in the free air's weak turbulence until the lid rises
+  past it again. The air at the ground is the lead in the bottom
+  `--particle-layer` metres (10) over that depth (Eq. 86), a layer mean, as in HYSPLIT's
+  0–10 m layer of the comparison; dry deposition takes lead from the particles in the
+  bottom 75 m at v_d over that depth (Eqs. 88 and 94); rain washes lead out at every
+  height, as for puffs. Where the memo is silent or this mode differs from HYSPLIT, the
+  choices are listed in `dispersal/hybrid.py`. The main one is the turbulence step:
+  Eq. 55's, at most half of T_L and short against the gradient of σw, at least 0.1 s, so
+  the particles mix as σw²T_L. How HYSPLIT ties its vertical step to its 1–60 minute step
+  isn't documented, and in stable and neutral air it may mix faster than this mode does.
+  Particles released evenly through a convective layer stay so, the bottom 10, 50 and
+  100 m holding their share to within about 2% (a step longer than Eq. 55's where σw
+  changes fast near the ground gathered 6–14% too many in the bottom 10 m); settling lead
+  gathers in the same layer above the ground at any model step; and the mass budget
+  closes (`tests/test_vertical_options.py`).
+  On the four days of the HYSPLIT comparison ([`TURBULENCE.md`](TURBULENCE.md),
+  CALPUFF's and HYSPLIT's verticals) it keeps more lead near the ground by day: peak air
+  in hours 2–3 is 1.07–1.18× the default's and in hour 5 1.4–1.7× (overcast and sunny
+  days), the zones reach 0.98–1.18× as far, and the deposited lead is within 1.5%. On the
+  stable evening peak air is 1.32 / 1.07 / 0.38× HYSPLIT's in hours 1–3 and 0.55× in hour
+  5 (Zhang's speeds), against 0.75 / 0.67 / 0.49× and 1.27× by default; air above PAC-1
+  reaches 34 mi (HYSPLIT: 45 mi; default 52) and the ground above 40 µg/ft² 26 mi (38;
+  39). Over the 70 ratios of the comparison (every zone, peak air in hours 1, 2, 3 and
+  5 but the windy day's fifth, and the deposited lead, both deposition schemes), the
+  typical factor off HYSPLIT, the geometric mean, is 1.40 with particles, 1.36 with the
+  default and 1.36 with the depth wind, and 61, 66 and 68 of them are within 2×. On the
+  ERA5 checks of `validate_explosion.py`, by day nothing moves by more than 8% except the
+  reach of the ground above 1 mg/m² (30 km instead of 54); by night peak hourly air is
+  979 µg/m³ instead of 356 and the area above 150 µg/m³ 119 km² instead of 51, though the
+  zone above 35 µg/m³ reaches 50 km instead of 83. That is shear, not the vertical mixing: on a 40 km
+  map of the night check's first three hours (1 pg lead, one size), particles give 2,109 /
+  988 / 547 µg/m³ against the puffs' 856 / 367 / 627, and 820 / 323 / 530 when they are
+  moved with their puff's wind instead of their own. Lead near the ground moves with the
+  10 m wind (1.6 m/s, against 3.2 m/s at 100 m) and stays near the source, where a puff
+  carries all of its lead at its centre's speed (see Puffs and Limitations). It is much
+  slower: 2–5 minutes for each five-hour run of the four days against 3–9 seconds, and
+  10 minutes for each 24-hour ERA5 check against 3 seconds to a minute.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the
   size-resolved scheme of Zhang et al. (2001): settling plus transfer through the air
   and onto the surface by Brownian diffusion, impaction and interception. It depends
@@ -560,7 +635,10 @@ This is a screening tool, not a regulatory or emergency-response model:
 - after sunset, the whole of a puff moves with the wind at its centre, though the part
   under the mixing height would move with the slower wind below; on the stable evening of
   the HYSPLIT comparison, capping that height at the mixing height raises peak air in
-  hours 2–5 by 1.0–1.4× and moves the zones' ends by 0.8–1.2× (see Puffs);
+  hours 2–5 by 1.0–1.4× and moves the zones' ends by 0.8–1.2×; CALPUFF's depth wind
+  raises it by 1.2–1.5×; and HYSPLIT's particles in the vertical, each moving with the
+  wind at its own height, raise it by 1.6–1.8× in hours 1–2 and lower it to 0.4–0.8× in
+  hours 3–5 (see Puffs and Particles in the vertical);
 - lead that settles out of the residual layer into the mixed layer starts as deep as
   what has settled into its 20 m bin and then spreads as its puff does; no source gives
   that rate, and on the stable evening it shortens the 40 µg/ft² zone by 21–29% (1% with
