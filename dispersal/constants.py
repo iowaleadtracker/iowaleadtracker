@@ -21,7 +21,8 @@ MU_AIR = 1.81e-5  # Pa s, dynamic viscosity of air
 # Mean free path of air molecules, defined from the viscosity as 2 mu / (rho c) with c the
 # mean molecular speed: 0.0651 um at 20 C. ISC3 (EPA 1995, Vol. II, Eq. 1-85, p. 1-61) uses
 # 0.065 um with the slip-correction coefficients in particles.py, so the model does too;
-# CALPUFF (Scire et al. 2000, Eq. 2-251, p. 2-121) uses 0.0653 um with the same ones. The
+# CALPUFF's guide (Scire et al. 2000, Eq. 2-251, p. 2-121) gives 0.0653 um with the same
+# ones, though the code of CALPUFF 5.8.5 (Exponent 2015, VDP1) uses 0.065 um. The
 # Standard Atmosphere's kinetic definition (its Eq. 47, p. 17) gives 0.0675 um, about 4% more.
 MFP_AIR = 0.065e-6  # m
 

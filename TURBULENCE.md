@@ -42,7 +42,8 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   Against the air Prairie Grass measured at the ground, which depends on σz and not σy,
   the method gives 1.02× in unstable runs and 0.52× in stable ones. It spreads a release
   at the ground too deep for the first 200 m and, in unstable air, too shallow by 800 m.
-  With σy, the air on the plume's centreline is 1.01× measured
+  With σy, the air on the plume's centreline is 1.01× measured overall, but 1.40× in
+  unstable runs and 0.64× in stable ones
   ([Vertical spread](#vertical-spread-at-prairie-grass)).
 - **Against NOAA's HYSPLIT on four past days**, the Briggs curves put the high-level zones
   (air above DOE PAC-1, ground above 40 and 100 µg/ft²) 2–5× farther out than HYSPLIT in
@@ -53,19 +54,27 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   the 975 hPa level) it comes within 0.8–1.9×; the stable evening moved from
   1.5–1.8× to 1.0–1.1× ([Rerun](#rerun-after-the-nov-25-weather-fixes)). With the cloud
   started as LLNL's HotSpot starts it, and the part above the mixed layer held in the
-  residual layer from the release (both Dec. 7), it comes within 0.9–1.9×, and the stable
-  evening's peak air at hours 1–3 falls to 0.4–0.8× HYSPLIT's
-  ([Rerun](#rerun-after-the-dec-7-changes)).
-- **It leans toward higher concentrations on purpose.** The scheme's turbulence values
-  are 1-hour values; the default scales the crosswind growth to a 10-minute basis with an
-  averaging-time rule CALPUFF uses for its Pasquill–Gifford curves (not for its turbulence
-  option), which keeps the cloud about 0.7× as wide. That puts it at 0.77–0.78× the
-  measured spread in both tracer experiments, where the 1-hour basis fits them (1.07×,
-  1.13×). A narrower cloud raises concentrations along its path and lengthens the high
-  zones, but lowers them off to the sides and shortens the lowest zones. With it, the
-  zone distances on the four HYSPLIT days are 0.9–1.9× HYSPLIT's with the current code
-  (four of 32 below 1.0, all 0.9×; 0.9–2.4× in the first comparison), a moderate high
-  bias where the Briggs curves are up to 5× high.
+  residual layer from the release (both made in the code on Dec. 7), it comes within
+  0.9–1.9×, and the stable evening's peak air at hours 1–3 falls to 0.4–0.8× HYSPLIT's; with
+  lead that settles out of the residual layer kept at its own height (Dec. 8), still within
+  0.9–1.9×, and 0.4–0.7× ([Rerun](#rerun-after-the-dec-7-changes)). That evening result
+  depends on the wind that moves a puff whose centre is above the mixed layer: taken no
+  higher than the layer's top, as a test, it is 0.5–1.0×.
+- **Its zone distances lean high on purpose; its peak air reads low in stable air and on
+  the windy day.** The scheme's turbulence values are 1-hour values; the default scales the
+  crosswind growth to a 10-minute basis with an averaging-time rule CALPUFF uses for its
+  Pasquill–Gifford curves (not for its turbulence option), which keeps the cloud about
+  0.7× as wide. That puts it at 0.77–0.78× the measured spread in both tracer experiments,
+  where the 1-hour basis fits them (1.07×, 1.13×). A narrower cloud raises concentrations
+  along its path and lengthens the high zones, but lowers them off to the sides and
+  shortens the lowest zones. With it, the zone distances on the four HYSPLIT days are
+  0.9–1.9× HYSPLIT's with the current code (nine of 32 below 1.0, the lowest 0.85×;
+  0.9–2.4× in the first comparison), a moderate high bias where the Briggs curves are up
+  to 5× high. The highest hourly air in hours 1–3 is below HYSPLIT's in 14 of the 24 cases
+  (four days, two deposition schemes, three hours): all of the stable evening's
+  (0.4–0.7×), all of the windy day's (class D, 0.6–0.8×) and the overcast day's first hour
+  (0.8×). At Prairie Grass the air on the centreline is 1.40× measured in unstable air but
+  0.64× in stable air.
 - **On Wednesday's forecast it changes the map's shape.** For the EPA permit case at
   noon, the high levels pull in (air above DOE PAC-1 from 19 to 10 miles; ground above
   100 µg/ft² from 12 to 7 miles), the 5 µg/ft² ground zone shortens from 127 to 53 miles,
@@ -207,7 +216,7 @@ the residual layer, settling, deposition, washout, the gridding) is unchanged.
 | Choice | Value | Why |
 |---|---|---|
 | σv minimum | 0.2 m/s (0.14 after the 10-minute factor) | AERMOD's near-surface lower limit, applied at all heights. CALPUFF's 0.5 m/s overspread the stable evening versus HYSPLIT (peak air 0.2×). Sagebrush suggests real night meander is larger still (see [Stable nights](#stable-nights-and-meander)); a minimum can't represent that well either way. |
-| Averaging basis | 10 min | A deliberate lean toward higher concentrations, chosen by the maintainer: it keeps the zone distances on the four HYSPLIT days at about or above HYSPLIT's. It is 0.77–0.78× the measured spread of both tracer experiments, which the 1-hour basis fits (1.07×, 1.13×); the 1-hour basis falls below HYSPLIT on the windy day. Not CALPUFF's practice for its turbulence option, and the map's hourly means and the 60-minute PAC-1 are 1-hour quantities, so `--spread-averaging 60` is the physically consistent alternative. |
+| Averaging basis | 10 min | A deliberate lean toward a narrower cloud, chosen by the maintainer: higher concentrations along its path than the 1-hour basis and longer high zones, which keeps the zone distances on the four HYSPLIT days at about or above HYSPLIT's. Peak air near the ground in hours 1–3 still reads low against HYSPLIT in stable air (0.4–0.7× on the evening) and on the windy day (0.6–0.8×). It is 0.77–0.78× the measured spread of both tracer experiments, which the 1-hour basis fits (1.07×, 1.13×); the 1-hour basis falls below HYSPLIT on the windy day. Not CALPUFF's practice for its turbulence option, and the map's hourly means and the 60-minute PAC-1 are 1-hour quantities, so `--spread-averaging 60` is the physically consistent alternative. |
 | Long-range switch | 550 m, at σv′ | CALPUFF's switch point; turbulence rate rather than Heffter's fixed rate so calm nights stay narrow. |
 | Albedo, Bowen ratio | 0.2, 1.0 | Assumed for late-autumn cropland; not tuned. |
 
@@ -464,13 +473,23 @@ HYSPLIT inputs and earlier variants: [`validation/hysplit-backtest/`](validation
 
 ![Overcast case: Briggs, turbulence and HYSPLIT](docs/turbulence/monday_three_way.png)
 
-![Ours ÷ HYSPLIT on four days: the original Briggs curves, and turbulence with HotSpot's starting cloud and the residual layer](docs/turbulence/four_day_ratios.png)
+![Ours ÷ HYSPLIT on four days: the Briggs curves and the turbulence spread, with the same code, weather and starting cloud](docs/turbulence/four_day_ratios.png)
 
-The figure gives ours ÷ HYSPLIT with Zhang's speeds for the original Briggs curves (the
-tables below) and for the current model: the turbulence spread with HotSpot's starting
-cloud and the residual layer, which holds the part of the cloud above the mixed layer
-aloft ([the Dec. 7 rerun](#rerun-after-the-dec-7-changes)). The turbulence rows in the
-tables below are the method as of Nov. 24, before both changes. `tools/four_day_hysplit.py`
+The figure gives ours ÷ HYSPLIT with Zhang's speeds for the Briggs curves and for the
+turbulence spread, both run with the current model (HotSpot's starting cloud and the
+residual layer, which holds the part of the cloud above the mixed layer aloft; [the Dec. 7
+rerun](#rerun-after-the-dec-7-changes)) on the same saved weather, so only the spread
+method differs. The tables below are both methods as of Nov. 24, before those changes and
+on weather downloaded then. On the two class D days (overcast and windy) the Briggs curves
+still put the high-level zones 1.9–5.4× as far out as HYSPLIT, where the turbulence spread
+gives 1.0–1.9×, and their peak air at hour 3 is 2.4–5.6× HYSPLIT's, where the turbulence
+spread gives 0.6–1.1×. On the stable evening the two are closer: the zones are 0.7–1.1×
+with the Briggs curves and 1.0–1.2× with the turbulence spread, and peak air at hour 3 is
+0.3× and 0.5×. Both methods' zones came down from the Nov. 24 tables (1.2–1.7× and
+1.5–1.8×), so the evening's agreement in zones comes mainly from changes other than the
+spread method: for the turbulence spread, the Nov. 25 weather fixes alone took them to
+1.0–1.1×. The starting cloud and the residual layer mostly moved its peak air, from above
+HYSPLIT's to below it. `tools/four_day_hysplit.py` makes the runs and
 draws the figure.
 
 #### Overcast (Mon. Nov. 23, noon, class D)
@@ -616,9 +635,8 @@ After the fixes, the stable evening's own numbers (Zhang) are peak air 2,197 / 7
   days (0.8× to 0.9×, 1.3× to 1.2×). In well-mixed daytime air the guessed and real winds
   near the ground were close.
 - **The figures above** (`docs/turbulence/*.png`) and the earlier tables are from before
-  the fixes, except the four-day figure, which shows the original Briggs curves and the
-  current model, with HotSpot's starting cloud and the residual layer
-  ([Dec. 7 rerun](#rerun-after-the-dec-7-changes)).
+  the fixes, except the four-day figure, which shows both spread methods with the current
+  model on the weather saved on Dec. 7 ([Dec. 7 rerun](#rerun-after-the-dec-7-changes)).
 
 These tables are a record of the Nov. 25 rerun and stay as they are. Since December 2026,
 residual mass that mixes back down is mixed on its own instead of making the whole puff
@@ -629,7 +647,7 @@ other ratio rounds the same.
 
 ### Rerun after the Dec. 7 changes
 
-Two changes on Dec. 7 moved these numbers. The model's starting cloud became LLNL
+Two changes made in the code on Dec. 7 moved these numbers. The model's starting cloud became LLNL
 HotSpot's (Homann and Aluzzi 2014; MODEL.md): 4, 16, 25, 35 and 20% of the lead at the
 ground and at 0.2, 0.4, 0.6 and 0.8 of the cloud top, each with a sideways spread of 0.1 of
 the top, where before the lead was spread evenly over five layers with a spread of 0.25 of
@@ -641,7 +659,8 @@ until the layer grew past its centre. The mean free path of air also went from 0
 versions were run on Dec. 8 on the same saved Open-Meteo HRRR (fetched Dec. 7, now in
 [`validation/hysplit-backtest/weather/`](validation/hysplit-backtest/weather/README.md)), so only
 the code differs. "Before" is the model as of Dec. 7 before these changes (main, with the
-residual-layer fix noted above). HYSPLIT's numbers don't change. Ours ÷ HYSPLIT, same
+residual-layer fix noted above); "Dec. 8" adds the rule for lead that settles out of the
+residual layer, below the table. HYSPLIT's numbers don't change. Ours ÷ HYSPLIT, same
 deposition speeds:
 
 | Case | Run | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Peak air h1 | Peak air h2 | Peak air h3 |
@@ -654,8 +673,10 @@ deposition speeds:
 | Windy | **After**, Zhang | 1.0× | 1.1× | 1.2× | 1.1× | 0.8× | 0.7× | 0.6× |
 | Stable evening | Before, Zhang | 1.0× | 1.1× | 1.1× | 0.8× | 1.3× | 1.5× | 1.2× |
 | Stable evening | **After**, Zhang | 1.2× | 1.0× | 1.3× | 1.0× | 0.8× | 0.7× | 0.5× |
+| Stable evening | **Dec. 8**, Zhang | 1.2× | 1.0× | 1.0× | 1.0× | 0.7× | 0.7× | 0.5× |
 | Stable evening | Before, Emerson | 1.1× | 1.6× | 1.1× | 0.8× | 1.2× | 1.3× | 1.1× |
 | Stable evening | **After**, Emerson | 1.3× | 0.9× | 1.2× | 1.0× | 0.7× | 0.6× | 0.4× |
+| Stable evening | **Dec. 8**, Emerson | 1.3× | 0.9× | 1.0× | 1.0× | 0.7× | 0.6× | 0.4× |
 
 After the changes, the stable evening's own numbers (Zhang) are peak air 1,313 / 367 / 244 /
 126 µg/m³ at hours 1, 2, 3 and 5; air above PAC-1 to 52 mi; ground above 100 / 40 / 5
@@ -663,7 +684,7 @@ After the changes, the stable evening's own numbers (Zhang) are peak air 1,313 /
 Over all 32 zone distances (four zones, four days, both deposition schemes) ours are now
 0.9–1.9× HYSPLIT's.
 
-- **The stable evening changes the most.** The top of the mixed layer is about 65 m up and
+- **The stable evening changes the most.** The top of the mixed layer is 50–65 m up and
   the new starting cloud puts most of the lead well above it, so about four fifths of the
   lead starts out held aloft, and about as much is still held five hours later. Peak air at
   hours 1–3 falls from 1.2–1.5× HYSPLIT's to 0.5–0.8× with Zhang's speeds, and from
@@ -688,6 +709,28 @@ Over all 32 zone distances (four zones, four days, both deposition schemes) ours
   User's Guide's `8.0E-05` for particles that it writes now, and were not rerun; whether
   NOAA's HRRR had rain over the cloud was not checked. So the windy day's deposited mass
   (2.2× HYSPLIT's) also reflects different rain washout, not only transport and spread.
+
+**Since Dec. 8**, lead that settles out of the residual layer to below the top of the
+mixed layer stays at its own height until it has spread through the layer, instead of
+mixing through the layer at once (`--residual-return height`; MODEL.md, Residual layer;
+the Dec. 8 rows above). On the stable evening the ground above 40 µg/ft² now reaches 39 mi
+instead of 49 with either deposition scheme (HYSPLIT: 38–40 mi), and 1,080 lb is deposited
+instead of 1,143 with Zhang's speeds (1,180 instead of 1,270 with Emerson's); peak air
+(1,304 / 373 / 242 / 123 µg/m³ with Zhang's) and the other zones move by under 2%. The
+daytime days move by under 0.3%, and no ratio in the table by a rounding step.
+
+**The evening result depends on the wind that moves the puffs.** A puff whose centre is
+above the top of the mixed layer moves as a whole with the wind there, the part of it
+under the top included (MODEL.md, Puffs). Taking the height whose wind moves a puff no
+higher than the top of the mixed layer (`--transport-height lid`) is a test of the
+sensitivity, not a fix or a bound, since it also slows the part held aloft. With it and
+the Dec. 8 rule, peak air at hours 1–3 is 0.8 / 1.0 / 0.6× HYSPLIT's instead of 0.7 /
+0.7 / 0.5× with Zhang's speeds (0.7 / 0.8 / 0.5× instead of 0.7 / 0.6 / 0.4× with
+Emerson's), and at hour 5 1.4× instead of 1.3× (1.0× either way with Emerson's). Air
+above PAC-1 reaches 45 mi instead of 52, ground above 5 µg/ft² 45 mi instead of 55 and
+above 40 µg/ft² 44 instead of 39; the 100 µg/ft² zone ends at 22 mi instead of 23 (25
+with Emerson's), and deposited lead falls by 0.8–1.1%. The three daytime days don't
+move.
 
 ## Sensitivity
 
@@ -837,7 +880,7 @@ Our model's side runs offline, on the Open-Meteo HRRR saved on Dec. 7, 2026 in
 download). The [Dec. 7 rerun](#rerun-after-the-dec-7-changes) and the four-day figure:
 
 ```bash
-python3 tools/four_day_hysplit.py OUT_DIR       # the eight runs, offline, and ours ÷ HYSPLIT
+python3 tools/four_day_hysplit.py OUT_DIR       # the sixteen runs, offline, and ours ÷ HYSPLIT
 python3 tools/four_day_hysplit.py OUT_DIR --score-only --figure docs/turbulence/four_day_ratios.png
 ```
 
@@ -857,9 +900,11 @@ PUFF_MET_CACHE_ONLY=1 python3 puff_dispersal.py --lat 40.825518 --lon -91.266502
 with `windy.json`, `2026-11-19T18:00-06:00` with `evening.json`; add `--deposition emerson`,
 `--spread-averaging 60` or `--sigma-v-min 0.5` for the variants). `--as-of` asks for the
 weather as the model did on Nov. 25, which is what the files hold, and `PUFF_MET_CACHE_ONLY=1`
-turns downloads off. `--spread briggs` asks for a different set of weather variables, which
-the files don't hold. The tables before the Dec. 7 rerun used weather downloaded on Nov. 24
-and 25, before these files were saved.
+turns downloads off. `--spread briggs` asks for the same variables but `temperature_2m`, so
+its requests, the files' keys, differ: `tools/four_day_hysplit.py` writes a copy of each
+file without that variable to `OUT_DIR/weather-briggs/` for its Briggs runs. The tables
+before the Dec. 7 rerun used weather downloaded on Nov. 24 and 25, before these files were
+saved.
 
 Wednesday's maps: the site build's arguments (`make_map_picker.py`, `MODEL_ARGS`, which
 include `--spread turbulence`, plus `--air-temperature-c 2` for this forecast and `--as-of`

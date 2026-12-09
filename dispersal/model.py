@@ -19,7 +19,10 @@ import numpy as np
 from .constants import R_EARTH
 from .deposition import (
     LAND_USE,
+    REGULATORY_SCHEMES,
+    calpuff_mixed_layer_factor,
     deposition_velocity,
+    regulatory_deposition_velocity,
     schmidt_number,
     slinn_efficiency,
     spray_coefficient,
@@ -52,6 +55,9 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from .types import Bin, BoolArray, FloatArray, IntArray, Json, Record
+
+    # u* (m/s), L (m), w* (m/s) and air temperature (K) at each active puff
+    SurfaceLayer = tuple[FloatArray, FloatArray, FloatArray, FloatArray | float]
 
 
 def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatArray]:
@@ -112,8 +118,11 @@ class PuffState:
     step's mixing height, NaN before a puff's first step.
 
     With the residual layer on, ``mres`` is the mass cut off above the lid, held by height
-    in ``RES_DZ`` bins: ``rm`` the mass in each, between ``rlo`` and ``rhi``. All three
-    ride on the puff's settling: a height there is ``rset`` above the air's.
+    in ``RES_DZ`` bins: ``rm`` the mass in each, between ``rlo`` and ``rhi``. With
+    ``--residual-return height``, ``msin`` is held mass that has settled back below the
+    lid, by height in bins of its own: ``sm`` between ``slo`` and ``shi``, and ``sv`` the
+    puff's sigma_z squared (m2) when it settled in (weighted by mass). All of them ride
+    on the puff's settling: a height there is ``rset`` above the air's.
     """
 
     x: FloatArray
@@ -134,6 +143,11 @@ class PuffState:
     rlo: FloatArray
     rhi: FloatArray
     rset: FloatArray
+    msin: FloatArray
+    sm: FloatArray
+    slo: FloatArray
+    shi: FloatArray
+    sv: FloatArray
 
     @classmethod
     def initial(cls, puffs: dict[str, FloatArray], *, residual: bool = True) -> PuffState:
@@ -159,7 +173,76 @@ class PuffState:
             rlo=np.full((n, bins), np.inf),
             rhi=np.full((n, bins), -np.inf),
             rset=np.zeros(n),
+            msin=np.zeros(n),
+            sm=np.zeros((n, bins)),
+            slo=np.full((n, bins), np.inf),
+            shi=np.full((n, bins), -np.inf),
+            sv=np.zeros((n, bins)),
         )
+
+
+@dataclass
+class _DryDeposition:
+    """How each puff deposits: its particles and the ``--deposition`` scheme.
+
+    ``sc`` is the Schmidt number of Zhang's and Emerson's schemes; ``fixed`` is
+    ``v_g + --vd-extra``, which replaces any scheme.
+    """
+
+    scheme: str
+    land_use: str
+    d: FloatArray
+    vs: FloatArray
+    sc: FloatArray | None
+    fixed: FloatArray | None
+
+    @property
+    def regulatory(self) -> bool:
+        """Whether the scheme is ISC3's, CALPUFF's or AERMOD's, from u*, L and w*."""
+        return self.fixed is None and self.scheme in REGULATORY_SCHEMES
+
+    def velocities(
+        self,
+        met: MetField,
+        where: tuple[FloatArray, FloatArray, FloatArray],
+        idx: IntArray,
+        blh: FloatArray,
+        surface: SurfaceLayer | None,
+    ) -> tuple[FloatArray, FloatArray]:
+        """Return v_d (m/s) of each active puff's Gaussian share and of its mixed share.
+
+        They differ only with CALPUFF's scheme, which slows the deposition of mass mixed
+        through the layer (:func:`deposition.calpuff_mixed_layer_factor`).
+        """
+        if self.fixed is not None:
+            return self.fixed[idx], self.fixed[idx]
+        if self.regulatory:
+            if surface is None:
+                msg = f"the {self.scheme} deposition scheme needs u*, L and w*"
+                raise ValueError(msg)
+            u_star, obukhov, w_star, t_air = surface
+            vd = regulatory_deposition_velocity(
+                self.scheme,
+                self.d[idx],
+                self.vs[idx],
+                u_star,
+                obukhov,
+                w_star,
+                LAND_USE[self.land_use][0],
+                t_air,
+            )
+            if self.scheme == "calpuff":
+                return vd, vd * calpuff_mixed_layer_factor(vd, u_star, w_star, blh)
+            return vd, vd
+        if self.sc is None:
+            msg = "Zhang's and Emerson's schemes need the Schmidt numbers"
+            raise ValueError(msg)
+        th, lat, lon = where
+        u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))
+        vd = deposition_velocity(
+            self.d[idx], self.vs[idx], self.sc[idx], u10, self.land_use, self.scheme
+        )
+        return vd, vd
 
 
 @dataclass
@@ -186,6 +269,10 @@ LID_RTOL = 1e-9
 RESIDUAL_MIN_SHARE = 1e-9
 # The lowest a cut profile's top sinks to, m (see :func:`_settled_top`).
 SETTLED_TOP_MIN = 1.0
+# The least spread (m) of lead settled in below the lid (see :func:`_settled_in`): a guard,
+# so that a bin with no depth, all its mass at one height, still has a profile. No known
+# path makes one, and the thinnest seen in the validation runs is 6 micrometres.
+SETTLED_SPREAD_MIN = 1e-6
 # The residual layer is held by height, in bins this deep (m) up to RES_TOP (m) above the
 # ground; mass cut off higher is kept in the top bin, with its true bounds. A bin keeps
 # the bounds of the mass in it, so mass cut off and mixed back down by a lid that wobbles
@@ -195,22 +282,41 @@ RES_TOP = 5000.0
 RES_BINS = round(RES_TOP / RES_DZ)
 
 
-def _residual_layer_step(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
+#: ``--residual-return``: where held mass goes once it is under the lid. ``height`` (the
+#: default): what the lid grows up to mixes evenly; what settles below the lid stays at its
+#: own height, spreading as the puff does from then on, until it has spread through the
+#: layer. ``mixed``: all of it mixes evenly through the layer (an earlier version of
+#: this rule, never on the site). ``held``: held mass doesn't settle, so only a rising
+#: lid brings it back (an extreme, not an estimate).
+RESIDUAL_RETURNS = ("height", "mixed", "held")
+
+
+def _residual_layer_step(
+    st: PuffState, idx: IntArray, blh: FloatArray, returns: str = "height"
+) -> FloatArray:
     """Move mass between the mixed layer and the residual layer for one step.
 
     Every puff is under the lid ``blh``. Whatever of it is above the lid is cut off from
     the ground: when it is released, and whenever the lid falls below where the puff has
     spread (around sunset). The cut-off mass is held where it was cut, by height
-    (:data:`RES_DZ` bins), rides along with the puff and settles with it, but neither
-    deposits nor adds to ground-level air; rain still washes it out. Whatever of it the
-    lid has grown back up to (or the mass has settled down to) mixes back down. Without
-    this, a falling lid would fold the whole puff into the shallow night layer and
-    overstate ground levels downwind.
+    (:data:`RES_DZ` bins), rides along with the puff and settles with it (unless
+    ``returns`` is ``"held"``), but neither deposits nor adds to ground-level air; rain
+    still washes it out. Whatever of it the lid has grown back up to, or the mass has
+    settled down to, comes back. Without this, a falling lid would fold the whole puff
+    into the shallow night layer and overstate ground levels downwind.
 
-    Mass that mixes back down is mixed evenly through the layer it rejoins (``mmix``),
-    and the rest of the puff keeps the profile it had, until the puff fills the layer
-    and all of it counts as mixed. Each share is cut by its own profile: the mixed share
-    evenly, the Gaussian share by :func:`_cut_gaussian`.
+    Mass the lid grows back up to is entrained: it mixes evenly through the layer it
+    rejoins (``mmix``), as CALPUFF entrains its layer aloft into the mixed layer (Scire et
+    al. 2000, p. 2-114). With ``returns`` ``"mixed"``, mass that settles down below the lid
+    does too. With ``"height"`` it isn't entrained: it moves to the settled-in bins at its
+    own height (``msin``), where :func:`_deposit_settled_in` gives it air at the ground and
+    deposition as a Gaussian at that height, spread as the puff has spread since it
+    settled in, until that spread is ``WELL_MIXED_SIGMA_Z`` times the lid and it joins the
+    mixed share (:func:`_mix_settled_in`); whatever of it the lid falls below again is
+    held again. The
+    rest of the puff keeps the profile it had, until the puff fills the layer and all of
+    it counts as mixed. Each share is cut by its own profile: the mixed share evenly, the
+    Gaussian share by :func:`_cut_gaussian`.
 
     Updates ``st`` in place and returns the ground factor (1/m) of the mixed share for
     the active puffs, 0 where a puff has none; the Gaussian share's is
@@ -218,9 +324,17 @@ def _residual_layer_step(st: PuffState, idx: IntArray, blh: FloatArray) -> Float
 
     References
     ----------
-    Stull (2017), Practical Meteorology, sec. 18.3, the residual layer.
+    Stull (2017), Practical Meteorology, sec. 18.3, the residual layer; Scire, Strimaitis
+    and Yamartino (2000), sec. 2.7.1, p. 2-114.
     """
     mi, mx, dm = st.m[idx], st.mmix[idx], st.dmix[idx]
+    if returns == "height":
+        # held mass below the lid as it was and as it is has settled in (none at a puff's
+        # first step), and settled-in mass the lid has fallen below is held again; then
+        # what is still held below the lid is what the lid has grown up to
+        pl = st.plid[idx]
+        _move_bins(st, idx, np.where(np.isnan(pl), -np.inf, np.minimum(pl, blh)), settle=True)
+        _move_bins(st, idx, blh, settle=False)
     back = _residual_return(st, idx, blh)
     # the mixed share: even in [0, dm]
     lay = np.isfinite(dm)
@@ -239,6 +353,9 @@ def _residual_layer_step(st: PuffState, idx: IntArray, blh: FloatArray) -> Float
     sz, gtop = st.sz[idx], st.gtop[idx]
     spread = np.where(np.isfinite(gtop), spread_since_cut(sz, st.gsz[idx]), sz)
     mixed_now = spread > WELL_MIXED_SIGMA_Z * blh
+    settled = _mix_settled_in(st, idx, blh)
+    st.m[idx] += settled
+    back = back + settled
     st.mmix[idx] = np.where(mixed_now, st.m[idx], np.minimum(mx - res_x + back, st.m[idx]))
     if mixed_now.any():
         k = idx[mixed_now]
@@ -248,6 +365,74 @@ def _residual_layer_step(st: PuffState, idx: IntArray, blh: FloatArray) -> Float
     st.plid[idx] = blh
     out: FloatArray = np.where(np.isfinite(dm), 1.0 / np.where(np.isfinite(dm), dm, 1.0), 0.0)
     return out
+
+
+#: ``--transport-height``: the height whose wind moves a puff. ``centre``: the puff's
+#: centre (at least half its sigma_z, below the lid). ``lid``: that, but no higher than the
+#: lid (a test of how much the height matters after sunset, not a fix or a bound).
+TRANSPORT_HEIGHTS = ("centre", "lid")
+
+
+def _transport(
+    met: MetField,
+    st: PuffState,
+    idx: IntArray,
+    where: tuple[FloatArray, FloatArray, FloatArray],
+    cls: IntArray,
+    blh: FloatArray,
+    mode: str,
+) -> tuple[FloatArray, FloatArray]:
+    """Return the wind (m/s, east and north) that moves each active puff this step.
+
+    The wind at the puff's transport height (:func:`met.transport_wind`): its centre, but
+    at least half its sigma_z below the lid, between 10 and 3000 m. With ``mode``
+    ``"lid"`` that height is no higher than the lid. Either way the whole puff, the mass
+    held above the lid included, moves with one wind. CALPUFF averages the wind over a
+    puff's depth instead, and after the evening collapse can split a puff into pieces
+    that each move with the wind at their own height (Scire et al. 2000, sec. 2.2.4); this
+    model does not split puffs.
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), sec. 2.2.4, p. 2-37.
+    """
+    th, lat, lon = where
+    zt = np.clip(np.maximum(st.z[idx], 0.5 * np.minimum(st.sz[idx], blh)), 10.0, 3000.0)
+    if mode != "centre":
+        zt = np.minimum(zt, np.clip(blh, 10.0, 3000.0))
+    u, v = transport_wind(met, th, lat, lon, zt, cls, blh)
+    return u, v
+
+
+def _split_bins(
+    m: FloatArray, lo: FloatArray, hi: FloatArray, level: FloatArray, *, below: bool
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Split bins of mass ``m``, spread evenly between ``lo`` and ``hi``, at ``level``.
+
+    Returns the part below ``level`` (``below``) or above it, as each bin's mass and
+    bounds, then the rest the same way. An empty bin's bounds are inf and -inf.
+    """
+    held = m > 0
+    if below:
+        full = held & (hi <= level)
+        part = held & ~full & (lo < level)
+        cut = np.where(part, (level - lo) / np.where(part, hi - lo, 1.0), 0.0)
+        t_lo, t_hi, r_lo, r_hi = lo, np.where(full, hi, level), np.where(part, level, lo), hi
+    else:
+        full = held & (lo >= level)
+        part = held & ~full & (hi > level)
+        cut = np.where(part, (hi - level) / np.where(part, hi - lo, 1.0), 0.0)
+        t_lo, t_hi, r_lo, r_hi = np.where(full, lo, level), hi, lo, np.where(part, level, hi)
+    out = m * np.where(full, 1.0, cut)
+    took, gone = out > 0, full | ~held
+    return (
+        out,
+        np.where(took, t_lo, np.inf),
+        np.where(took, t_hi, -np.inf),
+        np.where(full, 0.0, m - out),
+        np.where(gone, np.inf, r_lo),
+        np.where(gone, -np.inf, r_hi),
+    )
 
 
 def _residual_return(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
@@ -263,19 +448,107 @@ def _residual_return(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArra
     k = idx[has]
     # the lid in the residual mass's frame, which rides on the puff's settling
     level = (blh[has] * (1.0 - LID_RTOL) + st.rset[k])[:, None]
-    rm, lo, hi = st.rm[k], st.rlo[k], st.rhi[k]
-    held = rm > 0
-    full = held & (hi <= level)
-    part = held & ~full & (lo < level)
-    share = np.where(full, 1.0, 0.0)
-    share = np.where(part, (level - lo) / np.where(part, hi - lo, 1.0), share)
-    out = rm * share
-    st.rm[k] = np.where(full, 0.0, rm - out)
-    st.rlo[k] = np.where(full, np.inf, np.where(part, level, lo))
-    st.rhi[k] = np.where(full, -np.inf, hi)
+    out, _, _, st.rm[k], st.rlo[k], st.rhi[k] = _split_bins(
+        st.rm[k], st.rlo[k], st.rhi[k], level, below=True
+    )
     st.mres[k] = st.rm[k].sum(axis=1)
     back[has] = out.sum(axis=1)
     return back
+
+
+def _move_bins(st: PuffState, idx: IntArray, height: FloatArray, *, settle: bool) -> None:
+    """Move mass between the residual layer's bins and the settled-in bins.
+
+    With ``settle``, held mass below ``height`` (m) moves to the settled-in bins; else
+    settled-in mass above it moves back to the held bins. A piece keeps its bin (they ride
+    in the same frame), and a bin that gets a piece takes in its bounds.
+    """
+    src = (st.rm, st.rlo, st.rhi) if settle else (st.sm, st.slo, st.shi)
+    dst = (st.sm, st.slo, st.shi) if settle else (st.rm, st.rlo, st.rhi)
+    has = (st.mres if settle else st.msin)[idx] > 0
+    if not has.any():
+        return
+    k = idx[has]
+    level = (height[has] * (1.0 - LID_RTOL) + st.rset[k])[:, None]
+    out, t_lo, t_hi, src[0][k], src[1][k], src[2][k] = _split_bins(
+        src[0][k], src[1][k], src[2][k], level, below=settle
+    )
+    if settle:
+        # what settles in starts to spread from here: the puff's sigma_z^2 now, by mass
+        both = st.sm[k] + out
+        sz2 = np.broadcast_to((st.sz[k] ** 2)[:, None], both.shape)
+        st.sv[k] = np.where(
+            out > 0, (st.sm[k] * st.sv[k] + out * sz2) / np.where(out > 0, both, 1.0), st.sv[k]
+        )
+    dst[0][k] += out
+    dst[1][k] = np.minimum(dst[1][k], t_lo)
+    dst[2][k] = np.maximum(dst[2][k], t_hi)
+    st.mres[k], st.msin[k] = st.rm[k].sum(axis=1), st.sm[k].sum(axis=1)
+
+
+def _settled_in(
+    st: PuffState, idx: IntArray
+) -> tuple[IntArray, IntArray, FloatArray, FloatArray, FloatArray]:
+    """Find the mass that has settled in below the lid, by bin (see :func:`_move_bins`).
+
+    Returns, for each settled-in bin of the active puffs with mass: its puff (a position
+    in ``idx``), its bin, its mass (kg), the height (m) of its middle, at least 0, and
+    its spread (m): as deep as the bin's mass was when it settled in (its depth over
+    sqrt 12) and spread since as the puff has (its growth in sigma_z squared since), as
+    the share the lid cut spreads from its cut (:func:`spread_since_cut`), and at least
+    ``SETTLED_SPREAD_MIN``.
+    """
+    has = np.nonzero(st.msin[idx] > 0)[0]
+    k = idx[has]
+    r, c = np.nonzero(st.sm[k] > 0)
+    rows = k[r]
+    lo, hi = st.slo[rows, c], st.shi[rows, c]
+    z = np.maximum(0.5 * (lo + hi) - st.rset[rows], 0.0)
+    spread = np.sqrt(np.maximum(st.sz[rows] ** 2 - st.sv[rows, c], 0.0) + (hi - lo) ** 2 / 12.0)
+    return has[r], c, st.sm[rows, c], z, np.maximum(spread, SETTLED_SPREAD_MIN)
+
+
+def _mix_settled_in(st: PuffState, idx: IntArray, blh: FloatArray) -> FloatArray:
+    """Mix through the layer the settled-in mass that has spread through it; return it, kg.
+
+    A bin counts as mixed through the layer once its spread (:func:`_settled_in`) is
+    ``WELL_MIXED_SIGMA_Z`` times the mixing height ``blh``, as a whole puff does.
+    """
+    out = np.zeros(len(idx))
+    if not st.msin[idx].any():
+        return out
+    pos, col, m_in, _, spread = _settled_in(st, idx)
+    go = spread > WELL_MIXED_SIGMA_Z * blh[pos]
+    if go.any():
+        rows, cols = idx[pos[go]], col[go]
+        st.sm[rows, cols], st.slo[rows, cols], st.shi[rows, cols] = 0.0, np.inf, -np.inf
+        st.msin[idx] = st.sm[idx].sum(axis=1)
+        out += np.bincount(pos[go], m_in[go], len(idx))
+    return out
+
+
+def _deposit_settled_in(
+    st: PuffState, idx: IntArray, lid: FloatArray, vd: FloatArray, dt_s: float
+) -> tuple[FloatArray, FloatArray]:
+    """Deposit the mass that has settled in below the lid, for one step.
+
+    Each settled-in bin's mass (:func:`_settled_in`) is a Gaussian at its own height,
+    as spread as it has since it settled in, reflected at the ground and the lid, and deposits
+    at ``vd`` (m/s, the Gaussian share's speed). Updates ``st`` in place and returns, for
+    each active puff, the mass deposited (kg) and the mid-step mass times ground factor
+    (kg/m) of what is left, for the air at the ground.
+    """
+    dep, air = np.zeros(len(idx)), np.zeros(len(idx))
+    if not st.msin[idx].any():
+        return dep, air
+    pos, col, m_in, z_in, s_in = _settled_in(st, idx)
+    g_in = ground_factor(z_in, s_in, lid[pos])
+    lost = m_in * (1.0 - np.exp(-vd[pos] * g_in * dt_s))
+    st.sm[idx[pos], col] -= lost
+    st.msin[idx] = st.sm[idx].sum(axis=1)
+    dep += np.bincount(pos, lost, len(idx))
+    air += np.bincount(pos, (m_in - 0.5 * lost) * g_in, len(idx))
+    return dep, air
 
 
 def _add_band(
@@ -298,7 +571,11 @@ def _add_band(
     rset = st.rset[k]
     s_lo, s_hi = lo + rset, top + rset
     b_lo = np.clip(np.floor(s_lo / RES_DZ), 0, RES_BINS - 1).astype(int)
-    b_hi = np.clip(np.floor(s_hi / RES_DZ), 0, RES_BINS - 1).astype(int)
+    b_hi = np.floor(s_hi / RES_DZ)
+    # a top on (or within rounding above) a bin's edge ends the band in the bin below it,
+    # so no piece is a bare edge: the last piece also takes the profile's tail above top
+    b_hi = np.where((s_hi - b_hi * RES_DZ < 1e-9 * RES_DZ) & (b_hi > b_lo), b_hi - 1, b_hi)
+    b_hi = np.clip(b_hi, b_lo, RES_BINS - 1).astype(int)
     j = np.arange(int((b_hi - b_lo).max()) + 1)
     b = b_lo[:, None] + j
     valid = b <= b_hi[:, None]
@@ -346,8 +623,8 @@ def _cut_gaussian(
     isn't a profile one cut describes, so it is described as one cut at a virtual height
     and time that gives the air at the ground it had (:func:`matching_cut`).
     Either way the cut leaves the air at the ground as it was, however far the lid falls
-    and wherever against the puff's centre. Until December 2026 a puff cut before was
-    cut as one of two profiles near its own, the nearer at the ground, and a cut could
+    and wherever against the puff's centre. In a version never on the site a puff cut
+    before was cut as one of two profiles near its own, the nearer at the ground, and a cut could
     change the air at the ground by up to 3 times in one step.
     """
     n = len(idx)
@@ -373,20 +650,26 @@ def _cut_gaussian(
     moves = res > RESIDUAL_MIN_SHARE * mi[act]
     if moves.any():
         c = moves
-        # what is cut off is held by the shape of the profile under the last lid
-        _add_band(st, k[c], lid[c], ref[c], res[c], (z[c], sz[c], ref[c]))
         # a profile never cut is cut at the lid now; one cut before keeps its own shape
         # and is cut lower, where the air at the ground stays what it was
         new_top, new_sz, new_ref = lid.copy(), sz.copy(), ref.copy()
         again = c & spread
         if again.any():
-            a = again
+            a = np.nonzero(again)[0]
             now = ground_factor_cut(z[a], sz[a], gsz[a], gref[a], gtop[a], pl[a])
             target = now / np.maximum(kept[a], 1e-300)
             top_max = np.minimum(lid[a], gref[a])
             new_top[a], new_sz[a], new_ref[a] = matching_cut(
                 z[a], sz[a], gsz[a], gref[a], pl[a], top_max, lid[a], target
             )
+            # A puff with no air at the ground to match (below 1e-300) is described as the
+            # Gaussian it is, cut far below its centre, which can keep none of it. What it
+            # kept then, with no air at the ground, is cut off with the rest: it comes
+            # back when the lid rises or it settles.
+            none = share_below(new_top[a], z[a], new_sz[a], new_ref[a]) <= 0
+            res[a[none]] = mg[act][a[none]]
+        # what is cut off is held by the shape of the profile under the last lid
+        _add_band(st, k[c], lid[c], ref[c], res[c], (z[c], sz[c], ref[c]))
         st.gtop[k[c]], st.gsz[k[c]], st.gref[k[c]] = new_top[c], new_sz[c], new_ref[c]
     out[act] = np.where(moves, res, 0.0)
     return out
@@ -398,10 +681,10 @@ def _settled_top(gtop: FloatArray, sank: FloatArray) -> FloatArray:
     The whole profile sinks with its centre (the tilted puff), and the residual layer above
     it sinks as fast, so the cut stays where it was against both. A top that would sink
     to the ground stays at 1 m: what is left is then a thin layer that deposits within
-    minutes. Until December 2026 the top stayed where it was cut while the centre sank, so
-    what was kept was the lower and lower part of the profile: for a puff at 75 m (sigma_z
-    25 m) cut at 65 m, 0.69 times the air at the ground once it had sunk 10 m (about 6
-    minutes for 10 micrometre lead oxide), 0.44 times after 30 m.
+    minutes. In a version never on the site the top stayed where it was cut while the
+    centre sank, so what was kept was the lower and lower part of the profile: for a puff
+    at 75 m (sigma_z 25 m) cut at 65 m, 0.69 times the air at the ground once it had
+    sunk 10 m (about 6 minutes for 10 micrometre lead oxide), 0.44 times after 30 m.
     """
     out: FloatArray = np.where(
         np.isfinite(gtop), np.maximum(gtop - sank, np.minimum(gtop, SETTLED_TOP_MIN)), gtop
@@ -539,7 +822,7 @@ def _hour_summary(
     budget: _Budget,
 ) -> Json:
     """Puff positions, mass budget and mass-weighted centroid at the end of an hour."""
-    mt = st.m + st.mres
+    mt = st.m + st.mres + st.msin
     act = st.released & (mt > m0 * 1e-6)
     k = np.nonzero(act)[0]
     lat = lat0 + np.degrees(st.y[k] / R_EARTH)
@@ -569,22 +852,17 @@ def _hour_summary(
     }
 
 
-def _turbulent_growth(
+def _surface_layer(
     a: argparse.Namespace,
     met: MetField,
-    st: PuffState,
-    idx: IntArray,
     where: tuple[FloatArray, FloatArray, FloatArray],
-    cls: IntArray,
     blh: FloatArray,
-    dt_s: float,
-) -> tuple[FloatArray, FloatArray]:
-    """Return new sigma_y, sigma_z for the puffs ``idx`` under ``--spread turbulence``.
+) -> SurfaceLayer:
+    """Return u*, L, w* and the air temperature at each active puff.
 
-    u*, L and w* from the weather at each puff (:func:`turbulence.scaling`), sigma_v
-    and sigma_w at its height (:func:`turbulence.sigma_vw`), then one growth step
-    (:func:`turbulence.grow`). Air temperature is ``--air-temperature-c`` when given,
-    else the weather source's 2 m temperature, else the standard atmosphere's 288.15 K.
+    u*, L and w* from the weather (:func:`turbulence.scaling`). Air temperature is
+    ``--air-temperature-c`` when given, else the weather source's 2 m temperature, else
+    the standard atmosphere's 288.15 K.
     """
     th, lat, lon = where
     u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))
@@ -603,6 +881,24 @@ def _turbulent_growth(
         LAND_USE[getattr(a, "land_use", "grass")][0],
         t_air,
     )
+    return u_star, obukhov, w_star, t_air
+
+
+def _turbulent_growth(
+    a: argparse.Namespace,
+    st: PuffState,
+    idx: IntArray,
+    surface: SurfaceLayer,
+    cls: IntArray,
+    blh: FloatArray,
+    dt_s: float,
+) -> tuple[FloatArray, FloatArray]:
+    """Return new sigma_y, sigma_z for the puffs ``idx`` under ``--spread turbulence``.
+
+    sigma_v and sigma_w at each puff's height (:func:`turbulence.sigma_vw`) from the
+    surface layer (:func:`_surface_layer`), then one growth step (:func:`turbulence.grow`).
+    """
+    u_star, obukhov, w_star, _ = surface
     sv, sw = sigma_vw(
         u_star,
         obukhov,
@@ -667,15 +963,24 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
     rho_of = getattr(a, "rho_of", {})
     rho_all = np.array([rho_of.get(pm_, a.density) for pm_ in pm_all])
     d_all = (6.0 * pm_all / (math.pi * rho_all)) ** (1.0 / 3.0)
-    size_resolved = getattr(a, "vd_extra", None) is None  # Zhang or Emerson, not --vd-extra
-    if size_resolved:
-        sc_all = schmidt_number(d_all, rho_all)
-    else:
-        vd_all = vs_all + a.vd_extra
+    size_resolved = getattr(a, "vd_extra", None) is None  # a scheme, not --vd-extra
+    dry = _DryDeposition(
+        getattr(a, "deposition", "zhang"),
+        getattr(a, "land_use", "grass"),
+        d_all,
+        vs_all,
+        schmidt_number(d_all, rho_all) if size_resolved else None,
+        None if size_resolved else vs_all + a.vd_extra,
+    )
     coslat0 = math.cos(math.radians(lat0))
     spray = _spray_zone(a, bins, pm_all, rho_of)
 
     spread_turbulence = getattr(a, "spread", "briggs") == "turbulence"
+    returns = getattr(a, "residual_return", "height")
+    transport = getattr(a, "transport_height", "centre")
+    if returns not in RESIDUAL_RETURNS or transport not in TRANSPORT_HEIGHTS:
+        msg = f"unknown --residual-return {returns!r} or --transport-height {transport!r}"
+        raise ValueError(msg)
     records: list[Record] = []
     hourly: list[Json] = []
     for step in range(n_steps):
@@ -684,7 +989,7 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
         new = (~st.released) & (rel_times <= t + 1e-6)
         st.m[new] = m0[new]
         st.released |= new
-        idx = np.nonzero(st.released & ((st.m + st.mres) > m0 * 1e-9))[0]
+        idx = np.nonzero(st.released & ((st.m + st.mres + st.msin) > m0 * 1e-9))[0]
         if len(idx):
             lat = lat0 + np.degrees(st.y[idx] / R_EARTH)
             lon = lon0 + np.degrees(st.x[idx] / (R_EARTH * coslat0))
@@ -692,13 +997,16 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             cls = met.sample("stab", th, lat, lon, nearest=True).astype(int)
             blh = met.sample("blh", th, lat, lon)
             pr = met.sample("precip", th, lat, lon)
-            zt = np.clip(np.maximum(st.z[idx], 0.5 * np.minimum(st.sz[idx], blh)), 10.0, 3000.0)
-            u, v = transport_wind(met, th, lat, lon, zt, cls, blh)
+            steer = transport if resid else "centre"
+            u, v = _transport(met, st, idx, (th, lat, lon), cls, blh, steer)
             ds = np.maximum(np.hypot(u, v), 0.5) * dt_s
-            if spread_turbulence:
-                st.sy[idx], st.sz[idx] = _turbulent_growth(
-                    a, met, st, idx, (th, lat, lon), cls, blh, dt_s
-                )
+            surface = (
+                _surface_layer(a, met, (th, lat, lon), blh)
+                if spread_turbulence or dry.regulatory
+                else None
+            )
+            if surface is not None and spread_turbulence:
+                st.sy[idx], st.sz[idx] = _turbulent_growth(a, st, idx, surface, cls, blh, dt_s)
             else:
                 st.sy[idx] = grow_sigma(st.sy[idx], cls, ds, SY_C, SY_K, SY_E)
                 st.sz[idx] = grow_sigma(st.sz[idx], cls, ds, SZ_C, SZ_K, SZ_E)
@@ -710,27 +1018,21 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             # a cut profile's top sinks with its centre (inf, never cut, stays inf)
             st.gtop[idx] = _settled_top(st.gtop[idx], z_was - st.z[idx])
             # the residual layer's mass settles too, until the lid is above it
-            st.rset[idx] += vs_all[idx] * dt_s
+            if returns != "held":
+                st.rset[idx] += vs_all[idx] * dt_s
             lid = _lid_over(st, idx, blh, residual=resid)
             # ground factors (1/m) of the share mixed evenly through the layer (residual
             # mass that mixed back down, or all of a puff that fills the layer) and of the
             # Gaussian share, as the residual-layer step leaves them
-            gzx = _residual_layer_step(st, idx, blh) if resid else np.zeros(len(idx))
+            gzx = _residual_layer_step(st, idx, blh, returns) if resid else np.zeros(len(idx))
             gz = _gaussian_ground_factor(st, idx, lid)
-            if size_resolved:
-                u10 = np.hypot(met.sample("u", th, lat, lon), met.sample("v", th, lat, lon))
-                vd_now = deposition_velocity(
-                    d_all[idx],
-                    vs_all[idx],
-                    sc_all[idx],
-                    u10,
-                    a.land_use,
-                    getattr(a, "deposition", "zhang"),
-                )
-            else:
-                vd_now = vd_all[idx]
+            vd_now, vd_mixed = dry.velocities(met, (th, lat, lon), idx, blh, surface)
+            # without the residual layer a puff has no mixed share: once it fills the layer,
+            # its Gaussian share is the one mixed through it
+            fills = (not resid) & (st.sz[idx] > WELL_MIXED_SIGMA_Z * lid)
+            vd_now = np.where(fills, vd_mixed, vd_now)
             kd = vd_now * gz
-            kdx = vd_now * gzx
+            kdx = vd_mixed * gzx
             kw = a.scavenging * pr
             inv_mass = 1.0 / pm_all[idx]
             cap: FloatArray | None = None
@@ -755,19 +1057,25 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
             budget.wet += float(np.sum(lost_g * (1 - dry_g) + lost_x * (1 - dry_x)))
             st.m[idx] = mm - lost
             st.mmix[idx] = np.minimum(mx - lost_x, st.m[idx])
+            # with ``height``, held mass settled in below the lid (rain washes it below)
+            dep_in, air_in = _deposit_settled_in(st, idx, lid, vd_now, dt_s)
+            budget.dry += float(dep_in.sum())
+            lost = lost + dep_in
             fell = lost
             if resid and np.any(kw > 0):
-                held = st.mres[idx]
+                held = st.mres[idx] + st.msin[idx]
                 st.rm[idx] *= np.exp(-kw * dt_s)[:, None]
+                st.sm[idx] *= np.exp(-kw * dt_s)[:, None]
                 st.mres[idx] = st.rm[idx].sum(axis=1)
-                washed = held - st.mres[idx]
+                st.msin[idx] = st.sm[idx].sum(axis=1)
+                washed = held - st.mres[idx] - st.msin[idx]
                 budget.wet += float(washed.sum())
                 fell = lost + washed  # washed-out residual lead lands under the puff too
             # One record per step, so the gridder's running 60-minute window counts steps.
             # Concentration uses mid-step mass; deposition is what fell this step, with
             # what the spray caught as extra entries centred on the spray zone.
             x, y, sy = st.x[idx].copy(), st.y[idx].copy(), st.sy[idx].copy()
-            air = ((mg - 0.5 * lost_g) * gz + (mx - 0.5 * lost_x) * gzx) * dt_s
+            air = ((mg - 0.5 * lost_g) * gz + (mx - 0.5 * lost_x) * gzx + air_in) * dt_s
             if spray and cap is not None:
                 zeros = np.zeros(len(idx))
                 x, y = np.concatenate((x, zeros)), np.concatenate((y, zeros))

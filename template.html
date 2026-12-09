@@ -692,7 +692,7 @@ $("note").innerHTML =
   (EX && EX.confinement && EX.confinement !== "open" ? `${esc(EX.confinementNote)}, ` : "") +
   (M.ensemble ? `uncertainty view from ${ENS_TEXT}, ` : "") +
   `dry deposition by ${esc(usText(M.deposition) || "settling plus a fixed speed")}, wet deposition, both with source depletion, ` +
-  (M.residualLayer ? `a residual layer that holds the cloud above a falling mixing height off the ground, ` : "") +
+  (M.residualLayer ? `a residual layer that keeps the cloud above the top of the mixed layer aloft until it settles out or the layer grows back into it, ` : "") +
   `${GR.nx}×${GR.ny} grid of ${fmtDist(GR.dx / 1000)} cells. ` +
   `Air concentration is at ground level, as the hourly mean, the highest ${M.dt / 60}-minute value within the hour, or the cloud as it stands at the end of the hour; deposition is cumulative since release. ` +
   `Screening estimate only. Weather: ${esc(M.weather)} via Open-Meteo. Generated ${esc(M.generated.replace("T", " ").replace("+00:00", " UTC"))}.`;

@@ -8,7 +8,7 @@ Iowa Army Ammunition Plant; its air filter results, and the last column of Table
 EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs and the text have been
 revised since; see the line below.
 
-*Last updated Dec. 8, 2026, 8:58 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 8, 2026, 7:30 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -1611,6 +1611,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 8, 2026, 7:30 p.m. CST: the tracker's runs on analyzed weather were made
+again with the model as it stood that evening, in which lead that settles out of the
+residual layer into the mixed layer stays near the layer's top until it has spread through
+it, instead of mixing through the layer at once. Its fields moved by under 0.1% of their
+highest values; the map and the small map of that run were drawn again, and no number or
+table here changed.*
 
 *Updated Dec. 8, 2026, 8:58 a.m. CST: a new section, "Why these methods," says why the
 tracker takes its methods from models that EPA adopted for regulatory work or that DOE

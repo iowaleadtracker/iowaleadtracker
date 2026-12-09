@@ -30,7 +30,8 @@ if TYPE_CHECKING:
 # random directions (p. 361), with his own mean free path; A1-A3 are the later empirical
 # fit used, checked, in the ISC3 models and
 # CALPUFF (EPA 1995, Vol. II, Eq. 1-85, p. 1-61; Scire et al. 2000, Eq. 2-251, p. 2-121),
-# with mean free paths of 0.065 um (ISC3, as in the model) and 0.0653 um (CALPUFF); see
+# with mean free paths of 0.065 um (ISC3, as in the model) and 0.0653 um (CALPUFF's guide;
+# its code uses 0.065 um); see
 # constants.py.
 CUNNINGHAM_A1 = 1.257
 

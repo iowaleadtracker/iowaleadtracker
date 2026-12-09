@@ -51,9 +51,11 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
 | `--ensemble`, `--dir-spread` | 1, 10 | number of wind-direction runs and the ± range in degrees (see Wind uncertainty) |
 | `--met-cache FILE` | – | store Open-Meteo responses in a JSON file and reuse them on later runs |
 | `--land-use` | `grass` | surface type for dry deposition: `grass`, `crops`, `forest`, `urban`, `desert`, `water` |
-| `--deposition` | `zhang` | dry-deposition scheme: `zhang` (Zhang et al. 2001) or `emerson` (Emerson et al. 2020) |
+| `--deposition` | `zhang` | dry-deposition scheme: `zhang` (Zhang et al. 2001) or `emerson` (Emerson et al. 2020); for comparison, the particle schemes of EPA's regulatory models, `isc3` (EPA 1995), `calpuff` (Scire et al. 2000) or `aermod` (EPA 2004, Method 1) |
 | `--deposition-spread` | off | also run every weather model with the other scheme, and include those runs in the uncertainty view |
 | `--vd-extra` | – | use settling plus this fixed speed (m/s) instead of the size-resolved scheme |
+| `--residual-return` | `height` | where lead held above the mixing height goes once it is under it: `height` mixes what the rising mixing height takes in and keeps what settles below it at its own height; `mixed` mixes all of it (an earlier version of this rule, never on the site); `held` keeps it from settling, an extreme, not an estimate (see Residual layer) |
+| `--transport-height` | `centre` | the height whose wind moves a puff: its centre, or `lid`, no higher than the mixing height, a test of the sensitivity (see Puffs) |
 | `--rain` | from weather | override precipitation everywhere (mm/h) to test wet removal; one scavenging coefficient applies to every particle size, so removal of 1–3 µm particles is overstated |
 
 ### Explosion source
@@ -294,7 +296,8 @@ assumed here, deep by day and shallow at night, not taken from a source.
 
 - **Winds aloft**: Open-Meteo's 100 m (ERA5) or 120 m (forecast; 80 m for HRRR, which
   has no 120 m) wind is used with the 10 m wind, blended between them on a log-height
-  scale. Above that, the wind is interpolated linearly through the pressure-level winds where the source has them.
+  scale. Above that, the wind is interpolated linearly through the pressure-level winds
+  where the source has them.
   Otherwise it follows the stability power law up to the mixing height, with the ISC3
   models' rural exponents, 0.07 (A, B), 0.10 (C), 0.15 (D), 0.35 (E) and 0.55 (F) (EPA
   1995, *User's Guide for the ISC3 Dispersion Models*, Vol. II, EPA-454/B-95-003b,
@@ -312,7 +315,25 @@ assumed here, deep by day and shallow at night, not taken from a source.
   Mailler et al. (p. 1124) find makes little difference.
 - **Puffs**: released every time step during the release period. Each puff is
   advected by the interpolated wind, scaled to its transport height with a
-  stability-dependent power law.
+  stability-dependent power law: its centre, but at least half its σz below the mixing
+  height. With the residual layer, a puff whose centre is above the mixing height
+  moves with the wind there, though the part of it under the mixing height, the part
+  that gives the air at the ground, would move with the slower winds below.
+  `--transport-height lid` caps the height at the mixing height instead. It changes
+  nothing without the residual layer; with winds from the surface and one level aloft
+  only, whose power law already stops at the mixing height, it changes the wind only
+  under a mixing height below that level (80–120 m). That is a test of the sensitivity,
+  not a fix or a bound: it slows the part held aloft too, which then comes down nearer
+  the source, and the part under the mixing height might move with a wind slower still. On
+  the stable evening
+  of the HYSPLIT comparison ([`TURBULENCE.md`](TURBULENCE.md), Rerun after the Dec. 7
+  changes) it raises peak air in hour 2 from 0.67× HYSPLIT's to 0.95× and in hour 5 from
+  1.27× to 1.35× (Zhang's speeds), moves the zones' ends by 0.8–1.2× with any of the
+  deposition schemes and lowers the deposited lead by 0.7–1.1% (0.1% with CALPUFF's
+  scheme); on the three daytime days and in
+  both ERA5 checks of `validate_explosion.py` nothing moves. CALPUFF instead
+  splits a puff that fills the layer into pieces when the layer collapses at night, each
+  moved by its own wind (Scire et al. 2000, sec. 2.2.4); this model does not.
 - **Stability**: Pasquill–Gifford class (A–F) from wind speed, solar radiation and cloud
   cover (Turner method).
 - **Growth**: Briggs rural σy and σz curves, using CALPUFF's virtual-distance method
@@ -341,13 +362,58 @@ assumed here, deep by day and shallow at night, not taken from a source.
   around sunset). It is held where it was cut,
   by height in 20 m bins up to 5 km, moves with the puff and settles with its particles,
   but neither deposits nor adds to ground-level air; rain still washes it out. Whatever of
-  it the mixing height grows back up to, or that settles below it, mixes down again,
-  evenly through the layer it rejoins. That mass is kept as a mixed share of the puff,
-  and the rest keeps its profile until the puff fills the layer; each share deposits at
-  its own rate. The part of a mixed share above a new top is 1 − h_new/h_old. The
-  Gaussian share is cut by its profile: the Gaussian reflected at the ground and the lid
-  (at release, at the ground only). What stays is that profile below the cut, so a cut
-  leaves the air at the ground as it was, wherever it falls against the puff's centre.
+  it the mixing height grows back up to mixes down again, evenly through the layer it
+  rejoins, as CALPUFF entrains its layer aloft into the mixed layer (Scire et al. 2000,
+  p. 2-114). That mass is kept as a mixed share of the puff, and the rest keeps its
+  profile until the puff fills the layer; each share deposits at its own rate. Whatever
+  settles below the mixing height isn't entrained: it stays at its own height, in its
+  bins, and gives air at the ground and deposits as a Gaussian there, reflected at the
+  ground and the mixing height. It starts as deep as the lead that has settled into its
+  20 m bin so far (for 1 µm lead oxide about 2 cm a minute, at most 20 m) and spreads as
+  the puff does from then on (by the puff's growth in σz², as the part a cut keeps
+  spreads from the cut), until its spread is 1.6 times the mixing height and it joins the
+  mixed share;
+  if the mixing height falls below it again, it is held again. So lead settling into the
+  shallow layer of a stable night stays near its top, even from a puff that grew wider
+  than that layer by day. In an earlier version of this rule, never on the site, mass
+  that settled below the mixing height mixed evenly through the layer too
+  (`--residual-return mixed`), so a mixing height that only stayed put fed the ground
+  through settling, whatever the
+  stability: for 1 µm lead in class F held just above a puff at 500 m, about 1.5e-6 per kg
+  at the ground within an hour, where the puff's own profile gives 3e-22
+  (`tests/test_model.py`). On the maps checked the change is small by day and larger
+  after sunset. With every deposition scheme but CALPUFF's (below): on the three daytime
+  days of the HYSPLIT comparison ([`TURBULENCE.md`](TURBULENCE.md)) nothing moves by more
+  than 0.3%; on the daytime ERA5 check of `validate_explosion.py` the lead deposited falls
+  2–3% and the area above 1 mg/m² by up to 3%. On the stable evening, whose mixed layer
+  is 50–65 m deep, peak air and the ends of the zones above PAC-1 and 100 and 5 µg/ft²
+  move by under 2%, but the deposited lead falls 5–7% and the ground above 40 µg/ft²
+  reaches 35–39 mi instead of 49 (HYSPLIT: 38–40 mi), since lead that settles into the
+  layer stays near its top instead of reaching the ground at once. On the night ERA5
+  check peak air falls 8%, the most on the ground 17–20% and the area above 1 mg/m²
+  4–7%, and the farthest point above 150 µg/m³ moves out from 29.7 to 35–37 km: in two
+  grid cells, lead that settled into the layer reaches the ground as a thin layer (leaving
+  out that lead's air, the point is at 29.2 km with Zhang's scheme; see Limitations). CALPUFF's scheme
+  changes more, since it slows only the deposition of lead mixed through the
+  layer, and lead that settles in keeps a Gaussian's full speed until it has spread
+  through the layer, as CALPUFF keeps it for a puff not yet mixed through (Scire et al.
+  2000, p. 2-115). On the stable evening its deposited lead rises from 547 to 947 lb,
+  near the 965–1,180 lb of the other schemes, peak air in hours 2–5 falls by 7–28%, and
+  the ground above 100 µg/ft² reaches 23 mi instead of 10; on the daytime ERA5 check it
+  deposits 13% more and the 1 mg/m² line reaches 54 km instead of 30, and on the night
+  check it deposits 9% more by dry deposition and 4% less by rain. `--residual-return
+  held` stops held lead settling at all, so only a rising mixing height brings it back.
+  That is an extreme, not an estimate, and not a bound on every output. Against the
+  default, it halves the stable evening's deposited lead (0.48×; 0.42–0.52× with the
+  other schemes) and shortens the daytime ERA5 check's 1 mg/m² deposition from 54 to
+  30–31 km (31 to 30 with the ISC3 and AERMOD schemes), but on the night ERA5 check,
+  where rain falls on lead held aloft, it washes out 1.6–2.5% more and widens the area
+  above 1 mg/m² by 21–31% (with CALPUFF's scheme, 5% more and 7% narrower). The part of a
+  mixed share above a new top is 1 −
+  h_new/h_old. The Gaussian share is cut by its profile: the Gaussian reflected at the
+  ground and the lid (at release, at the ground only). What stays is that profile below
+  the cut, so a cut leaves the air at the ground as it was, wherever it falls against the
+  puff's centre.
   From then on the part kept spreads between the ground and the lid, by the heat
   equation's exact solution for that start, sinks with its particles (its top as well as
   its centre), and counts as mixed through the layer once it has spread by 1.6 × the
@@ -357,7 +423,17 @@ assumed here, deep by day and shallow at night, not taken from a source.
   is described as one cut at a virtual height, σz and lid that gives the air at the
   ground it had (`matching_cut`, the virtual-source idea of the puff's growth), so a
   second cut leaves the air at the ground as it was too: on a grid of 2,376 such cuts it
-  changed by under 2e-9 (`tests/test_residual_layer.py`). One cut doesn't describe the
+  changed by under 2e-9 (`tests/test_residual_layer.py`). A puff so far above the ground
+  for its σz that its air there is below 1e-300 gives nothing to match; it is described as
+  the Gaussian it is, cut where the lid is now (or under the lid of its last cut, if that
+  is lower) and reflected at the ground only, as at its release: a reflection under the
+  last lid would fold back below the cut what that lid had cut off, when it was below the
+  puff's centre. If that cut keeps none of it, all of it is cut off and held, by its
+  profile above the lid, to come back when the lid rises or as it settles. (In an earlier
+  version, never on the site, such a puff counted as matched by a cut tens of σz below its
+  centre, which keeps nothing, and it then had no air at the ground until it filled the
+  layer. The site's regression run doesn't reach that case:
+  its numbers didn't change.) One cut doesn't describe the
   profile's shape near its top, though, so each later cut takes a little too much.
   Against a direct solution on a 1 m grid, for a lid falling from 800 to 300 m in an hour
   past a puff at 450 m, the share held aloft comes out up to 0.03 of the puff too high
@@ -373,17 +449,18 @@ assumed here, deep by day and shallow at night, not taken from a source.
   new top reflected under it, which took a third of that air when the lid fell 5 m above
   a puff's centre and none 5 m below; and the residual mass was held evenly through one
   slab per puff, from its lowest cut to its highest, so a rising lid brought the wrong
-  share of it down, a lid wobbling under it pumped mass down, and it never settled. Until
-  December 2026, too, a puff cut again was taken as whichever of two profiles near its
-  own had the air at the ground nearer its own, which could still change that air by up
-  to 3 times in one step and cut nothing while the lid stayed above the last cut; and
+  share of it down, a lid wobbling under it pumped mass down, and it never settled. In
+  earlier versions of this rule, never on the site, a puff cut again was taken as
+  whichever of two profiles near its own had the air at the ground nearer its own, which
+  could still change that air by up to 3 times in one step and cut nothing while the lid
+  stayed above the last cut; and
   the top of the part kept stayed where it was cut while its centre sank, so for 10 µm
   particles 0.7 times the air at the ground after they had sunk 10 m.)
   A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
   count, and a share under a billionth of the puff stays in it: the mixing height is
   interpolated, so a steady one can come out a rounding error off the step before.
   Simplification: the residual mass moves with the puff's own transport wind, not the
-  wind at its height, and doesn't spread up or down while it is held.
+  wind at its height (see Puffs, above), and doesn't spread up or down while it is held.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the
   size-resolved scheme of Zhang et al. (2001): settling plus transfer through the air
   and onto the surface by Brownian diffusion, impaction and interception. It depends
@@ -397,9 +474,35 @@ assumed here, deep by day and shallow at night, not taken from a source.
   0.4·(St/(α+St))^1.7, with Zhang's land-use table. It moves the deposition minimum from
   about 1–2 µm to about 0.05 µm. `--deposition-spread` runs both schemes for every
   weather model, so the uncertainty view covers both; the Iowa maps use it.
+  For comparison, `--deposition isc3`, `calpuff` and `aermod` use the particle schemes
+  of EPA's regulatory models: the ISC3 models' (EPA 1995, Vol. II, Sec. 1.3.2),
+  CALPUFF's (Scire et al. 2000, Sec. 2.7, with the constants its guide leaves out taken
+  from the code of CALPUFF 5.8.5, the version EPA approved; Exponent 2015) and AERMOD's
+  Method 1 (EPA 2004), which AERMOD's regulatory default options allow (EPA 2026a,
+  App. B, Table B-1). All three are resistance models, v_d = 1/(r_a + r_d + r_a r_d v_g)
+  + v_g (Slinn and Slinn 1980 and Pleim et al. 1984, as given by EPA 1995), with the same
+  resistance of the deposition layer, from the Schmidt and Stokes numbers (Pleim et al.
+  1984, with Slinn's 1982 impaction term, as given by EPA 1995). They differ
+  in the aerodynamic resistance r_a: its height (ISC3 max(1 m, 20 z0), CALPUFF 10 m,
+  AERMOD z0 + 1 m) and its stability terms. AERMOD also speeds the deposition layer by
+  1 + 0.24 w*²/u*², and ISC3 adds 0.01 cm/s for phoretic effects. Unlike Zhang's scheme
+  they depend on stability: u*, the Obukhov length and w* come from the model's surface
+  layer (`dispersal/turbulence.py`, as for `--spread turbulence`), with the 2 m air
+  temperature; of the land use they take only the roughness length (CALPUFF works out
+  the roughness of water from the wind, Eq. 2-238; the model keeps its fixed value for
+  `water`). CALPUFF also slows
+  deposition from mass mixed through the boundary layer by D/(D + v_d (h − z_s)), the
+  layer's resistance to carrying it down (Scire et al. 2000, Eqs. 2-231 to 2-235); the
+  model applies that to each puff's share mixed evenly through the layer. All three use
+  the model's settling speed and slip correction, so a puff sinks at the speed it
+  deposits with (Ermak 1977). AERMOD's guide advises Method 1 when more than about 10% of
+  the mass is 10 µm or larger; its Method 2 for fine particles is an ALPHA option, not a
+  default one, and isn't included. `--deposition-spread` still pairs Zhang's and
+  Emerson's schemes.
   `--vd-extra` switches back to settling plus a fixed speed. Wet
   scavenging is Λ = 10⁻⁴ s⁻¹ per mm/h of rain, CALPUFF's default for sulfate and
-  nitrate particles in rain (Scire et al. 2000, Eq. 2-268 and Table 2-10). Both deplete the puff's mass, so mass
+  nitrate particles in rain (Scire et al. 2000, Eq. 2-268 and Table 2-10). Both deplete the
+  puff's mass, so mass
   is conserved: airborne + deposited = released.
 - **Output**: puffs are integrated onto the grid exactly (cell-averaged Gaussians),
   then log-quantised, zlib-compressed and embedded. The page decodes them in the
@@ -443,11 +546,32 @@ This is a screening tool, not a regulatory or emergency-response model:
   source the real cloud may be narrower, with higher peaks over a smaller area, than the
   model shows. The difference shrinks downwind and over an hour;
 - with the default Briggs spread, against HYSPLIT on four archived days the cloud's
-  daytime path and first hour agree, but after the first hour the model runs about
-  2–5× high in daytime neutral air (class D) because the Briggs crosswind spread grows
-  too slowly over hours, and in stable evening air its peak air is about half of
-  HYSPLIT's near-ground value; measured spread in Project Sagebrush was about 2× the
-  curves'. `--spread turbulence` addresses this ([`TURBULENCE.md`](TURBULENCE.md));
+  daytime path agrees and its peak air in the first hour is within about 30% of
+  HYSPLIT's, but after the first hour, in daytime neutral air (class D), the model puts
+  the high-level zones 1.9–5.4× as far out as HYSPLIT and its peak air in hours 2–3 is
+  2.3–7.2× HYSPLIT's, because the Briggs crosswind spread grows too slowly over hours; in
+  stable evening air its peak air in hours 2–3 is 0.3–0.5× HYSPLIT's near-ground value
+  (the current model on the saved weather, Zhang's and Emerson's speeds). Measured spread
+  in Project Sagebrush was about 2× the curves'. `--spread turbulence` addresses this
+  ([`TURBULENCE.md`](TURBULENCE.md));
+- after sunset, the whole of a puff moves with the wind at its centre, though the part
+  under the mixing height would move with the slower wind below; on the stable evening of
+  the HYSPLIT comparison, capping that height at the mixing height raises peak air in
+  hours 2–5 by 1.0–1.4× and moves the zones' ends by 0.8–1.2× (see Puffs);
+- lead that settles out of the residual layer into the mixed layer starts as deep as
+  what has settled into its 20 m bin and then spreads as its puff does; no source gives
+  that rate, and on the stable evening it shortens the 40 µg/ft² zone by 21–29% (1% with
+  CALPUFF's deposition scheme) against mixing that lead through the layer at once (see
+  Residual layer). A puff's σz never shrinks, and in stable air it stops growing once the
+  puff is wider than the stable curves reach (about 50 m in class F), so lead that settles
+  in at night from a puff wider than that, from its start (an explosion's cloud starts at
+  σz 0.2 times its top, 118 m on the ERA5 checks of `validate_explosion.py`) or after a
+  day's growth, stays a layer under a metre deep until the puff grows again by day. On
+  the daytime ERA5 check the layer thinnest at the ground held 5–6% of its puff (0.7% with
+  CALPUFF's scheme), on the night check 0.3%; such layers don't raise the highest hourly
+  air, but on the night check they move the farthest point above 150 µg/m³ from 29.2 km,
+  where it is without their air, to 36.9 km with Zhang's scheme (35–37 km with the
+  others);
 - neither spread method represents the wide, abrupt wind-direction swings of calm, stable
   nights (winds below about 1.5 m/s), which spread plumes across 50–150° of arc at
   Sagebrush; the site's ±5° direction view is far narrower;
@@ -464,7 +588,11 @@ This is a screening tool, not a regulatory or emergency-response model:
   maps are barely affected, since fine particles lose only a few percent of their mass to
   dry deposition over an 8-hour run. Neither scheme was fitted over harvested cropland;
 - near-source peaks are smoothed by the grid cell size (printed when the script runs
-  and shown in the page footer); use `--extent-km` for near-field numbers;
+  and shown in the page footer), and by a lot: in check 6 of `validate_explosion.py` (a
+  daytime blast at 1.64 MJ/kg, its first 2 hours), the whole-plume map's cells of about
+  450 m give a highest hourly mean 2.5× lower, and a highest short-term peak 6.1× lower,
+  than a 5 km map's 38 m cells. HotSpot's narrower starting cloud made the gap
+  wider: it was 1.3× and 2.0×. Use `--extent-km` for near-field numbers;
 - the explosion cloud uses an empirical rise formula. Observed clouds (e.g. Beirut 2020)
   have risen less than such formulas predict, and a lower cloud means higher
   near-field ground concentrations;

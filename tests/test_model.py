@@ -225,6 +225,91 @@ def test_a_dipping_lid_mixes_back_only_what_returns(monkeypatch: pytest.MonkeyPa
     assert max(s[1] for s in seen) <= 0.0
 
 
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--deposition", "isc3"],
+        ["--deposition", "calpuff"],
+        ["--deposition", "aermod"],
+        ["--residual-return", "mixed"],
+        ["--residual-return", "held"],
+        ["--transport-height", "lid"],
+        ["--deposition", "calpuff", "--residual-return", "mixed", "--transport-height", "lid"],
+    ],
+)
+def test_every_option_conserves_mass_under_a_dipping_lid(
+    monkeypatch: pytest.MonkeyPatch, extra: list[str]
+) -> None:
+    """The deposition schemes and the residual-layer options keep the budget closed."""
+    steady = dispersal_met._constant_wind_met
+
+    def dipping(*args: Any) -> Any:
+        field = steady(*args)
+        field.f["blh"][2] = 300.0
+        return field
+
+    monkeypatch.setattr(dispersal_met, "_constant_wind_met", dipping)
+    argv = [*STEADY, "--hours", "4", "--particle-diameter", "1um:0.5,30um:0.5", "--rain", "0.5"]
+    _, out = run_puff([*argv, *extra])
+    for hour in out["hours"]:
+        total = hour["airborne"] + hour["dry"] + hour["wet"]
+        assert total == pytest.approx(hour["released"], rel=1e-9)
+    assert budget(out)["dry"] > 0
+
+
+def _ground_air_under_a_night_lid(monkeypatch: pytest.MonkeyPatch, returns: str) -> list[float]:
+    """Ground-level air per kg each step: a 1 um puff at 500 m in class F, lid 1000 -> 520 m.
+
+    The lid falls to just above the puff in its third hour and stays there (the case of
+    referee report A1, Dec. 8, 2026).
+    """
+    steady = dispersal_met._constant_wind_met
+
+    def night(*args: Any) -> Any:
+        field = steady(*args)
+        field.f["stab"][:] = 5
+        field.f["blh"][:] = 1000.0
+        field.f["blh"][2:] = 520.0
+        return field
+
+    monkeypatch.setattr(dispersal_met, "_constant_wind_met", night)
+    air: list[float] = []
+    real_step = model._residual_layer_step
+
+    def spy(st: model.PuffState, idx: Any, blh: Any, *rest: Any) -> Any:
+        gzx = real_step(st, idx, blh, *rest)
+        gz = model._gaussian_ground_factor(st, idx, blh)
+        m, mx = st.m[idx][0], st.mmix[idx][0]
+        # with ``height``, residual lead settled in below the lid, at its own height
+        pos, _, m_in, z_in, s_in = model._settled_in(st, idx)
+        settled = float((m_in * model.ground_factor(z_in, s_in, blh[pos])).sum())
+        total = m + st.mres[idx][0] + st.msin[idx][0]
+        air.append(float(((m - mx) * gz[0] + mx * gzx[0] + settled) / total))
+        return gzx
+
+    monkeypatch.setattr(model, "_residual_layer_step", spy)
+    argv = [*STEADY, "--hours", "4", "--release-height", "500", "--release-duration", "0"]
+    run_puff([*argv, "--particle-diameter", "1um", "--residual-return", returns])
+    return air
+
+
+def test_held_lead_settling_under_a_steady_lid_keeps_its_profile(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With ``--residual-return height`` settled lead isn't mixed to the ground at once.
+
+    Mixed evenly through the layer, lead settling out of the residual layer under a lid
+    that stays put makes ground-level air of about 1e-6 per kg within an hour, even in
+    class F; kept at its own height under the lid, spreading as the puff does from when it
+    settled in, it stays near the puff's own 1e-22.
+    """
+    mixed = _ground_air_under_a_night_lid(monkeypatch, "mixed")
+    profile = _ground_air_under_a_night_lid(monkeypatch, "height")
+    hour3 = slice(150, 180)
+    assert min(mixed[hour3]) > 1e-7
+    assert max(profile[hour3]) < 1e-15
+
+
 def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.MonkeyPatch) -> None:
     """The lid falls from 800 m to 300 m over an hour, past a puff released at 450 m.
 
@@ -250,9 +335,9 @@ def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.M
     rows: list[tuple[float, ...]] = []
     real_step = model._residual_layer_step
 
-    def spy(st: model.PuffState, idx: Any, blh: Any) -> Any:
+    def spy(st: model.PuffState, idx: Any, blh: Any, *rest: Any) -> Any:
         z, sz, top = float(st.z[idx][0]), float(st.sz[idx][0]), float(st.gtop[idx][0])
-        gzx = real_step(st, idx, blh)
+        gzx = real_step(st, idx, blh, *rest)
         gz = model._gaussian_ground_factor(st, idx, blh)
         m, mx, mres = st.m[idx][0], st.mmix[idx][0], st.mres[idx][0]
         air = float((m - mx) * gz[0] + mx * gzx[0])
@@ -306,9 +391,9 @@ def _spy_on_shares(monkeypatch: pytest.MonkeyPatch, share: float) -> dict[str, l
     spy(puff, "run_model", lambda out: log["runs"].append(out[0]))
     real_step = model._residual_layer_step
 
-    def spy_step(st: model.PuffState, idx: Any, blh: Any) -> Any:
+    def spy_step(st: model.PuffState, idx: Any, blh: Any, *rest: Any) -> Any:
         entry = (st.m[idx].copy(), st.mmix[idx].copy())
-        gzx = real_step(st, idx, blh)
+        gzx = real_step(st, idx, blh, *rest)
         first = np.array([i not in seen for i in idx]) & (st.mmix[idx] == 0)
         seen.update(idx.tolist())
         st.mmix[idx] = np.where(first, share * st.m[idx], st.mmix[idx])

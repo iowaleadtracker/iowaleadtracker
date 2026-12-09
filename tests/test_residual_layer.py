@@ -19,16 +19,19 @@ import math
 import numpy as np
 import pytest
 
-from dispersal.dispersion import ground_factor_cut, share_above_cut
+from dispersal.dispersion import ground_factor, ground_factor_cut, share_above_cut, share_below
 from dispersal.model import (
     LID_RTOL,
     RES_DZ,
     RESIDUAL_MIN_SHARE,
+    SETTLED_SPREAD_MIN,
     SETTLED_TOP_MIN,
     PuffState,
+    _deposit_settled_in,
     _gaussian_ground_factor,
     _lid_over,
     _residual_layer_step,
+    _settled_in,
     _settled_top,
 )
 from tests.conftest import column_under_a_falling_lid
@@ -53,12 +56,14 @@ def puff(z: float, sz: float, *, mixed: bool = False, released: bool = True) -> 
     return st
 
 
-def step(st: PuffState, blh: float) -> float:
+def step(st: PuffState, blh: float, returns: str = "mixed") -> float:
     """One step under mixing height ``blh``, which, with the residual layer on, is every puff's lid.
 
-    Returns the ground factor of the puff's mixed share (0 if it has none).
+    ``returns`` as ``--residual-return``: ``mixed`` (an earlier version, never on the site)
+    unless a test is about ``height``. Returns the ground factor of the puff's mixed share (0 if
+    it has none).
     """
-    return float(_residual_layer_step(st, ONE, np.array([blh]))[0])
+    return float(_residual_layer_step(st, ONE, np.array([blh]), returns)[0])
 
 
 def air(st: PuffState, gzx: float, blh: float) -> float:
@@ -335,7 +340,7 @@ def test_a_cut_top_sinks_with_its_particles() -> None:
     The whole profile sinks with its particles, and the residual layer above with it. Kept
     where it was cut, the top would leave a smaller and smaller part of the profile: for a
     puff at 75 m (sigma_z 25 m) cut at 65 m, 0.69 times the air at the ground once it had
-    sunk 10 m, 0.44 times after 30 m. That was so until December 2026.
+    sunk 10 m, 0.44 times after 30 m. That was so in a version never on the site.
     """
     tops = np.array([np.inf, 65.0, 65.0, 65.0, 0.5])
     sank = np.array([10.0, 10.0, 64.5, 80.0, 3.0])
@@ -451,6 +456,111 @@ def test_residual_mass_settles_back_into_the_layer() -> None:
     assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
 
 
+def settled_in(st: PuffState) -> tuple[float, float, float]:
+    """Return the mass settled in below the lid and its lowest and highest bin middle, m."""
+    _, _, mass, z, _ = _settled_in(st, ONE)
+    return float(np.sum(mass)), float(np.min(z)), float(np.max(z))
+
+
+def test_with_height_settled_mass_stays_at_its_height_until_the_lid_rises_past_it() -> None:
+    """With ``--residual-return height``, a lid that rises entrains only what it grows through.
+
+    The mass cut off evenly between 400 and 800 m sinks 100 m. Under a lid that stays at
+    400 m none of it comes back: the quarter now below 400 m settles in at its height,
+    between 300 and 400 m. The lid then rises to 500 m and takes in what is between 400 and
+    500 m, another quarter; the quarter below 400 m stays where it is. Falling back to 350
+    m, the lid holds again the half of that quarter it is now below.
+    """
+    st = puff(700.0, 200.0, mixed=True)
+    step(st, 400.0)
+    held, m_was = st.mres[0], st.m[0]
+    st.rset[0] += 100.0
+    step(st, 400.0, "height")
+    assert st.mres[0] == pytest.approx(0.75 * held, rel=1e-8)
+    mass, z_lo, z_hi = settled_in(st)
+    assert mass == pytest.approx(0.25 * held, rel=1e-8)
+    assert (z_lo, z_hi) == pytest.approx((300.0 + RES_DZ / 2, 400.0 - RES_DZ / 2), abs=1e-6)
+    step(st, 500.0, "height")
+    assert st.mres[0] == pytest.approx(0.5 * held, rel=1e-8)
+    assert st.m[0] == pytest.approx(m_was + 0.25 * held, rel=1e-8)
+    assert settled_in(st)[0] == pytest.approx(0.25 * held, rel=1e-8)
+    assert held_between(st) == pytest.approx((500.0, LID - 100.0), abs=1e-6)
+    assert st.m[0] + st.mres[0] + st.msin[0] == pytest.approx(1.0, rel=1e-15)
+    step(st, 350.0, "height")
+    assert settled_in(st)[0] == pytest.approx(0.125 * held, rel=1e-6)
+    assert st.m[0] + st.mres[0] + st.msin[0] == pytest.approx(1.0, rel=1e-15)
+
+
+@pytest.mark.parametrize("dz", [5.0, 1.0, 0.25])
+def test_with_height_a_lid_rising_in_small_steps_takes_in_all_held_mass(dz: float) -> None:
+    """A lid rising back up in steps smaller than a bin takes in all the mass held below it.
+
+    The mass cut off evenly between 400 and 800 m, not settling, under a lid rising back
+    to 800 m by ``dz`` a step: none of it is left held or counted as settled in.
+    Before a fix in December 2026 a bin the lid was partway through kept its old bounds,
+    so 22-36% of it was left behind as settled in.
+    """
+    st = puff(700.0, 200.0, mixed=True)
+    step(st, 400.0)
+    for lid in np.arange(400.0 + dz, LID + dz / 2, dz):
+        step(st, float(lid), "height")
+    # all but the top 8e-7 m (LID_RTOL of the lid), which a lid back at 800 m still holds
+    assert st.mres[0] == pytest.approx(0.0, abs=1e-8)
+    assert st.msin[0] == pytest.approx(0.0, abs=1e-12)
+    assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-12)
+
+
+def test_with_height_settled_mass_stays_at_its_height_in_a_puff_wider_than_the_layer() -> None:
+    """Lead that settles in keeps its height even in a puff already wider than the layer.
+
+    A puff spread to sigma_z 800 m (twice the 400 m lid) has its held lead settle 100 m:
+    the quarter of it now under the lid stays there, as deep as its 20 m bins, since it
+    has not spread since. Until a fix in December 2026 it took the puff's own sigma_z, so
+    in a puff grown wide by day it mixed to the ground at once, as with ``mixed``.
+    """
+    st = puff(700.0, 200.0, mixed=True)
+    step(st, 400.0)
+    held, m_was = st.mres[0], st.m[0]
+    st.rset[0] += 100.0
+    st.sz[0] = 2.0 * 400.0
+    gzx = step(st, 400.0, "height")
+    assert st.mres[0] == pytest.approx(0.75 * held, rel=1e-8)
+    assert st.msin[0] == pytest.approx(0.25 * held, rel=1e-8)
+    assert st.m[0] == m_was
+    assert gzx == pytest.approx(1.0 / 400.0)
+    _, _, _, z, spread = _settled_in(st, ONE)
+    assert np.all((z > 300.0) & (z < 400.0))
+    assert np.all(spread <= RES_DZ / math.sqrt(12.0) + 1e-9)
+    assert st.m[0] + st.mres[0] + st.msin[0] == pytest.approx(1.0, rel=1e-15)
+
+
+def test_with_height_settled_mass_mixes_once_it_has_spread_through_the_layer() -> None:
+    """Settled-in lead joins the mixed share once it has spread 1.6 times the lid since.
+
+    The lead of the test above stays while the puff grows from sigma_z 800 to 1,000 m (600
+    m of spread since, under 1.6 x 400 m) and mixes when it grows to 1,100 m (755 m
+    since), as a share the lid cut counts as mixed once it has spread that far since its
+    cut.
+    """
+    st = puff(700.0, 200.0, mixed=True)
+    step(st, 400.0)
+    held = st.mres[0]
+    st.rset[0] += 100.0
+    st.sz[0] = 800.0
+    step(st, 400.0, "height")
+    settled, m_was = st.msin[0], st.m[0]
+    st.sz[0] = 1000.0
+    step(st, 400.0, "height")
+    assert st.msin[0] == pytest.approx(settled, rel=1e-12)
+    st.sz[0] = 1100.0
+    step(st, 400.0, "height")
+    assert st.msin[0] == 0.0
+    assert settled == pytest.approx(0.25 * held, rel=1e-8)
+    assert st.m[0] == pytest.approx(m_was + settled, rel=1e-12)
+    assert st.mmix[0] == st.m[0]
+    assert st.m[0] + st.mres[0] == pytest.approx(1.0, rel=1e-15)
+
+
 @pytest.mark.slow
 def test_second_cuts_leave_the_air_at_the_ground_as_it_was() -> None:
     """A puff cut, spread since and cut again keeps its air at the ground, to 2e-9.
@@ -459,8 +569,8 @@ def test_second_cuts_leave_the_air_at_the_ground_as_it_was() -> None:
     it a step before), grow by 1.05-3 times while the lid rises by up to 3 times, then the
     lid falls by 0.1-50%. The 2,376 the first lid cut are cut again; mass is conserved. The
     air is compared where it is over 1e-6 of the puff's well-mixed air, and where it is
-    less, it changes by under 1e-15 of that. Until December 2026 such a second cut took a
-    profile near the puff's own, and the air changed by up to 3 times in one step.
+    less, it changes by under 1e-15 of that. In a version never on the site such a second
+    cut took a profile near the puff's own, and the air changed by up to 3 times in one step.
     """
     grid = itertools.product(
         (30.0, 100.0, 250.0, 600.0),
@@ -498,6 +608,184 @@ def test_second_cuts_leave_the_air_at_the_ground_as_it_was() -> None:
     assert seen.sum() > 2000
     assert np.abs(after[seen] / before[seen] - 1).max() < 2e-9
     assert (np.abs(after - before) * lid * rise)[cut & ~seen].max() < 1e-15
+
+
+def _far_above_the_ground() -> PuffState:
+    """Return a puff at 1,210 m (sigma_z 10 m) cut at 1,230 m, then grown to 19 m under 2,400 m."""
+    st = puff(1210.0, 10.0, released=False)
+    step(st, 1230.0)
+    st.sz[0] = 19.0
+    step(st, 2400.0)
+    return st
+
+
+def test_a_puff_with_no_air_at_the_ground_is_cut_again_as_it_is() -> None:
+    """A second cut with nothing to match keeps the profile, and the air comes down later.
+
+    The puff of :func:`_far_above_the_ground` has no air at the ground to double precision,
+    so a lid falling to 1,270 m gives the search for a virtual cut nothing to match: the
+    puff is described as cut at 1,270 m now, keeping nearly all of its profile. Once it
+    has spread to sigma_z 400 m under that lid, its air at the ground is within 2% of an
+    uncut puff's. In a version never on the site two ground factors below 1e-300 counted as
+    a match, the cut was put at 635 m, 59 sigma_z below the centre, where it keeps nothing, and the
+    puff had no air at the ground until it filled the layer.
+    """
+    st = _far_above_the_ground()
+    step(st, 1270.0)
+    assert st.gtop[0] == pytest.approx(1270.0)
+    assert st.gsz[0] == pytest.approx(19.0)
+    assert float(share_below(st.gtop[0], st.z[0], st.gsz[0], st.gref[0])) > 0.99
+    st.sz[0] = 400.0
+    step(st, 1270.0)
+    m = st.m[0] - st.mmix[0]
+    gauss = m * float(_gaussian_ground_factor(st, ONE, np.array([1270.0]))[0])
+    uncut = m * float(ground_factor(np.array([1210.0]), np.array([400.0]), np.array([1270.0]))[0])
+    assert uncut > 1e-5
+    assert gauss / uncut == pytest.approx(1.0, abs=0.02)
+
+
+def test_a_second_cut_with_its_air_at_the_ground_below_1e_300_spreads_as_it_should() -> None:
+    """A puff whose air at the ground is below 1e-300 is cut again at the lid now.
+
+    A puff at 400 m, sigma_z 10 m, cut at 420 m, then under a lid of 880 m while it grows
+    to 10.7 m, then under one of 405 m: its air at the ground (about 1e-303 per m) is too
+    small to match, though the search's path passes ground factors above 1e-300. Cut at
+    405 m now, once it has spread to sigma_z 100 m its air at the ground is within 1% of
+    a direct solution on a 1 m grid. A search for where the path falls through 1e-300 put
+    the cut at 360 m, keeping 3e-5 of the profile, and gave 2.9 times the air.
+    """
+    z, steps = 400.0, [(420.0, 10.0), (880.0, 10.7), (405.0, 10.7), (405.0, 100.0)]
+    st = puff(z, steps[0][1])
+    for lid, sz in steps:
+        st.sz[0] = sz
+        step(st, lid)
+    assert st.gtop[0] == pytest.approx(405.0)
+    m = st.m[0] - st.mmix[0]
+    gauss = m * float(_gaussian_ground_factor(st, ONE, np.array([405.0]))[0])
+    direct = column_under_a_falling_lid(z, steps)[-1][1]
+    assert gauss == pytest.approx(direct, rel=0.01)
+
+
+@pytest.mark.parametrize("returns", ["height", "mixed"])
+def test_what_a_virtual_cut_cannot_keep_is_cut_off_with_the_rest(
+    monkeypatch: pytest.MonkeyPatch, returns: str
+) -> None:
+    """A virtual cut that keeps none of the puff it describes: all of it is cut off.
+
+    That happens when a puff with no air at the ground to match is cut tens of sigma_z
+    below its centre (the cut at the lid now keeps nothing). Here the search is made to
+    answer a cut at 1 m. What the puff keeps under the lid, with no air at the ground, goes
+    into the residual layer with what was cut off, by the profile above the lid, so every
+    held bin has some depth; the mass stays whole, and once it settles back below the lid
+    it deposits as a number. In a version never on the site it was held at the lid itself, in a band
+    of no depth, which settled in with no spread and made the air at the ground not a
+    number with ``--residual-return height``.
+    """
+    from dispersal import model  # noqa: PLC0415 - patched here only
+
+    st = _far_above_the_ground()
+    total = st.m[0] + st.mres[0]
+
+    def at_the_ground(h: np.ndarray, sz: np.ndarray, *_: np.ndarray) -> tuple[np.ndarray, ...]:
+        return np.ones_like(h), sz, np.full_like(h, np.inf)
+
+    monkeypatch.setattr(model, "matching_cut", at_the_ground)
+    step(st, 1270.0, returns)
+    assert st.m[0] - st.mmix[0] == pytest.approx(0.0, abs=1e-15)
+    assert st.m[0] + st.mres[0] == pytest.approx(total, rel=1e-15)
+    assert held_between(st)[0] == pytest.approx(1270.0, rel=1e-12)
+    held = st.rm[0] > 0
+    assert (st.rhi[0] - st.rlo[0])[held].min() > 0
+    st.rset[0] += 100.0  # it settles 100 m back below the lid
+    step(st, 1270.0, returns)
+    dep, gz = _deposit_settled_in(st, ONE, np.array([1270.0]), np.array([0.01]), 60.0)
+    assert np.isfinite([*dep, *gz, st.msin[0], st.m[0]]).all()
+    assert st.m[0] + st.mres[0] + st.msin[0] + dep[0] == pytest.approx(total, rel=1e-14)
+
+
+def test_a_puff_a_lid_falls_far_below_is_held_whole_and_settles_back_as_a_number() -> None:
+    """A lid falling in one step from 1,220 m to 500 m below a puff at 1,210 m (sigma_z 10 m).
+
+    The puff, cut once at 1,220 m, has no air at the ground to match, and the cut at
+    500 m keeps none of it, so all of it is held, by its profile above the lid. When it
+    has settled 2 cm it settles back in as a number. In a version never on the site what
+    the first cut had kept was held in a band of no depth at 500 m, which settled in with no spread,
+    and with ``--residual-return height`` the air at the ground and the mass deposited
+    were not numbers.
+    """
+    st = puff(1210.0, 10.0)
+    for lid in (4000.0, 1220.0, 500.0):
+        step(st, lid, "height")
+    assert st.m[0] == 0.0
+    assert st.mres[0] == pytest.approx(1.0, rel=1e-14)
+    st.rset[0] += 0.02
+    step(st, 500.0, "height")
+    dep, gz = _deposit_settled_in(st, ONE, np.array([500.0]), np.array([1e-3]), 60.0)
+    assert np.isfinite([*dep, *gz, st.msin[0], st.mres[0]]).all()
+    assert st.mres[0] + st.msin[0] + dep[0] == pytest.approx(1.0, rel=1e-14)
+
+
+def test_a_lid_falling_past_a_high_narrow_puff_keeps_what_a_direct_solution_keeps() -> None:
+    """A lid falling 2 m a step from 1,300 m past a puff at 1,210 m (sigma_z 10 to 14 m).
+
+    The puff has no air at the ground to match at any cut, so each is described as the
+    Gaussian it is, cut at the lid now. The share it keeps is within 5% of a direct
+    solution on a 0.25 m grid wherever that is over 1e-6 (5.2e-7 against 5.4e-7 after the
+    80 steps). In a version never on the site such a cut was reflected under the last lid, though
+    that lid was below the puff's centre, which folded back what it had cut off: the puff
+    kept 0.098, 180,000 times too much.
+    """
+    seq = [(1300.0 - 2.0 * i, 10.0 + 0.05 * i) for i in range(80)]
+    direct = column_under_a_falling_lid(1210.0, seq, dz=0.25)
+    st = puff(1210.0, 10.0)
+    for (lid, sz), (held, _) in zip(seq, direct, strict=True):
+        st.sz[0] = sz
+        step(st, lid, "height")
+        if 1.0 - held > 1e-6:
+            assert st.m[0] - st.mmix[0] == pytest.approx(1.0 - held, rel=0.05)
+    assert st.m[0] - st.mmix[0] < 1e-6
+
+
+def test_a_band_cut_off_to_a_bin_edge_has_no_piece_of_no_depth() -> None:
+    """A band cut off whose top falls on a bin's edge ends in the bin below it.
+
+    A puff at 10 m (sigma_z 38 m), its residual layer settled 1,860 m, cut at 20 m and then
+    at 19.979 m: the band cut off reaches, with its settling, 1,880 m to rounding, a bin's
+    edge. Its last piece, which also takes the profile's tail above the band, is in the bin
+    below, with depth, and once it settles in its spread is a number. In a version never on
+    the site that piece was the edge itself, a bin of no depth, and with ``--residual-return
+    height`` its air at the ground was not a number.
+    """
+    st = puff(10.0, 38.0)
+    st.rset[0] = 1860.0
+    step(st, 20.000000000000032, "height")
+    back = st.mres[0]
+    st.rm[0], st.rlo[0], st.rhi[0], st.mres[0] = 0.0, np.inf, -np.inf, 0.0
+    st.m[0] += back
+    st.mmix[0] += back
+    step(st, 19.97944851620754, "height")
+    held = st.rm[0] > 0
+    assert held.any()
+    assert (st.rhi[0] - st.rlo[0])[held].min() > 0
+    st.rset[0] += 0.05
+    step(st, 19.97944851620754, "height")
+    _, _, mass, _, spread = _settled_in(st, ONE)
+    assert mass.sum() > 0
+    assert float(np.min(spread)) > SETTLED_SPREAD_MIN
+
+
+def test_settled_in_lead_with_no_depth_has_the_least_spread() -> None:
+    """A settled-in bin with no depth, all its mass at one height, still has a profile.
+
+    No known path makes one; the spread's floor keeps the air at the ground a number.
+    """
+    st = puff(500.0, 20.0)
+    st.sm[0, 5], st.slo[0, 5], st.shi[0, 5] = 0.25, 100.0, 100.0
+    st.sv[0, 5], st.msin[0] = 400.0, 0.25
+    _, _, _, _, spread = _settled_in(st, ONE)
+    assert spread.tolist() == [SETTLED_SPREAD_MIN]
+    dep, gz = _deposit_settled_in(st, ONE, np.array([300.0]), np.array([0.01]), 60.0)
+    assert np.isfinite([*dep, *gz]).all()
 
 
 @pytest.mark.slow

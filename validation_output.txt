@@ -9,7 +9,7 @@
    -> energy range changes cloud height by only 4.0% (height ~ E^0.25)
 
 2. NUMERICS vs ANALYTIC (HotSpot's 5-layer cloud, 5 m/s wind from W, class D, mixing height 800 m, non-settling tracer)
-   grid cell 573 m, run time 1.0 s
+   grid cell 573 m, run time 1.2 s
      x km       model    analytic  ratio
       5.1   8.182e-04   9.369e-04   0.87
      10.2   5.758e-04   6.113e-04   0.94
@@ -29,16 +29,16 @@
 
 3/4. REAL WEATHER (ERA5), 5 t lofted as 1-32 µm particles (1pg:0.25,30pg:0.25,1ng:0.25,30ng:0.25, 1720 kg/m³), 24 h
    day release 2024-06-01T08:00-06:00, 1.4 MJ/kg (cloud top 592 m)
-     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability B, mixing height 1350 m, wind10 1.63 m/s, wind100 2.25 m/s; run 12.6 s; cell 452 m
-     mass budget after 24 h: airborne  65.9%  dry  34.1%  wet   0.0%  sum 1.000000
+     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability B, mixing height 1350 m, wind10 1.63 m/s, wind100 2.25 m/s; run 44.6 s; cell 452 m
+     mass budget after 24 h: airborne  66.8%  dry  33.2%  wet   0.0%  sum 1.000000
      deposition map integral / deposited mass = 0.999996
      peak hourly-mean ground concentration 1,559.4 µg/m³ (hour 1); peak deposition 0.09 g/m²
      peak 2-min ground concentration 24,692.5 µg/m³ (hour 1)
-     >=  35 µg/m³: hourly mean   104.5 km² to  27.4 km | 2-min peak   165.1 km² to  27.9 km
+     >=  35 µg/m³: hourly mean   104.3 km² to  27.4 km | 2-min peak   164.9 km² to  27.9 km
      >= 150 µg/m³: hourly mean     9.6 km² to   6.6 km | 2-min peak    34.0 km² to  12.6 km
      >=   1 mg/m³: hourly mean     0.4 km² to   0.7 km | 2-min peak     8.6 km² to   5.3 km
      >=  10 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak     0.8 km² to   1.1 km
-     deposition  >=   1 mg/m²: area    327.3 km², reaches   53.7 km
+     deposition  >=   1 mg/m²: area    317.7 km², reaches   54.1 km
      deposition  >= 100 mg/m²: area      0.0 km², reaches    0.0 km
      deposition  >=    1 g/m²: area      0.0 km², reaches    0.0 km
      threat zones (max running 60-min mean):
@@ -47,8 +47,8 @@
        >=   1 mg/m³:     0.4 km², reaches   0.7 km
        >=  10 mg/m³:     0.0 km², reaches   0.0 km
    day release 2024-06-01T08:00-06:00, 1.64 MJ/kg (cloud top 616 m)
-     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability B, mixing height 1350 m, wind10 1.63 m/s, wind100 2.25 m/s; run 5.1 s; cell 453 m
-     mass budget after 24 h: airborne  65.9%  dry  34.1%  wet   0.0%  sum 1.000000
+     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability B, mixing height 1350 m, wind10 1.63 m/s, wind100 2.25 m/s; run 81.6 s; cell 453 m
+     mass budget after 24 h: airborne  66.8%  dry  33.2%  wet   0.0%  sum 1.000000
      deposition map integral / deposited mass = 0.999995
      peak hourly-mean ground concentration 1,254.2 µg/m³ (hour 1); peak deposition 0.07 g/m²
      peak 2-min ground concentration 17,632.3 µg/m³ (hour 1)
@@ -56,7 +56,7 @@
      >= 150 µg/m³: hourly mean    10.0 km² to   6.6 km | 2-min peak    35.5 km² to  12.6 km
      >=   1 mg/m³: hourly mean     0.6 km² to   1.2 km | 2-min peak     8.0 km² to   5.2 km
      >=  10 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak     1.2 km² to   1.2 km
-     deposition  >=   1 mg/m²: area    326.0 km², reaches   53.6 km
+     deposition  >=   1 mg/m²: area    318.2 km², reaches   54.1 km
      deposition  >= 100 mg/m²: area      0.0 km², reaches    0.0 km
      deposition  >=    1 g/m²: area      0.0 km², reaches    0.0 km
      threat zones (max running 60-min mean):
@@ -65,45 +65,45 @@
        >=   1 mg/m³:     0.6 km², reaches   1.2 km
        >=  10 mg/m³:     0.0 km², reaches   0.0 km
    night release 2024-06-02T01:00-06:00, 1.4 MJ/kg (cloud top 592 m)
-     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability F, mixing height 200 m, wind10 1.55 m/s, wind100 3.16 m/s; run 6.7 s; cell 1209 m
-     mass budget after 24 h: airborne  32.3%  dry  37.4%  wet  30.3%  sum 1.000000
+     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability F, mixing height 200 m, wind10 1.55 m/s, wind100 3.16 m/s; run 7.0 s; cell 1209 m
+     mass budget after 24 h: airborne  32.6%  dry  36.9%  wet  30.5%  sum 1.000000
      deposition map integral / deposited mass = 1.000000
-     peak hourly-mean ground concentration 399.4 µg/m³ (hour 1); peak deposition 0.03 g/m²
-     peak 2-min ground concentration 4,263.0 µg/m³ (hour 1)
-     >=  35 µg/m³: hourly mean   307.1 km² to  70.0 km | 2-min peak   991.3 km² to 141.5 km
-     >= 150 µg/m³: hourly mean    49.7 km² to  29.7 km | 2-min peak   352.4 km² to  92.2 km
-     >=   1 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak    35.1 km² to  23.3 km
+     peak hourly-mean ground concentration 369.1 µg/m³ (hour 1); peak deposition 0.02 g/m²
+     peak 2-min ground concentration 4,153.9 µg/m³ (hour 1)
+     >=  35 µg/m³: hourly mean   305.6 km² to  69.0 km | 2-min peak   994.3 km² to 141.5 km
+     >= 150 µg/m³: hourly mean    48.3 km² to  36.9 km | 2-min peak   358.2 km² to  92.2 km
+     >=   1 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak    29.2 km² to  21.7 km
      >=  10 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak     0.0 km² to   0.0 km
-     deposition  >=   1 mg/m²: area    687.2 km², reaches  285.5 km
+     deposition  >=   1 mg/m²: area    656.5 km², reaches  285.5 km
      deposition  >= 100 mg/m²: area      0.0 km², reaches    0.0 km
      deposition  >=    1 g/m²: area      0.0 km², reaches    0.0 km
      threat zones (max running 60-min mean):
-       >=  35 µg/m³:   368.5 km², reaches  84.1 km
-       >= 150 µg/m³:    68.7 km², reaches  35.2 km
+       >=  35 µg/m³:   361.2 km², reaches  81.5 km
+       >= 150 µg/m³:    67.3 km², reaches  36.9 km
        >=   1 mg/m³:     0.0 km², reaches   0.0 km
        >=  10 mg/m³:     0.0 km², reaches   0.0 km
    night release 2024-06-02T01:00-06:00, 1.64 MJ/kg (cloud top 616 m)
-     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability F, mixing height 200 m, wind10 1.55 m/s, wind100 3.16 m/s; run 6.9 s; cell 1210 m
-     mass budget after 24 h: airborne  32.3%  dry  37.2%  wet  30.6%  sum 1.000000
+     weather ERA5 reanalysis (Open-Meteo archive); hour-1 stability F, mixing height 200 m, wind10 1.55 m/s, wind100 3.16 m/s; run 6.0 s; cell 1210 m
+     mass budget after 24 h: airborne  32.5%  dry  36.7%  wet  30.7%  sum 1.000000
      deposition map integral / deposited mass = 1.000000
-     peak hourly-mean ground concentration 381.4 µg/m³ (hour 1); peak deposition 0.03 g/m²
-     peak 2-min ground concentration 4,076.8 µg/m³ (hour 1)
-     >=  35 µg/m³: hourly mean   311.8 km² to  70.2 km | 2-min peak   983.8 km² to 141.7 km
-     >= 150 µg/m³: hourly mean    35.1 km² to  25.0 km | 2-min peak   370.4 km² to  96.8 km
-     >=   1 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak    32.2 km² to  21.8 km
+     peak hourly-mean ground concentration 355.6 µg/m³ (hour 1); peak deposition 0.02 g/m²
+     peak 2-min ground concentration 3,974.5 µg/m³ (hour 1)
+     >=  35 µg/m³: hourly mean   304.5 km² to  70.2 km | 2-min peak   983.8 km² to 142.7 km
+     >= 150 µg/m³: hourly mean    36.6 km² to  26.6 km | 2-min peak   364.5 km² to  93.4 km
+     >=   1 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak    29.3 km² to  21.8 km
      >=  10 mg/m³: hourly mean     0.0 km² to   0.0 km | 2-min peak     0.0 km² to   0.0 km
-     deposition  >=   1 mg/m²: area    707.1 km², reaches  286.6 km
+     deposition  >=   1 mg/m²: area    666.1 km², reaches  286.6 km
      deposition  >= 100 mg/m²: area      0.0 km², reaches    0.0 km
      deposition  >=    1 g/m²: area      0.0 km², reaches    0.0 km
      threat zones (max running 60-min mean):
-       >=  35 µg/m³:   371.9 km², reaches  84.3 km
-       >= 150 µg/m³:    52.7 km², reaches  33.1 km
+       >=  35 µg/m³:   368.9 km², reaches  82.7 km
+       >= 150 µg/m³:    51.2 km², reaches  33.1 km
        >=   1 mg/m³:     0.0 km², reaches   0.0 km
        >=  10 mg/m³:     0.0 km², reaches   0.0 km
 
    SENSITIVITY 1.64 vs 1.4 MJ/kg (ratio high/low)
-       day: max hourly mean 0.804, max 2-min peak 0.714, max deposition 0.804, area >=150 µg/m³ 1.045, area >=1 mg/m² 0.996
-     night: max hourly mean 0.955, max 2-min peak 0.956, max deposition 0.993, area >=150 µg/m³ 0.707, area >=1 mg/m² 1.029
+       day: max hourly mean 0.804, max 2-min peak 0.714, max deposition 0.804, area >=150 µg/m³ 1.045, area >=1 mg/m² 1.002
+     night: max hourly mean 0.963, max 2-min peak 0.957, max deposition 1.024, area >=150 µg/m³ 0.759, area >=1 mg/m² 1.015
 
 5. VISUALISATION RANGE
      day  1.4 conc: encoded 1.6e-15..1.6e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
@@ -112,12 +112,12 @@
      day 1.64 conc: encoded 1.3e-15..1.3e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
      day 1.64 peak: encoded 1.8e-14..1.8e-05 kg/m³; levels encoded 4/4, on default 5-decade scale 4/4 (levels above the maximum never occur)
      day 1.64  dep: encoded 7.0e-14..7.0e-05 kg/m²; levels encoded 1/3, on default 5-decade scale 1/3 (levels above the maximum never occur)
-   night  1.4 conc: encoded 4.0e-16..4.0e-07 kg/m³; levels encoded 2/4, on default 5-decade scale 2/4 (levels above the maximum never occur)
-   night  1.4 peak: encoded 4.3e-15..4.3e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
-   night  1.4  dep: encoded 2.6e-14..2.6e-05 kg/m²; levels encoded 1/3, on default 5-decade scale 1/3 (levels above the maximum never occur)
-   night 1.64 conc: encoded 3.8e-16..3.8e-07 kg/m³; levels encoded 2/4, on default 5-decade scale 2/4 (levels above the maximum never occur)
-   night 1.64 peak: encoded 4.1e-15..4.1e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
-   night 1.64  dep: encoded 2.6e-14..2.6e-05 kg/m²; levels encoded 1/3, on default 5-decade scale 1/3 (levels above the maximum never occur)
+   night  1.4 conc: encoded 3.7e-16..3.7e-07 kg/m³; levels encoded 2/4, on default 5-decade scale 2/4 (levels above the maximum never occur)
+   night  1.4 peak: encoded 4.2e-15..4.2e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
+   night  1.4  dep: encoded 2.1e-14..2.1e-05 kg/m²; levels encoded 1/3, on default 5-decade scale 1/3 (levels above the maximum never occur)
+   night 1.64 conc: encoded 3.6e-16..3.6e-07 kg/m³; levels encoded 2/4, on default 5-decade scale 2/4 (levels above the maximum never occur)
+   night 1.64 peak: encoded 4.0e-15..4.0e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
+   night 1.64  dep: encoded 2.1e-14..2.1e-05 kg/m²; levels encoded 1/3, on default 5-decade scale 1/3 (levels above the maximum never occur)
 
 7. THREAT-ZONE METRIC AND HYSPLIT EXPORT
      day  1.4: hourly mean <= 60-min max True; 60-min max <= peak True

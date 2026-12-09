@@ -46,12 +46,15 @@ from typing import TYPE_CHECKING, TextIO, TypeAlias
 
 import numpy as np
 
-from dispersal.constants import CLASSES, R_EARTH, TNT_MJ_PER_KG
+from dispersal.constants import CLASSES, R_EARTH, T_REF, TNT_MJ_PER_KG, VON_KARMAN
 from dispersal.deposition import (
     DEPOSITION_CITES,
     DEPOSITION_SCHEMES,
     LAND_USE,
+    REGULATORY_SCHEMES,
+    ZHANG_SCHEMES,
     deposition_velocity,
+    regulatory_deposition_velocity,
     schmidt_number,
 )
 from dispersal.grid import angular_smear, grid_fields
@@ -66,7 +69,7 @@ from dispersal.met import (
     build_met,
     rotated_met,
 )
-from dispersal.model import run_model
+from dispersal.model import RESIDUAL_RETURNS, TRANSPORT_HEIGHTS, run_model
 from dispersal.output import hysplit_files, hysplit_overlay, pack, write_html
 from dispersal.particles import particle_properties
 from dispersal.source_term import (
@@ -285,6 +288,25 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         "layer (the old behavior; overstates ground levels after sunset)",
     )
     p.add_argument(
+        "--residual-return",
+        choices=RESIDUAL_RETURNS,
+        default="height",
+        help="where lead held above the mixing height goes once it is under it: 'height' "
+        "(default) mixes what the rising mixing height takes in evenly to the ground, but "
+        "keeps what settles below it at its own height, spreading as the puff does from "
+        "then on, until it has spread through the layer; 'mixed' mixes all of it evenly "
+        "(an earlier version, never on the site); 'held' keeps it from settling, so only a rising "
+        "mixing height brings it back (an extreme, not an estimate)",
+    )
+    p.add_argument(
+        "--transport-height",
+        choices=TRANSPORT_HEIGHTS,
+        default="centre",
+        help="the height whose wind moves a puff: 'centre' (default) its centre; 'lid' "
+        "no higher than the mixing height (a test of how much the height matters after "
+        "sunset, not a fix or a bound)",
+    )
+    p.add_argument(
         "--no-pressure-levels",
         action="store_true",
         help="do not use pressure-level winds aloft; extend the 100/120/80 m wind "
@@ -373,13 +395,16 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         choices=DEPOSITION_SCHEMES,
         default="zhang",
         help="size-resolved dry-deposition scheme: 'zhang' (Zhang et al. 2001) or 'emerson' "
-        "(its observational revision, Emerson et al. 2020)",
+        "(its observational revision, Emerson et al. 2020); or, for comparison, the particle "
+        "schemes of EPA's regulatory models from u*, L and w*: 'isc3' (EPA 1995), 'calpuff' "
+        "(Scire et al. 2000) or 'aermod' (AERMOD's Method 1, EPA 2004)",
     )
     p.add_argument(
         "--deposition-spread",
         action="store_true",
-        help="also run every weather model with the other dry-deposition scheme and include "
-        "those runs in the uncertainty view (doubles the model runs)",
+        help="also run every weather model with the other of 'zhang' and 'emerson' (both, "
+        "with a regulatory scheme) and include those runs in the uncertainty view (doubles "
+        "the model runs)",
     )
 
 
@@ -1006,7 +1031,7 @@ def _other_schemes(a: argparse.Namespace) -> list[str]:
     """Dry-deposition schemes run as extra members (``--deposition-spread``), else none."""
     if not getattr(a, "deposition_spread", False) or getattr(a, "vd_extra", None) is not None:
         return []
-    return [s for s in DEPOSITION_SCHEMES if s != getattr(a, "deposition", "zhang")]
+    return [s for s in ZHANG_SCHEMES if s != getattr(a, "deposition", "zhang")]
 
 
 def _member_domain(
@@ -1503,7 +1528,23 @@ def _bins_output(a: argparse.Namespace, bins: Sequence[Bin]) -> list[Json]:
     for pm, frac, vs in bins:
         rho_b = a.rho_of.get(pm, a.density)
         d, _, _ = particle_properties(pm, rho_b)
-        if a.vd_extra is None:  # deposition velocity in a 5 m/s wind, for display
+        scheme = getattr(a, "deposition", "zhang")
+        if a.vd_extra is None and scheme in REGULATORY_SCHEMES:
+            # in a 5 m/s wind in neutral air (L of 1e5 m, no convection), for display
+            z0 = LAND_USE[a.land_use][0]
+            vd = float(
+                regulatory_deposition_velocity(
+                    scheme,
+                    np.array([d]),
+                    np.array([vs]),
+                    np.array([VON_KARMAN * 5.0 / math.log(10.0 / z0)]),
+                    np.array([1e5]),
+                    np.array([0.0]),
+                    z0,
+                    T_REF,
+                )[0]
+            )
+        elif a.vd_extra is None:  # deposition velocity in a 5 m/s wind, for display
             vd = float(
                 deposition_velocity(
                     np.array([d]),
@@ -1511,7 +1552,7 @@ def _bins_output(a: argparse.Namespace, bins: Sequence[Bin]) -> list[Json]:
                     schmidt_number(np.array([d]), rho_b),
                     np.array([5.0]),
                     a.land_use,
-                    getattr(a, "deposition", "zhang"),
+                    scheme,
                 )[0]
             )
         else:

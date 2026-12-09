@@ -332,12 +332,24 @@ REFERENCES = [
         "<b>43</b>, "
         "46246."
     ),
+    # The ISC3 models' particle dry deposition, an option for comparison (--deposition isc3).
+    "EPA, 1995: User&rsquo;s guide for the Industrial Source Complex (ISC3) dispersion models. "
+    "Volume II: Description of model algorithms. EPA-454/B-95-003b, U.S. Environmental "
+    "Protection Agency, September 1995, "
+    + _a("https://gaftp.epa.gov/Air/aqmg/SCRAM/models/other/isc3/isc3v2.pdf")
+    + ".",
     "EPA, 1999: Compendium Method TO-15: Determination of volatile organic compounds (VOCs) "
     "in air collected in specially-prepared canisters and analyzed by gas "
     "chromatography/mass spectrometry (GC/MS). <i>Compendium of Methods for the Determination "
     "of Toxic Organic Compounds in Ambient Air</i>, 2nd ed., EPA/625/R-96/010b, U.S. "
     "Environmental Protection Agency, accessed 28 November 2026, "
     + _a("https://www.epa.gov/sites/default/files/2019-11/documents/to-15r.pdf")
+    + ".",
+    # AERMOD's particle dry deposition, Method 1, an option for comparison (--deposition aermod).
+    # The pages are dated 19 March 2004; EPA (2026a) lists the document as U.S. EPA (2003b).
+    "EPA, 2004: AERMOD deposition algorithms &ndash; Science document (revised draft). U.S. "
+    "Environmental Protection Agency, 19 March 2004, accessed 8 December 2026, "
+    + _a("https://gaftp.epa.gov/Air/aqmg/SCRAM/models/preferred/aermod/aer_scid.pdf")
     + ".",
     (
         "EPA, 2008: National ambient air quality standards for lead. <i>Fed. Regist.</i>, "
@@ -384,6 +396,14 @@ REFERENCES = [
     "point source. <i>Atmos. Environ.</i>, <b>11</b>, 231&ndash;237, "
     + doi("10.1016/0004-6981(77)90140-8")
     + ". (Solution as given by Lushi and Stockie 2010.)",
+    # The code behind CALPUFF's dry deposition option (--deposition calpuff): its reference
+    # height, stability correction and fixed constants (subroutines DRYI, VDP1, VDCOMP, DRY).
+    "Exponent, 2015: CALPUFF version 5.8.5, level 151214. Source code (calpuff.for), Exponent, "
+    "Inc., accessed 8 December 2026, "
+    + _a("https://calpuff.org/calpuff/download/EPA_Files/CALPUFF_v5.8.5.zip")
+    + "; the version officially approved by the U.S. EPA, as its download page gives it, "
+    + _a("https://calpuff.org/calpuff/download/download.htm")
+    + ".",
     (
         "FEMA, 2026: Imminent Threat Alert: planned, controlled detonation at Iowa Army "
         "Ammunition Plant in Middletown Wed, Nov 25 at 9 AM. Wireless Emergency Alert, Federal "
@@ -531,6 +551,11 @@ REFERENCES = [
         "Pasquill, F., 1961: The estimation of the dispersion of windborne material. <i>Meteor. "
         "Mag.</i>, <b>90</b>, 33&ndash;49."
     ),
+    (
+        "Pleim, J., A. Venkatram, and R. Yamartino, 1984: ADOM/TADAP model development program. "
+        "Volume 4: The dry deposition module. Ontario Ministry of the Environment, Rexdale, "
+        "Ontario. (As given by EPA 1995.)"
+    ),
     "Purpura, P., 2026: What else could the lead azide blast release? KCCI 8 News, 24 November "
     "2026, accessed 25 November 2026, "
     + _a(
@@ -548,6 +573,14 @@ REFERENCES = [
         "the CALPUFF Dispersion Model (Version 5)</i>. Earth Tech, Inc., "
         + _a("https://calpuff.org/calpuff/download/CALPUFF_UsersGuide.pdf")
         + "."
+    ),
+    (
+        "Slinn, S. A., and W. G. N. Slinn, 1980: Predictions for particle deposition on natural "
+        "waters. <i>Atmos. Environ.</i>, <b>14</b>, 1013&ndash;1016. (As given by EPA 1995.)"
+    ),
+    (
+        "Slinn, W. G. N., 1982: Predictions for particle deposition to vegetative canopies. "
+        "<i>Atmos. Environ.</i>, <b>16</b>, 1785&ndash;1794. (As given by EPA 1995.)"
     ),
     (
         "Slinn, W. G. N., 1984: Precipitation scavenging. <i>Atmospheric Science and Power "
@@ -828,8 +861,10 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "measured crosswind spread, on purpose, and puts the edges of the levels at "
                 "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances; the earlier curves gave about half "
                 "the spread measured in the more recent test and up to 5 times HYSPLIT&rsquo;s "
-                "distances. Real levels "
-                "can still be higher or lower than shown. Right next to the plant, including "
+                "distances. Its highest levels in the air in the first three hours were lower than "
+                "HYSPLIT&rsquo;s on the windy day and the evening with stable air, and in the "
+                "first hour of the overcast day (0.4&ndash;0.8 times). Real levels can still be "
+                "higher or lower than shown. Right next to the plant, including "
                 "Middletown, a few degrees of wind decide the levels, which can be several "
                 "times higher or lower than shown. In calm evening and night air, plumes can "
                 "swing across a far wider arc than the map&rsquo;s &plusmn;5&deg; direction "
@@ -840,10 +875,10 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Evening mixing layer",
             (
-                "When the forecast mixing height falls around sunset, the part of "
-                "the cloud above the new top stays aloft as a residual layer: it travels on but "
-                "doesn&rsquo;t "
-                "reach the ground unless the layer grows back into it"
+                "The part of the cloud above the top of the mixed layer, from the start or when "
+                "the forecast mixing height falls around sunset, stays aloft as a residual "
+                "layer: it travels on, and reaches the ground only as its particles settle out "
+                "of it or when the layer grows back into it"
             ),
             "Stull (2017)",
         ),
@@ -1001,163 +1036,47 @@ CHANGES = [
     (
         "Dec. 8",
         (
-            f"The {_a(ANALYSIS_PATH, 'preliminary analysis')} reruns this model on "
-            "NOAA&rsquo;s analysis of the weather with the model as of Dec. 8, which "
-            "since Dec. 7 starts a blast&rsquo;s cloud narrower and with more of the lead "
-            "higher up, and holds the part of it above the mixed layer aloft. Its forecast "
-            "runs keep the code the map ran on Nov. 25, so they "
-            "still show what was published, and HYSPLIT&rsquo;s runs are as they were. "
-            "The rerun&rsquo;s path is unchanged, but the nearest continuous monitor (AS01) "
-            "is now just outside its modeled cloud, with 0.0002 &micro;g/m&sup3; for the "
-            "7% case, where it was on the cloud&rsquo;s edge with 0.064. The "
-            "analysis&rsquo;s summary here now says the nearest monitor was on the edge of "
-            "the cloud or just beyond it. The analysis also says why the tracker takes its "
-            "methods from models that EPA adopted for regulatory work or that DOE lists for "
-            "safety analysis, and which steps have no such source. The maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "One rule for the air above the mixed layer. Any part of a puff above the top of "
-            "the mixed layer is now held in the residual layer: from the start, for the part "
-            "of the cloud that rises above the layer, and whenever the layer sinks. It is held "
-            "at the heights where it was cut off, settles as its particles fall, and mixes "
-            "back down when the mixed layer grows up to it. Before, a puff that started above "
-            "the layer stayed in the open air until the layer grew past its middle, and then "
-            "the lead near the ground nearly doubled in one step; lead held aloft was spread "
-            "evenly through one band, so the wrong share of it came back down, and it never "
-            "settled; and when the layer sank to just above the middle of a puff, the lead "
-            "near the ground dropped by as much as a third in one step. When the layer sinks "
-            "past a puff a second time, the part left below now keeps the shape it has spread "
-            "to, and its top sinks as its particles fall; before, the lead near the ground could "
-            "change by as much as three times in that step. On this page the highest "
-            "one-hour averages of lead in the air are about 1% higher (66, 244, 517 and 938 "
-            "&micro;g/m&sup3; with the forecast from before the blast); the U.S. Army "
-            "mitigated case&rsquo;s yellow area with that forecast reaches 36 miles, not 37; "
-            "and two red areas reach farther: the EPA permit case&rsquo;s with that forecast, "
-            "15 miles, not 14, and the U.S. Army mitigated case&rsquo;s with archived weather "
-            "and the other deposition scheme, 6.8 miles, not 5.4. On the Wednesday to "
-            "Friday page, the maps that run past sunset (11 a.m. and noon Wednesday, Nov. 25, "
-            "and 9:30 a.m. Friday, Nov. 27) show more lead on the ground far downwind in the "
-            "evening, up to 40% more in places, as the lead held aloft now settles. On the map "
-            "for 8:30 a.m. Friday, the top of the mixed layer was just below the top of the "
-            "cloud, so part of the cloud is now held aloft at first: in the first hour there "
-            "is up to about a fifth less lead in the air 2 to 14 miles from the plant. The "
-            "other maps change by at most two steps of their color scale, in a few places. "
-            "The comparison with NOAA&rsquo;s HYSPLIT model on four past days was run again: "
-            "on the evening with stable air, the highest level in the air in the first three "
-            "hours is now 0.4&ndash;0.8 times HYSPLIT&rsquo;s, not 0.6&ndash;1.0, and the "
-            "edges of the levels are still 0.9&ndash;1.9 times HYSPLIT&rsquo;s distances."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "The maps&rsquo; note on their HYSPLIT input files now says that HYSPLIT starts "
-            "an explosion&rsquo;s lead evenly from 10 m up to the cloud top, while the maps, "
-            "since Dec. 7, start it at five heights as LLNL&rsquo;s HotSpot model does "
-            "(Homann and Aluzzi 2014). Before, the note called the two the same release. The "
-            "HYSPLIT run the archived-weather maps show also starts evenly, and its notes now "
-            "say so. The maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Sources. The model changes from Stokes&rsquo;s settling law to a drag law for "
-            "larger particles at a Reynolds number of 0.1, a cut-off that had no source. It "
-            "now cites Mailler et al. (2023), who give Stokes&rsquo;s law as holding below "
-            "0.1 measured on a particle&rsquo;s radius, which is 0.2 on its diameter. The "
-            "model measures it on the diameter, so it changes at half their limit: at 17 "
-            "&micro;m for lead oxide, larger than any particle on the maps (0.3&ndash;10 "
-            "&micro;m). The maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "The comparison with NOAA&rsquo;s HYSPLIT model on four past days was run "
-            "again with the starting cloud of Dec. 7. The edges of the levels are now "
-            "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances; this page had given "
-            "0.9&ndash;2.4 times, from the first comparison. On the evening with stable "
-            "air, the highest level in the air in the first three hours fell from "
-            "1.1&ndash;1.5 times HYSPLIT&rsquo;s to 0.6&ndash;1.0 times. The maps did not "
-            "change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Sources. Four sources the model cites that had not been opened are now cited "
-            "as given in documents that were checked: Stokes&rsquo;s settling law as the "
-            "CALPUFF guide gives it (Scire et al. 2000); Schiller and Naumann&rsquo;s drag "
-            "law as a DOE review of the MFIX model gives it (Musser and Carney 2020); the "
-            "factor of the spray option&rsquo;s drop capture that came from Seinfeld and "
-            "Pandis&rsquo;s textbook, as Wang et al. (2014) give it, so that book is no "
-            "longer cited; and the evening residual layer from Stull&rsquo;s free textbook "
-            "(Stull 2017) in place of his 1988 book. The maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Settings. The model&rsquo;s lead azide preset now takes the material&rsquo;s "
-            "energy as 1.64 MJ/kg, its explosion heat (Meyer et al. 2007), not 1.54 MJ/kg, a "
-            "value with no source. The maps already used 1.64 MJ/kg, so they did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Sources. The explosion heat of lead azide, 391 kcal/kg (1,638 kJ/kg, the 1.64 "
-            "MJ/kg the maps use), has been checked in Meyer, K&ouml;hler and Homburg&rsquo;s "
-            "<i>Explosives</i>, page 195 of the 6th edition (2007), which the works cited now "
-            "list; before, they listed the 5th edition (2002), which was not checked. The "
-            "maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Settings. The HYSPLIT input files each map offers for download now set how rain "
-            "washes particles out to the values HYSPLIT&rsquo;s user guide suggests, "
-            "8&times;10<sup>&minus;5</sup> s<sup>&minus;1</sup> in and below clouds (NOAA Air "
-            "Resources Laboratory 2025). Before, they used the values of one of NOAA&rsquo;s "
-            "test cases for HYSPLIT, which no HYSPLIT document gives as a default. The HYSPLIT "
-            "run the archived-weather maps show was made with those earlier values; on the "
-            "same morning&rsquo;s archived weather, the site&rsquo;s own model found no rain "
-            "washing lead out. The maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Sources. Seinfeld and Pandis&rsquo;s textbook (2016), which had not been "
-            "opened, is no longer cited where a checked source gives the same thing. The "
-            "rain washout, 10<sup>&minus;4</sup> s<sup>&minus;1</sup> per mm/h, is the "
-            "CALPUFF model&rsquo;s default for sulfate and nitrate particles in rain (Scire "
-            "et al. 2000), and the model&rsquo;s code now cites EPA&rsquo;s ISC3 models for "
-            "how fast particles settle and Slinn (1984) for the spray&rsquo;s washout rate. "
-            "The book is still cited, marked as not opened, for one factor of how drops of "
-            "the spray option catch small particles. The maps did not change."
-        ),
-    ),
-    (
-        "Dec. 8",
-        (
-            "Sources. The three sources of the release cases have been checked against the "
-            "originals: the Department of Energy handbook (DOE 1994), the Army&ndash;EPA "
-            "blasting-cap tests (MACTEC 2008) and Steindler and Seefeldt (1980). The shares "
-            "the map uses match them. Steindler and Seefeldt&rsquo;s paper is on pages "
-            "1165&ndash;1174 of the conference proceedings, not 1155&ndash;1174, and the "
-            "key-assumptions table now says that the 96&ndash;98% of the dust under 10 "
-            "&micro;m was from the three plain blasting caps; caps with long shock tubes gave "
-            "88&ndash;93%. The DOE handbook now links to DOE&rsquo;s current copy, which "
-            "shows its 2013 reaffirmation. The reference to AP-42&rsquo;s chapter 15 now "
-            "links EPA&rsquo;s page for the chapter&rsquo;s sections, not its list of test "
-            "reports; that page shows the section on blasting caps (15.9) as a draft. The "
-            "maps did not change."
+            "The cloud now starts as LLNL&rsquo;s HotSpot model starts it (Homann and Aluzzi "
+            "2014), which bases it on tests with 100 lb or more of high explosive: 4, 16, 25, "
+            "35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of the "
+            "cloud-top height, with a sideways spread of 0.1 of the cloud top at first. "
+            "Before, the lead was spread evenly over five layers up to the top, with a spread "
+            "of 0.25 of the top; both were assumptions. One rule now covers the air above the "
+            "mixed layer: any part of a puff above its top is held in the residual layer, "
+            "from the start for the part of the cloud that rises above the layer, and "
+            "whenever the layer sinks. It is held at the heights where it was cut off, "
+            "settles as its particles fall, and mixes back down when the mixed layer grows "
+            "up to it; the lead that settles out of it into the mixed layer spreads down from "
+            "the layer&rsquo;s top. Before, a puff that started above the layer stayed in the "
+            "open air until the layer grew past its middle, and then the lead near the ground "
+            "nearly doubled in one step; lead held aloft was spread evenly through one band, "
+            "so the wrong share of it came back down, and it never settled; and when the "
+            "layer sank to just above the middle of a puff, the lead near the ground dropped "
+            "by as much as a third in one step. Separately, the model now takes the mean free "
+            "path of air molecules, which sets how easily the smallest particles slip through "
+            "the air as they settle, as 0.065 &micro;m, the value the ISC3 models use with the "
+            "same formula (CALPUFF&rsquo;s guide gives 0.0653 &micro;m), not 0.068 &micro;m; "
+            "settling speeds change by under 2%. On this page the highest one-hour averages "
+            "of lead in the air, close to the plant, are 11% lower with the forecast from "
+            "before the blast, 66, 244, 517 and 938 &micro;g/m&sup3;, not 74, 273, 579 and "
+            "1,050, and 14% lower with archived weather. The lead that leaves the plant stays "
+            "more concentrated along the cloud&rsquo;s path, so most distances grow a little: "
+            "with that forecast, the U.S. Army mitigated case&rsquo;s orange area now reaches "
+            "11 miles, not 9.7, and its red area 5.0 miles, not 4.2, and the EPA permit "
+            "case&rsquo;s red area 15 miles, not 13; with archived weather, the high "
+            "case&rsquo;s red area reaches 11 miles, not 8.2. The one-hour average above "
+            "DOE&rsquo;s PAC-1 reaches farther too: with the forecast, 9.8 miles, not 8.8, for "
+            "the U.S. Army mitigated case and 17, not 15, for the high case. A few distances "
+            "shrink, such as the EPA permit case&rsquo;s yellow area with the forecast, 73 "
+            "miles, not 75. On the Wednesday to Friday page, the highest values change from "
+            "17% lower to 12% higher and most distances by under a tenth, but the reach of "
+            "the one-hour average above PAC-1 grows by more than a tenth on 20 of the 45 maps "
+            "that have one (and shrinks on 3), by 5.5 miles at most (the EPA permit case at "
+            "9:30 a.m. Thursday, 28.7 miles, not 23.2), and for the low case, whose area is "
+            "small, up to about twice as far (5.3 miles, not 2.8, at 9:30 a.m. Friday). The "
+            "maps for noon Wednesday, "
+            "Nov. 25, which run longest past sunset, show more lead on the ground far "
+            "downwind, as the lead held aloft now settles: 9% more beyond 100 miles."
         ),
     ),
     (
@@ -1168,53 +1087,127 @@ CHANGES = [
             "above the mixed layer, and the running 60-minute average counted those records "
             "as time, so it averaged over only 30 minutes. Where a forecast had rain along the "
             "cloud&rsquo;s path, that view now reaches farther at its two lowest levels, the "
-            "lead air standard (0.15 &micro;g/m&sup3;) and ten times it. On the maps for a "
-            "9 a.m. Wednesday blast only the weather-model spread changes, slightly: for the "
-            "EPA permit case, ten times the standard now reaches 126 miles, not 125. On the "
-            "Wednesday to Friday page some later blast times change more: for the EPA permit "
-            "case at 11 a.m. Wednesday, ten times the standard reaches 141 miles, not 112. "
-            "The highest values, the other views (hourly average, short-term peak, "
-            "deposition) and the numbers on this page are unchanged."
+            "lead air standard (0.15 &micro;g/m&sup3;) and ten times it: on the Wednesday to "
+            "Friday page, for the EPA permit case at 11 a.m. Wednesday, ten times the "
+            "standard reaches 141 miles, not 113. The fix changes none of the other views "
+            "(hourly average, short-term peak, deposition)."
         ),
     ),
     (
-        "Dec. 7",
+        "Dec. 8",
         (
-            "The cloud now starts as LLNL&rsquo;s HotSpot model starts it (Homann and Aluzzi "
-            "2014), which bases it on tests with 100 lb or more of high explosive: 4, 16, 25, 35 "
-            "and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of the cloud-top "
-            "height, with a sideways spread of 0.1 of the cloud top at first. Before, the lead "
-            "was spread evenly over five layers up to the top, with a spread of 0.25 of the "
-            "top; both were assumptions. Separately, the model now takes the mean free path of "
-            "air molecules, which sets how easily the smallest particles slip through the air "
-            "as they settle, as 0.065 &micro;m, the value the ISC3 models use with the same "
-            "formula (CALPUFF uses 0.0653 &micro;m), not 0.068 &micro;m; settling speeds change "
-            "by under 2%. The "
-            "highest one-hour averages of lead in the air, close to the plant, are about "
-            "11&ndash;14% lower. The lead that leaves the plant stays more concentrated along "
-            "the cloud&rsquo;s path, so most distances on this page grow a little: with the "
-            "forecast from before the blast, the U.S. Army mitigated case&rsquo;s orange area "
-            "now reaches 11 miles, not 9.7, and its red area 5.0 miles, not 4.2. A few shrink, "
-            "such as the EPA permit case&rsquo;s yellow area, 73 miles, not 75."
+            "The comparison with NOAA&rsquo;s HYSPLIT model on four past days was run again "
+            "with the model as it is now. The edges of the levels are now 0.9&ndash;1.9 times "
+            "HYSPLIT&rsquo;s distances; this page had given 0.9&ndash;2.4 times, from the first "
+            "comparison. The page now also says that the model&rsquo;s highest levels in the "
+            "air in the first three hours were lower than HYSPLIT&rsquo;s on the windy day, on "
+            "the evening with stable air and in the first hour of the overcast day "
+            "(0.4&ndash;0.8 times). On that evening they had been 1.1&ndash;1.5 times "
+            "HYSPLIT&rsquo;s with the model before these changes; they are now "
+            "0.4&ndash;0.7 times, as the new starting cloud puts most of the lead above the "
+            "shallow mixed layer, where it is now held. This doesn&rsquo;t change the maps."
         ),
     ),
     (
-        "Dec. 7",
+        "Dec. 8",
         (
-            "Sources. The method note and the key-assumptions table now credit EPA&rsquo;s "
-            "AERMOD model for how the turbulence near the ground is worked out from the "
-            "forecast (EPA 2026a), and Draxler (1976) and Heffter (1965) for the growth "
-            "formulas CALPUFF takes from them. Before, only CALPUFF was named. The "
-            "Army&rsquo;s emergency permit is now cited as EPA (2026b). Cunningham (1910), "
-            "Turner (1970), Briggs (1973) and Slinn (1984) have now been checked against the "
-            "originals, and the works cited link to three of them. The model follows them, "
-            "apart from choices of its own that its code now notes: how it reads the "
-            "stability class from sunshine, and at night in winds under 2 m/s, where Turner "
-            "gives none; and one term in how falling drops catch the smallest particles, taken "
-            "from Seinfeld and Pandis (2016). The cloud-height formula has been checked against "
-            "Church (1969) and the HotSpot guide, which is now dated 2014, as the copy linked "
-            "is; Lushi and Stockie (2010) now links to a free copy, and Ermak&rsquo;s (1977) "
-            "solution is cited as they give it. The maps did not change."
+            f"The {_a(ANALYSIS_PATH, 'preliminary analysis')} reruns this model on "
+            "NOAA&rsquo;s analysis of the weather with the model as it is now, which starts "
+            "a blast&rsquo;s cloud narrower and with more of the lead higher up, and holds "
+            "the part of it above the mixed layer aloft (above). Its forecast runs keep the "
+            "code the map ran on Nov. 25, so they still show what was published, and "
+            "HYSPLIT&rsquo;s runs are as they were. The rerun&rsquo;s path is unchanged, but "
+            "the nearest continuous monitor (AS01) is now just outside its modeled cloud, "
+            "with 0.0002 &micro;g/m&sup3; for the 7% case, where it was on the cloud&rsquo;s "
+            "edge with 0.064. The analysis&rsquo;s summary here now says the nearest monitor "
+            "was on the edge of the cloud or just beyond it. The analysis also says why the "
+            "tracker takes its methods from models that EPA adopted for regulatory work or "
+            "that DOE lists for safety analysis, and which steps have no such source. This "
+            "doesn&rsquo;t change the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "The HYSPLIT input files each map offers for download now set how rain washes "
+            "particles out to the values HYSPLIT&rsquo;s user guide suggests, "
+            "8&times;10<sup>&minus;5</sup> s<sup>&minus;1</sup> in and below clouds (NOAA Air "
+            "Resources Laboratory 2025). Before, they used the values of one of NOAA&rsquo;s "
+            "test cases for HYSPLIT, which no HYSPLIT document gives as a default. The "
+            "maps&rsquo; note on these files now says that HYSPLIT starts an explosion&rsquo;s "
+            "lead evenly from 10 m up to the cloud top, while the maps start it at five "
+            "heights as LLNL&rsquo;s HotSpot model does; before, the note called the two the "
+            "same release. The HYSPLIT run the archived-weather maps show starts evenly too, "
+            "and was made with the earlier washout values; its notes now say both. On the "
+            "same morning&rsquo;s archived weather, the site&rsquo;s own model found no rain "
+            "washing lead out."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "New options for comparison, which the maps don&rsquo;t use. The model can now "
+            "run the dry deposition of EPA&rsquo;s ISC3 models (EPA 1995), of the CALPUFF "
+            "model (Scire et al. 2000, with its code, Exponent 2015) and of EPA&rsquo;s AERMOD "
+            "model (EPA 2004), next to the two schemes the maps use. It can also mix lead "
+            "that settles out of the residual layer through the mixed layer at once, or keep "
+            "the residual layer&rsquo;s lead aloft until the mixed layer grows back up to it, "
+            "and it can move a puff with the wind no higher than the top of the mixed layer. "
+            "None of this changes the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "Sources. Three sources the model cited but had not opened are now cited as "
+            "given in documents that were checked: Stokes&rsquo;s settling law as "
+            "the CALPUFF guide gives it (Scire et al. 2000); Schiller and Naumann&rsquo;s drag "
+            "law as a DOE review of the MFIX model gives it (Musser and Carney 2020); and the "
+            "factor of the spray option&rsquo;s drop capture, as Wang et al. (2014) give it. "
+            "Seinfeld and Pandis&rsquo;s textbook, which had not been opened, is no longer "
+            "cited: the rain washout, 10<sup>&minus;4</sup> s<sup>&minus;1</sup> per mm/h, is "
+            "the CALPUFF model&rsquo;s default for sulfate and nitrate particles in rain "
+            "(Scire et al. 2000), and the model&rsquo;s code cites EPA&rsquo;s ISC3 models for "
+            "how fast particles settle and Slinn (1984) for the spray&rsquo;s washout rate. "
+            "The evening residual layer is cited to Stull&rsquo;s free textbook (Stull 2017) "
+            "in place of his 1988 book. The switch from Stokes&rsquo;s settling law to a drag "
+            "law for larger particles, at a Reynolds number of 0.1, had no source; it now "
+            "cites Mailler et al. (2023), who give Stokes&rsquo;s law as holding below 0.1 "
+            "measured on a particle&rsquo;s radius, which is 0.2 on its diameter. The model "
+            "measures it on the diameter, so it switches at half their limit: at 17 "
+            "&micro;m for lead oxide, larger than any particle on the maps. None of this changes "
+            "the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "Sources, checked against the originals. The method note and the key-assumptions "
+            "table now credit EPA&rsquo;s AERMOD model for how the turbulence near the ground "
+            "is worked out from the forecast (EPA 2026a), and Draxler (1976) and Heffter "
+            "(1965) for the growth formulas CALPUFF takes from them; before, only CALPUFF was "
+            "named. The Army&rsquo;s emergency permit is cited as EPA (2026b). Cunningham "
+            "(1910), Turner (1970), Briggs (1973) and Slinn (1984) have been checked, and the "
+            "works cited link to three of them. The model follows them, apart from choices of "
+            "its own that its code now notes: how it reads the stability class from sunshine, "
+            "and at night in winds under 2 m/s, where Turner gives none. The cloud-height "
+            "formula has been checked against Church (1969) and the HotSpot guide, now dated "
+            "2014, as the copy linked is; Lushi and Stockie (2010) link to a free copy, and "
+            "Ermak&rsquo;s (1977) solution is cited as they give it. The three sources of the "
+            "release cases match the shares the map uses: the Department of Energy handbook "
+            "(DOE 1994), now linked to DOE&rsquo;s current copy, which shows its 2013 "
+            "reaffirmation; the Army&ndash;EPA blasting-cap tests (MACTEC 2008); and Steindler "
+            "and Seefeldt (1980), on pages 1165&ndash;1174 of the proceedings, not "
+            "1155&ndash;1174. The key-assumptions table now says that the 96&ndash;98% of the "
+            "dust under 10 &micro;m was from the three plain blasting caps; caps with long "
+            "shock tubes gave 88&ndash;93%. AP-42&rsquo;s chapter 15 now links EPA&rsquo;s "
+            "page for the chapter&rsquo;s sections, which shows the section on blasting caps "
+            "(15.9) as a draft. Lead azide&rsquo;s explosion heat, 391 kcal/kg (1,638 kJ/kg, "
+            "the 1.64 MJ/kg the maps use), has been checked in the 6th edition (2007) of "
+            "Meyer, K&ouml;hler and Homburg&rsquo;s <i>Explosives</i>, page 195; the works "
+            "cited had listed the 5th edition, which was not checked. The model&rsquo;s lead "
+            "azide preset now takes that value, not 1.54 MJ/kg, which had no source; the maps "
+            "already used 1.64 MJ/kg. None of this changes the maps."
         ),
     ),
     (

@@ -5,22 +5,28 @@
     python3 tools/four_day_hysplit.py OUT_DIR --figure docs/turbulence/four_day_ratios.png
 
 Runs the site's EPA permit release (9,700 lb of lead azide, all of its lead airborne) for
-5 hours from each of the four release times, once with Zhang's and once with Emerson's
-deposition speeds, on the HRRR weather saved in ``validation/hysplit-backtest/weather/``,
-with downloads off. Writes ``OUT_DIR/<case>-<deposition>.html`` (replacing any from an
-earlier run) and ``OUT_DIR/scores.json``, and prints each run's numbers and ours / HYSPLIT
-as Markdown tables. The runs take seconds each, four at a time; ``--score-only`` scores the
-maps already in OUT_DIR.
+5 hours from each of the four release times, with Zhang's and with Emerson's deposition
+speeds, and with the turbulence spread (the site's maps) and with the Briggs curves, on the
+HRRR weather saved in ``validation/hysplit-backtest/weather/``, with downloads off. Writes
+``OUT_DIR/<case>-<deposition>-<spread>.html`` (replacing any from an earlier run) and
+``OUT_DIR/scores.json``, and prints each run's numbers and ours / HYSPLIT as Markdown
+tables. The runs take seconds each, four at a time; ``--score-only`` scores the maps
+already in OUT_DIR.
+
+The Briggs runs read the same weather. They ask Open-Meteo for the same variables but
+``temperature_2m``, which only the turbulence spread uses, so the request, and with it the
+key of the saved answer, differs; ``OUT_DIR/weather-briggs/`` holds a copy of each file with
+that variable taken out.
 
 HYSPLIT is not run here: its numbers are the ones in TURBULENCE.md (HYSPLIT 5.4.2 on NOAA
 ARL's archived HRRR, with this model's deposition speeds). ``--figure`` (needs matplotlib)
-draws ours / HYSPLIT with Zhang's speeds next to the published rows for the original
-Briggs curves.
+draws ours / HYSPLIT with Zhang's speeds for both spreads.
 """
 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import subprocess
@@ -51,6 +57,10 @@ CASE_LABELS = {
     "evening": "Stable evening\n(F)",
 }
 DEPOSITION = ("zhang", "emerson")
+#: The spread methods run (``--spread``): the site's maps use the turbulence spread.
+SPREADS = ("turbulence", "briggs")
+#: The hourly variable that only ``--spread turbulence`` asks Open-Meteo for.
+TURBULENCE_ONLY = "temperature_2m"
 #: The runs were first made on Nov. 25, 2026. As of then the model asks Open-Meteo's
 #: forecast API for these days, and the saved weather holds its answers to those requests
 #: (fetched again on Dec. 7, 2026).
@@ -61,8 +71,7 @@ MODEL_ARGS = [
     *("--material", "lead-azide", "--explosive-mass", "9700lb", "--specific-energy", "1.64"),
     *("--shots", "2", "--confinement", "earth-covered", "--land-use", "crops"),
     *("--hours", "5", "--dt", "60", "--grid", "360", "--release-case", "permit-100"),
-    *("--weather-model", "ncep_hrrr_conus", "--extent-km", "120", "--spread", "turbulence"),
-    *("--as-of", AS_OF),
+    *("--weather-model", "ncep_hrrr_conus", "--extent-km", "120", "--as-of", AS_OF),
 ]
 
 #: Each run's numbers, in this order.
@@ -98,40 +107,57 @@ PANELS = (
     ("ground >= 40", "Ground ≥40 µg/ft²"),
     ("peak air h3", "Peak air, hour 3"),
 )
-#: The published Briggs (original) Zhang rows of TURBULENCE.md's Check 2 tables, run with
-#: the code of Nov. 24, 2026, for the figure's panels.
-PUBLISHED = {
-    "Briggs (original)": {
-        "overcast": (43, 24, 44, 60),
-        "sunny": (14, 5.3, 21, 17),
-        "windy": (31, 20, 88, 18),
-        "evening": (77, 33, 44, 237),
-    },
-}
-#: The current model: turbulence spread, HotSpot's starting cloud, and the part of the
-#: cloud above the mixed layer held in the residual layer.
-CURRENT = "Turbulence, HotSpot starting cloud, residual layer (current)"
+#: The figure's series, one per spread, and each one's legend label.
+SERIES = {"briggs": "Briggs curves", "turbulence": "Turbulence (the site's maps)"}
 #: Marker and colour of each series (categorical slots 1-2, checked for colour-blind
 #: separation; the shapes differ too).
 STYLE = {
-    "Briggs (original)": ("o", "#257de0"),
-    CURRENT: ("s", "#f47230"),
+    "briggs": ("o", "#257de0"),
+    "turbulence": ("s", "#f47230"),
 }
 INK, MUTED, GRID, PAPER = "#191919", "#666666", "#dddddd", "#fcfcfa"
 
 
+def briggs_weather(src: Path, dst: Path) -> None:
+    """Copy a saved weather file without ``TURBULENCE_ONLY``, as the Briggs runs ask for it.
+
+    The request URLs are the file's keys (also under ``__fetched__``), so the variable comes
+    out of each URL's list of hourly variables as well as out of each answer.
+    """
+    tag = "," + TURBULENCE_ONLY
+
+    def drop(point: dict[str, Any]) -> dict[str, Any]:
+        for part in ("hourly", "hourly_units"):
+            point.get(part, {}).pop(TURBULENCE_ONLY, None)
+        return point
+
+    out: dict[str, Any] = {}
+    for key, value in json.loads(src.read_text(encoding="utf-8")).items():
+        if key == "__fetched__":
+            out[key] = {k.replace(tag, ""): v for k, v in value.items()}
+        elif isinstance(value, list):
+            out[key.replace(tag, "")] = [drop(p) for p in value]
+        else:
+            out[key.replace(tag, "")] = drop(value)
+    dst.write_text(json.dumps(out), encoding="utf-8")
+
+
 def run_all(out: Path, jobs: int) -> None:
-    """Make the eight runs, ``jobs`` at a time, with downloads off."""
+    """Make the sixteen runs, ``jobs`` at a time, with downloads off."""
     env = dict(os.environ, PUFF_MET_CACHE_ONLY="1", **mmp.ONE_THREAD)
+    (out / "weather-briggs").mkdir(exist_ok=True)
     todo = []
     for case, time in CASES.items():
-        for dep in DEPOSITION:
-            html = out / f"{case}-{dep}.html"
+        weather = {"turbulence": WEATHER / f"{case}.json"}
+        weather["briggs"] = out / "weather-briggs" / f"{case}.json"
+        briggs_weather(weather["turbulence"], weather["briggs"])
+        for dep, spread in itertools.product(DEPOSITION, SPREADS):
+            html = out / f"{case}-{dep}-{spread}.html"
             html.unlink(missing_ok=True)  # never score a map left from an older run
             cmd = [sys.executable, str(ROOT / "puff_dispersal.py"), "--time", time, *MODEL_ARGS]
-            cmd += ["--met-cache", str(WEATHER / f"{case}.json"), "-o", str(html)]
+            cmd += ["--spread", spread, "--met-cache", str(weather[spread]), "-o", str(html)]
             cmd += ["--deposition", "emerson"] if dep == "emerson" else []
-            todo.append((f"{case} {dep}", cmd))
+            todo.append((f"{case} {dep} {spread}", cmd))
 
     def run(job: tuple[str, list[str]]) -> str:
         name, cmd = job
@@ -162,28 +188,27 @@ def _mi(x: float) -> str:
 
 def report(scores: dict[str, Any]) -> None:
     """Print each run's numbers and ours / HYSPLIT as Markdown tables."""
-    print("| Case | Deposition | Peak air h1 / h2 / h3 / h5 (ug/m3) | Air >= PAC-1 |", end="")
-    print(" Ground >=100 / >=40 / >=5 ug/ft2 | Lead deposited |")
-    print("|---|---|---|---|---|---|")
+    print("| Case | Deposition | Spread | Peak air h1 / h2 / h3 / h5 (ug/m3) |", end="")
+    print(" Air >= PAC-1 | Ground >=100 / >=40 / >=5 ug/ft2 | Lead deposited |")
+    print("|---|---|---|---|---|---|---|")
     for key, s in scores.items():
         v = s["ours"]
-        case, dep = key.split("-")
         print(
-            f"| {case} | {dep} | {' / '.join(f'{x:,.0f}' for x in v[:4])} | {_mi(v[4])} mi | "
-            f"{' / '.join(_mi(x) for x in v[5:8])} mi | {v[8]:,.0f} lb |"
+            f"| {' | '.join(key.split('-'))} | {' / '.join(f'{x:,.0f}' for x in v[:4])} | "
+            f"{_mi(v[4])} mi | {' / '.join(_mi(x) for x in v[5:8])} mi | {v[8]:,.0f} lb |"
         )
     cols = (4, 5, 6, 7, 0, 1, 2)
     print("\nOurs / HYSPLIT, same deposition speeds:\n")
-    print("| Case | Deposition | Air >= PAC-1 | Ground >=100 | Ground >=40 | Ground >=5 |", end="")
-    print(" Peak air h1 | Peak air h2 | Peak air h3 |")
-    print("|---" * 9 + "|")
+    print("| Case | Deposition | Spread | Air >= PAC-1 | Ground >=100 | Ground >=40 |", end="")
+    print(" Ground >=5 | Peak air h1 | Peak air h2 | Peak air h3 |")
+    print("|---" * 10 + "|")
     for key, s in scores.items():
-        case, dep = key.split("-")
-        print(f"| {case} | {dep} | " + " | ".join(f"{s['ratio'][i]:.1f}x" for i in cols) + " |")
+        cells = " | ".join(f"{s['ratio'][i]:.1f}x" for i in cols)
+        print(f"| {' | '.join(key.split('-'))} | {cells} |")
 
 
 def figure(scores: dict[str, Any], path: Path) -> None:
-    """Draw ours / HYSPLIT with Zhang's speeds for the published runs and this one."""
+    """Draw ours / HYSPLIT with Zhang's speeds for both spreads."""
     import matplotlib as mpl  # noqa: PLC0415 - only the figure needs matplotlib
 
     mpl.use("Agg")
@@ -192,16 +217,12 @@ def figure(scores: dict[str, Any], path: Path) -> None:
 
     mpl.rcParams["font.family"] = ["Inter", "DejaVu Sans"]
     index = {m: i for i, m in enumerate(METRICS)}
-    ratios: dict[str, dict[str, list[float]]] = {}
-    for name, published in PUBLISHED.items():
-        ratios[name] = {
-            case: [
-                x / HYSPLIT[case, "zhang"][index[m]] for x, (m, _) in zip(v, PANELS, strict=True)
-            ]
-            for case, v in published.items()
+    ratios = {
+        spread: {
+            case: [scores[f"{case}-zhang-{spread}"]["ratio"][index[m]] for m, _ in PANELS]
+            for case in CASES
         }
-    ratios[CURRENT] = {
-        case: [scores[f"{case}-zhang"]["ratio"][index[m]] for m, _ in PANELS] for case in CASES
+        for spread in SERIES
     }
     fig, axes = plt.subplots(1, len(PANELS), figsize=(13.2, 4.1), sharey=True, facecolor=PAPER)
     ticks = [0.5, 1, 2, 4]
@@ -226,26 +247,30 @@ def figure(scores: dict[str, Any], path: Path) -> None:
     axes[0].set_yticks(range(len(CASES)), [CASE_LABELS[c] for c in CASES])
     axes[0].set_ylim(len(CASES) - 0.5, -0.5)
     handles = [
-        Line2D([], [], marker=m, color=c, ls="", ms=8, label=n) for n, (m, c) in STYLE.items()
+        Line2D([], [], marker=m, color=c, ls="", ms=8, label=SERIES[n])
+        for n, (m, c) in STYLE.items()
     ]
     fig.legend(
         handles=handles,
         loc="upper left",
-        bbox_to_anchor=(0.09, 0.9),
+        bbox_to_anchor=(0.09, 0.85),
         ncol=len(STYLE),
         frameon=False,
         fontsize=10,
         labelcolor=INK,
     )
     fig.suptitle(
-        "Ours ÷ HYSPLIT on four archived days (same release, Zhang's deposition speeds); "
-        "1 = agreement, above 1 = higher than HYSPLIT",
+        "Ours ÷ HYSPLIT on four archived days, with Zhang's deposition speeds; "
+        "1 = agreement, above 1 = higher than HYSPLIT\n"
+        "Both series: the same code, weather and starting cloud (HYSPLIT starts from its own)",
         x=0.09,
+        y=0.98,
         ha="left",
         fontsize=12,
         color=INK,
+        linespacing=1.5,
     )
-    fig.subplots_adjust(left=0.09, right=0.99, top=0.72, bottom=0.1, wspace=0.08)
+    fig.subplots_adjust(left=0.09, right=0.99, top=0.68, bottom=0.1, wspace=0.08)
     fig.savefig(path, dpi=200, facecolor=PAPER, metadata={"Software": None})
     plt.close(fig)
 
@@ -263,12 +288,11 @@ def main(argv: list[str] | None = None) -> None:
     if not a.score_only:
         run_all(out, a.jobs)
     scores: dict[str, Any] = {}
-    for case in CASES:
-        for dep in DEPOSITION:
-            ours = metrics(out / f"{case}-{dep}.html")
-            ref = HYSPLIT[case, dep]
-            ratio = [x / r for x, r in zip(ours, ref, strict=True)]
-            scores[f"{case}-{dep}"] = {"ours": ours, "hysplit": list(ref), "ratio": ratio}
+    for case, dep, spread in itertools.product(CASES, DEPOSITION, SPREADS):
+        ours = metrics(out / f"{case}-{dep}-{spread}.html")
+        ref = HYSPLIT[case, dep]
+        ratio = [x / r for x, r in zip(ours, ref, strict=True)]
+        scores[f"{case}-{dep}-{spread}"] = {"ours": ours, "hysplit": list(ref), "ratio": ratio}
     (out / "scores.json").write_text(
         json.dumps({"metrics": METRICS, "runs": scores}, indent=1), encoding="utf-8"
     )

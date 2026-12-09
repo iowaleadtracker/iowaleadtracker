@@ -67,6 +67,9 @@ LID_IMAGES = 6
 # A virtual cut (matching_cut) is searched for in at most this many steps of regula
 # falsi; the permit map at 9:00 needs 9 at most (2 to 9 per search).
 MATCH_STEPS = 60
+# Ground factors (1/m) at or below this can't be told apart in matching_cut's search, so
+# a target there (or within rounding of it) has nothing to be matched by.
+MATCH_FLOOR = 1e-300
 
 
 # Pasquill (1961) stability classes as tabulated by Turner (1970), Table 3-1, p. 6 (checked
@@ -379,6 +382,13 @@ def share_above_cut(
     return out
 
 
+def _require(*, ok: bool | np.bool_, what: str) -> None:
+    """Raise :class:`FloatingPointError` for :func:`matching_cut` unless ``ok``."""
+    if not ok:
+        msg = f"matching_cut: {what}"
+        raise FloatingPointError(msg)
+
+
 def matching_cut(
     h: FloatArray,
     sz: FloatArray,
@@ -410,10 +420,22 @@ def matching_cut(
     This is the virtual-source idea the puff's growth uses (Scire et al. 2000, Sec. 2.2):
     the profile's further spread depends on where it is now, not on how it got there.
     Each leg is searched in 8 steps, then by regula falsi to 1e-13 of the ground factor
-    (or to ``MATCH_STEPS`` steps); the cuts go down to as low as
-    the profile reaches (25 sigma_z below its centre). A target off the path takes the
-    point searched that comes nearest. Returns the height of the cut, its sigma_z and its
-    lid.
+    (or to ``MATCH_STEPS`` steps); the cuts go down to as low as the profile reaches (25
+    sigma_z below its centre, or ``top_max`` if that is lower). A target off the path
+    takes the point searched that comes nearest. A target at or below 1e-300 (a puff far
+    above the ground for its sigma_z) gives nothing to match: any cut leaves its air at
+    the ground as it was, nil, and where on the path a ground factor falls through 1e-300
+    says little about how the profile will spread. Such a puff is described as the
+    Gaussian it is, reflected at the ground only, cut at ``top_max`` now, as a puff is at
+    its release: a lid image there would fold back below the cut what the last lid has
+    already cut off, when that lid is below the puff's centre.
+    Returns the height of the cut, its sigma_z and its lid (inf for no lid).
+
+    In an earlier version, never on the site, two ground factors below 1e-300 counted as a
+    match, at the first point searched, and the lowest cut searched was at most half
+    ``top_max``, which could be tens of sigma_z below the centre: a puff far above the
+    ground could be described as cut where it keeps nothing, and its air at the ground then
+    stayed zero until it filled the layer.
 
     References
     ----------
@@ -422,10 +444,10 @@ def matching_cut(
     h, sz, sz_cut, ref, last_lid, top_max, lid, target = (
         np.asarray(v, float) for v in (h, sz, sz_cut, ref, last_lid, top_max, lid, target)
     )
-    hi = np.log(top_max)
-    lo_old = np.log(np.clip(h - 25.0 * sz_cut, 1e-6 * top_max, 0.5 * top_max))
-    lo_now = np.log(np.clip(h - 25.0 * sz, 1e-6 * top_max, 0.5 * top_max))
-    inv_old, inv_last = 1.0 / ref, 1.0 / last_lid
+    _require(ok=np.isfinite(target).all(), what="a target ground factor is not finite")
+    _require(ok=np.isfinite(h).all(), what="a puff's height is not finite")
+    lo_old, lo_now = (np.log(np.clip(h - 25.0 * w, 1e-6 * top_max, top_max)) for w in (sz_cut, sz))
+    hi, inv_old, inv_last = np.log(top_max), 1.0 / ref, 1.0 / last_lid
 
     def at(s: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray]:
         """Return the cut (log height, sigma_z, lid) at a point 0..4 along the path."""
@@ -449,7 +471,9 @@ def matching_cut(
     def miss(s: FloatArray) -> FloatArray:
         log_top, g, r = at(s)
         f = ground_factor_cut(h[..., None], sz[..., None], g, r, np.exp(log_top), lid[..., None])
-        out: FloatArray = np.log(np.maximum(f, 1e-300) / np.maximum(target, 1e-300)[..., None])
+        _require(ok=not np.isnan(f).any(), what="a ground factor on the path is not a number")
+        t = target[..., None]
+        out: FloatArray = np.log(np.maximum(f, MATCH_FLOOR) / np.maximum(t, MATCH_FLOOR))
         return out
 
     grid = np.linspace(0.0, 4.0, 33)
@@ -463,9 +487,11 @@ def matching_cut(
     a, b = grid[first], grid[first + 1]
     m_a = np.take_along_axis(m, first[..., None], axis=-1)[..., 0]
     m_b = np.take_along_axis(m, first[..., None] + 1, axis=-1)[..., 0]
+    # nothing to match (see above), and no point searched taken as a hit for it
+    blind = target <= MATCH_FLOOR * (1.0 + 1e-6)
     # regula falsi, Illinois variant: the root stays between a and b, and halving the
     # value at the end kept twice keeps the search from closing in from one side only
-    done = ~found | on_point
+    done = ~found | on_point | blind
     for _ in range(MATCH_STEPS):
         done |= (np.abs(m_b) <= 1e-13) | (np.abs(b - a) <= 1e-13)
         if done.all():
@@ -482,7 +508,8 @@ def matching_cut(
     nearest = grid[np.argmin(np.abs(m), axis=-1)]
     s = np.where(found, np.where(on_point, grid[first], b), nearest)
     log_top, g, r = at(s[..., None])
-    return np.minimum(np.exp(log_top[..., 0]), top_max), g[..., 0], r[..., 0]
+    top = np.where(blind, top_max, np.minimum(np.exp(log_top[..., 0]), top_max))
+    return top, np.where(blind, sz, g[..., 0]), np.where(blind, np.inf, r[..., 0])
 
 
 def erf(v: FloatArray) -> FloatArray:

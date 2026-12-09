@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from .constants import VON_KARMAN, G
+from .deposition import REGULATORY_SCHEMES
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -92,11 +93,17 @@ WEATHER_VARS = ("temperature_2m",)
 
 
 def spread_weather(a: object) -> tuple[str, ...]:
-    """Extra weather variables to request for the run's ``--spread`` method.
+    """Extra weather variables to request for the run's ``--spread`` and ``--deposition``.
 
-    None for Briggs, or when ``--air-temperature-c`` fixes the temperature.
+    The 2 m temperature for the turbulence spread and the regulatory deposition schemes,
+    which use :func:`scaling`; none for Briggs with Zhang or Emerson deposition, or when
+    ``--air-temperature-c`` fixes the temperature.
     """
-    if getattr(a, "spread", "briggs") != "turbulence":
+    needs = (
+        getattr(a, "spread", "briggs") == "turbulence"
+        or getattr(a, "deposition", "zhang") in REGULATORY_SCHEMES
+    )
+    if not needs:
         return ()
     return () if getattr(a, "air_temperature_c", None) is not None else WEATHER_VARS
 

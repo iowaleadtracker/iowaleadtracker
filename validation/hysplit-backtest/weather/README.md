@@ -15,7 +15,8 @@ the model's 5×5 wind grid, fetched on Dec. 7, 2026, at 01:46 UTC. Each file is 
 | `evening.json` | Stable evening | Thu. Nov. 19, 6 p.m. | Nov. 20 |
 
 Open-Meteo serves HRRR for recent days only, so these days may no longer be available for
-download. To make the eight runs and score them against HYSPLIT, offline:
+download. To make the sixteen runs (two spread methods, two deposition schemes) and score
+them against HYSPLIT, offline:
 
 ```bash
 python3 tools/four_day_hysplit.py OUT_DIR
@@ -24,8 +25,10 @@ python3 tools/four_day_hysplit.py OUT_DIR
 A run by hand needs `--met-cache` with the case's file, `--as-of 2026-11-25T18:00:00+00:00`
 (the model then asks for the weather as it did on Nov. 25, which is what the files hold) and
 `PUFF_MET_CACHE_ONLY=1` (no downloads); TURBULENCE.md, "Reproducing the numbers", has the
-full command. The files hold only what the turbulence runs ask for: `--spread briggs` asks
-for a different set of variables.
+full command. The files hold what the turbulence runs ask for. `--spread briggs` asks for
+the same variables but `temperature_2m`, so its requests, the files' keys, differ:
+`tools/four_day_hysplit.py` writes a copy of each file without that variable for its Briggs
+runs.
 
 The files are kept byte for byte as saved; pre-commit doesn't touch them. HYSPLIT's weather,
 NOAA ARL's archived HRRR, is not here: see [the back-test's README](../README.md).

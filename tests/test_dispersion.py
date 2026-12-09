@@ -471,6 +471,38 @@ def test_a_target_off_the_path_takes_a_cut_on_it() -> None:
         assert f >= max(corners) if target > 1 else f <= min(corners)
 
 
+def test_a_virtual_cut_with_nothing_to_match_is_a_cut_now() -> None:
+    """With every ground factor below 1e-300, the puff is described as cut at top_max now.
+
+    A puff at 1,210 m (sigma_z 19 m, cut before at sigma_z 10 m with no lid, under a lid
+    of 2,400 m since) cut at 1,270 m has no air at the ground to match, so it is taken as
+    the Gaussian it is, cut at 1,270 m, its sigma_z now, with no lid image, as at release.
+    A target within rounding of 1e-300 is the same: no point searched counts as a hit.
+    In a version never on the site the first point searched counted as a match, a cut at 635 m that
+    keeps nothing.
+    """
+    for target in (0.0, 1e-300, 1.0000000000001e-300):
+        got = matching_cut(
+            *(np.array([v]) for v in (1210.0, 19.0, 10.0, math.inf, 2400.0, 1270.0, 1270.0, target))
+        )
+        assert tuple(float(v[0]) for v in got) == pytest.approx((1270.0, 19.0, math.inf))
+
+
+def test_a_virtual_cut_for_a_target_that_is_not_a_number_is_an_error() -> None:
+    """A ground factor to match, or a height, that is not a number stops the run."""
+    with pytest.raises(FloatingPointError, match="target"):
+        matching_cut(
+            *(
+                np.array([v])
+                for v in (1210.0, 19.0, 10.0, math.inf, 2400.0, 1270.0, 1270.0, math.nan)
+            )
+        )
+    with pytest.raises(FloatingPointError, match="height"):
+        matching_cut(
+            *(np.array([v]) for v in (math.nan, 19.0, 10.0, math.inf, 2400.0, 1270.0, 1270.0, 1e-5))
+        )
+
+
 def test_phi_between_keeps_its_digits_in_both_tails() -> None:
     """The normal probability between two points, to double precision, far out in the tails too."""
     for lo, hi in (

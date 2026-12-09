@@ -25,10 +25,10 @@ truth, and its results here are not official NOAA or government material.
 - **The first hour matches** within about 20% (peak hourly air near the plant: ours
   815 / 849 / 586 / 1,429 µg/m³ against HYSPLIT's 0–10 m 1,000 / 801 / 636 / 1,742 on the
   overcast, sunny, windy and evening cases).
-- **After the first hour, the current model runs high in daytime neutral air** (stability
-  class D, overcast or windy): about 2–5× HYSPLIT for peak air, the distance where hourly
-  air exceeds DOE PAC-1, and the ground zones. In sunny, unstable air (classes B–C) it is
-  closer, about 1–2×.
+- **After the first hour, the model of Nov. 24 (Briggs curves) runs high in daytime
+  neutral air** (stability class D, overcast or windy): about 2–5× HYSPLIT for peak air,
+  the distance where hourly air exceeds DOE PAC-1, and the ground zones. In sunny,
+  unstable air (classes B–C) it is closer, about 1–2×.
 - **The main cause is crosswind spread.** After 5 hours of an overcast afternoon, HYSPLIT's
   cloud was about 3× wider than ours (crosswind standard deviation about 10 km against
   3 km). The Briggs rural curves the model uses were fitted to short-period sampling and
