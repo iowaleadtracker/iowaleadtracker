@@ -523,6 +523,37 @@ SPLIT_MAX_RATIO = 0.25
 SPLIT_HOUR = 17
 
 
+def _column_top(st: PuffState, idx: IntArray) -> FloatArray:
+    """Return the top (m) of the column the puffs ``idx`` fill, CALPUFF's ZIMAX for a split.
+
+    The top of a top-hat with the column's mass, mean height and highest density: the mass
+    under the lid (settled-in lead too) taken as spread evenly up to the lid at the last
+    step, the mass held aloft in its bins where they are now. For lead mixed evenly
+    through a layer that is the layer's top, where CALPUFF holds ZIMAX for a mixed puff;
+    for a Gaussian, its centre plus (pi/2)^(1/2) sigma_z, the top-hat top (PTOP0) CALPUFF
+    takes for a puff in two layers (Exponent 2015, VMASS). A far tail of the held mass
+    doesn't raise it; it is at least the lid.
+
+    References
+    ----------
+    Exponent (2015), CALPUFF 5.8.5, subroutine VMASS (ZIMAX, PTOP0 and HLID).
+    """
+    lid = np.maximum(st.plid[idx], 1.0)
+    under = st.m[idx] + st.msin[idx]
+    rm = st.rm[idx]
+    held = rm > 0
+    lo = np.where(held, st.rlo[idx], 0.0)
+    hi = np.where(held, st.rhi[idx], 0.0)
+    mid = 0.5 * (lo + hi) - st.rset[idx][:, None]
+    total = under + rm.sum(axis=1)
+    some = total > 0
+    mean = (0.5 * under * lid + (rm * mid).sum(axis=1)) / np.where(some, total, 1.0)
+    dense = np.where(held, rm / np.maximum(hi - lo, 1.0), 0.0).max(axis=1, initial=0.0)
+    peak = np.maximum(np.maximum(under / lid, dense), 1e-300)
+    top: FloatArray = np.maximum(lid, np.where(some, mean + 0.5 * total / peak, lid))
+    return top
+
+
 def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
     """Split, as CALPUFF does, the puffs ``idx`` whose lid has collapsed under them.
 
@@ -537,20 +568,18 @@ def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
     until the hour from ``SPLIT_HOUR`` local standard time (Scire et al. 2000, sec. 2.2.4;
     CALPUFF 5.8.5's SPLIT). A puff still Gaussian in the vertical is not split.
 
-    H is CALPUFF's ZIMAX, the top of the puff's column, which it takes from the lids of
-    the hours the puff is mixed through (VMASS and COMP); a lid that rose higher while the
-    puff was still Gaussian doesn't count. Here the puff's mass under the lid is mixed
-    through the layer (all of ``m`` is the mixed share), and the mass above the lid is the
-    residual layer's, held in bins at the heights the falling lid left it, so H is the top
-    of the highest bin, where it is now (``rset`` below where it was cut off), or the lid
-    if that is higher. The mass under the lid, anything settled in below it and the bins
-    whose middles are under H/4 stay in the puff, which becomes the bottom piece; each
-    piece above is a new puff holding the bins whose middles are in its slice (whole: a
-    bin is ``RES_DZ`` deep, so a piece's share is off by at most half a bin's mass at each
-    cut), the top one everything above H/2. As in CALPUFF, a piece starts where the puff
-    is, with its sizes and centre height. A slice with no mass makes no puff, and a puff
-    with no mass above H / 2^(SPLIT_PIECES - 1) does not split. Returns the parent of each
-    new puff and its share of the parent's mass.
+    H is CALPUFF's ZIMAX, the top of the column the puff fills (:func:`_column_top`).
+    Here the puff's mass under the lid is mixed through the layer (all of ``m`` is the
+    mixed share), and the mass above the lid is the residual layer's, held in bins at the
+    heights the falling lid left it (``rset`` below them now). The mass under the lid,
+    anything settled in below it and the bins whose middles are under H/4 stay in the
+    puff, which becomes the bottom piece; each piece above is a new puff holding the bins
+    whose middles are in its slice (whole: a bin is ``RES_DZ`` deep, so a piece's share
+    is off by at most half a bin's mass at each cut), the top one everything above H/2.
+    As in CALPUFF, a piece starts where the puff is, with its sizes and centre height. A
+    slice with no mass makes no puff, and a puff with no mass above H / 2^(SPLIT_PIECES -
+    1) does not split. Returns the parent of each new puff and its share of the parent's
+    mass.
 
     References
     ----------
@@ -558,8 +587,7 @@ def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
     Group 12.
     """
     m = st.m[idx]
-    top = np.max(np.where(st.rm[idx] > 0, st.rhi[idx], -np.inf), axis=1) - st.rset[idx]
-    column = np.maximum(st.plid[idx], top)
+    column = _column_top(st, idx)
     go = (
         st.split_on[idx]
         & (m > 0)

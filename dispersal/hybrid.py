@@ -101,7 +101,7 @@ ZL_MIN, ZL_MAX = -2.0, 10.0
 PROFILE_ETA = np.array([0.0, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
 # HYSPLIT's model top (m), where particles reflect too (CONTROL's default 10000 m).
 MODEL_TOP = 10000.0
-# Two limits on the turbulence step besides Eq. 54's. At most this share of T_L: the
+# Two limits on the turbulence step besides Eq. 55's. At most this share of T_L: the
 # memo's particles grow as dsigma_z^2/dt = 2 sigma_w^2 T_L (its Eq. 79) only for steps
 # short against T_L; a step of half T_L spreads them 2% faster, one of T_L 8%, and one
 # of 60 s with T_L 5 s six times (a random walk, sigma_w dt a step), and in long steps the
@@ -111,8 +111,10 @@ MODEL_TOP = 10000.0
 # (tests/test_vertical_options.py).
 STEP_TL_SHARE = 0.5
 STEP_GRADIENT = 0.05
-# The shortest turbulence step, s: a guard; the limits above ask for less only where
-# sigma_w changes by more than 0.5 m/s a metre.
+# The shortest turbulence step, s: a guard on the run time. Eq. 55 asks for less near the
+# ground of a shallow convective layer (0.035 s at the bottom of a 150 m one, sigma_w
+# 0.5 m/s), the gradient limit where sigma_w changes by more than 0.5 m/s a metre; the
+# well-mixed tests pass with it.
 DT_MIN = 0.1
 # Transport heights stop here, m, as in ``model.TRANSPORT_TOP``.
 TRANSPORT_TOP = 3000.0
@@ -214,12 +216,11 @@ def turbulence_step_length(
 ) -> FloatArray:
     """Return the turbulence step (s) for each particle.
 
-    Eq. 54 asks that a step move a particle by less than half the grid spacing dz. Over a
-    step long against T_L particles spread as (2 sigma_w^2 T_L dt)^(1/2), which gives
-    Eq. 55, dt = dz^2 / (8 sigma_w^2 T_L); over a short one they move as sigma_w dt, which
-    gives dt = dz / (2 sigma_w). They spread by the lesser of the two, so the step is the
-    longer of these, at most ``STEP_TL_SHARE`` T_L and ``STEP_GRADIENT`` / |dsigma_w/dz|,
-    and at least ``DT_MIN``.
+    HYSPLIT's Eq. 55, dt = dz^2 / (8 sigma_w^2 T_L) with dz the grid spacing, so that a
+    step spreads particles by less than half of it (Eq. 54); at most ``STEP_TL_SHARE``
+    T_L and ``STEP_GRADIENT`` / |dsigma_w/dz|, and at least ``DT_MIN``. (A longer step,
+    dz / (2 sigma_w), where that is longer than Eq. 55's, ran faster but gathered 6 to
+    14% too many particles in the bottom 10 m of a convective layer.)
 
     References
     ----------
@@ -227,9 +228,8 @@ def turbulence_step_length(
     """
     sw, grad, spacing = profile
     eq55 = spacing**2 / (8.0 * sw**2 * tl)
-    short = spacing / (2.0 * sw)
     limit = np.minimum(STEP_TL_SHARE * tl, STEP_GRADIENT / np.maximum(np.abs(grad), 1e-12))
-    out: FloatArray = np.maximum(np.minimum(np.maximum(eq55, short), limit), DT_MIN)
+    out: FloatArray = np.maximum(np.minimum(eq55, limit), DT_MIN)
     return out
 
 
@@ -289,34 +289,41 @@ def merge_records(
     x: FloatArray,
     y: FloatArray,
     sy: FloatArray,
-    mass: FloatArray,
-    amounts: tuple[FloatArray, ...],
+    air: FloatArray,
+    lost: FloatArray,
     share: float = MERGE_SHARE,
-) -> tuple[IntArray, FloatArray, FloatArray, FloatArray, tuple[FloatArray, ...]]:
+) -> tuple[IntArray, FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
     """Merge one step's particles of each puff that lie close together into one Gaussian.
 
     Each puff's particles are put in square cells ``share`` times their smallest sigma_y
-    across; a cell's particles become one record at their mass-weighted centre, with the
-    ``amounts`` (air, deposition) summed and a sigma_y whose square is their mass-weighted
-    mean square plus half their centres' mass-weighted variance about the centre, so the
-    merged Gaussian keeps their mass, centre and spread (second moment). With ``share``
-    0.25 the centres lie within a third of sigma_y of each other and the merged shape is
-    within about 1% of theirs. ``share`` 0 merges nothing.
+    across, those that give air at the ground (``air`` > 0) apart from those that only
+    lose mass (``lost``, to the ground or the rain). A cell's particles of each kind become
+    one record at their centre weighted by what they give (the air, or else the mass
+    lost), with the air and the mass lost summed and a sigma_y whose square is their
+    weighted mean square plus half their centres' weighted variance about the centre, so
+    the merged Gaussian keeps their amount, centre and spread (second moment). Particles
+    of one puff that give air are all in the surface layer, and in one cell they lose
+    about the same share of their mass, so the mass a record of that kind lost lies where
+    its air does. With ``share`` 0.25 the centres lie
+    within a third of sigma_y of each other and the merged shape is within about 1% of
+    theirs. ``share`` 0 merges nothing.
 
-    Returns each record's puff, x, y, sigma_y and the summed amounts.
+    Returns each record's puff, x, y, sigma_y, air and mass lost.
     """
     if share <= 0 or len(owner) < 2:
-        return owner, x, y, sy, amounts
+        return owner, x, y, sy, air, lost
     n_own = int(np.max(owner)) + 1
     cell = np.full(n_own, np.inf)
     np.minimum.at(cell, owner, sy)
     size = share * cell[owner]
     ix = np.floor(x / size).astype(np.int64)
     iy = np.floor(y / size).astype(np.int64)
-    _, group = np.unique(np.stack((owner, ix, iy)), axis=1, return_inverse=True)
+    gives_air = air > 0
+    key = np.stack((owner, ix, iy, gives_air.astype(np.int64)))
+    _, group = np.unique(key, axis=1, return_inverse=True)
     group = group.ravel()
     n = int(np.max(group)) + 1
-    w = np.maximum(mass, 1e-300)
+    w = np.maximum(np.where(gives_air, air, lost), 1e-300)
     wt = np.bincount(group, w, n)
     xm = np.bincount(group, w * x, n) / wt
     ym = np.bincount(group, w * y, n) / wt
@@ -324,8 +331,7 @@ def merge_records(
     s2 = np.bincount(group, w * (sy**2 + 0.5 * spread), n) / wt
     own = np.zeros(n, np.int64)
     own[group] = owner
-    summed = tuple(np.bincount(group, q, n) for q in amounts)
-    return own, xm, ym, np.sqrt(s2), summed
+    return own, xm, ym, np.sqrt(s2), np.bincount(group, air, n), np.bincount(group, lost, n)
 
 
 def run_particles(  # noqa: PLR0915 - one time step, kept in one place on purpose
@@ -460,8 +466,8 @@ def run_particles(  # noqa: PLR0915 - one time step, kept in one place on purpos
             air = np.where(zp < layer, (mm - 0.5 * lost) / layer, 0.0) * dt_s
             keep = (air > 0) | (lost > 0)
             k = idx[keep]
-            own, xr, yr, syr, (air_r, lost_r) = merge_records(
-                owner[k], x[k], y[k], sy[k], mm[keep], (air[keep], lost[keep]), merge
+            own, xr, yr, syr, air_r, lost_r = merge_records(
+                owner[k], x[k], y[k], sy[k], air[keep], lost[keep], merge
             )
             records.append(
                 (

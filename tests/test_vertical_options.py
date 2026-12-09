@@ -133,7 +133,14 @@ EVENING = [
 def test_without_shear_the_depth_wind_and_the_split_change_nothing(
     monkeypatch: pytest.MonkeyPatch, returns: str
 ) -> None:
-    """With one wind at every height every option moves the lead the same way."""
+    """With one wind at every height every option moves the lead the same way.
+
+    Exactly, but for the split where held lead settles back in (``height``, ``mixed``):
+    lead the falling lid cuts off can share a 20 m bin with lead held before, and a bin
+    spreads its mass evenly between its bounds, but once the split puts the two in
+    different puffs they stay apart, so some comes back a step or two sooner (up to 1e-5
+    of the highest value here).
+    """
     monkeypatch.setattr(dispersal_met, "_constant_wind_met", _evening(shear=False))
     made: list[int] = []
     real = model._split_puffs
@@ -149,10 +156,11 @@ def test_without_shear_the_depth_wind_and_the_split_change_nothing(
     depth, _ = _fields([*argv, "--transport-height", "depth"])
     split, hours = _fields([*argv, "--puff-split", "calpuff"])
     assert sum(made) > 0  # the split happened
+    binned = 1e-12 if returns == "held" else 1e-4
     for name in ("conc", "peak", "dep", "m60"):
         top = np.abs(base[name]).max()
         assert np.abs(depth[name] - base[name]).max() <= 1e-12 * top
-        assert np.abs(split[name] - base[name]).max() <= 1e-12 * top
+        assert np.abs(split[name] - base[name]).max() <= binned * top
     for hour in hours:
         total = hour["airborne"] + hour["dry"] + hour["wet"]
         assert total == pytest.approx(hour["released"], rel=1e-12)
@@ -204,6 +212,13 @@ def _mixed_puff(held: tuple[tuple[float, float], ...]) -> model.PuffState:
     return st
 
 
+def _even_column(lid: float, top: float) -> model.PuffState:
+    """Return a puff mixed evenly up to ``top`` whose lid fell to ``lid``, 1 kg under it."""
+    return _mixed_puff(
+        tuple((lo, model.RES_DZ / lid) for lo in np.arange(lid, top - 1e-9, model.RES_DZ))
+    )
+
+
 def test_the_split_needs_its_conditions() -> None:
     """A puff splits only under CALPUFF's conditions, into pieces cut at H/2 and H/4.
 
@@ -211,14 +226,16 @@ def test_the_split_needs_its_conditions() -> None:
     at its last step at least ZISPLIT and at most ROLDMAX of the top of its column, H;
     the pieces hold its bins.
     """
-    st = _mixed_puff(((160.0, 0.5), (300.0, 0.25), (780.0, 0.125)))  # H = 800 m
+    st = _even_column(160.0, 800.0)  # H = 800 m, 4 kg aloft
     idx = np.array([0])
     held = float(st.mres[0])
+    st.plid[:] = 160.0
+    assert model._column_top(st, idx)[0] == pytest.approx(800.0, rel=1e-12)
     # the lid isn't low enough yet, or too low; the flag is off; the puff is Gaussian
     for lid in (250.0, 90.0):
         st.plid[:] = lid
         assert len(model._split_puffs(st, idx)[0]) == 0
-    st.plid[:] = 150.0
+    st.plid[:] = 160.0
     st.split_on[:] = False
     assert len(model._split_puffs(st, idx)[0]) == 0
     st.split_on[:] = True
@@ -227,34 +244,51 @@ def test_the_split_needs_its_conditions() -> None:
     st.mmix[:] = 1.0
     parents, shares = model._split_puffs(st, idx)
     assert parents.tolist() == [0, 0]
-    # top piece (above H/2 = 400 m), then the middle one (200 to 400 m); 160 m stays
-    assert st.mres.tolist() == [0.5, 0.125, 0.25]
-    assert shares == pytest.approx([0.125 / (1 + held), 0.25 / (1 + held)])
+    # top piece (above H/2 = 400 m), then the middle one (200 to 400 m); 160-200 m stays
+    assert st.mres.tolist() == [0.25, 2.5, 1.25]
+    assert shares == pytest.approx([2.5 / (1 + held), 1.25 / (1 + held)])
     assert st.m.tolist() == [1.0, 0.0, 0.0]
     assert not st.split_on.any()
     assert st.mres.sum() == held
 
 
 def test_the_split_cuts_the_column_the_puff_fills() -> None:
-    """H is the top of the lead held aloft, as CALPUFF's ZIMAX.
+    """H is the top of the column the puff fills, as CALPUFF's ZIMAX.
 
-    Not a higher lid seen while the puff was still Gaussian; ZISPLIT and ROLDMAX hold at
+    A top-hat with the column's mass, mean height and highest density: for lead mixed
+    evenly, the top of the layer; for a Gaussian cut by the lid, its centre plus
+    (pi/2)^(1/2) sigma_z, not the top of its far tail. ZISPLIT and ROLDMAX hold near
     their limits; settled lead counts where it is now.
+
+    References
+    ----------
+    Exponent (2015), CALPUFF 5.8.5, subroutine VMASS.
     """
-    # lead aloft to 420 m under a 200 m lid: 200 / 420 is over ROLDMAX, no split
-    st = _mixed_puff(((200.0, 0.3), (400.0, 0.1)))
-    st.plid[:] = 200.0
-    assert len(model._split_puffs(st, np.array([0]))[0]) == 0
-    # at the limits: a 100 m lid (ZISPLIT) under a 400 m column (ROLDMAX)
-    st = _mixed_puff(((120.0, 0.3), (380.0, 0.1)))
+    # a Gaussian at 300 m, sigma_z 80 m, cut by a lid that fell to 160 m: its tail is held
+    # up to 1 km, but H is about 400 m, so 160 / 400 is over ROLDMAX and it doesn't split
+    lo = np.arange(160.0, 1000.0, model.RES_DZ)
+    share = np.diff([0.5 * math.erfc(-(z - 300.0) / (80.0 * math.sqrt(2))) for z in [*lo, 1000.0]])
+    st = _mixed_puff(tuple(zip(lo.tolist(), share.tolist(), strict=True)))
+    st.m[:] = st.mmix[:] = 0.5 * math.erfc(140.0 / (80.0 * math.sqrt(2)))
+    st.mres[:] = st.rm.sum(axis=1)
+    st.plid[:] = 160.0
+    idx = np.array([0])
+    assert model._column_top(st, idx)[0] == pytest.approx(
+        300.0 + math.sqrt(math.pi / 2) * 80.0, rel=0.03
+    )
+    assert len(model._split_puffs(st, idx)[0]) == 0
+    # lead mixed evenly up to 420 m under a 100 m lid (ZISPLIT): 100 / 420 is under
+    # ROLDMAX; cut at 210 and 105 m, all of it aloft goes
+    st = _even_column(100.0, 420.0)
     st.plid[:] = 100.0
-    parents, _ = model._split_puffs(st, np.array([0]))
-    assert parents.tolist() == [0, 0]  # cut at 200 and 100 m: all of it aloft goes
-    assert st.mres.tolist() == [0.0, 0.1, 0.3]
-    # the same column settled 30 m: its top is 370 m, so the lid is over a quarter of it
-    st = _mixed_puff(((120.0, 0.3), (380.0, 0.1)))
+    assert model._column_top(st, idx)[0] == pytest.approx(420.0, rel=1e-12)
+    parents, _ = model._split_puffs(st, idx)
+    assert parents.tolist() == [0, 0]
+    assert st.mres == pytest.approx([0.0, 2.2, 1.0])
+    # the same column settled 30 m: its top is about 397 m, so the lid is over a quarter
+    st = _even_column(100.0, 420.0)
     st.plid[:], st.rset[:] = 100.0, 30.0
-    assert len(model._split_puffs(st, np.array([0]))[0]) == 0
+    assert len(model._split_puffs(st, idx)[0]) == 0
 
 
 @pytest.mark.parametrize(
@@ -345,6 +379,33 @@ def test_particles_stay_well_mixed(kind: str) -> None:
 
 
 @pytest.mark.slow
+def test_particles_stay_well_mixed_near_the_ground() -> None:
+    """In a convective layer, the bottom 10, 50 and 100 m keep their even share.
+
+    Within 3 standard errors with 150,000 particles; a step longer than Eq. 55's where
+    sigma_w changes fast near the ground gathered 5 to 11% too many there.
+
+    References
+    ----------
+    Draxler and Hess (1997), Eqs. 55 and 57.
+    """
+    n = 150000
+    rng = np.random.default_rng(11)
+    one = np.ones(n)
+    zi = 1000.0 * one
+    sw_min = np.full(n, SIGMA_W_MIN[0])
+    nodes = sigma_w_nodes(0.3 * one, -37.5 * one, 2.5 * one, zi, sw_min)
+    z = rng.uniform(0.0, 1000.0, n)
+    wn = rng.standard_normal(n)
+    wp = wn * sigma_w_profile(z, zi, nodes, sw_min)[0]
+    for _ in range(30):
+        move_vertically(z, wn, wp, (zi, nodes, sw_min, 200.0 * one, np.zeros(n)), 60.0, rng)
+    for layer in (10.0, 50.0, 100.0):
+        even = layer / 1000.0
+        assert abs(np.mean(z < layer) - even) < 3 * math.sqrt(even * (1 - even) / n)
+
+
+@pytest.mark.slow
 def test_coarse_particles_settle_to_the_same_layer_at_any_model_step() -> None:
     """Coarse lead settling onto the ground gathers in the same layer at any model step.
 
@@ -404,28 +465,37 @@ def test_particles_keep_the_budget_and_track_the_puffs() -> None:
     assert fell == pytest.approx(fell_puffs, rel=0.2)
 
 
-def test_merged_particles_keep_their_mass_centre_and_spread() -> None:
-    """Particles of a puff laid down as one keep their mass, centre and second moment.
+def test_merged_particles_keep_their_amounts_centre_and_spread() -> None:
+    """Particles of a puff laid down as one keep their air, centre and second moment.
 
-    The map they make is within about 1% of the one they make one by one.
+    Those that give air are merged apart from those that only lose mass, each weighted by
+    what it gives, so the map of either is within about 1% of the one they make one by
+    one, even where the two kinds share a cell.
     """
     rng = np.random.default_rng(3)
     n = 400
     owner = rng.integers(0, 5, n)
     x, y = rng.normal(0.0, 60.0, n), rng.normal(0.0, 60.0, n)
+    # a dense cell where both kinds lie, the ones that give air on one side
+    x[:40], y[:40] = rng.uniform(0.0, 10.0, 40), rng.uniform(0.0, 10.0, 40)
+    owner[:40] = 0
     sy = rng.uniform(40.0, 60.0, n)
     mass = rng.uniform(0.5, 1.5, n)
-    air = mass * (rng.random(n) < 0.7)
-    own, xm, ym, sm, (air_m, mass_m) = merge_records(owner, x, y, sy, mass, (air, mass))
+    gives_air = rng.random(n) < 0.7
+    gives_air[:40] = x[:40] < 3.0
+    air = mass * gives_air
+    lost = 0.01 * mass * np.where(gives_air, 1.0, rng.uniform(0.0, 3.0, n))
+    own, xm, ym, sm, air_m, lost_m = merge_records(owner, x, y, sy, air, lost)
     assert len(own) < n
-    assert air_m.sum() == pytest.approx(air.sum(), rel=1e-12)
+    for q, qm in ((air, air_m), (lost, lost_m)):
+        assert qm.sum() == pytest.approx(q.sum(), rel=1e-12)
     for p in range(5):
-        a, b = owner == p, own == p
-        assert mass_m[b].sum() == pytest.approx(mass[a].sum(), rel=1e-12)
+        a, b = (owner == p) & gives_air, (own == p) & (air_m > 0)
+        assert air_m[b].sum() == pytest.approx(air[a].sum(), rel=1e-12)
         for q, qm in ((x, xm), (y, ym)):
-            assert np.dot(mass_m[b], qm[b]) == pytest.approx(np.dot(mass[a], q[a]), rel=1e-9)
-        second = np.dot(mass[a], 2 * sy[a] ** 2 + x[a] ** 2 + y[a] ** 2)
-        second_m = np.dot(mass_m[b], 2 * sm[b] ** 2 + xm[b] ** 2 + ym[b] ** 2)
+            assert np.dot(air_m[b], qm[b]) == pytest.approx(np.dot(air[a], q[a]), rel=1e-9)
+        second = np.dot(air[a], 2 * sy[a] ** 2 + x[a] ** 2 + y[a] ** 2)
+        second_m = np.dot(air_m[b], 2 * sm[b] ** 2 + xm[b] ** 2 + ym[b] ** 2)
         assert second_m == pytest.approx(second, rel=1e-9)
     edges = np.linspace(-500.0, 500.0, 401)
 
@@ -434,10 +504,11 @@ def test_merged_particles_keep_their_mass_centre_and_spread() -> None:
         out: np.ndarray = (gy * w[:, None]).T @ gx
         return out
 
-    one_by_one = field(x, y, sy, air)
-    merged = field(xm, ym, sm, air_m)
-    assert np.abs(merged - one_by_one).max() < 0.01 * one_by_one.max()
-    same = merge_records(owner, x, y, sy, mass, (air,), share=0.0)
+    for q, qm in ((air, air_m), (lost, lost_m)):
+        one_by_one = field(x, y, sy, q)
+        merged = field(xm, ym, sm, qm)
+        assert np.abs(merged - one_by_one).max() < 0.01 * one_by_one.max()
+    same = merge_records(owner, x, y, sy, air, lost, share=0.0)
     assert len(same[0]) == n
 
 
