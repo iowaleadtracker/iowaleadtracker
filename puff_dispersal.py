@@ -58,7 +58,7 @@ from dispersal.deposition import (
     schmidt_number,
 )
 from dispersal.grid import angular_smear, grid_fields
-from dispersal.hybrid import PARTICLE_LAYER, PARTICLES_PER_PUFF, VERTICALS
+from dispersal.hybrid import DEPOSITION_LAYER, PARTICLE_LAYER, PARTICLES_PER_PUFF, VERTICALS
 from dispersal.met import (
     CACHE_ONLY_ENV,
     MET_CACHE,
@@ -337,7 +337,8 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         type=float,
         default=PARTICLE_LAYER,
         help="with --vertical particles: depth (m) of the layer at the ground whose mean "
-        f"is the ground-level air (default {PARTICLE_LAYER:g}, as in the HYSPLIT comparisons)",
+        f"is the ground-level air (default {PARTICLE_LAYER:g}, as in the HYSPLIT comparisons; "
+        f"at most {DEPOSITION_LAYER:g}, the surface layer that deposits)",
     )
     p.add_argument(
         "--particle-seed",
@@ -814,8 +815,11 @@ def _check_vertical(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
             "--vertical particles moves each particle with the wind at its own height and "
             "has no residual-layer, split or spray options"
         )
-    if particles and not (a.particles_per_puff >= 1 and a.particle_layer > 0):
-        p.error("--particles-per-puff must be at least 1 and --particle-layer above 0")
+    if particles and not (a.particles_per_puff >= 1 and 0 < a.particle_layer <= DEPOSITION_LAYER):
+        p.error(
+            "--particles-per-puff must be at least 1 and --particle-layer above 0 and at "
+            f"most {DEPOSITION_LAYER:g} m"
+        )
 
 
 def _resolve_run(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:

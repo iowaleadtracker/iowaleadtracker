@@ -302,9 +302,9 @@ def merge_records(
     lost), with the air and the mass lost summed and a sigma_y whose square is their
     weighted mean square plus half their centres' weighted variance about the centre, so
     the merged Gaussian keeps their amount, centre and spread (second moment). Particles
-    of one puff that give air are all in the surface layer, and in one cell they lose
-    about the same share of their mass, so the mass a record of that kind lost lies where
-    its air does. With ``share`` 0.25 the centres lie
+    of one puff that give air are all in the surface layer (``--particle-layer`` is at most
+    ``DEPOSITION_LAYER``), and in one cell they lose about the same share of their mass, so
+    the mass a record of that kind lost lies where its air does. With ``share`` 0.25 the centres lie
     within a third of sigma_y of each other and the merged shape is within about 1% of
     theirs. ``share`` 0 merges nothing.
 
@@ -366,8 +366,13 @@ def run_particles(  # noqa: PLR0915 - one time step, kept in one place on purpos
     layer = float(getattr(a, "particle_layer", PARTICLE_LAYER))
     rng = np.random.default_rng(getattr(a, "particle_seed", 0))
     merge = float(getattr(a, "particle_merge", MERGE_SHARE))
-    if per < 1 or not layer > 0:
-        msg = "--particles-per-puff must be at least 1 and --particle-layer above 0"
+    if per < 1 or not 0 < layer <= DEPOSITION_LAYER:
+        # every particle that gives air must deposit at the same rate, so a merged record's
+        # lost mass lies where its air does (:func:`merge_records`)
+        msg = (
+            "--particles-per-puff must be at least 1 and --particle-layer above 0 and at "
+            f"most {DEPOSITION_LAYER:g} m"
+        )
         raise ValueError(msg)
 
     puffs = build_puffs(a, bins)
