@@ -29,6 +29,7 @@ from .deposition import (
     spray_coefficient,
 )
 from .dispersion import (
+    MATCH_FLOOR,
     SY_C,
     SY_E,
     SY_K,
@@ -41,8 +42,8 @@ from .dispersion import (
     ground_factor_cut,
     grow_sigma,
     matching_cut,
-    share_above_cut,
     share_below,
+    share_below_cut,
     spread_since_cut,
 )
 from .hybrid import VERTICALS, run_particles
@@ -68,7 +69,7 @@ def build_puffs(a: argparse.Namespace, bins: Sequence[Bin]) -> dict[str, FloatAr
     An explosion is one instant release, started as HotSpot starts it (Homann and Aluzzi
     2014, pp. 7-27 to 7-28). Five layers from the ground to 0.8 x the Church cloud top hold
     4, 16, 25, 35 and 20% of the material. Each layer has a vertical sigma of 0.2 x the top
-    and a horizontal sigma of ``--cloud-radius-frac`` x the top. Other releases are a train
+    and a horizontal sigma of ``--sigma-y-frac`` x the top. Other releases are a train
     of puffs at ``--release-height`` over ``--release-duration``.
 
     References
@@ -278,11 +279,12 @@ def _grow_dry(dry: _DryDeposition, parents: IntArray) -> _DryDeposition:
 
 @dataclass
 class _Budget:
-    """Running totals of mass removed, kg."""
+    """Running totals of mass removed, kg, and of cuts that missed their ground factor."""
 
     dry: float = 0.0
     wet: float = 0.0
     spray: float = 0.0
+    missed_cuts: int = 0
 
 
 # The residual-layer step acts on changes in the mixing height from one step to the next.
@@ -303,6 +305,11 @@ LID_RTOL = 1e-9
 RESIDUAL_MIN_SHARE = 1e-9
 # The lowest a cut profile's top sinks to, m (see :func:`_settled_top`).
 SETTLED_TOP_MIN = 1.0
+# A repeated cut misses when it changes the air at the ground by more than this share of
+# itself (:func:`_cut_gaussian`). matching_cut's search ends at 1e-13. But at 1.6 lids of
+# spread, the switch to an even profile moves a ground factor by up to 7e-6
+# (:func:`ground_factor`), and no cut on the path can give the values in between.
+CUT_MATCH_RTOL = 1e-5
 # The least spread (m) of lead settled in below the lid (see :func:`_settled_in`). This is a
 # guard: with it, a bin with no depth (all its mass at one height) still has a profile. No
 # known path makes one, and the thinnest seen in the validation runs is 6 micrometers.
@@ -330,7 +337,11 @@ RESIDUAL_RETURNS = ("height", "mixed", "held")
 
 
 def _residual_layer_step(
-    st: PuffState, idx: IntArray, blh: FloatArray, returns: str = "height"
+    st: PuffState,
+    idx: IntArray,
+    blh: FloatArray,
+    returns: str = "height",
+    budget: _Budget | None = None,
 ) -> FloatArray:
     """Move mass between the mixed layer and the residual layer for one step.
 
@@ -364,7 +375,8 @@ def _residual_layer_step(
 
     The function updates ``st`` in place. It returns the ground factor (1/m) of the mixed
     share for the active puffs, 0 where a puff has none. The Gaussian share's ground factor
-    is :func:`_gaussian_ground_factor`'s.
+    is :func:`_gaussian_ground_factor`'s. With ``budget``, it adds the cuts that missed
+    their ground factor to ``budget.missed_cuts`` (:func:`_cut_gaussian`).
 
     References
     ----------
@@ -389,7 +401,7 @@ def _residual_layer_step(
     cut = res_x > 0
     if cut.any():
         _add_band(st, idx[cut], blh[cut], dm[cut], res_x[cut], None)
-    res_g = _cut_gaussian(st, idx, blh, mi - mx, mi)
+    res_g = _cut_gaussian(st, idx, blh, mi - mx, mi, budget)
     st.m[idx] = mi - res_x - res_g + back
     # mass that mixes back down joins the mixed share. All the coupled mass counts as mixed
     # through the layer when the puff fills it. For a puff cut by the lid, this is when it
@@ -594,7 +606,7 @@ def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
 
     - its split flag is on;
     - it has mass under the lid;
-    - the lid at its last step was at least ``SPLIT_MIN_LID`` and at most
+    - the lid at its last step was more than ``SPLIT_MIN_LID`` and less than
       ``SPLIT_MAX_RATIO`` of H.
 
     Every piece's flag is then off until the hour from ``SPLIT_HOUR`` local standard time
@@ -602,6 +614,10 @@ def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
     vertical does not split.
 
     H is CALPUFF's ZIMAX, the top of the column that the puff fills (:func:`_column_top`).
+    The conditions are as given by Scire et al. (2000), with two differences. The guide
+    uses the last hour's mixing height, and the model the lid at the puff's last step. The
+    guide compares it with the highest mixing height that the puff met, and the model with
+    H. For a puff mixed through a layer, H is that layer's top.
     Here the puff's mass under the lid is mixed through the layer (all of ``m`` is the
     mixed share). The mass above the lid is the residual layer's. The bins hold it at the
     heights where the lid left it as it fell (``rset`` below them now).
@@ -629,8 +645,8 @@ def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
         & (m > 0)
         & (st.mmix[idx] >= m * (1.0 - 1e-9))
         & (st.mres[idx] > 0)
-        & (st.plid[idx] >= SPLIT_MIN_LID)
-        & (st.plid[idx] <= SPLIT_MAX_RATIO * column)
+        & (st.plid[idx] > SPLIT_MIN_LID)
+        & (st.plid[idx] < SPLIT_MAX_RATIO * column)
     )
     none = (np.zeros(0, int), np.zeros(0))
     if not go.any():
@@ -896,7 +912,12 @@ def _add_band(
 
 
 def _cut_gaussian(
-    st: PuffState, idx: IntArray, blh: FloatArray, mg: FloatArray, mi: FloatArray
+    st: PuffState,
+    idx: IntArray,
+    blh: FloatArray,
+    mg: FloatArray,
+    mi: FloatArray,
+    budget: _Budget | None = None,
 ) -> FloatArray:
     """Cut off the Gaussian share above the lid ``blh``, and return the mass cut off, kg.
 
@@ -907,15 +928,23 @@ def _cut_gaussian(
     that profile below the new lid.
 
     A puff cut before spread since then from its cut profile (:func:`ground_factor_cut`),
-    up toward the last lid. The function cuts off the share of that profile above the new
-    lid (:func:`share_above_cut`), even where the lid stays above the last cut. No single
-    cut describes what stays. Thus the function describes it as one cut at a virtual height
-    and time that gives the air at the ground it had (:func:`matching_cut`).
+    up toward the last lid. The function keeps the share of that profile below the new lid
+    (:func:`share_below_cut`), even where the lid stays above the last cut. No single cut
+    describes what stays. Thus the function describes it as one cut at a virtual height and
+    time that gives the air at the ground it had (:func:`matching_cut`).
 
     Either way, the cut leaves the air at the ground as it was, however far the lid falls
     and wherever it is against the puff's center. A version never on the site cut a puff
     cut before as one of two profiles near its own, the nearer at the ground. There, a cut
     could change the air at the ground by up to 3 times in one step.
+
+    A cut misses when :func:`matching_cut` finds no cut on its path with that air at the
+    ground, and takes the nearest. With ``budget``, the function counts each cut that
+    changes the air at the ground by more than 1e-5 of itself (``budget.missed_cuts``).
+    The run log gives the count. A version never on the site took the share kept as
+    1 minus the share above the lid. Far out in the tail, that left no digits, and the cut
+    missed. It also took that share from an image sum past the spread at which the image
+    sum is exact. There, the cut could miss by up to 5%.
     """
     n = len(idx)
     z, sz, pl = st.z[idx], st.sz[idx], st.plid[idx]
@@ -934,8 +963,7 @@ def _cut_gaussian(
     spread = ~first & np.isfinite(gtop)
     if spread.any():
         s = spread
-        above = share_above_cut(lid[s], z[s], sz[s], gsz[s], gref[s], gtop[s], pl[s])
-        kept[s] = 1.0 - above
+        kept[s] = share_below_cut(lid[s], z[s], sz[s], gsz[s], gref[s], gtop[s], pl[s])
     res = mg[act] * (1.0 - kept)
     moves = res > RESIDUAL_MIN_SHARE * mi[act]
     if moves.any():
@@ -952,6 +980,11 @@ def _cut_gaussian(
             new_top[a], new_sz[a], new_ref[a] = matching_cut(
                 z[a], sz[a], gsz[a], gref[a], pl[a], top_max, lid[a], target
             )
+            if budget is not None:
+                got = ground_factor_cut(z[a], sz[a], new_sz[a], new_ref[a], new_top[a], lid[a])
+                aim = target > MATCH_FLOOR * (1.0 + 1e-6)
+                off = np.abs(got - target) > CUT_MATCH_RTOL * target
+                budget.missed_cuts += int(np.count_nonzero(aim & off))
             # matching_cut describes a puff with no air at the ground to match (below
             # 1e-300) as the Gaussian it is, cut far below its center. That cut can keep
             # none of it. What it kept then, with no air at the ground, is cut off with the
@@ -1069,31 +1102,62 @@ def _spray_zone(
     )
 
 
+def _spray_share(zone: SprayZone, st: PuffState, idx: IntArray, lid: FloatArray) -> FloatArray:
+    """Return the share of each puff's two shares between the ground and the spray's top.
+
+    Row 0 is the Gaussian share, with the profile :func:`_gaussian_ground_factor` uses: cut
+    by the lid (:func:`share_below_cut`), or else reflected at the ground and under the lid,
+    and even through a layer it fills. Row 1 is the mixed share, even to its depth ``dmix``.
+    """
+    z, sz = st.z[idx], st.sz[idx]
+    top = np.minimum(zone.height, lid)
+    fz_g = share_below(top, z, sz, lid)
+    fills = np.isfinite(lid) & (sz > WELL_MIXED_SIGMA_Z * lid)
+    fz_g = np.where(fills, top / np.where(np.isfinite(lid), lid, 1.0), fz_g)
+    cut = np.isfinite(st.gtop[idx])
+    if cut.any():
+        k = idx[cut]
+        fz_g[cut] = share_below_cut(
+            top[cut], z[cut], sz[cut], st.gsz[k], st.gref[k], st.gtop[k], lid[cut]
+        )
+    depth = np.where(np.isfinite(st.dmix[idx]), st.dmix[idx], lid)
+    fz_x = np.where(
+        np.isfinite(depth),
+        np.minimum(zone.height, depth) / np.where(np.isfinite(depth), depth, 1.0),
+        0.0,
+    )
+    out: FloatArray = np.clip(np.stack([fz_g, fz_x]), 0.0, 1.0)
+    return out
+
+
 def _spray_capture(
     zone: SprayZone,
     st: PuffState,
     idx: IntArray,
-    u: FloatArray,
-    v: FloatArray,
-    t: float,
-    dt_s: float,
+    wind: tuple[FloatArray, FloatArray],
+    lid: FloatArray,
+    when: tuple[float, float],
 ) -> FloatArray:
     """Return the mass (kg) that the spray captures from each active puff this step.
 
-    The function moves each puff along its path in sub-steps. At each sub-step, the
-    captured share is the overlap of the puff with the spray box times
-    ``1 - exp(-lambda tau)``.
+    The function moves each puff along its path in sub-steps (``wind``: u and v, m/s;
+    ``when``: the step's start and length, s). At each sub-step, each share loses its
+    overlap with the spray box times ``1 - exp(-lambda tau)``. Row 0 is what the Gaussian
+    share loses and row 1 what the mixed share loses. :func:`_spray_share` gives each
+    share's part below the spray's top, with the profile that its ground factor uses.
+
+    Until December 2026, both shares had the uncut Gaussian's part below the top, reflected
+    at the ground only. That ignored the lid's cut and the mixed share's even profile. The
+    published maps don't use the spray.
     """
-    idx_z, idx_sz = st.z[idx], st.sz[idx]
+    u, v = wind
+    t, dt_s = when
     tau = dt_s / zone.n_sub
-    fz = 0.5 * (
-        erf((zone.height - idx_z) / (math.sqrt(2) * idx_sz)) - erf(-idx_z / (math.sqrt(2) * idx_sz))
-    )
-    fz += 0.5 * (
-        erf((zone.height + idx_z) / (math.sqrt(2) * idx_sz)) - erf(idx_z / (math.sqrt(2) * idx_sz))
-    )  # ground image
-    fz = np.clip(fz, 0.0, 1.0)
-    cap = np.zeros(len(idx))
+    fz = _spray_share(zone, st, idx, lid)
+    m = st.m[idx]
+    mx = np.minimum(st.mmix[idx], m)
+    start = np.stack([m - mx, mx])
+    cap = np.zeros_like(start)
     half = zone.half
     for k_ in range(zone.n_sub):
         tk = t + (k_ + 0.5) * tau
@@ -1104,8 +1168,7 @@ def _spray_capture(
         r2 = math.sqrt(2) * st.sy[idx]
         fx = 0.5 * (erf((half - xs) / r2) - erf((-half - xs) / r2))
         fy = 0.5 * (erf((half - ys) / r2) - erf((-half - ys) / r2))
-        left = st.m[idx] - cap
-        cap += left * fx * fy * fz * (1.0 - np.exp(-zone.lam[idx] * tau))
+        cap += (start - cap) * fx * fy * fz * (1.0 - np.exp(-zone.lam[idx] * tau))
     return cap
 
 
@@ -1144,6 +1207,7 @@ def _hour_summary(
         "dry": budget.dry,
         "wet": budget.wet,
         "spray": budget.spray,
+        "missed_cuts": budget.missed_cuts,
         "centroid": cen,
     }
 
@@ -1458,7 +1522,9 @@ def _run_puffs(  # noqa: PLR0915 - one time step, kept in one place on purpose
             # ground factors (1/m) of the share mixed evenly through the layer (residual
             # mass that mixed back down, or all of a puff that fills the layer) and of the
             # Gaussian share, as the residual-layer step leaves them
-            gzx = _residual_layer_step(st, idx, blh, returns) if resid else np.zeros(len(idx))
+            gzx = (
+                _residual_layer_step(st, idx, blh, returns, budget) if resid else np.zeros(len(idx))
+            )
             gz = _gaussian_ground_factor(st, idx, lid)
             vd_now, vd_mixed = dry.velocities(met, (th, lat, lon), idx, blh, surface)
             # without the residual layer, a puff has no mixed share. When it fills the layer,
@@ -1471,11 +1537,9 @@ def _run_puffs(  # noqa: PLR0915 - one time step, kept in one place on purpose
             inv_mass = 1.0 / pm_all[idx]
             cap: FloatArray | None = None
             if spray and t + dt_s > spray.t_on and t < spray.t_off:
-                cap = _spray_capture(spray, st, idx, u, v, t, dt_s)
-                held = st.m[idx]
-                st.mmix[idx] -= cap * np.where(
-                    held > 0, st.mmix[idx] / np.where(held > 0, held, 1.0), 0.0
-                )
+                caps = _spray_capture(spray, st, idx, (u, v), lid, (t, dt_s))
+                cap = caps.sum(axis=0)
+                st.mmix[idx] = np.maximum(np.minimum(st.mmix[idx], st.m[idx]) - caps[1], 0.0)
                 st.m[idx] -= cap
                 budget.spray += float(cap.sum())
                 budget.wet += float(cap.sum())
@@ -1505,7 +1569,8 @@ def _run_puffs(  # noqa: PLR0915 - one time step, kept in one place on purpose
                 washed = held - st.mres[idx] - st.msin[idx]
                 budget.wet += float(washed.sum())
                 fell = lost + washed  # washed-out residual lead lands under the puff too
-            # One record per step, so the gridder's running 60-minute window counts steps.
+            # One record per step with an active puff, so the gridder's running 60-minute
+            # window counts steps.
             # Concentration uses mid-step mass. Deposition is what fell this step. What the
             # spray caught is in extra entries centered on the spray zone.
             x, y, sy = st.x[idx].copy(), st.y[idx].copy(), st.sy[idx].copy()

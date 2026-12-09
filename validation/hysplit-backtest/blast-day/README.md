@@ -112,7 +112,11 @@ A test on the back-test's four days put the tracker's particles in place of HYSP
 There, this settling changed the daytime results by up to 8% (more for hour 5's low peak
 air). It changed peak air in the stable evening by up to 1.5× (Zhang) and 2.2× (Emerson)
 ([TURBULENCE.md](../../../TURBULENCE.md#hysplits-settling-in-these-runs)). We did not
-measure the effect for this morning.
+measure the effect of the settling alone for this morning. But the site's HYSPLIT run of
+this morning ran again in HYSPLIT's resistance mode. There, HYSPLIT works out the settling
+from the particles and deposits by its own scheme, so both change together. Its ground
+zones then reach much farther (the scenario's `hysplit-archived/README.md`, "Resistance
+mode").
 
 ## Running
 

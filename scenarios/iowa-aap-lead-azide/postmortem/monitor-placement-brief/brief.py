@@ -306,7 +306,11 @@ def ground_run(z: Mapping[str, np.ndarray], run: str) -> dict[str, Any]:
 
 
 def ground_levels(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str, Any]:
-    """Return the area and the reach of each ground level in a field of lead on the ground."""
+    """Return the area and the reach of each ground level in a field of lead on the ground.
+
+    ``miles_out`` is the farthest cell at the level. A few stray far cells can set it, so
+    ``miles_999`` gives the distance within which 99.9% of the level's area lies.
+    """
     # each cell's area in square kilometers, and its distance from the modeled source
     km2 = (
         abs(lat[1] - lat[0])
@@ -318,9 +322,14 @@ def ground_levels(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str
     levels = {}
     for level in GROUND_LEVELS:
         at = dep * UG_FT2 >= level
+        order = np.argsort(miles[at])
+        share = np.cumsum(np.broadcast_to(km2, at.shape)[at][order])
         levels[f"{level:g}"] = {
             "square_miles": float(np.sum(np.where(at, km2, 0.0))) / lib.KM_PER_MI**2,
             "miles_out": float(np.max(miles[at])) if at.any() else 0.0,
+            "miles_999": float(miles[at][order][np.searchsorted(share, 0.999 * share[-1])])
+            if at.any()
+            else 0.0,
         }
     return levels
 
@@ -916,7 +925,9 @@ def deposit_measures(f: dict[str, np.ndarray], plate: tuple[float, float]) -> di
     }
 
 
-def hysplit_modes(site_list: dict[str, dict[str, Any]], team: dict[str, Any]) -> dict[str, Any]:
+def hysplit_modes(
+    site_list: dict[str, dict[str, Any]], path: dict[str, dict[str, Any]], team: dict[str, Any]
+) -> dict[str, Any]:
     """Return HYSPLIT's measures with the published fixed speeds and with its own scheme.
 
     In the published runs, each particle size settles and deposits at a fixed speed: the
@@ -924,7 +935,8 @@ def hysplit_modes(site_list: dict[str, dict[str, Any]], team: dict[str, Any]) ->
     runs, HYSPLIT works out each size's settling speed from its diameter, density and
     shape. It deposits the lead by its resistance scheme for particles (NOAA ARL 2025,
     S314). These runs are in ``../hysplit-resistance/``, and nothing else in them changed.
-    Both sets are for the 7% case.
+    Both sets are for the 7% case. For the map's run, ``dose_ratio`` is the dose at each
+    site of Table 15 (``path``) in HYSPLIT's own scheme over the dose with fixed speeds.
 
     References
     ----------
@@ -962,6 +974,11 @@ def hysplit_modes(site_list: dict[str, dict[str, Any]], team: dict[str, Any]) ->
                 },
                 **deposit_measures(f, team_point(d, plate)),
             }
+    fixed, own = lib.open_fields("hy_an_251"), lib.open_fields("hy_an_251", RESISTANCE_FIELDS)
+    out["dose_ratio"] = {}
+    for name, s in path.items():
+        was = cell_dose(fixed, s["lat"], s["lon"])
+        out["dose_ratio"][name] = cell_dose(own, s["lat"], s["lon"]) / was if was > 0 else None
     return out
 
 
@@ -1079,7 +1096,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["fine_grid"] = fine_grid()
     out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
     out["iowa_team"] = iowa_team()
-    out["hysplit_modes"] = hysplit_modes(out["sites"], out["iowa_team"])
+    out["hysplit_modes"] = hysplit_modes(out["sites"], out["in_rerun_path"], out["iowa_team"])
     if (lib.DATA / "sensitivity_fields.npz").exists():
         out["sensitivity"] = sensitivity(grids, out["sites"])
     return out
@@ -1423,6 +1440,9 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
 
 def main(args: list[str]) -> None:
     """Recompute the numbers, rewrite the README's tables and redraw the map."""
+    if {"-h", "--help"} & set(args):
+        print(__doc__)
+        return
     grids = lib.load_fields()
     n = numbers(grids)
     (HERE / "numbers.json").write_text(json.dumps(n, indent=1) + "\n")

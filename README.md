@@ -29,6 +29,7 @@ officials.
 | `TURBULENCE.md` | the two cloud-spread methods (`--spread briggs` or `turbulence`) and their comparison with HYSPLIT and measured tracer data |
 | `validate_explosion.py`, `validation_output.txt` | checks of the explosion source against published results |
 | `validation/hysplit-backtest/` | the HYSPLIT back-test behind TURBULENCE.md: setup, HYSPLIT inputs, earlier variants, and our model's saved weather for the four days |
+| `validation/era5-night/` | saved weather for the night check of `validate_explosion.py` |
 | `scenarios/iowa-aap-lead-azide/` | the Iowa scenario: site build scripts, saved forecasts, and a README with every assumption and source |
 | `tests/` | the test suite: physics checked against published values, model properties, a golden run, and the site's safety wording |
 | `tools/compare_site.py` | proves two site builds are identical apart from build times |
@@ -37,6 +38,7 @@ officials.
 | `tools/site_key.py` | the key that lets a deploy reuse CI's build of the same files |
 | `tools/check_references.py` | checks that every source a docstring names is listed in its numpy-style References section (run by pre-commit) |
 | `tools/refresh_forecast.py` | downloads fresh forecasts, rebuilds the site and regenerates the golden test numbers |
+| `tools/era5_night_windows.py` | reruns the night check of `validate_explosion.py` offline on six map windows (MODEL.md, Limitations) |
 
 ## Run it
 
@@ -54,7 +56,7 @@ python3 puff_dispersal.py --lat 40.825518 --lon -91.266502 \
     --met-cache scenarios/iowa-aap-lead-azide/met_cache/map_met_all.json \
     -o permit-noon.html
 
-# the whole site: 4 cases x 7 blast times, written to scenarios/.../outputs/site/
+# the whole site (56 maps), written to scenarios/.../outputs/site/
 python3 scenarios/iowa-aap-lead-azide/make_map_picker.py --build
 ```
 

@@ -98,6 +98,10 @@ def test_the_cloud_starts_as_hotspot_starts_it() -> None:
 
 
 def test_the_default_starting_width_is_hotspots() -> None:
-    """``--cloud-radius-frac`` defaults to 0.1 x the cloud top, half HotSpot's cloud radius."""
+    """``--sigma-y-frac`` defaults to 0.1 x the cloud top, half HotSpot's cloud radius."""
     a = puff.parse_args(["--lat", "40", "--lon", "-91", "--explosive-mass", "5t"])
     assert a.cloud_radius_frac == pytest.approx(0.1)
+    # the old name sets the same option
+    for name in ("--sigma-y-frac", "--cloud-radius-frac"):
+        a = puff.parse_args(["--lat", "40", "--lon", "-91", "--explosive-mass", "5t", name, "0.3"])
+        assert a.cloud_radius_frac == pytest.approx(0.3)

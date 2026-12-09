@@ -144,6 +144,15 @@ them by hand:
   difference is within 8%, except for hour 5's low peak air. In the stable evening it is
   up to 1.5× (Zhang) and 2.2× (Emerson) on peak air.
 
+**The starting cloud.** The export wrote one vertical line from 10 m to 251 m, with the
+lead spread evenly along it. Until Dec. 7, 2026, our model started its cloud in much the
+same way, in five even layers. Since then, it starts the cloud as LLNL's HotSpot does
+(MODEL.md). It puts 4, 16, 25, 35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6
+and 0.8 of the top. We did not run HYSPLIT again with that start. So in the [Dec. 7
+rerun](../../TURBULENCE.md#rerun-after-the-dec-7-changes) and later, the two models start
+from differently shaped clouds of the same top. That is one more cause of the
+differences.
+
 The inputs for ISC3, CALPUFF and AERMOD (`inputs/*-isc3.CONTROL` and so on) are copies of
 the Zhang inputs. Only the four deposition lines are different. They give each scheme's
 speeds at the model's 5 m/s reference wind in neutral air. For 0.3 / 1 / 3 / 10 µm, these
@@ -155,7 +164,7 @@ until Dec. 8, 2026 (the values of NOAA's test case 043). The export now writes t
 `0.0 8.0E-05 8.0E-05` that HYSPLIT's User's Guide suggests for particles
 (`dispersal/output.py`). We did not repeat these runs with the new values. Only the windy
 day had rain in our model's weather. There the rain washed out about 390 lb of the
-1,110 lb that ours deposited (Zhang). We did not check whether NOAA's HRRR had rain over
+1,130 lb that ours deposited (Zhang). We did not check whether NOAA's HRRR had rain over
 the cloud that day.
 
 To rerun one of these runs:

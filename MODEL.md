@@ -72,7 +72,7 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
 | `--shots` | 1 | number of equal charges fired together. The material is the total, and the cloud height comes from one charge |
 | `--confinement` | `open` | `earth-covered` halves the cloud height unless you give `--church-factor` |
 | `--airborne-fraction` | 1.0 | fraction of the tracked substance lofted as particulate; 1.0 is the bounding case |
-| `--cloud-radius-frac` | 0.1 | initial horizontal σ as a fraction of cloud-top height (HotSpot's: half its cloud radius of 0.2 × the top) |
+| `--sigma-y-frac` | 0.1 | initial horizontal σ as a fraction of cloud-top height (HotSpot's: half its cloud radius of 0.2 × the top). `--cloud-radius-frac` is its old name, and still works |
 | `--church-factor` | 1.0, or 0.5 when earth-covered | multiplier on the cloud-top height |
 
 How the model builds the source:
@@ -213,6 +213,11 @@ same area as a circle of radius `--spray-radius` (default 50 m). It goes from th
 to `--spray-height` (default 30 m). The spray is on between `--spray-start` and
 `--spray-start + --spray-duration` minutes. The model sub-steps each puff through the
 zone.
+
+Each share of a puff loses its own part below the spray's top. The Gaussian share
+has the profile that its ground factor uses: cut by the lid, or reflected under it. The
+mixed share is even to its depth. Until December 2026, both shares had the part of an
+uncut Gaussian, reflected at the ground only. The published maps don't use the spray.
 
 For each particle size the capture rate is Λ = 3·J·E / (2·D), where:
 
@@ -365,14 +370,20 @@ from a source.
   the mixing height collapses under it. Thus the lead left aloft goes its own way. Here,
   H is the top of the column that a puff fills. Once an hour, the model cuts a puff
   mixed through the layer that holds lead aloft into three puffs, at H/2 and H/4. The
-  cut occurs only if the puff's mixing height is at least 100 m and at most a quarter of
-  H. The wind over its own depth moves each new puff.
+  cut occurs only if the puff's mixing height is more than 100 m and less than a quarter
+  of H. The wind over its own depth moves each new puff.
 
   A piece may split again from 5 p.m. local standard time. These split settings are
-  CALPUFF's defaults (NSPLIT 3, ZISPLIT, ROLDMAX and IRESPLIT; Scire et al. 2000, Input
-  Group 12). H is the top of a top-hat with the column's mass, mean height and highest
-  density. For lead mixed through a layer, H is that layer's top, as CALPUFF holds it
-  (CALPUFF 5.8.5's VMASS; Exponent 2015).
+  CALPUFF's defaults (NSPLIT 3, ZISPLIT, ROLDMAX and IRESPLIT), as given by Scire et al.
+  (2000), sec. 2.2.4 and Input Group 12, with two differences:
+  - the model uses the lid at the puff's last step, where the guide uses the last hour's
+    mixing height;
+  - the model compares that lid with H, where the guide compares it with the highest
+    mixing height that the puff met.
+
+  H is the top of a top-hat with the column's mass, mean height and highest density. For
+  lead mixed through a layer, H is that layer's top, as CALPUFF holds it (CALPUFF
+  5.8.5's VMASS; Exponent 2015). The split never occurs on the days of the validation.
 
   On the daytime days of the HYSPLIT comparison, the depth wind moves nothing by more
   than 6%. On the stable evening, with Zhang's speeds, it raises peak air in hours 1–3
@@ -462,10 +473,10 @@ from a source.
     38–40 mi). This is because lead that settles into the layer stays near its top, and
     does not reach the ground at once.
   - On the night ERA5 check, peak air falls 8%, the most on the ground falls 17–20%, and
-    the area above 1 mg/m² falls 4–7%. The farthest point above 150 µg/m³ moves out from
-    29.7 to 35–37 km. This is because in two grid cells, lead that settled into the
-    layer reaches the ground as a thin layer. Without that lead's air, the point is at
-    29.2 km with Zhang's scheme (see Limitations).
+    the area above 1 mg/m² falls 4–7%. The farthest cell above 150 µg/m³ moves out from
+    29.7 to 35–37 km. This is because in one or two cells, lead that settled into the
+    layer reaches the ground as a thin layer. So the size of this change in km comes
+    from the map's cells (see Limitations).
 
   With CALPUFF's scheme, the results change more. That scheme slows only the deposition
   of lead mixed through the layer. Lead that settles in keeps a Gaussian's full speed
@@ -500,12 +511,24 @@ from a source.
 
   When the lid cuts a puff again, the puff loses the share of that spread profile above
   the new lid. This is so even if the lid stays above the last cut. The model works out
-  this share numerically, to 1e-10 of the puff (`share_above_cut` in
-  `dispersal/dispersion.py`). It describes what stays as one cut at a virtual height, σz
-  and lid that gives the air at the ground it had (`matching_cut`, the virtual-source
-  idea of the puff's growth). So a second cut also leaves the air at the ground as it
-  was. On a grid of 2,376 such cuts, that air changed by under 2e-9
-  (`tests/test_residual_layer.py`).
+  the share it keeps numerically, to 1e-10 of the puff, and far out in the tail to 1e-8
+  of itself (`share_below_cut` in `dispersal/dispersion.py`). Past a spread of 1.6 × the
+  lid, the profile counts as even, and so do its shares. The model describes what stays
+  as one cut at a virtual height, σz and lid that gives the air at the ground it had
+  (`matching_cut`, the virtual-source idea of the puff's growth).
+
+  So a second cut also leaves the air at the ground as it was, within these limits:
+  - On a grid of 2,376 such cuts, that air changed by under 2e-9.
+  - In random runs (3 × 300 puffs, 30 steps of a lid that falls and rises), it changed
+    by under 1e-5 of itself. Where it changed more, it was under 1e-8 of the puff's
+    well-mixed air (`tests/test_residual_layer.py`).
+  - Near a spread of 1.6 × the lid, no cut can match to better than 7e-6. That is the
+    step at which the profile counts as even.
+
+  A cut that misses by more than 1e-5 counts in the run log ("repeated cut(s) changed
+  the air at the ground"). In a version never on the site, the model took the share kept
+  as 1 minus the share above the lid, and it summed images past 1.6 × the lid. In random
+  runs, 108 cuts then missed by more than 0.1%, some by 5%.
 
   A puff so far above the ground for its σz that its air there is below 1e-300 gives
   nothing to match. The model describes it as the Gaussian that it is, cut where the lid
@@ -777,9 +800,20 @@ This is a screening tool, not a regulatory or emergency-response model:
 
   On the daytime ERA5 check, the layer thinnest at the ground held 5–6% of its puff
   (0.7% with CALPUFF's scheme). On the night check, it held 0.3%. Such layers don't
-  raise the highest hourly air. But on the night check, they move the farthest point
-  above 150 µg/m³ from 29.2 km to 36.9 km with Zhang's scheme (35–37 km with the
-  others). Without their air, the point is at 29.2 km;
+  raise the highest hourly air. But on the night check, they add area above 150 µg/m³
+  (hourly mean).
+
+  `tools/era5_night_windows.py` runs the night check at the site's 60 s step on six map
+  windows, with cells 0.77–1.23 km across. With these layers' air, the area is
+  42.6–49.9 km²; without it, 31.8–37.1 km². The farthest cell above 150 µg/m³ is
+  28.7–37.5 km with their air and 28.3–29.6 km without it. One or two far cells carry
+  that reach, so on one window it is gone. The highest hourly mean is 388–545 µg/m³,
+  higher on smaller cells.
+
+  `validate_explosion.py` uses one window, made from the records' extent, at a 120 s
+  step. There the farthest cell is at 36.9 km with Zhang's scheme (35–37 km with the
+  others), and at 29.2 km without the layers' air. On the same six windows, the site's
+  model of Dec. 7 gives an area of 70.7–85.1 km² and a peak of 594–837 µg/m³;
 - neither spread method represents the wide, abrupt wind-direction swings of calm,
   stable nights (winds below about 1.5 m/s). At Sagebrush, these swings spread plumes
   across 50–150° of arc. The site's ±5° direction view is far narrower;
@@ -798,7 +832,7 @@ This is a screening tool, not a regulatory or emergency-response model:
   fitted their scheme over harvested cropland.
 
   HYSPLIT's own resistance scheme deposits more, not less. By day on the four days of the
-  HYSPLIT comparison, it deposits 1.6–4.0 times as much lead as this model. That holds
+  HYSPLIT comparison, it deposits 1.6–3.9 times as much lead as this model. That holds
   for the turbulence spread with any of the five schemes (TURBULENCE.md, "HYSPLIT with
   its own settling and deposition"). No measurement shows which is nearer the truth;
 - the grid cell size smooths near-source peaks, and by a lot. The script prints the cell

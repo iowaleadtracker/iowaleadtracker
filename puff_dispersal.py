@@ -242,11 +242,14 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
         "on soil and debris",
     )
     g.add_argument(
+        "--sigma-y-frac",
         "--cloud-radius-frac",
+        dest="cloud_radius_frac",
         type=float,
         default=HOTSPOT_SIGMA_Y_FRAC,
         help="initial horizontal sigma as a fraction of cloud-top height (default: "
-        "HotSpot's, half its cloud radius of 0.2 x the top)",
+        "HotSpot's, half its cloud radius of 0.2 x the top). --cloud-radius-frac is the "
+        "old name of this option; it sets sigma, not the radius",
     )
     g.add_argument(
         "--church-factor",
@@ -1812,6 +1815,13 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
     )
 
     records, hourly = run_model(a, met, bins, a.lat, a.lon)
+    missed = hourly[-1].get("missed_cuts", 0) if hourly else 0
+    if missed:
+        print(
+            f"residual layer: {missed} repeated cut(s) changed the air at the ground by more "
+            "than 1e-5 of itself (no cut on the search path matched)",
+            file=log,
+        )
     # Uncertainty members: every other weather model, and (with --ensemble N) each model
     # with its whole wind field turned a few degrees.
     offsets, step, n_ens = _ensemble_offsets(a)

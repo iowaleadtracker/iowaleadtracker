@@ -345,11 +345,11 @@ def spread_since_cut(sz: FloatArray, sz_cut: FloatArray) -> FloatArray:
     return out
 
 
-# Gauss-Legendre nodes for share_above_cut, per piece of the start it integrates over
+# Gauss-Legendre nodes for _spread_shares, per piece of the start it integrates over
 _GL_NODES, _GL_WEIGHTS = np.polynomial.legendre.leggauss(24)
 
 
-def share_above_cut(
+def _spread_shares(
     new_top: FloatArray,
     h: FloatArray,
     sz: FloatArray,
@@ -357,26 +357,29 @@ def share_above_cut(
     ref: FloatArray,
     top: FloatArray,
     lid: FloatArray,
-) -> FloatArray:
-    """Return the share above ``new_top`` (below ``lid``) of a cut puff's profile after it spread.
+) -> tuple[FloatArray, FloatArray]:
+    """Return the shares below and above ``new_top`` of a cut puff's profile after it spread.
 
-    The profile is :func:`ground_factor_cut`'s. The start is the profile that
-    :func:`share_below` describes, cut off above ``top``. It spread by ``w`` between the
-    ground and ``lid``.
+    :func:`share_below_cut` and :func:`share_above_cut` give the two shares. The function
+    calculates each share directly, not as 1 minus the other. Thus a share far out in a
+    tail keeps its digits.
 
-    A part of the start at height x ends above ``new_top`` with the probability that the
-    walls' images give. Thus the share is that probability averaged over the start. This is
-    an integral over x, with 24 Gauss-Legendre nodes in each of five pieces. The pieces
-    split around the start's peak, at ``new_top`` and at 9 w above it. Nothing from below
-    ``new_top - 9 w`` reaches it. Up to the spread at which the puff counts as mixed (1.6
-    times the lid), the result agrees with adaptive quadrature to 1e-10 of the puff
-    (tests/test_dispersion.py).
+    A part of the start at height x ends below (or above) ``new_top`` with the probability
+    that the walls' images give. Thus each share is that probability averaged over the
+    start. Nothing from below ``new_top - 9 w`` (``x0``) reaches above ``new_top``. Thus the
+    start below ``x0`` counts in full in the share below (:func:`share_below`). Above
+    ``x0``, the function integrates over x, with 24 Gauss-Legendre nodes in each of five
+    pieces. The pieces split around the start's peak, at ``new_top`` and at 9 w above it.
+
+    When the spread is more than 1.6 times ``lid``, :func:`ground_factor_cut` takes the
+    profile as mixed evenly up to ``lid``. The shares are then ``new_top / lid`` and the
+    rest. Thus the shares and the ground factor describe one profile.
     """
     h, sz, sz_cut, ref, top, lid, new_top = (
         np.asarray(v, float) for v in (h, sz, sz_cut, ref, top, lid, new_top)
     )
     w = np.maximum(spread_since_cut(sz, sz_cut), 1e-12 * sz)
-    x0 = np.maximum(new_top - 9.0 * w, 0.0)
+    x0 = np.minimum(np.maximum(new_top - 9.0 * w, 0.0), top)
     x1 = np.maximum(top, x0)
     ends = [x0, new_top, new_top + 9.0 * w, h - 6.0 * sz_cut, h + 6.0 * sz_cut, x1]
     cuts = np.sort(np.stack([np.clip(e, x0, x1) for e in ends], axis=-1), axis=-1)
@@ -392,13 +395,62 @@ def share_above_cut(
     c, cw = _wall_images(lid)
     xx, cc, ww = x[..., :, None], c[..., None, :], w[..., None, None]
     t, ll = new_top[..., None, None], lid[..., None, None]
+    # each image of x, reflected at the ground (+x) and as -x, between the walls
     up = phi_between((t - xx - cc) / ww, (ll - xx - cc) / ww)
-    down = phi_between((t + xx - cc) / ww, (ll + xx - cc) / ww)
-    reach = np.sum(cw[..., None, :] * (up + down), axis=-1)
+    up += phi_between((t + xx - cc) / ww, (ll + xx - cc) / ww)
+    down = phi_between((-xx - cc) / ww, (t - xx - cc) / ww)
+    down += phi_between((xx - cc) / ww, (t + xx - cc) / ww)
+    reach_up = np.sum(cw[..., None, :] * up, axis=-1)
+    reach_down = np.sum(cw[..., None, :] * down, axis=-1)
     kept = share_below(top, h, sz_cut, ref)
-    total = np.sum(weight * start * reach, axis=-1)
-    out: FloatArray = np.clip(total / np.where(kept > 0, kept, 1.0), 0.0, 1.0)
-    return out
+    norm = np.where(kept > 0, kept, 1.0)
+    above = np.sum(weight * start * reach_up, axis=-1) / norm
+    below = (share_below(x0, h, sz_cut, ref) + np.sum(weight * start * reach_down, axis=-1)) / norm
+    mixed = spread_since_cut(sz, sz_cut) > WELL_MIXED_SIGMA_Z * lid
+    even = np.clip(new_top / lid, 0.0, 1.0)
+    below = np.where(mixed, even, np.clip(below, 0.0, 1.0))
+    above = np.where(mixed, 1.0 - even, np.clip(above, 0.0, 1.0))
+    return below, above
+
+
+def share_below_cut(
+    new_top: FloatArray,
+    h: FloatArray,
+    sz: FloatArray,
+    sz_cut: FloatArray,
+    ref: FloatArray,
+    top: FloatArray,
+    lid: FloatArray,
+) -> FloatArray:
+    """Return the share below ``new_top`` of a cut puff's profile after it spread.
+
+    The profile is :func:`ground_factor_cut`'s. The start is the profile that
+    :func:`share_below` describes, cut off above ``top``. It spread by ``w`` between the
+    ground and ``lid``. :func:`_spread_shares` gives the method. Up to the spread at which
+    the puff counts as mixed (1.6 times the lid), the result agrees with adaptive
+    quadrature to 1e-10 of the puff, and to 1e-6 of itself far out in the tail
+    (tests/test_dispersion.py).
+    """
+    return _spread_shares(new_top, h, sz, sz_cut, ref, top, lid)[0]
+
+
+def share_above_cut(
+    new_top: FloatArray,
+    h: FloatArray,
+    sz: FloatArray,
+    sz_cut: FloatArray,
+    ref: FloatArray,
+    top: FloatArray,
+    lid: FloatArray,
+) -> FloatArray:
+    """Return the share above ``new_top`` (below ``lid``) of a cut puff's profile after it spread.
+
+    The profile is :func:`ground_factor_cut`'s (see :func:`share_below_cut`). Up to the
+    spread at which the puff counts as mixed (1.6 times the lid), the result agrees with
+    adaptive quadrature to 1e-10 of the puff (tests/test_dispersion.py). Past that spread,
+    the share is ``(lid - new_top) / lid``, as for a puff mixed evenly.
+    """
+    return _spread_shares(new_top, h, sz, sz_cut, ref, top, lid)[1]
 
 
 def _require(*, ok: bool | np.bool_, what: str) -> None:

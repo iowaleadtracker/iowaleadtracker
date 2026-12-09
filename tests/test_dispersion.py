@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
-from scipy import integrate, stats
+from scipy import integrate, special, stats
 
 from dispersal.constants import CLASSES
 from dispersal.dispersion import (
@@ -44,6 +44,7 @@ from dispersal.dispersion import (
     phi_between,
     share_above_cut,
     share_below,
+    share_below_cut,
     stability_class,
 )
 
@@ -423,6 +424,94 @@ def test_the_share_above_a_new_top_matches_quadrature() -> None:
     eps = 1e-3
     below = 1 - _above(eps, z, sz, sz_cut, ref, top, lid)
     assert below / eps == pytest.approx(_cut(z, sz, sz_cut, ref, top, lid), rel=1e-5)
+
+
+def _below_by_quadrature(
+    new_top: float, z: float, sz: float, sz_cut: float, ref: float, top: float, lid: float
+) -> float:
+    """Return the share below ``new_top`` of a cut puff spread since, integrated.
+
+    From height y, the start reaches between the ground and ``new_top`` with the
+    probability that the image sum gives there. Far out in the tail, ``scipy.special.erfc``
+    keeps the digits of each term.
+    """
+    w = math.sqrt(sz**2 - sz_cut**2)
+    s2 = math.sqrt(2) * w
+
+    def between(lo: float, hi: float) -> float:
+        if lo >= 0:
+            return 0.5 * (float(special.erfc(lo / s2)) - float(special.erfc(hi / s2)))
+        if hi <= 0:
+            return 0.5 * (float(special.erfc(-hi / s2)) - float(special.erfc(-lo / s2)))
+        return 1.0 - 0.5 * (float(special.erfc(hi / s2)) + float(special.erfc(-lo / s2)))
+
+    def reach(y: float) -> float:
+        out = 0.0
+        for n in range(-30, 31):
+            for x in (y + 2 * n * lid, -y + 2 * n * lid):
+                out += between(-x, new_top - x)
+        return out
+
+    def start(y: float) -> float:
+        return _start(y, z, sz_cut, ref)
+
+    near = (new_top - 9 * w, new_top, new_top + 9 * w, z - 6 * sz_cut, z, z + 6 * sz_cut)
+    hi = min(top, new_top + 40 * w)
+    points = sorted({min(max(p, 0.0), hi) for p in near} - {0.0, hi})
+    kept = integrate.quad(start, 0.0, top, epsabs=0.0, epsrel=1e-13, limit=200)[0]
+    spread = integrate.quad(
+        lambda y: start(y) * reach(y), 0.0, hi, epsabs=0.0, epsrel=1e-11, limit=500, points=points
+    )[0]
+    return float(spread / kept)
+
+
+def _below(*args: float) -> float:
+    return float(share_below_cut(*(np.array([v]) for v in args))[0])
+
+
+def test_the_share_below_a_new_top_matches_quadrature() -> None:
+    """:func:`share_below_cut` against adaptive quadrature: within 1e-10 of the puff.
+
+    The function calculates each share directly. Thus the shares below and above also add
+    up to 1 to within 1e-10, the sum of their errors.
+    """
+    for case in _spread_cuts():
+        assert _below(*case) == pytest.approx(_below_by_quadrature(*case), rel=0, abs=1e-10)
+        assert _below(*case) + _above(*case) == pytest.approx(1.0, abs=1e-10)
+
+
+@pytest.mark.parametrize("top", [804.0, 760.0, 700.0, 650.0])
+def test_a_share_below_far_out_in_the_tail_keeps_its_digits(top: float) -> None:
+    """The share below a new top keeps its digits where it is below 1e-8, to 1e-8 of itself.
+
+    The puff is at 1,153 m (sigma_z 68.9 m). It was cut at ``top`` (sigma_z 66.8 m, under a
+    lid of 1,577 m), spread under 804 m, and the lid falls to 483 m. A version never on the
+    site took this share as 1 minus the share above. For a cut at 804 m, that gave 0, not
+    1.36e-15, and 5.39e-14, not 5.89e-14, for a cut at 760 m. The cut then missed the air
+    at the ground that it had to keep.
+    """
+    case = (482.66574525312643, 1152.906241937316, 68.92237496420368)
+    rest = (66.78468431577166, 1577.339036774923, top, 804.4429087552107)
+    want = _below_by_quadrature(*case, *rest)
+    assert want < 1e-8
+    assert _below(*case, *rest) == pytest.approx(want, rel=1e-8)
+
+
+def test_past_the_spread_of_a_mixed_puff_the_shares_are_even() -> None:
+    """Past 1.6 lids of spread since the cut, the shares are those of an even profile.
+
+    :func:`ground_factor_cut` takes such a profile as mixed evenly up to the lid. Thus the
+    share below a new top is ``new_top / lid``, exactly. A version never on the site summed
+    the images there. It gave 0.373919 above 60 m under a lid of 100 m at 7 lids of spread,
+    not 0.4. A second cut there could then miss the air at the ground by up to 5%.
+    """
+    sz_cut, top, lid, z, new_top = 60.0, 100.0, 100.0, 120.0, 60.0
+    for k in (1.61, 2.0, 3.0, 5.0, 7.0):
+        sz = math.hypot(sz_cut, k * lid)
+        args = (new_top, z, sz, sz_cut, 100.0, top, lid)
+        assert _below(*args) == new_top / lid
+        assert _above(*args) == 1.0 - new_top / lid
+        assert _cut(z, sz, sz_cut, 100.0, top, lid) == 1.0 / lid
 
 
 def test_a_virtual_cut_gives_the_ground_factor_asked_for() -> None:

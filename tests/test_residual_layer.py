@@ -29,12 +29,15 @@ from dispersal.model import (
     SETTLED_SPREAD_MIN,
     SETTLED_TOP_MIN,
     PuffState,
+    SprayZone,
+    _Budget,
     _deposit_settled_in,
     _gaussian_ground_factor,
     _lid_over,
     _residual_layer_step,
     _settled_in,
     _settled_top,
+    _spray_capture,
 )
 from tests.conftest import column_under_a_falling_lid
 
@@ -243,6 +246,52 @@ def test_each_share_is_cut_off_by_its_own_profile() -> None:
     assert st.mres[0] == pytest.approx(held + from_mixed + from_gaussian, rel=1e-12)
     assert held_between(st) == pytest.approx((300.0, LID), abs=1e-9)
     assert (st.gtop[0], st.gsz[0], st.gref[0]) == pytest.approx((300.0, 100.0, LID), rel=1e-12)
+
+
+def spray_over(st: PuffState, lid: float, height: float = 30.0) -> tuple[float, float, float]:
+    """Return what one sub-step of spray takes from each share of the puff, and the rate.
+
+    The spray box covers the puff's center, from the ground to ``height``. The function
+    returns the Gaussian share's loss, the mixed share's loss and the loss of a share
+    that the spray holds whole: the box's overlap times ``1 - exp(-lambda tau)``.
+    """
+    zone = SprayZone(half=50.0, height=height, lam=np.array([1e-3]), t_on=0.0, t_off=1e9, n_sub=1)
+    still = np.zeros(1)
+    cap = _spray_capture(zone, st, ONE, (still, still), np.array([lid]), (0.0, 60.0))
+    across = math.erf(50.0 / (math.sqrt(2) * st.sy[0]))
+    return float(cap[0, 0]), float(cap[1, 0]), across**2 * (1.0 - math.exp(-0.06))
+
+
+def test_the_spray_takes_from_each_share_by_its_own_profile() -> None:
+    """The spray takes from each share what lies below its top, as that share's profile has it.
+
+    The mixed share is even to its depth: 30 m of 800 m. The Gaussian share is reflected at
+    the ground and under the lid, and is even in a puff that fills the layer. After the lid
+    cuts it at 400 m, it is that profile cut off there. Until December 2026, the spray took
+    the uncut ground-reflected Gaussian's part from both shares.
+    """
+    st = puff(20.0, 600.0)
+    st.mmix[0], st.dmix[0] = 0.25, LID
+    gauss, mixed, whole = spray_over(st, LID)
+    assert mixed == pytest.approx(0.25 * whole * 30.0 / LID, rel=1e-12)
+    assert gauss == pytest.approx(0.75 * whole * image_share(30.0, 20.0, 600.0), rel=1e-12)
+    # the lid's images matter here: the ground-reflected Gaussian alone gives 5% less
+    assert image_share(30.0, 20.0, 600.0, math.inf) < 0.96 * image_share(30.0, 20.0, 600.0)
+    # past 1.6 lids of spread, the Gaussian share is even through the layer too
+    wide = puff(20.0, 1.7 * LID)
+    assert spray_over(wide, LID)[0] == pytest.approx(spray_over(wide, LID)[2] * 30.0 / LID)
+
+    cut = puff(300.0, 100.0)
+    step(cut, 400.0)
+    assert (cut.gtop[0], cut.gsz[0]) == (400.0, 100.0)
+    gauss, mixed, whole = spray_over(cut, 400.0, height=250.0)
+    below = image_share(250.0, 300.0, 100.0) / image_share(400.0, 300.0, 100.0)
+    assert mixed == 0.0
+    assert gauss == pytest.approx(cut.m[0] * whole * below, rel=1e-9)
+
+    free = puff(20.0, 15.0)
+    gauss, _, whole = spray_over(free, math.inf)
+    assert gauss == pytest.approx(whole * image_share(30.0, 20.0, 15.0, math.inf), rel=1e-12)
 
 
 def test_a_puff_that_fills_the_layer_is_all_mixed() -> None:
@@ -623,6 +672,58 @@ def test_second_cuts_leave_the_air_at_the_ground_as_it_was() -> None:
     assert seen.sum() > 2000
     assert np.abs(after[seen] / before[seen] - 1).max() < 2e-9
     assert (np.abs(after - before) * lid * rise)[cut & ~seen].max() < 1e-15
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_random_repeated_cuts_keep_the_air_at_the_ground(seed: int) -> None:
+    """Puffs cut again and again under a random lid keep their air at the ground, to 1e-5.
+
+    There are 300 puffs at 5-1,500 m (sigma_z 2-300 m) under a lid of 50-2,500 m. In each
+    of 30 steps, sigma_z grows by up to 15%, and the lid changes by -40% to +30%. The test
+    compares the Gaussian share's air at the ground before and after each fall, where it
+    is over 1e-30 per m. No cut misses (``_Budget.missed_cuts``).
+
+    The air changes by more than 1e-5 of itself only where it is less than 1e-8 of the
+    puff's well-mixed air. There, the step leaves in the puff a transfer under 1e-9 of its
+    mass (``RESIDUAL_MIN_SHARE``), and the new lid folds that part back.
+
+    A version never on the site took the share kept as 1 minus the share above the new
+    lid, and summed images past 1.6 lids of spread. With 8 seeds of 400 puffs and 40 steps,
+    108 cuts then missed by more than 0.1%, some by 5%.
+    """
+    rng = np.random.default_rng(seed)
+    n = 300
+    st = PuffState.initial(
+        {
+            "t": np.zeros(n),
+            "z": rng.uniform(5.0, 1500.0, n),
+            "sy": np.full(n, 50.0),
+            "sz": rng.uniform(2.0, 300.0, n),
+        }
+    )
+    st.m[:], st.released[:] = 1.0, True
+    every = np.arange(n)
+    lid = rng.uniform(50.0, 2500.0, n)
+    budget = _Budget()
+    seen = 0
+    for _ in range(30):
+        pl, cut_before = st.plid.copy(), np.isfinite(st.gtop)
+        known = np.isfinite(pl)
+        under = np.where(known, pl, lid)
+        mass = st.m.copy()
+        before = (st.m - st.mmix) * _gaussian_ground_factor(st, every, under)
+        _residual_layer_step(st, every, lid, "height", budget)
+        after = (st.m - st.mmix) * _gaussian_ground_factor(st, every, lid)
+        fell = known & (lid < pl * (1.0 - 1e-9)) & cut_before & np.isfinite(st.gtop)
+        check = fell & (before > 1e-30)
+        seen += int(check.sum())
+        change = np.abs(after - before)[check]
+        allowed = np.maximum(1e-5 * before, 1e-8 * mass / lid)[check]
+        assert (change <= allowed).all()
+        st.sz *= rng.uniform(1.0, 1.15, n)
+        lid = np.clip(lid * rng.choice([0.6, 0.85, 0.97, 1.0, 1.05, 1.3], n), 30.0, 3000.0)
+    assert seen > 500
+    assert budget.missed_cuts == 0
 
 
 def _far_above_the_ground() -> PuffState:

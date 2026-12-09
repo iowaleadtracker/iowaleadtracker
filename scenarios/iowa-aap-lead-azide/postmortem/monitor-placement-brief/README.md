@@ -2,13 +2,13 @@
 
 **Iowa Lead Tracker (iowaleadtracker.com) · Preliminary analysis, pending peer review**
 
-This is a short, reproducible brief on one map. EPA's continuous-monitor readings are as
+This is a reproducible brief on one map. EPA's continuous-monitor readings are as
 of Nov. 26, 2026, 6:40 a.m. CST. That is about 22 hours after the Army detonated its lead
 azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and the last
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 9, 2026, 9:45 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 9, 2026, 1:15 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -19,11 +19,14 @@ and the text changed after those dates. See the line below.
 ## Abstract
 
 The forecasts, the Army's among them, pointed the plume toward about 230°. EPA's four
-continuous lead monitors (Xact, AS01–AS04) stood in a line along that path. Models rerun
-on NOAA's after-the-fact weather analysis put the plume along about 215°. On that path
-three monitors were outside the modeled cloud. The nearest was on its edge in one model
-and just outside it in the other. So the monitors' near-zero readings can't tell two
-accounts apart: little lead got out, or a cloud passed just south of them.
+continuous lead monitors (Xact, AS01–AS04) stood in a line along that path.
+
+Models rerun on NOAA's after-the-fact weather analysis put the plume along about 215°. On
+that path three monitors were outside the modeled cloud. The nearest was on its edge in
+HYSPLIT and just outside it in the tracker. The tracker's value there fell from 0.064 to
+0.0002 µg/m³ on Dec. 7, when its starting cloud changed. So the monitors' near-zero
+readings can't tell two accounts apart: little lead got out, or a cloud passed just south
+of them.
 
 Both models assume a cloud top of about 820 feet. In tests with the cloud top at 377 and
 at 200 feet, both put its edge south of the nearest monitor too. In one of the two models,
@@ -160,23 +163,34 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   uses them only to show what a routine lab wipe can measure. The models put 5 µg/ft² or
   more on the ground along the path for the distances in Table A.
 - Samples between about 205° and 245° from the magazines, and out to 15 miles, would span
-  every model run here. They can be wipes of smooth outdoor surfaces, or plates set out to
-  catch fallout. The reruns' path runs along 210° to 217°. Dust doesn't stay on outdoor
-  surfaces, so earlier samples are worth more. A University of Iowa team reported plates
-  like these at six sites, one of them in the reruns' path ("What an independent team's
-  surface samples show"). More points along 205° to 225°, and beyond 10 miles, are what is
-  still missing.
+  every model run here. They can be wipes of smooth outdoor surfaces, or plates set out
+  to catch fallout. The reruns' path runs along 210° to 217°. Dust doesn't stay on
+  outdoor surfaces, so earlier samples are worth more. A University of Iowa team reported
+  plates like these at six sites, one of them in the reruns' path ("What an independent
+  team's surface samples show"). More points along 205° to 225°, and beyond 10 miles, are
+  what is still missing.
+- That span, and Table A, rest on the published deposition speeds. With HYSPLIT's own
+  deposition scheme, 99.9% of the area at 5 µg/ft² or more is within about 38 miles
+  ("HYSPLIT with its own deposition scheme").
 - **Bulk soil samples probably can't.** Mixed into the top inch of soil, the highest
   modeled amount adds a few hundredths of a milligram of lead per kilogram of soil. Table
   A gives this amount, for soil at an assumed 1.3 g/cm³. Iowa's soil already holds about
   22 mg/kg: the median of 91 samples in the U.S. Geological Survey's background survey,
   which ranged from 8 to 49 mg/kg (EPA undated). Even if all of the lead became airborne,
-  the addition would be under 1 mg/kg. So a soil result that matches the baseline would
-  not show that no lead came down. The models cover only fine dust carried downwind, and
-  they say nothing about coarser debris close to the magazines.
+  the addition would be under 1 mg/kg at the published speeds, and about 3 mg/kg with
+  HYSPLIT's own scheme. So a soil result that matches the baseline would not show that no
+  lead came down. The models cover only fine dust carried downwind, and they say nothing
+  about coarser debris close to the magazines.
 - **There is a baseline.** EPA said before the detonation that it collected more than
   1,200 air, land, and water samples (EPA 2026c), and later gave the count as 1,632 (EPA
   2026d).
+- **EPA posted soil results.** On Nov. 30, EPA gave its first soil results, from 114
+  samples at 57 locations away from structures. All were "within or below background,"
+  which EPA gives as 8.4 to 38.2 mg/kg (EPA 2026l). On Dec. 2, it released the lab result
+  for each sample (EPA 2026m). EPA's posted table, as saved for the site's map on Dec. 6,
+  has 117 results at 57 locations: 58 from before the blast and 59 from after it. The
+  highest is 29.4 mg/kg, from after the blast. As Table A shows, the modeled lead would
+  not change such results.
 - **EPA posted water results.** EPA says that it released results for 64 water samples
   taken after the detonation, from drinking water sources and recreational waters. It says
   that there were no detections of lead associated with the detonation (EPA 2026e). On
@@ -286,7 +300,7 @@ the lower left. Imagery: Esri World Imagery.*
 
 ## What it shows
 
-**1. The monitors follow the forecast.** They are 3° to 5° from the tracker's forecast
+**1. The monitors follow the forecast.** They are 3° to 7° from the tracker's forecast
 path at every distance, and three are in the Army's ground zone.
 
 *Table 1. Direction from the modeled source at which each run's modeled air is highest,
@@ -324,7 +338,8 @@ measurements. The last column says where the site falls on the Army's final grou
 - On the forecast all four monitors are inside the modeled cloud, with 13 µg/m³ at AS01.
 - On analyzed weather AS01 is at the cloud's edge or just beyond it. HYSPLIT puts 0.44
   µg/m³ there, above the map's 0.18 line. The tracker puts 0.0002 there, below that line.
-  The other three read essentially nothing.
+  Before Dec. 7, when the tracker's starting cloud changed, it put 0.064 there, also below
+  the line. The other three read essentially nothing.
 - Filter sites AS06 and AS12 are in the body of the analyzed-weather cloud. The reruns put
   4 to 12 µg/m³ there, and the forecast puts almost nothing there.
 - The edge at AS01 is sharp. A test moved the source half a kilometer in each of 24
@@ -398,7 +413,8 @@ lower cloud would change").
    two separate clouds. No official source confirms the location.
 2. **Forecast.** This is the tracker's own forecast as the site showed it at 9 a.m. on
    Nov. 25, from NOAA's HRRR forecast weather. Its runs here use the code that the site
-   ran then, so they are what the site published.
+   ran then. So they show what the site published, but on finer cells than the site's
+   maps (Table 7).
 3. **Reruns.** One rerun is the tracker, run again on NOAA's hourly HRRR analyses with the
    model as of Dec. 8, 2026. The other is NOAA's HYSPLIT model (Stein et al. 2015), run on
    NOAA ARL's archive of HRRR. The HYSPLIT runs start from the two magazines. The analysis
@@ -446,7 +462,7 @@ file, and the brief's code recomputes it (`numbers.json`, under `wider`).
 The tracker is unofficial, but its maps bear on people's health. So, by design, the
 tracker does not invent a way to model something where an agency already set one out. U.S.
 agencies adopted some models for regulatory work, or list them for safety analysis. Where
-such a model has a method for a step, the tracker uses that method:
+it could, the tracker uses such a model's method for a step:
 
 - **How the cloud spreads.** The tracker uses the formulas that EPA's CALPUFF model uses
   when it works out the spread from the turbulence in the weather. With them, it uses the
@@ -458,10 +474,12 @@ such a model has a method for a step, the tracker uses that method:
   technique for long range (EPA 2017).
 - **How high the cloud rises, and how it starts.** From LLNL's HotSpot model (Homann and
   Aluzzi 2014), the tracker uses the formula for the height of the cloud and the starting
-  cloud. The tracker began with the formula, and it added the starting cloud on Dec. 7.
-  DOE's Safety Software Central Registry lists codes used for the safety analyses of DOE's
-  nuclear facilities. It started to list HotSpot (version 2.07.1) in 2010 and still lists
-  it. DOE says that a listing is not an endorsement (DOE 2026).
+  cloud. The height formula is Church's (1969), as HotSpot gives it. The tracker began
+  with the formula, and it added the starting cloud on Dec. 7. DOE's Safety Software
+  Central Registry lists codes used for the safety analyses of DOE's nuclear facilities.
+  It started to list HotSpot in 2010, as version 2.07.1, but the tracker's formulas come
+  from the guide to version 3.0. DOE still lists HotSpot, and says that a listing is not an
+  endorsement (DOE 2026).
 - **How fast particles settle, and how the wind changes with height.** The slip correction
   in the settling speed, and the wind's change with height where the weather doesn't give
   it, are those of EPA's ISC3 models (EPA 1995). AERMOD replaced the ISC3 models as EPA's
@@ -478,12 +496,22 @@ such a model has a method for a step, the tracker uses that method:
   al. 2000; EPA 2026k). The tracker does the same in its own way. Since Dec. 8 it keeps
   that lead by height, as it settles.
 
-Some steps had no such model to follow. How fast lead lands on the ground comes from two
-schemes published in the scientific literature (Zhang et al. 2001; Emerson et al. 2020).
-The sizes of the lead particles are an assumption. So is the choice to halve the cloud's
-height, as a rough allowance for a charge inside an earth-covered magazine. Until Dec. 7
-the starting cloud was the tracker's own assumption, and the forecast runs here keep it
-(point 4 above). The use of these methods doesn't make the tracker an approved model: no
+How fast lead lands on the ground is the exception. EPA's ISC3, CALPUFF and AERMOD models
+each have a scheme for particles (EPA 1995; Scire et al. 2000; EPA 2004). AERMOD's
+regulatory default options allow its scheme, Method 1 (EPA 2026k, App. B, Table B-1). The
+maps use two other schemes: Zhang et al. (2001), and its revision by Emerson et al.
+(2020). These are conventional, research-backed deposition schemes, and they give a
+helpful benchmark for the regulatory schemes.
+
+The tracker also has the three regulatory schemes as options. By day on four past days,
+they put 1.15 to 1.72 times as much lead on the ground as Zhang's scheme. So with them,
+this brief's amounts of lead on the ground would be higher in total. `TURBULENCE.md`
+gives the numbers, under "HYSPLIT with its own settling and deposition."
+
+Some steps had no such model to follow. The sizes of the lead particles are an
+assumption. So is the choice to halve the cloud's height, as a rough allowance for a
+charge inside an earth-covered magazine. Until Dec. 7 the starting cloud was the
+tracker's own assumption, and the forecast runs here keep it (point 4 above). The use of these methods doesn't make the tracker an approved model: no
 agency reviewed it, and the note at the top still applies.
 
 ## Limits
@@ -514,6 +542,13 @@ agency reviewed it, and the note at the top still applies.
   one cell there is a rough figure. The tables' tracker values are on cells of about 0.17
   km. On the 0.66 km cells of the site's maps, AS01's value on analyzed weather is 0.053
   µg/m³, not 0.0002 (Table 7).
+- **AS01's tracker value rests on the starting cloud.** Before Dec. 7, the tracker put
+  0.064 µg/m³ there, not 0.0002. Both are below the map's 0.18 line.
+- **HYSPLIT's two deposition modes differ about fourfold.** With its own scheme, HYSPLIT
+  deposits about 4.4 times as much lead on analyzed weather. Its area at 5 µg/ft² or more
+  is 8 times as large ("HYSPLIT with its own deposition scheme"). No measurement shows
+  which mode is nearer the truth. Table A and the advice on where to sample use the
+  published speeds.
 - **The filter amounts rest on three unknowns.** The first is whether a filter ran while
   the cloud passed, roughly 9:15 to 10 a.m. at AS06 and AS12. The second is whether the
   result that EPA labels "during event" is that filter's. The third is the pump's flow.
@@ -541,8 +576,7 @@ agency reviewed it, and the note at the top still applies.
 
 ## What a lower cloud would change
 
-Both models spread the release up a vertical line to about 820 feet (251 m) above the
-ground. That top comes from a formula for blasts in the open air, halved as a rough
+Both models release the lead up to about 820 feet (251 m) above the ground. That top comes from a formula for blasts in the open air, halved as a rough
 allowance for a charge inside an earth-covered magazine. The only check against this blast
 is the reading from video at the end of this section. These runs repeat the 7% case with
 the top at 115 m (377 ft) and at 61 m (200 feet), once each in both models. The 115 m top
@@ -651,19 +685,23 @@ lead. Model estimates, not measurements.
   run puts at least 0.44 µg/m³ there.
 - Agreement with the readings would not show the cloud was low. A smaller release, or a
   small shift of the path, gives the same (point 4).
-- **Farther out, HYSPLIT hardly changes and the tracker changes a lot.** HYSPLIT's values
-  at AS06, AS12, and AS13 fall by 2% to 15%. The tracker's values on analyzed weather fall
-  by four fifths at AS06 and by two fifths at AS13, and hardly change at AS12. The reason
-  is that its low cloud is narrower.
-- **Near the source the values are higher.** The highest air value anywhere rises between
-  two and a half and nearly six times. The rise depends on the run. HYSPLIT's highest lead
-  on the ground rises from 163 to 340 µg/ft². How far out it puts 5 µg/ft² or more stays
-  about the same, 10 miles against 11.
+- **Farther out, HYSPLIT changes less than the tracker.** With a 61 m top, HYSPLIT's
+  values at AS06, AS12, and AS13 fall by 2% to 15%. With the top at 115 m, they fall by
+  1% at AS12, 21% at AS06 and 34% at AS13. The tracker's values on analyzed weather fall
+  by about four fifths at AS06 with both tops. At AS13 they fall by two fifths (61 m) to
+  two thirds (115 m), and at AS12 they hardly change. The reason is that its low cloud is
+  narrower.
+- **Near the source the values are higher.** With a 61 m top, the highest air anywhere
+  rises 2.5 to nearly 6 times. With the top at 115 m, it rises two to three times.
+  HYSPLIT's highest lead on the ground rises from 163 to 340 µg/ft² with the 61 m top.
+  How far out it puts 5 µg/ft² or more stays about the same, 10 miles against 11.
 
 **Why the two models differ.** HYSPLIT starts the release evenly by height, from 10 m up
 to the top. The tracker's forecast runs start it evenly from the ground up to the top. Its
 reruns start it at five heights from the ground to four fifths of the top, with more of it
-higher up ("How it was made"). The two models differ most in what happens next.
+higher up ("How it was made"). The two models also differ in what happens next. No
+HYSPLIT run here starts from the tracker's five layers, so this brief can't say which of
+the two differences matters more.
 
 HYSPLIT follows 200,000 particles, and turbulence moves each one up and down on its own.
 Five minutes after the blast, 83% of its low release is still below 100 m, against 39% of
@@ -1383,11 +1421,17 @@ lab work are its own.
 ## HYSPLIT with its own deposition scheme
 
 Every HYSPLIT run above gives each particle size a fixed speed: the tracker's deposition
-speed for that size at its 5 m/s reference wind. So HYSPLIT deposits the lead as the
-tracker does, and the two models differ in where the air takes the lead. HYSPLIT also uses
-that speed as the size's settling speed (NOAA ARL 2025, S314). HYSPLIT can work out both
-speeds itself. It then gets the settling speed from each size's diameter, density and
-shape, and it deposits the lead by its resistance scheme for particles (S314).
+speed for that size at its 5 m/s reference wind. The tracker's own speeds change with
+each hour's wind, so the two models deposit the lead at similar speeds, not the same
+ones. HYSPLIT also uses that speed as the size's settling speed (NOAA ARL 2025, S314). So
+its finest lead falls many times faster than the tracker's.
+
+A test of this with the tracker's own particles used three past days. By day, the faster
+settling moved zones and deposited lead by 6% or less. It moved peak air in the first
+three hours by 8% or less (`TURBULENCE.md`, "HYSPLIT's settling in these runs"). HYSPLIT
+can work out both speeds itself. It then gets the settling speed from each size's
+diameter, density and shape, and it deposits the lead by its resistance scheme for
+particles (S314).
 
 On Dec. 9, 2026, all 45 HYSPLIT runs of the wider analysis ran again in that mode
 (`../scripts/reproduce.sh` with `HYSPLIT_DEPOSITION=resistance`). Nothing else changed in
@@ -1397,9 +1441,10 @@ of the runs side by side in the two modes, for the 7% case.
 
 *Table 17. HYSPLIT's path and its lead in air at three EPA sites in the two modes, 7%
 case. The path is the direction from the modeled source of the highest hourly air at 5
-and 10 miles. The north edge is the largest direction at which the hourly air reaches the
-map's 0.18 µg/m³ line, at AS01's distance. Air is the highest hourly mean and the highest
-5-minute mean, µg/m³. Model estimates.*
+and 10 miles, to the nearest 0.5°. Table 1 rounds the same values to whole degrees. The
+north edge is the largest direction at which the hourly air reaches the map's 0.18 µg/m³
+line, at AS01's distance. Air is the highest hourly mean and the highest 5-minute mean,
+µg/m³. Model estimates.*
 
 <!-- table:modes_air -->
 | HYSPLIT run | Deposition | Path at 5 and 10 mi | North edge of the 0.18 line at AS01's distance (AS01 is at 232°) | AS01, hourly | AS01, 5-minute | AS06, hourly | AS12, hourly |
@@ -1436,17 +1481,23 @@ little from Table A. Model estimates.*
 - **The path hardly moves.** In each run, it moves west by 2.5° or less at 10 miles and
   1° or less at 5 miles. At AS01's distance, the north edge of the 0.18 line moves by 0.5°
   or less.
-- **AS01 hardly changes.** In the map's run, its hourly peak goes from 0.44 to 0.46 µg/m³.
-  With the 115 m and 61 m tops, it is 0.011 to 0.050 µg/m³ in both modes. Only the
-  forecast run puts AS01 in the path, and there its hourly peak goes from 8.3 to
+- **AS01 stays on the same side of the 0.18 line.** In the map's run, its hourly peak goes
+  from 0.44 to 0.46 µg/m³. With the 115 m top, it falls from 0.050 to 0.031 µg/m³, and its
+  5-minute peak falls by three fifths. With the 61 m top, it goes from 0.011 to 0.015. Only
+  the forecast run puts AS01 in the path, and there its hourly peak falls from 8.3 to
   6.2 µg/m³.
-- **AS06 and AS12 get 16 to 23% less.** This holds in the three runs on archived weather.
-  It holds for the hourly peak and for the sum over the hours. So HYSPLIT's filter amounts
-  in Table 15 would be 16 to 23% lower in this mode. The tracker's amounts do not change.
+- **AS06 and AS12 get 16 to 23% less.** This holds in the three runs on archived weather,
+  for the hourly peak and for the sum over the hours.
+- **Each filter site changes by its own share.** In the map's run, the sums over the
+  hours are 0.67 to 1.03 times as published. It is 1.03 at AS01, 0.82 at AS06, 0.77 at
+  AS12 and 0.73 at AS13. At AS35, AS14, AS18, AS36 and AS37, it is 0.78, 0.67, 0.69, 0.72
+  and 0.87. HYSPLIT's amounts in Table 15 change by these shares. The tracker's amounts
+  do not change.
 - **Much more lead comes down.** In the three runs on archived weather, HYSPLIT deposits
   4.4 times as much lead in this mode. That is 56 to 57% of the lead in the air, against
-  13%. The area at 5 µg/ft² or more is 8 times as large, and it reaches 40 to 42 miles,
-  against 11 to 12. The forecast run deposits 5.8 times as much.
+  13%. The area at 5 µg/ft² or more is 8 times as large. A few scattered far cells set its
+  reach of 40 to 42 miles, against 11 to 12. In the map's run, 99.9% of that area is within
+  38 miles. The forecast run deposits 5.8 times as much.
 - **Plate site 10 gets about four times as much.** The map's run puts 53.9 µg/ft² there in
   this mode, against 13.1 as published. That is 231 times the wipes' reporting limit,
   against 56. So in this mode, the gap between the team's plate and HYSPLIT is about four
@@ -1458,10 +1509,10 @@ little from Table A. Model estimates.*
   speeds.
 
 Which mode is nearer to what happened is not known. No measurement here shows how fast the
-lead came down. On four other days, HYSPLIT's own scheme deposited 3.8 to 5.3 times as
-much lead by day. That is against the speeds of Zhang et al. (2001), which these runs use.
-The comparison is in `TURBULENCE.md` in the repository ("HYSPLIT with its own settling
-and deposition").
+lead came down. On three other days by day, HYSPLIT's own scheme deposited 3.8 to 5.3
+times as much lead. That is against the speeds of Zhang et al. (2001), which these runs use.
+On a stable evening, it deposited 0.84 times as much. The comparison is in `TURBULENCE.md`
+in the repository ("HYSPLIT with its own settling and deposition").
 
 The team's plate points the other way: it found less lead than either mode puts there. A
 smooth plate catches fine particles less well than the ground, which can explain part of
@@ -1651,6 +1702,8 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   https://www.kcrg.com/video/2026/11/25/drone-footage-shows-detonation-lead-azide-iowa/
   (watched Nov. 29, 2026). Source of the cloud heights read from video; KCRG's live
   coverage and a viewer's video are credited in `data/video_sources.md`.
+- Church, H. W., 1969: Cloud rise from high-explosives detonations. Sandia Laboratories
+  Rep. SC-RR-68-903, https://www.osti.gov/biblio/4798257.
 - DOE, 1994: Airborne release fractions/rates and respirable fractions for nonreactor
   nuclear facilities. DOE-HDBK-3010-94, U.S. Department of Energy (reaffirmed 2013),
   https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-3010_V1_Reaffirm_2013.pdf.
@@ -1677,7 +1730,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   fuses, because these have not been measured."
 - EPA, 1995: User's guide for the Industrial Source Complex (ISC3) dispersion models. Vol.
   II, Description of model algorithms. EPA-454/B-95-003b, U.S. Environmental Protection
-  Agency.
+  Agency, https://gaftp.epa.gov/Air/aqmg/SCRAM/models/other/isc3/isc3v2.pdf.
+- EPA, 2004: AERMOD deposition algorithms – Science document (revised draft). U.S.
+  Environmental Protection Agency, March 19, 2004,
+  https://gaftp.epa.gov/Air/aqmg/SCRAM/models/preferred/aermod/aer_scid.pdf. Source of
+  AERMOD's Method 1 for particle deposition.
 - EPA, 2009: Blasting caps, demolition charges, and detonators. AP-42, fifth edition,
   volume I, section 15.9, draft section, July 2009,
   https://www.epa.gov/sites/default/files/2020-11/documents/d15s09_jul09.pdf, listed as a
@@ -1768,6 +1825,21 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   AERMOD as "a regulatory replacement for the ISC3 model" and of "AERMOD also tracks any
   plume mass that penetrates the elevated stable layer, and then allows it to re-enter the
   boundary layer when and if appropriate."
+- EPA, 2026l: New lab results: EPA provides first soil update on latest sample results
+  received regarding Army's controlled detonation in Iowa. News release, Nov. 30, 2026,
+  https://www.epa.gov/newsreleases/new-lab-results-epa-provides-first-soil-update-latest-sample-results-received
+  (retrieved Dec. 1, 2026). Source of "lab results from 114 pre- and post-detonation
+  samples from 57 locations of soil from non-structures, all of which have come back within
+  or below background lead levels for the area," and of "background amounts of lead in
+  soil in Iowa range between 8.4 to 38.2 mg/kg." It gives no amounts, method or detection
+  limit.
+- EPA, 2026m: New data set: EPA affirms commitment to transparency, publicly releases
+  initial soil sampling data within a week of Army's controlled detonation in Iowa. News
+  release, Dec. 2, 2026,
+  https://www.epa.gov/newsreleases/new-data-set-epa-affirms-commitment-transparency-publicly-releases-initial-soil
+  (retrieved Dec. 2, 2026). Source of the release of "the data set for over 100 pre- and
+  post-detonation soil samples." EPA's posted results are saved for the site's map in
+  `scenarios/iowa-aap-lead-azide/epa_sites.json`.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User's
@@ -1839,6 +1911,19 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 9, 2026, 1:15 p.m. CST: after a second review, "Why these methods" says
+EPA's ISC3, CALPUFF and AERMOD models have schemes for particles. It says why the maps use
+Zhang's and Emerson's schemes, and that the regulatory schemes would put more lead on the
+ground. In HYSPLIT's resistance mode, the filter amounts at Table 15's sites differ by
+site: 0.67 to 1.03 times as published. A new value, the distance within which 99.9% of an
+area lies, shows that a few far cells set that mode's reach.*
+
+*The abstract, point 2 and the limits now give the tracker's value at AS01 before Dec. 7.
+The limits have a bullet on HYSPLIT's two modes, and "What is needed now" gives that
+mode's reach and soil. EPA's soil results of Nov. 30 and Dec. 2 are added, with two
+sources and Church (1969). The bullets on a lower cloud now give the 115 m top's numbers
+too. Table 1's offsets are 3° to 7°, not 3° to 5°. No published number changed.*
 
 *Updated Dec. 9, 2026, 9:45 a.m. CST: a new section, "HYSPLIT with its own deposition
 scheme," has the new Tables 17 and 18. It sets four HYSPLIT runs beside the same runs in

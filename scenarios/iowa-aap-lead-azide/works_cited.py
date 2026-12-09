@@ -881,8 +881,12 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             (
                 "This site checked the model&rsquo;s spread against the spread measured in two "
                 "tracer experiments, and against NOAA&rsquo;s HYSPLIT model on four past days. It "
-                "gives about 0.8 times the measured crosswind spread, on purpose. It puts the "
-                "edges of the levels at 0.9&ndash;1.9 times HYSPLIT&rsquo;s distances. The "
+                "gives about 0.8 times the measured crosswind spread, on purpose. With HYSPLIT "
+                "given this model&rsquo;s deposition speeds, it puts the edges of the levels at "
+                "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances. With its own deposition scheme, "
+                "HYSPLIT put 1.6&ndash;3.9 times as much lead on the ground by day, and its "
+                "ground levels reached farther. No measurement shows which is nearer the truth. "
+                "The "
                 "earlier curves gave about half the spread measured in the more recent test, and "
                 "up to 5 times HYSPLIT&rsquo;s distances. Its highest levels in the air in the "
                 "first three hours were lower than HYSPLIT&rsquo;s on the windy day and the "
@@ -1028,7 +1032,11 @@ HYSPLIT_METHOD = (
     "HYSPLIT&rdquo; and &ldquo;Iowa Lead Tracker&rdquo; buttons under the map switch between "
     "them. The HYSPLIT run uses the same amount of lead in the same four particle sizes, "
     "released at 9 a.m. from the two magazines. It runs on NOAA Air Resources "
-    "Laboratory&rsquo;s archive of the HRRR weather model. The map shows HYSPLIT&rsquo;s hourly "
+    "Laboratory&rsquo;s archive of the HRRR weather model. It deposits the lead at this "
+    "site&rsquo;s deposition speeds, so its ground view checks the path and the spread, not "
+    "the deposition. With its own deposition scheme, HYSPLIT put much more lead on the "
+    "ground, and its ground levels reached farther: for the U.S. Army&rsquo;s mitigated case, "
+    "40 &micro;g/ft&sup2; at 20.8 miles, not 5.4 miles. The map shows HYSPLIT&rsquo;s hourly "
     "mean near the ground, or its lead on the ground, scaled to the case chosen.</p>\n  <p>The "
     "colors are the four of HYSPLIT&rsquo;s own plots (cyan, green, blue, and yellow, lowest to "
     "highest). They go between the same lowest and highest levels as this site&rsquo;s map, so "
@@ -1063,6 +1071,31 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 9",
+        (
+            "The monitor-placement brief now says that EPA&rsquo;s ISC3, CALPUFF and AERMOD "
+            "models have schemes for how fast particles land. The maps use Zhang&rsquo;s and "
+            "Emerson&rsquo;s schemes, which are conventional and research-backed. They give a "
+            "helpful benchmark for the regulatory schemes, which put more lead on the ground. "
+            "The brief adds EPA&rsquo;s soil results of Nov. 30 and Dec. 2. It qualifies its "
+            "text on HYSPLIT&rsquo;s resistance mode, a lower cloud and the tracker&rsquo;s "
+            "value at AS01. The brief&rsquo;s published numbers and the maps don&rsquo;t "
+            "change."
+        ),
+    ),
+    (
+        "Dec. 9",
+        (
+            "The notes on NOAA&rsquo;s HYSPLIT model now say that its runs here deposit the "
+            "lead at this site&rsquo;s deposition speeds. So the match in lead on the ground "
+            "checks the path and the spread, not the deposition. With its own deposition "
+            "scheme, HYSPLIT put 1.6&ndash;3.9 times as much lead on the ground by day on four "
+            "past days. On the blast morning, its 40 &micro;g/ft&sup2; area for the U.S. Army "
+            "mitigated case then reached 20.8 miles, not 5.4. No measurement shows which "
+            "deposition is nearer the truth. This doesn&rsquo;t change the maps."
+        ),
+    ),
     (
         "Dec. 9",
         (
@@ -1121,6 +1154,9 @@ CHANGES = [
             "that have one (and shrinks on 3), by 5.5 miles at most (the EPA permit case at "
             "9:30 a.m. Thursday, 28.7 miles, not 23.2), and for the low case, whose area is "
             "small, up to about twice as far (5.3 miles, not 2.8, at 9:30 a.m. Friday). The "
+            "red area on the ground (100 &micro;g/ft&sup2;) moves by more than a tenth on 16 "
+            "of the 39 maps that have one, most of them by separate red patches past the main "
+            "area: for the middle case at 9 a.m. Thursday, it reaches 14.0 miles, not 3.9. The "
             "maps for noon Wednesday, "
             "Nov. 25, which run longest past sunset, show more lead on the ground far "
             "downwind, as the lead held aloft now settles: 9% more beyond 100 miles."

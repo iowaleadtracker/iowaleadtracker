@@ -1,6 +1,11 @@
-"""Dry deposition (Zhang et al. 2001) and drop scavenging (Slinn 1984).
+"""Dry deposition and drop scavenging.
 
-These tests check the qualitative behavior of the schemes, not tabulated numbers:
+The schemes are Zhang et al. (2001), Emerson et al. (2020), the regulatory schemes of ISC3
+(EPA 1995), AERMOD (EPA 2004) and CALPUFF (Scire, Strimaitis and Yamartino 2000), and
+Slinn (1984) for drops. Some tests compare the schemes with their sources' numbers:
+Emerson et al.'s Table S1 and Fig. 2B, and the regulatory guides' equations, which the
+tests write out again independently. The other tests check the qualitative behavior of
+the schemes:
 
 - Deposition velocity is lowest around 1 um, where neither Brownian diffusion (small
   particles) nor settling and impaction (large ones) is efficient.
@@ -12,7 +17,8 @@ These tests check the qualitative behavior of the schemes, not tabulated numbers
 
 References
 ----------
-Zhang, Gong, Padro and Barrie (2001); Slinn (1984), Fig. 11.5, p. 475.
+Zhang, Gong, Padro and Barrie (2001); Emerson et al. (2020); EPA (1995), Vol. II;
+EPA (2004); Scire, Strimaitis and Yamartino (2000); Slinn (1984), Fig. 11.5, p. 475.
 """
 
 import math

@@ -49,7 +49,8 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   (air above DOE PAC-1, ground above 40 and 100 µg/ft²) 2–5× farther out than HYSPLIT in
   daytime neutral air (stability class D). The lowest ground zone (5 µg/ft²) is about the
   same. The turbulence-based method comes within 0.9–2.4× on every day, a stable evening
-  too, and the cloud's path is the same. Later changes gave these results:
+  too, and the cloud's path is the same. In these runs, HYSPLIT deposits the lead at this
+  model's speeds. Later changes gave these results:
   - After the Nov. 25 weather fixes (HRRR's 80 m wind, the 975 hPa level), it comes
     within 0.8–1.9×. The stable evening moved from 1.5–1.8× to 1.0–1.1×
     ([Rerun](#rerun-after-the-nov-25-weather-fixes)).
@@ -63,8 +64,8 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   - That evening result depends on the wind that moves a puff whose center is above the
     mixed layer. In a test that takes this wind at no higher than the layer's top, the
     result is 0.5–1.0×.
-- **Its zone distances lean high on purpose, but its peak air reads low in stable air and
-  on the windy day.**
+- **At the same deposition speeds, its zone distances lean high on purpose, but its peak
+  air reads low in stable air and on the windy day.**
   - The scheme's turbulence values are 1-hour values. The default scales the crosswind
     growth to a 10-minute basis. It does this with an averaging-time rule that CALPUFF
     uses for its Pasquill–Gifford curves (not for its turbulence option). This keeps the
@@ -86,6 +87,11 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
     settling](#hysplits-settling-in-these-runs)).
   - At Prairie Grass, the air on the centerline is 1.40× measured in unstable air
     but 0.64× in stable air.
+- **With its own deposition scheme, HYSPLIT puts more lead on the ground.** By day, it
+  deposits 1.6–3.9× as much lead as this model with any of its five schemes. Our ground
+  zones above 40 and 100 µg/ft² then reach 0.26–0.73× as far as HYSPLIT's. No measurement
+  shows which deposition is nearer the truth ([HYSPLIT with its own settling and
+  deposition](#hysplit-with-its-own-settling-and-deposition)).
 - **On Wednesday's forecast it changes the map's shape.** For the EPA permit case at noon,
   the high levels pull in: air above DOE PAC-1 from 19 to 10 miles, and ground
   above 100 µg/ft² from 12 to 7 miles. The 5 µg/ft² ground zone shortens from 127
@@ -498,7 +504,9 @@ and 1 µm lead fell many times faster than ours settles. The differences come fr
 transport and spread, and from that settling (within 8% by day except for hour 5, up
 to 2.2× on the stable evening's peak air; see [HYSPLIT's settling in these
 runs](#hysplits-settling-in-these-runs)). On the windy day, they also come from rain
-washout (see the [Dec. 7 rerun](#rerun-after-the-dec-7-changes)).
+washout (see the [Dec. 7 rerun](#rerun-after-the-dec-7-changes)). Since Dec. 7, they
+also come from the starting cloud. HYSPLIT's inputs spread the lead evenly from 10 m to
+the top, and our model now starts the cloud as HotSpot does.
 
 On Dec. 9, HYSPLIT ran the four days again in its resistance mode. In this mode, it works
 out settling from each size and density, and it deposits by its own scheme. By day, it then
@@ -576,6 +584,11 @@ cloud and the residual layer mostly moved its peak air, from above HYSPLIT's to 
 | Turbulence, σv ≥ 0.5 m/s, Zhang | 567 / 10 / 5 / 0 | 14 mi | 11 / 20 / 90 mi | 728 lb |
 | *HYSPLIT, Zhang speeds* | 636 / 15 / 8 / 1 | 14 mi | 11 / 16 / 84 mi | 507 lb |
 | *HYSPLIT, Emerson speeds* | 641 / 15 / 8 / 1 | 15 mi | 12 / 20 / 84 mi | 662 lb |
+
+On this day, the current model deposits 1,130 lb with Zhang's speeds: about 740 lb dry
+and 390 lb washed out by rain ([Dec. 7 rerun](#rerun-after-the-dec-7-changes)). The
+Nov. 24 figure of 728 lb is near the dry part alone. We did not find out whether the
+Nov. 24 runs had this rain.
 
 #### Stable evening (Thu. Nov. 19, 6 p.m., class F)
 
@@ -1020,9 +1033,10 @@ all four days, without the windy day's hour 5. A ratio counts as within 2× if i
 | Briggs curves, Zhang and Emerson | 1.91; 41 of 70 | 2.00; 40 of 70 |
 
 - **None of our schemes deposits as much.** By day, our five schemes deposit 660–1,733 lb,
-  0.25–0.64 times as much as HYSPLIT's resistance mode. The schemes of EPA's regulatory
-  models come nearest, at 0.29–0.64 times. Thus our ground zones above 100 and 40 µg/ft²
-  reach 0.26–0.73 times as far as its zones.
+  0.25–0.64 times as much as HYSPLIT's resistance mode. AERMOD's scheme comes nearest on
+  every day, at 0.41–0.64 times. ISC3's gives 0.34–0.62 times. CALPUFF's gives 0.29–0.54
+  times, less than Emerson's on the overcast and sunny days. Thus our ground zones above
+  100 and 40 µg/ft² reach 0.26–0.73 times as far as its zones.
 - **Our daytime air is higher.** With the turbulence spread and any of the five schemes,
   our peak air in hours 2–3 is 0.99–2.48 times HYSPLIT's in resistance mode. Air above
   PAC-1 reaches 1.07–2.17 times as far.
@@ -1126,7 +1140,8 @@ these ratios.
 Each effect below comes from Check 1, from Check 2's first comparison, or from earlier
 prototype runs, as each row says. The first comparison is the
 [table](#ours--hysplit-same-deposition-speeds) made with the Nov. 24 code, before the
-Nov. 25 weather fixes. We did not rerun any of them after the Nov. 25 or Dec. 7 changes.
+Nov. 25 weather fixes. The resistance-mode row is from the Dec. 9 runs with the current
+model. We did not rerun the other rows after the Nov. 25 or Dec. 7 changes.
 
 | Setting | Effect |
 |---|---|
@@ -1145,8 +1160,9 @@ replay them exactly as the site build does. The runs are for Wednesday, Nov. 25,
 four weather models with the deposition spread over 8 hours. Only the spread method
 differs (turbulence with a fixed 2 °C, Wednesday noon's forecast at the plant). Area
 figures are on the 8-hour map, and distances are to the farthest point from the plant. The
-turbulence rows are what the site build makes from this forecast, and the Briggs rows are
-what it made before Nov. 24.
+turbulence rows are what the site build made from this forecast on Nov. 24, and the Briggs
+rows are what it made before then. Later changes to the model moved these numbers. For
+example, today's build puts ground above 100 µg/ft² at 10.3 mi, not 7.3 mi.
 
 All four release cases at noon (farthest distance, area):
 

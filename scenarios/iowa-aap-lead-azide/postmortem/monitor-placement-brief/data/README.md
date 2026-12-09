@@ -112,7 +112,7 @@
 
 ## Results read from the wider analysis
 
-`brief.py` also reads seven files from the folder beside the brief's, `../../data`, which
+`brief.py` also reads eight files from the folder beside the brief's, `../../data`, which
 the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures that the
 brief quotes from them (`numbers.json`, under `wider`):
 
@@ -133,6 +133,8 @@ brief quotes from them (`numbers.json`, under `wider`):
   map cells and on cells four times finer, measured at EPA's sites.
 - `start_width.json` (`start_width.py`): four tracker runs with the cloud started 35 m
   wide, as news video suggests, beside the same runs with the tracker's own width.
+- `compare.json` (`compare.py`): the brief reads only the lead that HYSPLIT's map run
+  released to the air, for Table 18's shares.
 
 ## Fields for other maps
 
@@ -142,7 +144,14 @@ cover the whole cloud. The brief's tables use cells of 0.17 km near the plant, s
 close to the source and at a cloud's edge differ. For example, AS01 on analyzed weather is
 0.053 µg/m³ in these files and 0.0002 in the tables. These files come with hourly and
 10-minute frames for side-by-side maps and animation (`../../scripts/save_fields.py`; its
-`README.md` lists the files and arrays). The brief doesn't read them.
+`README.md` lists the files and arrays). The folder also holds HYSPLIT's runs. The brief
+reads four of them for Tables 17 and 18: `hy_an_251`, `hy_an_115`, `hy_an_61` and
+`hy_fc_251`. It reads no tracker file there.
+
+The same four HYSPLIT runs in HYSPLIT's resistance mode are in
+`../../hysplit-resistance/data/fields`. Table A's HYSPLIT column in that mode comes from
+`../../hysplit-resistance/monitor-placement-brief/data/ground_fields.npz`. The README of
+`../../hysplit-resistance/` says how they were made.
 
 ## Pictures of the runs
 

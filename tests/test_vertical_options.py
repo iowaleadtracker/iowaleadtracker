@@ -183,7 +183,7 @@ def test_with_shear_the_pieces_go_their_own_ways(monkeypatch: pytest.MonkeyPatch
 
 @pytest.mark.slow
 def test_a_steady_lid_never_splits_a_puff(monkeypatch: pytest.MonkeyPatch) -> None:
-    """CALPUFF splits only once the lid falls to a quarter of its highest."""
+    """CALPUFF splits only once the lid falls below a quarter of its highest."""
     made: list[int] = []
     real = model._split_puffs
 
@@ -226,10 +226,15 @@ def test_the_split_needs_its_conditions() -> None:
 
     - The puff is mixed through the layer, with mass under the lid.
     - Its flag is on.
-    - At its last step, the lid is at least ZISPLIT and at most ROLDMAX of the top of its
-      column, H.
+    - At its last step, the lid is more than ZISPLIT and less than ROLDMAX of the top of
+      its column, H. In the guide, the mixing height "exceeds" ZISPLIT, and the ratio is
+      "less than" ROLDMAX.
 
     The pieces hold its bins.
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), sec. 2.2.4 and Input Group 12.
     """
     st = _even_column(160.0, 800.0)  # H = 800 m, 4 kg aloft
     idx = np.array([0])
@@ -285,17 +290,21 @@ def test_the_split_cuts_the_column_the_puff_fills() -> None:
         300.0 + math.sqrt(math.pi / 2) * 80.0, rel=0.03
     )
     assert len(model._split_puffs(st, idx)[0]) == 0
-    # lead mixed evenly up to 420 m under a 100 m lid (ZISPLIT): 100 / 420 is under
-    # ROLDMAX; cut at 210 and 105 m, all of it aloft goes
+    # lead mixed evenly up to 420 m under a lid at ZISPLIT (100 m): no split, because the
+    # lid must be more than ZISPLIT
     st = _even_column(100.0, 420.0)
     st.plid[:] = 100.0
     assert model._column_top(st, idx)[0] == pytest.approx(420.0, rel=1e-12)
+    assert len(model._split_puffs(st, idx)[0]) == 0
+    # a millimeter higher, 100 / 420 is under ROLDMAX; cut just above 210 and 105 m, all of
+    # it aloft goes (the bin from 200 to 220 m to the middle piece)
+    st.plid[:] = 100.001
     parents, _ = model._split_puffs(st, idx)
     assert parents.tolist() == [0, 0]
-    assert st.mres == pytest.approx([0.0, 2.2, 1.0])
+    assert st.mres == pytest.approx([0.0, 2.0, 1.2])
     # the same column settled 30 m: its top is about 397 m, so the lid is over a quarter
     st = _even_column(100.0, 420.0)
-    st.plid[:], st.rset[:] = 100.0, 30.0
+    st.plid[:], st.rset[:] = 100.001, 30.0
     assert len(model._split_puffs(st, idx)[0]) == 0
 
 

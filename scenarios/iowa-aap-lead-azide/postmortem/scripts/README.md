@@ -41,7 +41,7 @@ Nov. 25.
 not from a pinned commit. So later changes to the model (the site's change log lists
 them) change what it gives. For example, since Dec. 7, 2026, the tracker starts each
 cloud as HotSpot does. This start is narrower, and has less of the lead at ground level,
-than the even layers it used before. Since Dec. 8, it also holds any part of the cloud
+than the even layers it used before. Since Dec. 7, it also holds any part of the cloud
 above the mixed layer in the residual layer. It does this from the start, and whenever
 the layer sinks.
 
@@ -54,8 +54,9 @@ HYSPLIT's runs again.
 
 The tracker's analysis parts of `compare.json`, `snapshots.json`, `army_map.json`,
 `coarse.json` and `low_top.json` in `../data` are still as committed on Nov. 29, from
-older code. So reruns no longer match them. The brief reads none of these five files. It
-keeps its own `low_top.json`, with the tracker's parts measured again.
+older code. So reruns no longer match them. Of these five files, the brief reads only the
+lead that HYSPLIT's map run released, from `compare.json`. It keeps its own
+`low_top.json`, with the tracker's parts measured again.
 
 No test runs these scripts, because they need HYSPLIT and the network. The brief's own
 code and tests check the fields that they produced.

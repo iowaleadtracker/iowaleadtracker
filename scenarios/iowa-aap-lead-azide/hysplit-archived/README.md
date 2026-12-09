@@ -106,7 +106,7 @@ The largest difference is 2 mi, for the high case's 5 µg/ft² zone.
 **The site keeps `overlay_0900.npz`.** In that run, HYSPLIT deposits the lead at the site
 model's speeds. Thus a switch between the two models compares transport and spread with
 the same deposition. HYSPLIT's resistance mode also ran on four other days. By day, it
-deposited 1.6–4.0 times as much lead as the site's model with any of its five deposition
+deposited 1.6–3.9 times as much lead as the site's model with any of its five deposition
 schemes (`TURBULENCE.md`, "HYSPLIT with its own settling and deposition"). No measurement
 shows which deposition is nearer the truth.
 

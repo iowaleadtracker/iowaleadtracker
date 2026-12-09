@@ -148,7 +148,9 @@ def test_averages_never_exceed_the_peak() -> None:
 def test_matches_the_analytic_gaussian_puff() -> None:
     """validate_explosion check 2: HotSpot's 5-layer cloud vs the closed form, beyond 5 km.
 
-    The ratios are the ones in validation_output.txt and MODEL.md (0.87 to 0.99). The model
+    This is a regression check: the pinned ratios are the model's own output. The check
+    against the closed form is the tolerance (``validate_explosion.ANALYTIC_TOL``). The
+    ratios are the ones in validation_output.txt and MODEL.md (0.87 to 0.99). The model
     reads lower near the source because each grid cell's value is an average. With the
     earlier cloud, five even layers 0.25 x the top wide, they were 0.89 to 1.00.
 
@@ -429,7 +431,7 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
     keeps its Gaussian profile. Over the next steps, under the spray and in rain, the
     model's own records must show these things for each puff that is still partly mixed:
 
-    - the spray takes from both shares in proportion;
+    - each share loses what the spray takes from it (:func:`model._spray_capture`);
     - each share's removal rate differs from the other's only by its dry deposition,
       the deposition speed times its own ground factor (rain removes both alike);
     - the air recorded at the ground is each share's mid-step mass times its own ground
@@ -453,7 +455,7 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
         n = len(steps[s][0])
         assert len(rec[1]) == (2 * n if s in caps else n)
         if s in caps:
-            assert np.array_equal(rec[5][n:], caps[s])
+            assert np.array_equal(rec[5][n:], caps[s].sum(axis=0))
             assert not rec[4][n:].any()
         main.append(tuple(v[:n] if isinstance(v, np.ndarray) else v for v in rec))
 
@@ -464,10 +466,10 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
         assert np.all(np.isin(idx, nxt))  # no puff leaves this run
         at = np.searchsorted(nxt, idx)
         m_next, mx_next = (v[at] for v in steps[s + 1][1])
-        cap = caps.get(s, np.zeros(len(idx)))
-        # the spray takes from both shares in proportion
-        m_s = m - cap
-        mx_s = mx * (1.0 - cap / m)
+        cap = caps.get(s, np.zeros((2, len(idx))))
+        # each share loses what the spray takes from it
+        m_s = m - cap.sum(axis=0)
+        mx_s = mx - cap[1]
         mg_s = m_s - mx_s
         lost_x = mx_s - mx_next
         lost_g = mg_s - (m_next - mx_next)
@@ -481,7 +483,7 @@ def test_each_share_deposits_and_counts_at_its_own_rate(monkeypatch: pytest.Monk
         assert main[s][4][part] == pytest.approx(conc[part], rel=1e-9)
         assert main[s][5][part] == pytest.approx((lost_g + lost_x)[part], rel=1e-9)
         checked += int(part.sum())
-        sprayed += int((part & (cap > 0)).sum())
+        sprayed += int((part & (cap[1] > 0)).sum())
     assert checked > 10000
     assert sprayed > 100
 

@@ -959,9 +959,9 @@ What this means for the model:
    earlier `20-percent` case put 80% of the lead in coarse 30 and 100 µm pieces. The
    tests show that almost no coarse dust stays airborne. The new cases put all airborne
    lead in fume sizes.
-2. **At least 7% of the lead got airborne.** A cap of pure lead azide holds 0.711 lb of
-   lead per lb NEW. Measured lead of 0.048–0.095 lb per lb NEW for the plain caps (M6,
-   M7, M11) means that at least 7–13% of their lead got airborne (6.7% for the M11, 7.2%
+2. **About 7% or more of the lead got airborne.** A cap of pure lead azide holds 0.711 lb
+   of lead per lb NEW. Measured lead of 0.048–0.095 lb per lb NEW for the plain caps (M6,
+   M7, M11) means that at least 6.7–13% of their lead got airborne (6.7% for the M11, 7.2%
    for the M6, 13% for the M7). Real caps hold other explosives too, so the true share is
    higher. The reports don't give each cap's lead azide content, so how much higher is
    unknown. The low case uses 7%.

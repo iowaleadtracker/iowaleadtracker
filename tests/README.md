@@ -2,7 +2,7 @@
 
 ```bash
 pytest -m "not slow"   # fast tests: run by the pre-commit hook on every commit
-pytest                 # all tests, with the full model runs (about 10 s)
+pytest                 # all tests, with the full model runs (about 5 minutes)
 ```
 
 | File | What it covers |
@@ -10,11 +10,11 @@ pytest                 # all tests, with the full model runs (about 10 s)
 | `test_units.py` | input parsers and unit conversions |
 | `test_source_term.py` | TNT equivalence and Church cloud height, incl. HotSpot's worked examples |
 | `test_particles.py` | slip correction and settling speed against published tables |
-| `test_deposition.py` | the shape of the dry-deposition and drop-collection curves |
-| `test_dispersion.py` | Briggs coefficients; puff growth; ground reflection; a puff that the lid cut, as it spreads after the cut (the closed form against numerical integration, the air at the ground unchanged by the cut, the image sum when the lid cuts off nothing, no jump at the well-mixed switch, no lid); the share of that puff above a lower lid against quadrature; the virtual cut that keeps its air at the ground; the normal probability in both tails; the stability table; settling with deposition against Ermak's (1977) exact solution; `erf` to double precision |
+| `test_deposition.py` | the shape of Zhang's and Emerson's dry-deposition curves and of the drop-collection curve; the ISC3, AERMOD and CALPUFF schemes against their guides' equations; Slinn's collection efficiency against his figure |
+| `test_dispersion.py` | Briggs coefficients; puff growth; ground reflection; a puff that the lid cut, as it spreads after the cut (the closed form against numerical integration, the air at the ground unchanged by the cut, the image sum when the lid cuts off nothing, no jump at the well-mixed switch, no lid); the shares of that puff below and above a lower lid against quadrature, also far out in the tail, and even past 1.6 lids of spread; the virtual cut that keeps its air at the ground; the normal probability in both tails; the stability table; settling with deposition against Ermak's (1977) exact solution; `erf` to double precision |
 | `test_turbulence.py` | `--spread turbulence`: published formulas, minimums, growth, mass conservation, σy against the Prairie Grass and Sagebrush tracer data in `data/tracer/`, and σz against the air Prairie Grass measured at 1.5 m |
 | `test_model.py` | whole-model properties: mass conserved (also under a lid that falls and grows back); no jump in a puff's ground-level air when a lid that falls passes its center, and the share held aloft and that air against a direct solution; a steady lid that cuts only at release; a partly mixed puff's two shares, each removed and counted in ground-level air at its own rate (from the run's own records, under spray and rain); the running 60-minute mean never below the clock-hour mean (one record for each step, also in rain and under the spray); results linear in the mass released; plume direction; analytic comparison (the ratios in `validation_output.txt`) |
-| `test_residual_layer.py` | the residual layer on one puff: a real fall, or the release, moves the share above the top and leaves the air at the ground as it was, wherever the cut falls against the center; the mass held comes back from the heights where the lid cut it, a little at a time as the lid rises, or as it settles; a lid that falls again cuts what spread above it and leaves the air at the ground as it was (on a grid of second cuts), and the held share and air keep close to a direct solution on a 1 m grid; a cut profile's top sinks with its particles; a lid that wobbles mixes down less than the bin it wobbles in, then nothing; rounding in a steady lid moves nothing; mass that mixes back down is a mixed share of its own |
+| `test_residual_layer.py` | the residual layer on one puff: a real fall, or the release, moves the share above the top and leaves the air at the ground as it was, wherever the cut falls against the center; the mass held comes back from the heights where the lid cut it, a little at a time as the lid rises, or as it settles; a lid that falls again cuts what spread above it and leaves the air at the ground as it was (on a grid of second cuts), and the held share and air keep close to a direct solution on a 1 m grid; a cut profile's top sinks with its particles; a lid that wobbles mixes down less than the bin it wobbles in, then nothing; rounding in a steady lid moves nothing; mass that mixes back down is a mixed share of its own; random repeated cuts keep the air at the ground; the spray takes from each share by its own profile |
 | `test_regression.py` | golden numbers for one published map |
 | `test_met.py` | Open-Meteo requests: the API key's customer servers, and keys kept out of the cache |
 | `test_output.py` | packed fields and safe embedding in the HTML |
@@ -23,6 +23,11 @@ pytest                 # all tests, with the full model runs (about 10 s)
 | `test_brief_page.py` | the monitor-placement page: warnings, no outside files, all of the README shown, written into the site and the mirror |
 | `test_map_fixtures.py` | the browser tests' saved map data still has every key the model writes |
 | `test_check_references.py` | the docstring citation check (`tools/check_references.py`) on small examples |
+| `test_vertical_options.py` | the optional verticals: `--transport-height depth`, CALPUFF's split (`--puff-split calpuff`) against the conditions in its guide, and HYSPLIT's particles (`--vertical particles`); with the same wind at every height, the depth wind and the split change no map |
+| `test_four_day_hysplit.py` | `tools/four_day_hysplit.py`: HYSPLIT's numbers and the scores, from saved files |
+| `test_hysplit_tools.py` | the HYSPLIT rerun tools: the switch of a `CONTROL` file to HYSPLIT's own deposition, and the scorer |
+| `test_plume_grib2.py` | the plume report's GRIB2 reader, on messages made in the test: each packing, the bit map, the two grids, the turn of grid winds, and the `.idx` lookup |
+| `test_plume_report.py` | the plume report (a draft, not on the site): the build leaves it out; its page keeps the warnings and loads nothing from outside; its wind arithmetic and path measure; it pools only analyzed weather, with each weather model once; its readings at the nearest cell and the cells around a site; its reader of ERA5's compressed blocks; its tables, numbers and page are what its code makes from its saved data |
 
 ## Browser tests of the map page
 
