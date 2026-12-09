@@ -12,15 +12,15 @@ authors:
     affiliation: Iowa Lead Tracker
     email: fred@iowaleadtracker.com
 abstract: >-
-  IAPUFF is an open-source Gaussian puff model of lead only, with turbulence-based puff
-  growth, size-resolved gravitational settling, and dry and wet deposition, published
-  before the November 25, 2026 open detonation of lead azide at the Iowa Army
-  Ammunition Plant and rerun afterwards on archived NOAA HRRR weather. This repository
-  holds the model, the saved weather inputs and outputs, the HYSPLIT configurations,
-  the monitor-placement analysis and the site iowaleadtracker.com. Code is
-  MIT-licensed; maps, text and images are CC BY 4.0. Results are model estimates for
-  assumed releases, not measurements, and are not a basis for health or safety
-  decisions.
+  IAPUFF is an open-source Gaussian puff model of lead only. It has turbulence-based
+  puff growth, size-resolved gravitational settling, and dry and wet deposition. Its
+  author published it before the open detonation of lead azide at the Iowa Army
+  Ammunition Plant on November 25, 2026. Afterwards, the author ran it again on
+  archived NOAA HRRR weather. This repository holds the model, the saved weather inputs
+  and outputs, the HYSPLIT configurations, the monitor-placement analysis and the site
+  iowaleadtracker.com. The code is under the MIT license, and the maps, text and images
+  are under CC BY 4.0. The results are model estimates for assumed releases, not
+  measurements, and are not a basis for health or safety decisions.
 keywords:
   - atmospheric dispersion
   - Gaussian puff model
