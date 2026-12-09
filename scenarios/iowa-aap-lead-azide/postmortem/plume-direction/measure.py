@@ -1,0 +1,145 @@
+"""Measure where each model run of the plume-direction report sends the plume.
+
+Usage (after ``run_members.py``)::
+
+    python measure.py WORK
+
+``WORK`` is the folder that ``run_members.py`` filled. The script reads four kinds of runs:
+
+- the tracker's runs in ``WORK/members`` (one weather source and one model option each);
+- the tracker's and HYSPLIT's fields that the postmortem saved for maps
+  (``../data/fields``);
+- the two HYSPLIT overlays that the site archived for the 9 a.m. release
+  (``../../hysplit-archived``);
+- the Army's final ground map, as the monitor-placement brief places it.
+
+Each field is the highest hourly mean lead in air at the ground for the 7% case (219 kg of
+lead airborne). The Army's map is its 5 µg/ft² ground zone for its 26% case. The script
+writes three files in ``data/``:
+
+- ``measure.json``: each run's path and arc at 3, 5, 10 and 20 miles;
+- ``footprints.npz``: where each run reaches the Army's air line, on one common grid;
+- ``sites.json``: what each weather source's run with the published settings puts at
+  EPA's sites.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, NamedTuple
+
+import numpy as np
+import plume_lib as pl
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+FIELDS = pl.POSTMORTEM / "data" / "fields"
+OVERLAYS = pl.POSTMORTEM.parent / "hysplit-archived"
+#: The site's archived HYSPLIT overlays, by file stem and option name.
+OVERLAY_OPTIONS = {"overlay_0900": "site_overlay", "overlay_0900_resistance": "site_resistance"}
+#: The postmortem's saved tracker fields, by the stem's first part.
+SAVED_WEATHER = {"an": "saved_an_hrrr", "fc": "saved_fc_site"}
+#: The Army map's grid (degrees). Its pixels are about 0.6 miles, so 0.002° is fine enough.
+ARMY_LAT = np.arange(40.30, 40.95, 0.002)
+ARMY_LON = np.arange(-91.95, -91.15, 0.002)
+#: The level that marks the Army's zone on its 0/1 field.
+ARMY_LINE = 0.5
+#: EPA's sites at which the report reads each run.
+SITES = pl.XACT + pl.FILTERS
+
+
+class Run(NamedTuple):
+    """One model run: its names and its field of lead in air (kg/m³) on a lat/lon grid."""
+
+    model: str
+    weather: str
+    option: str
+    lon: np.ndarray
+    lat: np.ndarray
+    field: np.ndarray
+
+
+def tracker_runs(members: Path) -> Iterator[Run]:
+    """Yield the tracker's runs of ``run_members.py``, scaled to the 7% case."""
+    for path in sorted(members.glob("*.npz")):
+        weather, option = path.stem.split("__")
+        z = np.load(path)
+        scale = pl.KG_7PCT / float(z["released_kg"])
+        yield Run("tracker", weather, option, z["lon"], z["lat"], z["air"].astype(float) * scale)
+
+
+def saved_runs() -> Iterator[Run]:
+    """Yield the postmortem's saved fields and the site's archived HYSPLIT overlays.
+
+    The saved fields are already for the 7% case. The files that end in ``_5min`` hold
+    5-minute frames of the same runs, so the function leaves them out.
+    """
+    stems = {p.name.split(".npz")[0] for p in FIELDS.glob("*.npz*")}
+    for stem in sorted(s for s in stems if not s.endswith("_5min")):
+        z = pl.bl.open_fields(stem)
+        air = z["air_hourly"].astype(float).max(axis=0)
+        if stem.startswith("hy_"):
+            model, weather, option = "hysplit", stem[:5], stem[6:]
+        else:
+            first, option = stem.split("_", 1)
+            model, weather = "tracker", SAVED_WEATHER[first]
+        yield Run(model, weather, option, z["lon"], z["lat"], air)
+    for stem, option in OVERLAY_OPTIONS.items():
+        z = np.load(OVERLAYS / f"{stem}.npz")
+        scale = pl.KG_7PCT / float(z["released_kg"])
+        air = z["air"].astype(float).max(axis=0) * scale
+        yield Run("hysplit", "hy_an", option, z["lon"], z["lat"], air)
+
+
+def army_run() -> Run:
+    """Return the Army's final ground map: its 5 µg/ft² zone as a 0/1 field on lat/lon.
+
+    The plant marker on the Army's map hides what lies under it, so the marker is left out.
+    """
+    ref = pl.bl.army_placement()
+    zones = pl.bl.army_zones()
+    mask = zones["dep5"] & ~zones["marker"]
+    glon, glat = np.meshgrid(ARMY_LON, ARMY_LAT)
+    x, y = pl.bl.to_pixel(ref, glon, glat)
+    xi, yi = np.rint(x).astype(int), np.rint(y).astype(int)
+    ok = (yi >= 0) & (yi < mask.shape[0]) & (xi >= 0) & (xi < mask.shape[1])
+    field = np.zeros(glon.shape)
+    field[ok] = mask[yi[ok], xi[ok]]
+    return Run("army", "army_fc", "ground5_26pct", ARMY_LON, ARMY_LAT, field)
+
+
+def site_values(run: Run, places: dict[str, tuple[float, float]]) -> dict[str, float]:
+    """Return a run's lead in air at EPA's sites (µg/m³, 7% case)."""
+    return {s: pl.value_at(run.lon, run.lat, run.field, *places[s]) * pl.UG for s in SITES}
+
+
+def main(argv: list[str]) -> None:
+    """Measure every run and write the three files in ``data/``."""
+    if len(argv) != 1:
+        raise SystemExit(__doc__)
+    members = Path(argv[0]).resolve() / "members"
+    places = pl.epa_sites()
+    base = {s.key: pl.base_option(s.key) for s in pl.SOURCES}
+    out, prints, sites = [], {}, {}
+    runs = [*tracker_runs(members), *saved_runs(), army_run()]
+    for run in runs:
+        key = f"{run.model}|{run.weather}"
+        line = ARMY_LINE if run.model == "army" else pl.LINE
+        rings = pl.measure(run.lon, run.lat, run.field, line)
+        out.append(
+            {"model": run.model, "weather": run.weather, "option": run.option, "rings": rings}
+        )
+        prints[f"{key}|{run.option}"] = pl.footprint(run.lon, run.lat, run.field, line)
+        if run.model != "army" and base.get(key) == run.option:
+            sites[key] = site_values(run, places)
+    pl.DATA.joinpath("measure.json").write_text(json.dumps(out, indent=1) + "\n")
+    np.savez_compressed(pl.DATA / "footprints.npz", lat=pl.GRID_LAT, lon=pl.GRID_LON, **prints)  # type: ignore[arg-type]
+    pl.DATA.joinpath("sites.json").write_text(json.dumps(sites, indent=1) + "\n")
+    print(f"{len(out)} runs measured; {len(sites)} weather sources read at EPA's sites")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

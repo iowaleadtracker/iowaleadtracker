@@ -1,0 +1,339 @@
+"""Shared pieces of the plume-direction report.
+
+They are the model runs and their labels, the wind arithmetic of the station steering,
+and the measure of a run's path. The modeled source, distances and the Army's map come
+from the monitor-placement brief's ``brief_lib``, so both reports measure from the same
+point.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates
+
+HERE = Path(__file__).resolve().parent
+POSTMORTEM = HERE.parent
+BRIEF = POSTMORTEM / "monitor-placement-brief"
+sys.path.insert(0, str(BRIEF))
+
+import brief_lib as bl  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+DATA = HERE / "data"
+LAT0, LON0 = bl.LAT0, bl.LON0
+KM_PER_DEG, KM_PER_MI = bl.KM_PER_DEG, bl.KM_PER_MI
+#: The Army's air line (kg/m³). The brief draws it for the 7% case, and so does this report.
+LINE = bl.ARMY_AIR
+UG = bl.UG
+#: Lead airborne in the 7% case (kg), as the tracker reports it for ``ap42-floor``.
+KG_7PCT = 219.11607685914024
+#: Distances (miles) at which the report reads each run's path.
+RINGS = (3, 5, 10, 20)
+#: Bearings (degrees) searched for the path: every quarter degree from 150° to 300°.
+BEARINGS = np.arange(150.0, 300.0, 0.25)
+#: The common grid of the agreement maps (degrees).
+GRID_LAT = np.arange(40.35, 40.95, 0.004)
+GRID_LON = np.arange(-91.95, -91.10, 0.004)
+#: EPA's sites that the report names: the continuous monitors and two filter sites.
+XACT = ("AS01", "AS02", "AS03", "AS04")
+FILTERS = ("AS06", "AS12")
+
+# The groups of weather sources, in the order of the tables and figures.
+FORECAST = "Forecast at 9 a.m."
+ANALYZED = "Analyzed afterward"
+AIRPORTS = "Turned to three airports"
+ALL_STATIONS = "Turned to airports and road stations"
+GROUPS = (FORECAST, ANALYZED, AIRPORTS, ALL_STATIONS)
+
+
+@dataclass(frozen=True)
+class Source:
+    """One weather source of the report: its key in ``measure.json``, label and group.
+
+    ``pooled`` is False for a source that the pooled numbers and the agreement maps leave
+    out. These are the Army's map (a different measure), a copy of another source's run,
+    and the two single tests of the steering.
+    """
+
+    key: str
+    label: str
+    group: str
+    pooled: bool = True
+    #: Sources that share a value count as one weather source in the pooled numbers.
+    same_as: str = ""
+
+
+SOURCES: tuple[Source, ...] = (
+    Source("army|army_fc", "Army's final ground map (5 µg/ft², 26% case)", FORECAST, False),
+    Source("tracker|saved_fc_site", "Tracker, site's 9 a.m. map (code of Nov. 25)", FORECAST),
+    Source("hysplit|hy_fc", "HYSPLIT, 13Z HRRR forecast", FORECAST),
+    Source("tracker|fc_hrrr", "Tracker, HRRR forecast", FORECAST),
+    Source("tracker|fc_rrfs", "Tracker, RRFS forecast", FORECAST),
+    Source("tracker|fc_gfs", "Tracker, GFS forecast", FORECAST),
+    Source("tracker|fc_ecmwf", "Tracker, ECMWF forecast", FORECAST),
+    Source("hysplit|hy_an", "HYSPLIT, NOAA ARL's archived HRRR", ANALYZED),
+    Source("tracker|saved_an_hrrr", "Tracker, HRRR, brief's saved run", ANALYZED, False),
+    Source("tracker|an_hrrr", "Tracker, HRRR (served Nov. 25, 6:51 p.m.)", ANALYZED, True, "hrrr"),
+    Source("tracker|now_hrrr", "Tracker, HRRR (served Dec. 9)", ANALYZED, True, "hrrr"),
+    Source("tracker|now_rrfs", "Tracker, RRFS", ANALYZED),
+    Source("tracker|now_ecmwf", "Tracker, ECMWF IFS 0.25°", ANALYZED, True, "ecmwf"),
+    Source("tracker|now_ifs9", "Tracker, ECMWF IFS 9 km (archive)", ANALYZED, True, "ecmwf"),
+    Source("tracker|now_era5", "Tracker, ERA5 reanalysis", ANALYZED),
+    Source("tracker|now_icon", "Tracker, ICON", ANALYZED),
+    Source("tracker|now_gem", "Tracker, GEM", ANALYZED),
+    Source("tracker|now_gfs", "Tracker, GFS", ANALYZED),
+    Source("tracker|obs_hrrr_surface", "Tracker, HRRR, near-ground wind only", AIRPORTS, False),
+    Source("tracker|obs_hrrr_turn", "Tracker, HRRR", AIRPORTS),
+    Source("tracker|obs_rrfs_turn", "Tracker, RRFS", AIRPORTS),
+    Source("tracker|obs_ecmwf_turn", "Tracker, ECMWF IFS 0.25°", AIRPORTS, True, "ecmwf"),
+    Source("tracker|obs_ifs9_turn", "Tracker, ECMWF IFS 9 km", AIRPORTS, True, "ecmwf"),
+    Source("tracker|obs_era5_turn", "Tracker, ERA5", AIRPORTS),
+    Source("tracker|obs_icon_turn", "Tracker, ICON", AIRPORTS),
+    Source("tracker|obs_gem_turn", "Tracker, GEM", AIRPORTS),
+    Source("tracker|obs_gfs_turn", "Tracker, GFS", AIRPORTS),
+    Source("tracker|obsroad_hrrr_turn", "Tracker, HRRR, road stations only", ALL_STATIONS, False),
+    Source("tracker|obsall_hrrr_turn", "Tracker, HRRR", ALL_STATIONS),
+    Source("tracker|obsall_rrfs_turn", "Tracker, RRFS", ALL_STATIONS),
+    Source("tracker|obsall_ecmwf_turn", "Tracker, ECMWF IFS 0.25°", ALL_STATIONS, True, "ecmwf"),
+    Source("tracker|obsall_ifs9_turn", "Tracker, ECMWF IFS 9 km", ALL_STATIONS, True, "ecmwf"),
+    Source("tracker|obsall_era5_turn", "Tracker, ERA5", ALL_STATIONS),
+    Source("tracker|obsall_icon_turn", "Tracker, ICON", ALL_STATIONS),
+    Source("tracker|obsall_gem_turn", "Tracker, GEM", ALL_STATIONS),
+    Source("tracker|obsall_gfs_turn", "Tracker, GFS", ALL_STATIONS),
+)
+#: Each model's run with the published settings, by model and by saved-field weather.
+BASE_OPTION = {"tracker": "base", "hysplit": "251", "army": "ground5_26pct"}
+BASE_SAVED = {"saved_fc_site": "251", "saved_an_hrrr": "251"}
+
+
+def base_option(key: str) -> str:
+    """Return the option name of a source's run with the published settings."""
+    model, weather = key.split("|")
+    return BASE_SAVED.get(weather, BASE_OPTION[model])
+
+
+# ---------------------------------------------------------------- wind arithmetic
+
+
+def uv(direction: float, speed: float) -> tuple[float, float]:
+    """Return the east and north parts of a wind that blows from ``direction`` (degrees)."""
+    r = math.radians(direction)
+    return -speed * math.sin(r), -speed * math.cos(r)
+
+
+def direction_speed(u: float, v: float) -> tuple[float, float]:
+    """Return the direction that a wind blows from (degrees, 0 to 360) and its speed."""
+    return math.degrees(math.atan2(-u, -v)) % 360, math.hypot(u, v)
+
+
+def turn(a: float, b: float) -> float:
+    """Return the angle from direction ``b`` to direction ``a``, from -180° to 180°."""
+    return (a - b + 180) % 360 - 180
+
+
+def flat_km(lat: float, lon: float) -> tuple[float, float]:
+    """Return a point's kilometers east and north of the modeled source, flat-Earth."""
+    east = (lon - LON0) * KM_PER_DEG * math.cos(math.radians(LAT0))
+    return east, (lat - LAT0) * KM_PER_DEG
+
+
+def barycentric(points: Sequence[tuple[float, float]]) -> list[float]:
+    """Return the weights of three points (lat, lon) that give the modeled source.
+
+    These are linear interpolation weights in a triangle. They add to one, and each is
+    positive if the source is inside the triangle.
+    """
+    (x1, y1), (x2, y2), (x3, y3) = (flat_km(*p) for p in points)
+    det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+    w1 = ((y2 - y3) * (0 - x3) + (x3 - x2) * (0 - y3)) / det
+    w2 = ((y3 - y1) * (0 - x3) + (x1 - x3) * (0 - y3)) / det
+    return [w1, w2, 1 - w1 - w2]
+
+
+def inverse_square(points: Sequence[tuple[float, float]]) -> list[float]:
+    """Return weights in proportion to 1 / distance² from the modeled source, adding to one."""
+    inv = [1 / math.hypot(*flat_km(*p)) ** 2 for p in points]
+    return [x / sum(inv) for x in inv]
+
+
+@dataclass(frozen=True)
+class Report:
+    """One wind report: station, time (UTC), place, direction (degrees) and speed (kt)."""
+
+    station: str
+    utc: str
+    lat: float
+    lon: float
+    direction: float
+    knots: float
+
+
+def read_reports(asos: Path, rwis: Path) -> list[Report]:
+    """Return the airports' and road stations' wind reports, without missing values.
+
+    ``asos`` is the Iowa Environmental Mesonet's ASOS download (columns ``station``,
+    ``valid``, ``lat``, ``lon``, ``drct``, ``sknt``). ``rwis`` is its road-weather
+    download (``station``, ``obtime``, ``latitude``, ``longitude``, ``drct``, ``sknt``).
+    """
+    with asos.open(encoding="utf-8") as fh:
+        out = [
+            Report(
+                r["station"],
+                r["valid"],
+                float(r["lat"]),
+                float(r["lon"]),
+                float(r["drct"]),
+                float(r["sknt"]),
+            )
+            for r in csv.DictReader(fh)
+            if "M" not in (r["drct"], r["sknt"])
+        ]
+    with rwis.open(encoding="utf-8") as fh:
+        out += [
+            Report(
+                r["station"],
+                r["obtime"][:16],
+                float(r["latitude"]),
+                float(r["longitude"]),
+                float(r["drct"]),
+                float(r["sknt"]),
+            )
+            for r in csv.DictReader(fh)
+            if r["drct"] and r["sknt"]
+        ]
+    return out
+
+
+# ---------------------------------------------------------------- the measure of a path
+
+
+def ring_profile(lon: np.ndarray, lat: np.ndarray, field: np.ndarray, miles: float) -> np.ndarray:
+    """Return a field along a circle around the modeled source, at each of ``BEARINGS``.
+
+    The field is first smoothed by a Gaussian of one cell. It is then read by bilinear
+    interpolation, as the brief's ``ring_peak`` reads it. Points off the field read 0.
+    """
+    d = miles * KM_PER_MI
+    la = LAT0 + d * np.cos(np.radians(BEARINGS)) / KM_PER_DEG
+    lo = LON0 + d * np.sin(np.radians(BEARINGS)) / (KM_PER_DEG * math.cos(math.radians(LAT0)))
+    rows = (la - lat[0]) / (lat[1] - lat[0])
+    cols = (lo - lon[0]) / (lon[1] - lon[0])
+    out: np.ndarray = map_coordinates(gaussian_filter(field, 1.0), [rows, cols], order=1, cval=0.0)
+    return out
+
+
+def measure(
+    lon: np.ndarray, lat: np.ndarray, field: np.ndarray, line: float
+) -> dict[str, dict[str, float] | None]:
+    """Return a run's path and its arc above ``line`` at each of ``RINGS``.
+
+    ``path`` is the bearing of the highest value on the ring. ``from`` and ``to`` bound
+    the run of bearings, through the path, where the value is at or above ``line``.
+    ``center`` is the mean bearing of that arc, weighted by the value. A ring where the
+    field stays under the line gives None.
+    """
+    out: dict[str, dict[str, float] | None] = {}
+    for miles in RINGS:
+        v = ring_profile(lon, lat, field, miles)
+        if v.max() < line:
+            out[str(miles)] = None
+            continue
+        i = int(np.argmax(v))
+        above = v >= line
+        lo_i = hi_i = i
+        while lo_i > 0 and above[lo_i - 1]:
+            lo_i -= 1
+        while hi_i < len(v) - 1 and above[hi_i + 1]:
+            hi_i += 1
+        w = np.where(above, v, 0.0)
+        s, c = (w * np.sin(np.radians(BEARINGS))).sum(), (w * np.cos(np.radians(BEARINGS))).sum()
+        out[str(miles)] = {
+            "path": float(BEARINGS[i]),
+            "from": float(BEARINGS[lo_i]),
+            "to": float(BEARINGS[hi_i]),
+            "center": float(np.degrees(np.arctan2(s, c)) % 360),
+        }
+    return out
+
+
+def footprint(lon: np.ndarray, lat: np.ndarray, field: np.ndarray, line: float) -> np.ndarray:
+    """Return where a field is at or above ``line`` on the common grid, by bilinear reading."""
+    glon, glat = np.meshgrid(GRID_LON, GRID_LAT)
+    rows = (glat - lat[0]) / (lat[1] - lat[0])
+    cols = (glon - lon[0]) / (lon[1] - lon[0])
+    inside: np.ndarray = map_coordinates(field, [rows, cols], order=1, cval=0.0) >= line
+    return inside
+
+
+def value_at(lon: np.ndarray, lat: np.ndarray, field: np.ndarray, la: float, lo: float) -> float:
+    """Return a field's value at one place, by bilinear reading."""
+    rows, cols = [(la - lat[0]) / (lat[1] - lat[0])], [(lo - lon[0]) / (lon[1] - lon[0])]
+    return float(map_coordinates(field, [rows, cols], order=1, cval=0.0)[0])
+
+
+def epa_sites() -> dict[str, tuple[float, float]]:
+    """Return the latitude and longitude of EPA's sampling sites, from the brief's copy."""
+    out = {}
+    with (bl.DATA / "epa" / "epa_air_stations.csv").open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            out[r["station_id"].replace("-", "")] = (float(r["lat"]), float(r["lon"]))
+    return out
+
+
+# ---------------------------------------------------------------- pooled numbers
+
+
+def weighted_quantile(values: Sequence[float], weights: Sequence[float], q: float) -> float:
+    """Return the smallest value at which the weights' running share reaches ``q``."""
+    order = np.argsort(values)
+    v = np.asarray(values, dtype=float)[order]
+    w = np.cumsum(np.asarray(weights, dtype=float)[order])
+    return float(v[int(np.searchsorted(w / w[-1], q - 1e-12))])
+
+
+def source_weights(sources: Sequence[Source]) -> dict[str, float]:
+    """Return each source's share of a set of sources' pooled numbers. The shares add to 1.
+
+    Each weather source has the same share. Sources with the same ``same_as`` split one
+    share between them.
+    """
+    groups: dict[str, list[Source]] = {}
+    for s in sources:
+        groups.setdefault(s.same_as or s.key, []).append(s)
+    return {s.key: 1 / len(groups) / len(group) for group in groups.values() for s in group}
+
+
+def pool(
+    runs: dict[str, list[dict[str, Any]]], sources: Sequence[Source], ring: str = "10"
+) -> dict[str, Any] | None:
+    """Return the 10th, 50th and 90th percentiles of the paths of a set of sources.
+
+    Each source has its share of ``source_weights``. Within a source, each run (one model
+    option) has the same part of that share. Runs with no path at the ring are left out.
+    """
+    values: list[float] = []
+    weights: list[float] = []
+    for key, share in source_weights(sources).items():
+        paths = [r["rings"][ring]["path"] for r in runs.get(key, []) if r["rings"][ring]]
+        values += paths
+        weights += [share / len(paths) for _ in paths]
+    if not values:
+        return None
+    return {
+        "sources": len({s.same_as or s.key for s in sources}),
+        "runs": len(values),
+        "p10": weighted_quantile(values, weights, 0.10),
+        "p50": weighted_quantile(values, weights, 0.50),
+        "p90": weighted_quantile(values, weights, 0.90),
+        "lowest": min(values),
+        "highest": max(values),
+    }

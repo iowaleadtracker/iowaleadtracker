@@ -39,6 +39,8 @@ htmlcov/
 !scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/data/low_top_fields.npz
 # ...and the saved HYSPLIT run the archived-weather maps can show
 !scenarios/iowa-aap-lead-azide/hysplit-archived/overlay_0900.npz
+# ...and where each run of the plume-direction report reaches the Army's air line
+!scenarios/iowa-aap-lead-azide/postmortem/plume-direction/data/footprints.npz
 *.pkl
 
 # --- Editors and OS ---
@@ -68,6 +70,8 @@ scenarios/*/outputs/site/*
 *.html
 !template.html
 !scenarios/*/index_template.html
+# the plume-direction report's draft page, for review (not part of the site)
+!scenarios/iowa-aap-lead-azide/postmortem/plume-direction/plume_direction.html
 
 # older forecast pulls, kept locally when refreshing (README "Refreshing on the day")
 scenarios/*/met_cache_retrieved_*/
