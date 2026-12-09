@@ -4,9 +4,10 @@ Usage::
 
     python airnow_extract.py OUT.csv [FIRST_HOUR_UTC LAST_HOUR_UTC]
 
-Downloads ``Monitoring_Site_Locations_V2.dat`` and ``HourlyData_2026112500..23.dat`` from
-https://files.airnowtech.org/airnow/2026/20261125/ and keeps the monitors within 160 miles
-of the plant. Hours are hour-beginning, UTC. AirNow's real-time data are preliminary.
+The script downloads ``Monitoring_Site_Locations_V2.dat`` and
+``HourlyData_2026112500..23.dat`` from https://files.airnowtech.org/airnow/2026/20261125/.
+It keeps the monitors within 160 miles of the plant. Hours are hour-beginning, UTC.
+AirNow's real-time data are preliminary.
 """
 
 from __future__ import annotations

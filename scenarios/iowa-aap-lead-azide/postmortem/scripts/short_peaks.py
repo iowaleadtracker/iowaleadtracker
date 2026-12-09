@@ -5,14 +5,18 @@ Usage (from this folder)::
     python short_peaks.py STEPS_DIR EPA_DIR > ../data/short_peaks.json
 
 The brief's tables give each run's highest hourly mean of lead in air at the ground. EPA's
-continuous monitors report every few minutes, and a cloud that passes a site in less than
-an hour has a short average well above its hourly mean. STEPS_DIR holds, for each run
-named in ``RUNS``, the page and the field at every one-minute model step that
-``step_run.py`` saved (``an_251.html`` and ``an_251.npz``, and so on). Each field is moved
-to the two magazines as ``lib.tracker`` moves the hourly ones, and the series in the cell
-nearest each site gives the highest running mean over 1, 5, 15 and 60 minutes, the highest
-clock-hour mean (the tables' measure), when the cloud first arrives and how long it stays,
-and the whole run's dose (the mean times the hours), which is what a filter sampler adds up.
+continuous monitors report every few minutes. A cloud that passes a site in less than an
+hour has a short average well above its hourly mean. STEPS_DIR holds, for each run named
+in ``RUNS``, the page and the field at every one-minute model step that ``step_run.py``
+saved (``an_251.html`` and ``an_251.npz``, and so on).
+
+The script moves each field to the two magazines as ``lib.tracker`` moves the hourly
+ones. From the series in the cell nearest each site, it gives:
+
+- the highest running mean over 1, 5, 15 and 60 minutes;
+- the highest clock-hour mean (the tables' measure);
+- when the cloud first arrives and how long it stays;
+- the whole run's dose (the mean times the hours), which is what a filter sampler adds up.
 """
 
 from __future__ import annotations

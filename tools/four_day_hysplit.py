@@ -4,25 +4,27 @@
     python3 tools/four_day_hysplit.py OUT_DIR
     python3 tools/four_day_hysplit.py OUT_DIR --figure docs/turbulence/four_day_ratios.png
 
-Runs the site's EPA permit release (9,700 lb of lead azide, all of its lead airborne) for
-5 hours from each of the four release times, with Zhang's and with Emerson's deposition
-speeds, and with the turbulence spread (the site's maps) and with the Briggs curves, on the
-HRRR weather saved in ``validation/hysplit-backtest/weather/``, with downloads off. Writes
-``OUT_DIR/<case>-<deposition>-<spread>.html`` (replacing any from an earlier run) and
-``OUT_DIR/scores.json``, and prints each run's numbers and ours / HYSPLIT as Markdown
-tables. The runs take seconds each, four at a time; ``--score-only`` scores the maps
-already in OUT_DIR.
+The script runs the site's EPA permit release (9,700 lb of lead azide, all of its lead
+airborne) for 5 hours from each of the four release times. It runs each one with Zhang's
+and with Emerson's deposition speeds, and with the turbulence spread (the site's maps) and
+with the Briggs curves. The runs use the HRRR weather saved in
+``validation/hysplit-backtest/weather/``, with downloads off.
 
-The Briggs runs read the same weather. They ask Open-Meteo for the same variables but
-``temperature_2m``, which only the turbulence spread uses, so the request, and with it the
-key of the saved answer, differs; ``OUT_DIR/weather-briggs/`` holds a copy of each file with
-that variable taken out.
+The script writes ``OUT_DIR/<case>-<deposition>-<spread>.html`` (it replaces any from an
+earlier run) and ``OUT_DIR/scores.json``. It prints each run's numbers and ours / HYSPLIT
+as Markdown tables. Each run takes seconds, and four runs go at a time. ``--score-only``
+scores the maps already in OUT_DIR.
 
-HYSPLIT is not run here: its numbers are the ones in TURBULENCE.md (HYSPLIT 5.4.2 on NOAA
-ARL's archived HRRR, 3D particles, with this model's deposition speeds, which HYSPLIT also
-took as the particles' settling speeds; ``tools/hysplit_settling.py`` measures what that
-changes). ``--figure`` (needs matplotlib) draws ours / HYSPLIT with Zhang's speeds for both
-spreads.
+The Briggs runs read the same weather. They ask Open-Meteo for the same variables except
+``temperature_2m``, which only the turbulence spread uses. Thus the request is different,
+and so is the key of the saved answer. ``OUT_DIR/weather-briggs/`` holds a copy of each
+file without that variable.
+
+This script does not run HYSPLIT. Its numbers are the ones in TURBULENCE.md. They come
+from HYSPLIT 5.4.2 on NOAA ARL's archived HRRR, with 3D particles and with this model's
+deposition speeds. HYSPLIT also took these speeds as the particles' settling speeds.
+``tools/hysplit_settling.py`` measures what that changes. ``--figure`` (it needs
+matplotlib) draws ours / HYSPLIT with Zhang's speeds for both spreads.
 """
 
 from __future__ import annotations
@@ -63,8 +65,8 @@ DEPOSITION = ("zhang", "emerson")
 SPREADS = ("turbulence", "briggs")
 #: The hourly variable that only ``--spread turbulence`` asks Open-Meteo for.
 TURBULENCE_ONLY = "temperature_2m"
-#: The runs were first made on Nov. 25, 2026. As of then the model asks Open-Meteo's
-#: forecast API for these days, and the saved weather holds its answers to those requests
+#: The first runs were on Nov. 25, 2026. As of that time, the model asks Open-Meteo's
+#: forecast API for these days. The saved weather holds its answers to those requests
 #: (fetched again on Dec. 7, 2026).
 AS_OF = "2026-11-25T18:00:00+00:00"
 #: The site's settings for its EPA permit case (make_map_picker.py), on a 120 km test map.
@@ -88,10 +90,13 @@ METRICS = (
     "ground >= 5",
     "lead deposited",
 )
-#: HYSPLIT 5.4.2 on NOAA ARL's archived HRRR, with this model's deposition speeds, also its
-#: settling speeds (TURBULENCE.md, Check 2): the highest hourly mean in its 0-10 m layer in
-#: hours 1, 2, 3 and 5 (ug/m3); the farthest an hourly mean reached PAC-1 (mi); the farthest
-#: the ground reached 100, 40 and 5 ug/ft2 after 5 hours (mi); lead deposited (lb).
+#: HYSPLIT 5.4.2 on NOAA ARL's archived HRRR, with this model's deposition speeds as its
+#: settling speeds too (TURBULENCE.md, Check 2). The numbers are:
+#:
+#: - the highest hourly mean in its 0-10 m layer in hours 1, 2, 3 and 5 (ug/m3);
+#: - the farthest an hourly mean reached PAC-1 (mi);
+#: - the farthest the ground reached 100, 40 and 5 ug/ft2 after 5 hours (mi);
+#: - lead deposited (lb).
 HYSPLIT: dict[tuple[str, str], tuple[float, ...]] = {
     ("overcast", "zhang"): (1000, 21, 13, 9, 12, 5.9, 14, 69, 595),
     ("overcast", "emerson"): (1007, 20, 13, 7, 11, 8.0, 15, 70, 778),
@@ -123,8 +128,8 @@ INK, MUTED, GRID, PAPER = "#191919", "#666666", "#dddddd", "#fcfcfa"
 def briggs_weather(src: Path, dst: Path) -> None:
     """Copy a saved weather file without ``TURBULENCE_ONLY``, as the Briggs runs ask for it.
 
-    The request URLs are the file's keys (also under ``__fetched__``), so the variable comes
-    out of each URL's list of hourly variables as well as out of each answer.
+    The request URLs are the file's keys (also under ``__fetched__``). Thus the variable
+    comes out of each URL's list of hourly variables, and also out of each answer.
     """
     tag = "," + TURBULENCE_ONLY
 

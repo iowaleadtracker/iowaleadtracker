@@ -4,11 +4,11 @@ Usage (from this folder, ``HYSPLIT_DIR`` set)::
 
     python top115.py ANALYSIS_MAPS HYSPLIT_TOP115 FIELDS.npz [VERTICAL_TOP115] > top115.json
 
-News video of the blast has the cloud that could be seen at most about 100 to 130 m high
-26 seconds afterward (the brief, "What a lower cloud would change"). This is the lowest
-published case (7% of the lead airborne as fine dust) rerun with the top at 115.0 m,
-between the published 250.9 m and the 61.0 m ``low_top.py`` tests, and everything else the
-same:
+In news video of the blast, the visible cloud is at most about 100 to 130 m high 26
+seconds afterward (the brief, "What a lower cloud would change"). This script uses the
+lowest published case (7% of the lead airborne as fine dust), rerun with the top at
+115.0 m. This top is between the published 250.9 m and the 61.0 m that ``low_top.py``
+tests. Everything else is the same. The runs are:
 
 - the tracker, ``an_low_top115.html`` on analyzed weather (``run_tracker.sh``) and
   ``fc_low_top115.html`` on the 9 a.m. forecast (``run_forecast_case.py``), both made with
@@ -17,15 +17,15 @@ same:
   (``blast-day/2026-11-25-9am-zhang-top115.CONTROL``: the 61 m control file with only the
   top start height changed, released from the two magazines).
 
-FIELDS.npz gets each run's highest hourly mean air at the ground, cut to the brief's map
-as ``low_top.py`` cuts the 61 m fields (``top115_fields.npz`` in the brief's ``data``
-folder): arrays ``forecast_*``, ``analysis_*`` and ``hysplit_*``, each with ``lon``,
-``lat`` and ``air``.
+FIELDS.npz gets each run's highest hourly mean air at the ground. The script cuts it to
+the brief's map as ``low_top.py`` cuts the 61 m fields (``top115_fields.npz`` in the
+brief's ``data`` folder). The arrays are ``forecast_*``, ``analysis_*`` and
+``hysplit_*``, each with ``lon``, ``lat`` and ``air``.
 
 VERTICAL_TOP115, if given, is the two-hour HYSPLIT run of the same release that records
-the lead in 25 m layers every five minutes (``vertical_control.py``). Its shares by height
-are printed as JSON, in the form of ``hysplit_by_height`` in ``low_top.json`` (the brief's
-``data/top115.json``).
+the lead in 25 m layers every five minutes (``vertical_control.py``). The script prints
+its shares by height as JSON, in the form of ``hysplit_by_height`` in ``low_top.json``
+(the brief's ``data/top115.json``).
 """
 
 from __future__ import annotations

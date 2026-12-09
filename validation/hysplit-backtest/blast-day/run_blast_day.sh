@@ -7,10 +7,10 @@
 #   ./run_blast_day.sh full       8-hour runs (Zhang and Emerson speeds)
 #   ./run_blast_day.sh nowcast    runs on the hourly analyses nowcast_hrrr.sh builds
 #
-# Needs HYSPLIT (hycs_std) and its bdyfiles: set HYSPLIT_DIR to the unpacked
-# distribution (the folder holding exec/ and bdyfiles/). WORK defaults to ./work.
-# HYSPLIT_DEPOSITION=resistance works settling out from the particles and dry deposition by
-# HYSPLIT's resistance scheme, instead of the inputs' fixed speeds (tools/hysplit_control.py).
+# It needs HYSPLIT (hycs_std) and its bdyfiles. Set HYSPLIT_DIR to the unpacked
+# distribution (the folder that holds exec/ and bdyfiles/). WORK defaults to ./work.
+# With HYSPLIT_DEPOSITION=resistance, HYSPLIT works out settling from the particles, and dry
+# deposition by its resistance scheme, not the inputs' fixed speeds (tools/hysplit_control.py).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$HERE/work}

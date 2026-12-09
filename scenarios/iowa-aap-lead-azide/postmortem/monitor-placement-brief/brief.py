@@ -4,16 +4,20 @@ Usage (from anywhere; needs the network for the aerial imagery only)::
 
     python scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.py
 
-Reads, from ``data/`` (see ``data/README.md``) and from the wider analysis's saved results
-in ``../data``: the three modeled fields the map is
-drawn from, the same fields with a lower cloud top, the modeled lead on the ground, EPA's
-public site list and real-time readings, where the release is modeled from, and the Army's
-final ground map with where it sits on the ground.
+The script reads these from ``data/`` (see ``data/README.md``) and from the wider
+analysis's saved results in ``../data``:
 
-Writes ``monitor_placement_map.png`` (and a smaller ``.jpg`` copy for the site's page) and
-``numbers.json``, and rewrites the tables between
-the ``<!-- table:NAME -->`` markers in ``README.md``. Pass ``--no-map`` to skip the map
-(then no network is needed).
+- the three modeled fields that the map is drawn from;
+- the same fields with a lower cloud top;
+- the modeled lead on the ground;
+- EPA's public site list and real-time readings;
+- where the models put the release;
+- the Army's final ground map, with where it sits on the ground.
+
+It writes ``monitor_placement_map.png`` (and a smaller ``.jpg`` copy for the site's page)
+and ``numbers.json``. It rewrites the tables between the ``<!-- table:NAME -->`` markers in
+``README.md``. Pass ``--no-map`` to skip the map (then the script does not need the
+network).
 """
 
 from __future__ import annotations
@@ -95,8 +99,9 @@ def ring_peak(grid: lib.Grid, miles: float) -> float | None:
 def on_army_map(lat: float, lon: float) -> dict[str, Any]:
     """Say where a point falls on the Army's final ground map.
 
-    Returns the miles to the nearest traced pixel of the 5 µg/ft² zone, and whether the
-    point is under the magenta plant marker, which hides whatever the map shows there.
+    The function returns the miles to the nearest traced pixel of the 5 µg/ft² zone. It also
+    returns whether the point is under the magenta plant marker, which hides whatever the
+    map shows there.
     """
     ref = lib.army_placement()
     zones = lib.army_zones()
@@ -125,7 +130,8 @@ def sites() -> dict[str, dict[str, Any]]:
 def in_rerun_path(grids: dict[str, lib.Grid]) -> dict[str, dict[str, Any]]:
     """Return EPA's sites where either rerun on analyzed weather reaches the Army's air line.
 
-    Covers the saved area only, about 30 miles from the source. Values are for the 7% case.
+    The function covers only the saved area, about 30 miles from the source. Values are for
+    the 7% case.
     """
     found: list[tuple[float, str, dict[str, Any]]] = []
     with (HERE / "data/epa/epa_air_stations.csv").open() as fh:
@@ -165,9 +171,9 @@ def readings() -> dict[str, dict[str, Any]]:
     return out
 
 
-#: EPA's data as saved for the site's map (tools/refresh_epa.py) on Nov. 30, 2026: a dated
-#: copy, newer than the rest of data/epa. The site's own file is pulled again every few
-#: hours; this one changes only when someone copies a newer one here and updates the text.
+#: EPA's data as saved for the site's map (tools/refresh_epa.py) on Nov. 30, 2026. This is a
+#: dated copy, newer than the rest of data/epa. The site pulls its own file again every few
+#: hours. This copy changes only when someone copies a newer one here and updates the text.
 MAP_EPA = HERE / "data" / "epa" / "epa_sites_2026-11-30.json"
 
 
@@ -201,7 +207,8 @@ def latest_readings() -> dict[str, Any]:
     }
 
 
-#: Pump flows the filter table is worked for, liters a minute. EPA hasn't published its own.
+#: The pump flows that the filter table uses, in liters a minute. EPA did not publish its
+#: own.
 FLOWS_LPM = (2.0, 10.0)
 M3_PER_HOUR_PER_LPM = 0.06
 
@@ -232,11 +239,12 @@ def cassettes() -> dict[str, Any]:
 def filters(path: dict[str, dict[str, Any]], posted: dict[str, Any]) -> dict[str, Any]:
     """Return what a filter at each site in the analyzed path would collect, 7% case.
 
-    A filter adds up what passes, so what it holds is the air's dose (the mean times the
-    hours, µg·h/m³) times the pump's flow, whatever the sampling period, if it ran while
-    the cloud passed. The tracker's dose is in ``../data/short_peaks.json`` (fine cells);
-    HYSPLIT's is the sum of its hourly fields saved for maps (``hy_an_251``), in the cell
-    nearest each site. Per liter a minute of flow, a filter holds the dose times 0.06 m³.
+    A filter adds up what passes. Thus what it holds is the air's dose (the mean times the
+    hours, µg·h/m³) times the pump's flow. This is true for any sampling period, if the
+    filter ran while the cloud passed. The tracker's dose is in ``../data/short_peaks.json``
+    (fine cells). HYSPLIT's dose is the sum of its hourly fields saved for maps
+    (``hy_an_251``), in the cell nearest each site. Per liter a minute of flow, a filter
+    holds the dose times 0.06 m³.
     """
     tracker = json.loads((WIDER / "short_peaks.json").read_text())["runs"]["analysis"]["251"]
     z = lib.open_fields("hy_an_251")
@@ -334,8 +342,8 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     """Return the brief's measures with the cloud top at 61 m, beside the published runs.
 
     The 61 m fields are in ``data/low_top_fields.npz`` and the 115 m ones in
-    ``data/top115_fields.npz``. How HYSPLIT's releases are spread by height over time can't
-    be worked out from fields at the ground; it is read from ``data/low_top.json`` and
+    ``data/top115_fields.npz``. The fields at the ground can't show how HYSPLIT's releases
+    spread by height over time. The function reads this from ``data/low_top.json`` and
     ``data/top115.json``, which the full analysis's ``low_top.py`` and ``top115.py`` wrote.
     """
     low = lib.load_low_top()
@@ -446,11 +454,12 @@ def wider_checks() -> dict[str, Any]:
 
 
 def video_height() -> dict[str, Any]:
-    """Height of the visible cloud in one news clip, from ``data/cloud_height_video.json``.
+    """Measure the visible cloud's height in one news clip, from ``data/cloud_height_video.json``.
 
-    The two clouds' feet are taken to be over the two magazines, so the magazines' spacing
-    over the feet's spacing in pixels is the most a pixel can span (it spans less if the
-    camera looked along the line between them). Heights are in meters above the feet.
+    The function takes the two clouds' feet to be over the two magazines. Thus the
+    magazines' spacing over the feet's spacing in pixels is the most that a pixel can span.
+    A pixel spans less if the camera looked along the line between them. Heights are in
+    meters above the feet.
     """
     read = json.loads((HERE / "data" / "cloud_height_video.json").read_text())
     (lat_a, lon_a), (lat_b, lon_b) = lib.source_coordinates()
@@ -497,9 +506,10 @@ WIDTH_RUN_M = 35.0  # the starting spread (sigma) run in place of the tracker's 
 def short_peaks() -> dict[str, Any]:
     """Return the tracker's short averages at the continuous monitors, by run and top.
 
-    From ``../data/short_peaks.json`` (``../scripts/short_peaks.py``), µg/m³: the highest
-    hourly mean, the highest 15- and 5-minute means, when the modeled air first passes the
-    maker's 5-minute limit (minutes after the blast) and for how many minutes it is above.
+    The values come from ``../data/short_peaks.json`` (``../scripts/short_peaks.py``), in
+    µg/m³. They are the highest hourly mean and the highest 15- and 5-minute means. They
+    also give when the modeled air first passes the maker's 5-minute limit (minutes after
+    the blast), and for how many minutes it is above that limit.
     """
     saved = json.loads((WIDER / "short_peaks.json").read_text())
     runs: dict[str, Any] = {}
@@ -660,11 +670,14 @@ def measure(grid: lib.Grid, site_list: dict[str, dict[str, Any]]) -> dict[str, A
 def five_minute(five: dict[str, Any], site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Return HYSPLIT's short means at the continuous monitors, and when its cloud arrives.
 
-    From the files saved for maps: the highest hourly, 15-minute and 5-minute means in the
-    cell nearest each monitor, the range of the 5-minute one over the 3 x 3 cells around
-    it, and from the 10-minute frames when the air is first above the maker's 5-minute
-    limit (the start of that frame, minutes after the blast) and for how long. HYSPLIT's
-    spans are fixed ones counted from the blast.
+    The values come from the files saved for maps. For each monitor, they are:
+
+    - the highest hourly, 15-minute and 5-minute means in the cell nearest the monitor;
+    - the range of the 5-minute mean over the 3 x 3 cells around it;
+    - from the 10-minute frames, when the air is first above the maker's 5-minute limit
+      (the start of that frame, minutes after the blast) and for how long.
+
+    HYSPLIT's spans are fixed ones counted from the blast.
     """
     limit = XACT_LIMIT[5]
     out: dict[str, Any] = {}
@@ -691,9 +704,9 @@ def five_minute(five: dict[str, Any], site_list: dict[str, dict[str, Any]]) -> d
 def ranking(short: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) -> list[Any]:
     """Return HYSPLIT's runs ordered by their highest 5-minute mean at any continuous monitor.
 
-    For each run: the highest 5-minute mean in the cell nearest each monitor, µg/m³, the
-    highest of those, and the highest in any of the 3 x 3 cells around any monitor. Ties
-    are ordered by that last figure.
+    For each run, it gives the highest 5-minute mean in the cell nearest each monitor,
+    µg/m³, and the highest of those. It also gives the highest in any of the 3 x 3 cells
+    around any monitor. The function orders ties by that last figure.
     """
     rows = []
     for run, grid in short.items():
@@ -734,10 +747,10 @@ def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]
 def fine_grid() -> dict[str, Any]:
     """Return the tracker's runs on its own map cells and on cells four times finer.
 
-    From ``../data/fine_grid.json`` (``../scripts/fine_grid.py``): for each run, the cell
-    size, the nearest monitor's value and the range of the 3 x 3 cells around it, the
-    cloud's north edge at that monitor's distance, the path at 5 miles and the highest
-    value anywhere.
+    The values come from ``../data/fine_grid.json`` (``../scripts/fine_grid.py``). For
+    each run, they are the cell size, the nearest monitor's value and the range of the
+    3 x 3 cells around it. They also include the cloud's north edge at that monitor's
+    distance, the path at 5 miles and the highest value anywhere.
     """
     saved = json.loads((WIDER / "fine_grid.json").read_text())
     name = XACT[0]
@@ -774,8 +787,9 @@ IOWA_RERUNS = ("an_251", "hy_an_251")  # the two reruns on analyzed weather of T
 def iowa_team() -> dict[str, Any]:
     """Return what each run puts on the ground at the University of Iowa team's sites.
 
-    The sites are placed from the team's map, which is approximate by its own account, so
-    each value comes with the lowest and highest within ``uncertain_km`` of the point.
+    The function places the sites from the team's map, which is approximate by its own
+    account. Thus each value comes with the lowest and highest within ``uncertain_km`` of the
+    point.
     """
     d = json.loads((HERE / "data" / "iowa_team_sites.json").read_text())
     (bx, by), per_mile = d["blast_px"], d["px_per_10_miles"] / 10
@@ -911,7 +925,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
 
 
 def num(x: float) -> str:
-    """Format a value to two significant figures; below 0.001 µg/m³ is shown as 0."""
+    """Format a value to two significant figures; show a value below 0.001 µg/m³ as 0."""
     if x >= 10:
         return f"{x:.0f}"
     if x >= 1:
@@ -1039,7 +1053,7 @@ COMBO_RUNS = {
 
 
 def combo_table(low: dict[str, Any]) -> str:
-    """Build Table 14: how four HYSPLIT releases are spread by height over two hours."""
+    """Build Table 14: how four HYSPLIT releases spread by height over two hours."""
     by_run = low["hysplit_by_height"] | low["kblt1_by_height"]
     head = "| HYSPLIT run | " + " | ".join(f"{m} min" for m in COMBO_TIMES) + " |"
     out = [head, "|---" * (len(COMBO_TIMES) + 1) + "|"]
@@ -1133,8 +1147,9 @@ def filters_table(got: dict[str, Any]) -> str:
 def cassette_text(name: str, by_site: dict[str, Any], missing: str) -> str:
     """Return a site's posted air cassette result as words, whatever EPA posted.
 
-    "cassette: non-detect" for a non-detect, the result itself for anything else (a
-    detection must never read as nothing posted), and ``missing`` where none is posted.
+    The function returns "cassette: non-detect" for a non-detect, and the result itself
+    for anything else. A detection must never read as nothing posted. It returns
+    ``missing`` where EPA posted no result.
     """
     got = by_site.get(name)
     if not got or not got["posted"]:
@@ -1144,7 +1159,7 @@ def cassette_text(name: str, by_site: dict[str, Any], missing: str) -> str:
 
 
 def results_public(name: str, by_site: dict[str, Any]) -> str:
-    """Return what EPA has posted for a site: its cassette result, and continuous lead."""
+    """Return what EPA posted for a site: its cassette result, and continuous lead."""
     public = cassette_text(name, by_site, "none").replace("cassette:", "air cassette:")
     return f"continuous lead; {public}" if name in XACT else public
 

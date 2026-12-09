@@ -1,11 +1,13 @@
 """Read a HYSPLIT concentration file (``cdump``) directly, without ``con2asc``.
 
-HYSPLIT writes its concentration grid as big-endian Fortran records: a header (the weather
-model, the release points, the grid, the levels and the pollutants), then for each sampling
-period its start and end times and, for every pollutant and level, the cells that are not
-zero as (column, row, value). ``lib.hysplit`` reads the same file through HYSPLIT's
-``con2asc``, which writes one text file per period; that is slow for the hundreds of
-short periods of a 5-minute run. The two agree to the four figures ``con2asc`` prints.
+HYSPLIT writes its concentration grid as big-endian Fortran records. First comes a header
+(the weather model, the release points, the grid, the levels and the pollutants). Then
+each sampling period gives its start and end times. It also gives, for every pollutant and
+level, the cells that are not zero as (column, row, value).
+
+``lib.hysplit`` reads the same file through HYSPLIT's ``con2asc``, which writes one text
+file per period. That is slow for the hundreds of short periods of a 5-minute run. The two
+agree to the four figures that ``con2asc`` prints.
 """
 
 from __future__ import annotations

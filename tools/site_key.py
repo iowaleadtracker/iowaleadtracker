@@ -3,11 +3,12 @@
 
     python3 tools/site_key.py [COMMIT]
 
-CI names the site it builds ``site-<key>``, and the deploy reuses that build when its own
-commit has the same key, instead of building the site again (about 20 minutes). The key
-covers everything the build reads (the model, the scenario with its saved forecasts, the
-Python version and requirements) and CI's own workflow file, so a reused site was built
-the same way the deploy would build it. Two commits with the same key give the same maps.
+CI names the site that it builds ``site-<key>``. The deploy reuses that build when its own
+commit has the same key, and does not build the site again (about 20 minutes). The key
+covers everything that the build reads (the model, the scenario with its saved forecasts,
+the Python version and requirements). It also covers CI's own workflow file. Thus CI built
+a reused site in the same way that the deploy builds a site. Two commits with the same key
+give the same maps.
 """
 
 from __future__ import annotations

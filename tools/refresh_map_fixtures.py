@@ -1,12 +1,14 @@
 """Remake the map data the browser tests load (tests/frontend/fixtures/*.json).
 
 The tests put this data into template.html the way dispersal/output.py does, so they need
-no build and no Python. Run this by hand only when the map data changes shape (a new key
-the page reads): ``python3 tools/refresh_map_fixtures.py``. A pytest
-(tests/test_map_fixtures.py) fails when the model writes a key the fixtures lack.
+no build and no Python. Run this script by hand only when the map data changes shape (a
+new key that the page reads): ``python3 tools/refresh_map_fixtures.py``. A pytest test
+(tests/test_map_fixtures.py) fails when the model writes a key that the fixtures do not
+have.
 
-It runs the site build's own model commands for two maps, the Army mitigated (mid) case
-at 9:00, with the saved forecasts and a coarse grid (50 cells): about 20 seconds.
+The script runs the site build's own model commands for two maps of the Army mitigated
+(mid) case at 9:00. It uses the saved forecasts and a coarse grid (50 cells). This takes
+about 20 seconds.
 
 - forecast.json: the forecast map: sky layer, Army outlines, model spread.
 - archived.json: the archived-weather map: the NOAA HYSPLIT overlay.
@@ -40,7 +42,7 @@ DATA = re.compile(r"const DATA = (\{.*?\});\n", re.DOTALL)
 
 
 def site_commands() -> dict[str, list[str]]:
-    """Return the build's model command for each map in MAPS, without running any."""
+    """Return the build's model command for each map in MAPS; do not run any of them."""
     found: list[site.Run] = []
 
     def collect(runs: list[site.Run], *, saved: bool, downloaded: Iterable[str] = ()) -> list[str]:  # noqa: ARG001

@@ -5,17 +5,17 @@ Usage (after the run, with its output dumped to text by HYSPLIT's ``con2asc -icd
     python make_overlay.py RUN_DIR overlay_0900.npz
 
 RUN_DIR holds the run's ``CONTROL`` and the ``cdump_DDD_HH`` text files, one per hour. The
-overlay keeps the two things the maps can show next to their own fields:
+overlay keeps the two things that the maps can show next to their own fields:
 
 - ``air``: the hourly mean concentration in the 0-10 m layer (kg/m³), all particle sizes
   added, one array per hour;
 - ``dep``: deposition on the ground since the release (kg/m²), at the end of each hour.
 
-Both are for the whole release in ``CONTROL`` (``released_kg``); a map scales them to its
-own case. HYSPLIT gives every vertical line source the full emission rate, so the values
-are divided by the number of lines. The 0.003° output grid is averaged 2 x 2 to 0.006°,
-about the size of the maps' own cells, which also evens out some of the particle noise,
-and cut to the area the cloud reaches.
+Both are for the whole release in ``CONTROL`` (``released_kg``). A map scales them to its
+own case. HYSPLIT gives every vertical line source the full emission rate. Thus the script
+divides the values by the number of lines. It averages the 0.003° output grid 2 x 2 to
+0.006°, about the size of the maps' own cells. This also evens out some of the particle
+noise. Then it cuts the grid to the area that the cloud reaches.
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ def read_hours(run: Path, c: dict[str, Any]) -> tuple[np.ndarray, np.ndarray]:
 
 
 def coarsen(a: np.ndarray) -> np.ndarray:
-    """Average BLOCK x BLOCK output cells (the last odd row and column are dropped)."""
+    """Average BLOCK x BLOCK output cells (drop the last odd row and column)."""
     hours, nlat, nlon = a.shape
     nlat, nlon = nlat // BLOCK * BLOCK, nlon // BLOCK * BLOCK
     return (
@@ -100,7 +100,7 @@ def centers(first: float, dx: float, n: int) -> np.ndarray:
     """Return the middle of each averaged block: ``n`` of them, from the node at ``first``.
 
     Block ``b`` averages output nodes ``b * BLOCK`` to ``b * BLOCK + BLOCK - 1``, which are
-    ``dx`` apart, so its middle is ``(BLOCK - 1) / 2`` nodes past its first node.
+    ``dx`` apart. Thus its middle is ``(BLOCK - 1) / 2`` nodes past its first node.
     """
     return np.asarray(first + (np.arange(n) * BLOCK + (BLOCK - 1) / 2) * dx)
 

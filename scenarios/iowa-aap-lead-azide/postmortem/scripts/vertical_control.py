@@ -5,11 +5,11 @@ Usage::
     python vertical_control.py CONTROL OUT_CONTROL
 
 CONTROL is a run's control file (after ``place_sources.py``). OUT_CONTROL is the same
-release and weather, run for two hours, with one output grid in place of the run's two:
-2-degree cells around the plant, wide enough to hold the whole cloud for those two hours,
-in 25 m layers from the ground to 1,000 m, averaged over every five minutes (``cvert``).
-``low_top.py`` reads it to see how the release is spread by height at the start and how
-fast HYSPLIT mixes it.
+release and weather, run for two hours, with one output grid in place of the run's two.
+This grid has 2-degree cells around the plant, wide enough to hold the whole cloud for
+those two hours. It has 25 m layers from the ground to 1,000 m, averaged over every five
+minutes (``cvert``). ``low_top.py`` reads it to see how HYSPLIT spreads the release by
+height at the start, and how fast HYSPLIT mixes it.
 """
 
 from __future__ import annotations

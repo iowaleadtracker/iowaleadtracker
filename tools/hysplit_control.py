@@ -5,13 +5,15 @@
     python3 tools/hysplit_control.py --deposition resistance IN --out OUT
 
 Each pollutant's deposition line (line 28 of a CONTROL file) gives a dry deposition
-velocity, then a molecular weight, surface reactivity ratio, diffusivity ratio and effective
-Henry's constant. For particles, a nonzero velocity there is also used as the settling
-velocity, in place of the one HYSPLIT would work out from the particle's diameter, density
-and shape, and the molecular weight is a switch: 1.0 turns HYSPLIT's resistance scheme for
-dry deposition on, 0.0 leaves settling alone to deposit them (NOAA ARL 2025, S314). The
-inputs in this repository all set a velocity, the site model's deposition speed at its
-5 m/s reference wind, so HYSPLIT's particles settled at that speed. The modes:
+velocity, then a molecular weight, a surface reactivity ratio, a diffusivity ratio and an
+effective Henry's constant. For particles, HYSPLIT also uses a nonzero velocity there as
+the settling velocity. It uses it in place of the velocity that it otherwise works out
+from the particle's diameter, density and shape. For particles, the molecular weight is a
+switch. A value of 1.0 turns on HYSPLIT's resistance scheme for dry deposition. With 0.0,
+settling alone deposits the particles (NOAA ARL 2025, S314).
+
+All the inputs in this repository set a velocity: the site model's deposition speed at
+its 5 m/s reference wind. Thus HYSPLIT's particles settled at that speed. The modes are:
 
 - ``resistance``: ``0.0 1.0 0.0 0.0 0.0``. Settling worked out from the particle, and dry
   deposition by HYSPLIT's resistance scheme.
@@ -19,7 +21,8 @@ inputs in this repository all set a velocity, the site model's deposition speed 
   deposition by settling alone, as ``puff_dispersal.py --hysplit`` writes.
 - ``fixed``: the file as it is.
 
-The file is changed in place unless ``--out`` is given. Only the deposition lines change.
+The script changes the file in place, unless you give ``--out``. Only the deposition
+lines change.
 
 References
 ----------
@@ -39,9 +42,9 @@ MODES = ("fixed", *DEPOSITION)
 def deposition_lines(lines: list[str]) -> list[int]:
     """Return the index of each pollutant's deposition line in a CONTROL file's lines.
 
-    The file ends with its deposition block: the number of pollutants, then five lines for
-    each, the particle (diameter, density, shape), the deposition line, wet removal,
-    radioactive decay and resuspension.
+    The file ends with its deposition block. This block gives the number of pollutants,
+    then five lines for each pollutant. These lines are the particle (diameter, density,
+    shape), the deposition line, wet removal, radioactive decay and resuspension.
     """
     while lines and not lines[-1].strip():
         lines = lines[:-1]

@@ -5,22 +5,22 @@ Usage (from this folder)::
     python save_fields.py STEPS_DIR ../data/fields
 
 The results files in ``../data`` hold what the brief quotes: values at sites, paths and
-edges. They can't be drawn as maps. This saves the fields themselves for every tracker run
-``step_run.py`` made (the lowest case, 7% of the lead airborne as fine dust), each moved
-to the two magazines as ``lib.tracker`` moves them, cut to where the run puts anything,
-one file per run:
+edges. You can't draw maps from them. This script saves the fields themselves for every
+tracker run that ``step_run.py`` made (the lowest case, 7% of the lead airborne as fine
+dust). It moves each run to the two magazines as ``lib.tracker`` moves them. It cuts each
+run to where the run puts anything. It writes one file per run, with:
 
 - ``lat``, ``lon``: cell centers, degrees (rows run south to north);
 - ``air_hourly`` (hours, rows, columns): hourly mean lead in air at the ground, kg/m³,
-  for the hours ending 1 to 8 hours after the 9 a.m. blast;
+  for the hours that end 1 to 8 hours after the 9 a.m. blast;
 - ``air_5min_max``, ``air_15min_max``: the highest mean over any 5 and any 15 minutes;
 - ``air_10min_ugm3`` (48, rows, columns): the mean of each 10 minutes in turn, for
   animation, already in µg/m³ and kept to three figures (values under 0.0001 are zero);
 - ``ground``: lead on the ground eight hours after the blast, kg/m².
 
-Multiply the other air fields by 1e9 for µg/m³, and divide ground by ``lib.UG_FT2`` for
-µg/ft². The model is linear in the share airborne: multiply by 0.26 / 0.07 for the
-Army's 26% case. Model estimates, not measurements.
+Multiply the other air fields by 1e9 for µg/m³. Divide ground by ``lib.UG_FT2`` for
+µg/ft². The model is linear in the share airborne. Multiply by 0.26 / 0.07 for the Army's
+26% case. Model estimates, not measurements.
 """
 
 from __future__ import annotations

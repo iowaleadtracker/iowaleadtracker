@@ -1,13 +1,15 @@
 """Draw the monitor-placement map over aerial imagery.
 
-Outlines where the highest hourly mean lead in air at the ground is 0.18 µg/m³ or more for
-the lowest published case (7% of the lead airborne as fine dust), from the modeled source,
-for the tracker's forecast (solid) and for the tracker and HYSPLIT rerun on analyzed
-weather (dashed). The zones traced from the Army's final ground map (lead on the ground of
-5 and 100 µg/ft² or more, its 26% case) are shaded, placed by the county lines on that map
-(``place_army_map.py``). The zones' first miles are hidden under the plant marker on the
-Army's map and are not drawn. The imagery is Esri World Imagery, fetched as map tiles
-when the map is drawn.
+The map outlines where the highest hourly mean lead in air at the ground is 0.18 µg/m³ or
+more. This is for the lowest published case (7% of the lead airborne as fine dust), from
+the modeled source. The outlines are for the tracker's forecast (solid) and for the
+tracker and HYSPLIT rerun on analyzed weather (dashed).
+
+The map shades the zones traced from the Army's final ground map (lead on the ground of 5
+and 100 µg/ft² or more, its 26% case). The county lines on that map give their position
+(``place_army_map.py``). The plant marker on the Army's map hides the zones' first miles,
+so the map does not draw them. The imagery is Esri World Imagery, which the script
+fetches as map tiles when it draws the map.
 """
 
 from __future__ import annotations
@@ -58,7 +60,7 @@ STAMP_BAND = 0.045  # share of the figure height kept for the source line
 
 
 def title(fig: Figure, text: str) -> None:
-    """Left-aligned figure title, and the source line along the bottom of the figure."""
+    """Add a left-aligned figure title, and the source line along the bottom of the figure."""
     fig.suptitle(text, fontsize=11, color=INK, x=0.01, ha="left")
     engine = fig.get_layout_engine()
     if engine is not None:
@@ -68,7 +70,7 @@ def title(fig: Figure, text: str) -> None:
 
 
 def army_zones() -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
-    """Return the Army's two ground zones on a lon-lat grid covering the map."""
+    """Return the Army's two ground zones on a lon-lat grid that covers the map."""
     traced = brief_lib.army_zones()
     west, east, south, north = BOX
     lon, lat = np.arange(west, east, 0.002), np.arange(south, north, 0.002)
@@ -83,7 +85,7 @@ def army_zones() -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
 
 
 def basemap() -> tuple[Image.Image, tuple[float, float, float, float]]:
-    """Fetch and stitch the imagery tiles covering BOX; return the image and its extent."""
+    """Fetch and stitch the imagery tiles that cover BOX; return the image and its extent."""
     west, east, south, north = BOX
     n = 2**ZOOM
 

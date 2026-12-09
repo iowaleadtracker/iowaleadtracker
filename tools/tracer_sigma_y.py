@@ -3,21 +3,26 @@
 
     python3 tools/tracer_sigma_y.py          # Markdown tables, as in TURBULENCE.md
 
-Data in ``tests/data/tracer/`` (see its README):
+The data are in ``tests/data/tracer/`` (see its README):
 
-- Project Prairie Grass (Barad 1958): sigma_y per run and arc from J. S. Irwin's analysis
-  (PGrassOBSAnalysis.txt) with u*, w*, L, mixing heights and wind from the AERMOD
-  surface file of the ASTM D6589 archive (PGRSURF.MET); release 0.46 m, 10-minute
-  samples, arcs 50-800 m.
-- Project Sagebrush Phase 1 (Finn et al. 2015, 2016): second-moment sigma_y of each
-  10-minute bag read from Fig. 212 of NOAA Tech. Memo OAR ARL-268, with the bag's
-  10 m wind, u* and z/L (sonics R3, R4) and sigma_A class (Tables 19-23); release 1.5 m,
-  arcs 200-3,200 m. Mixing heights are the mean radiosonde values of its Table 18.
+- Project Prairie Grass (Barad 1958): sigma_y for each run and arc from J. S. Irwin's
+  analysis (PGrassOBSAnalysis.txt). The u*, w*, L, mixing heights and wind come from the
+  AERMOD surface file of the ASTM D6589 archive (PGRSURF.MET). The release is at 0.46 m,
+  the samples are 10 minutes long, and the arcs are at 50-800 m.
+- Project Sagebrush Phase 1 (Finn et al. 2015, 2016): the second-moment sigma_y of each
+  10-minute bag, read from Fig. 212 of NOAA Tech. Memo OAR ARL-268. Each bag has its 10 m
+  wind, u* and z/L (sonics R3, R4) and sigma_A class (Tables 19-23). The release is at
+  1.5 m, and the arcs are at 200-3,200 m. Mixing heights are the mean radiosonde values of
+  its Table 18.
 
-Schemes: ``briggs`` (this model's original curves; Prairie Grass classes from L and z0,
-which were not recorded), ``turbulence`` (:mod:`dispersal.turbulence`'s growth function,
-stepped as in the model, with travel time x/u from the 10 m wind as the model transports
-at 10 m or higher), and AERMOD's sigma_y formula (EPA 2026a, Eq. 77) for reference.
+The schemes are:
+
+- ``briggs``: this model's original curves. The Prairie Grass classes come from L and
+  z0, because the classes were not recorded.
+- ``turbulence``: :mod:`dispersal.turbulence`'s growth function, stepped as in the model.
+  The travel time is x/u from the 10 m wind, because the model transports at 10 m or
+  higher.
+- AERMOD's sigma_y formula (EPA 2026a, Eq. 77), for reference.
 
 References
 ----------
@@ -52,7 +57,7 @@ AERMOD_P = 0.3  # EPA (2026a), Eq. 77
 STEP_S = 5.0  # growth step for the turbulence scheme, s
 # Class-center 1/L = a + b log10 z0 for classes A-F (Golder 1972, as given by Hosseini and
 # Stockie 2016, arXiv:1607.03518v2, Eq. 9 and Table 2, who took it from Seinfeld and
-# Pandis 1997); only for the Briggs class at Prairie Grass.
+# Pandis 1997). It is only for the Briggs class at Prairie Grass.
 GOLDER = [(-0.096, 0.029), (-0.037, 0.029), (-0.002, 0.018), (0.0, 0.0), (0.004, -0.018)]
 GOLDER += [(0.035, -0.036)]
 
@@ -82,8 +87,8 @@ def _golder_class(obukhov: float, z0: float) -> int:
 def wind_at(u: float, z_from: float, z_to: float, z0: float, obukhov: float) -> float:
     """Move a wind speed between heights with the Monin-Obukhov log profile.
 
-    Unstable: Businger-Dyer psi_m (as in :func:`dispersal.turbulence.scaling`); stable:
-    psi_m = -5 z/L (EPA 2026a, Eq. 12).
+    Unstable cases use the Businger-Dyer psi_m (as in :func:`dispersal.turbulence.scaling`).
+    Stable cases use psi_m = -5 z/L (EPA 2026a, Eq. 12).
 
     References
     ----------
@@ -101,10 +106,10 @@ def wind_at(u: float, z_from: float, z_to: float, z0: float, obukhov: float) -> 
 
 
 def load_prairie_grass() -> list[Case]:
-    """Prairie Grass arcs with their AERMOD surface meteorology.
+    """Return the Prairie Grass arcs with their AERMOD surface meteorology.
 
-    The file's wind is at 1 m; it is moved to 10 m, the lowest height the model
-    transports puffs at, so both experiments use the model's convention.
+    The file's wind is at 1 m. The function moves it to 10 m, the lowest height that the
+    model transports puffs at. Thus both experiments use the model's convention.
     """
     out = []
     with (DATA / "prairie_grass_sigma_y.csv").open() as f:
@@ -136,7 +141,7 @@ def _num(v: str) -> float:
 
 
 def load_sagebrush() -> list[Case]:
-    """Sagebrush Phase 1 bags (10-minute sigma_y) with their sonic meteorology."""
+    """Return the Sagebrush Phase 1 bags (10-minute sigma_y) with their sonic meteorology."""
     out = []
     with (DATA / "sagebrush1_sigma_y_10min.csv").open() as f:
         for r in csv.DictReader(f):
@@ -174,7 +179,7 @@ def sigma_y_turbulence(
     sigma_v_min: float = SIGMA_V_MIN_DEFAULT,
     averaging_min: float = AVERAGING_DEFAULT_MIN,
 ) -> list[float]:
-    """sigma_y from :mod:`dispersal.turbulence`, grown step by step as in the model."""
+    """Return sigma_y from :mod:`dispersal.turbulence`, grown step by step as in the model."""
 
     def col(name: str) -> np.ndarray:
         return np.array([getattr(c, name) for c in cases], float)
@@ -201,7 +206,8 @@ def sigma_y_turbulence(
 def sigma_y_aermod(c: Case) -> float:
     """Return AERMOD's sigma_y for a near-surface release (EPA 2026a, Eqs. 38 to 41, 77 and 78).
 
-    With the lowest measured wind, nearest the plume (AERMOD uses the wind at plume height).
+    The function uses the lowest measured wind, which is nearest the plume (AERMOD uses the
+    wind at plume height).
 
     References
     ----------
@@ -213,13 +219,13 @@ def sigma_y_aermod(c: Case) -> float:
 
 
 def score(pred: list[float], obs: list[float]) -> tuple[float, float]:
-    """Geometric mean of predicted / observed, and the share within a factor of 2."""
+    """Return the geometric mean of predicted / observed, and the share within a factor of 2."""
     r = np.array(pred) / np.array(obs)
     return float(np.exp(np.mean(np.log(r)))), float(np.mean((r >= 0.5) & (r <= 2.0)))
 
 
 def table(cases: list[Case], by: str) -> list[str]:
-    """Markdown rows: all cases, then one row per distance (``by="x"``) or per test."""
+    """Return Markdown rows: all cases, then one row per distance (``by="x"``) or per test."""
     preds = {
         "Briggs (original)": [sigma_y_briggs(c) for c in cases],
         "Turbulence, 10-min (default)": sigma_y_turbulence(cases),

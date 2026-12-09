@@ -1,17 +1,20 @@
 """Write the site's pages, and the scripts and styles inside them, for the front-end linters.
 
-The pages keep their JavaScript and CSS inline, and some are made by Python, so the linters
-can't read them where they live. This writes, under OUT (default ``.lint``)::
+The pages keep their JavaScript and CSS inline, and Python makes some of them. Thus the
+linters can't read them where they are. This script writes these files under OUT (default
+``.lint``)::
 
     pages/<name>.html   each page, as the linters' HTML input
     js/<name>.<n>.js    each inline <script>
     css/<name>.<n>.css  each inline <style>
 
-Each script and style is padded with blank lines so a reported line number is the line in
-the page (for template.html, the line in the source file).
-No model run is needed. The map template is read as it is; the 404, brief and staged pages
-are rendered with sample data. The landing page is the built one when there is a build (CI
-lints the build job's), else the template with stand-ins for its $placeholders.
+The script pads each script and style with blank lines, so that a reported line number is
+the line in the page (for template.html, the line in the source file).
+
+The script does not need a model run. It reads the map template as it is. It renders the
+404, brief and staged pages with sample data. The landing page is the built one when there
+is a build (CI lints the build job's page). Otherwise, it is the template with stand-ins
+for its $placeholders.
 
 Run with ``pnpm lint`` (package.json), or by hand: ``python3 tools/lint_pages.py [OUT]``.
 """
@@ -53,9 +56,9 @@ class _StandIns(dict[str, str]):
 def landing_page() -> tuple[str, str]:
     """Return the landing page to lint and where it came from.
 
-    The built page (outputs/site/index.html) when there is one: it has the summary,
-    questions and references, which are made from the built maps. Without a build, the
-    template with its $placeholders filled by stand-ins.
+    This is the built page (outputs/site/index.html) when there is one. It has the summary,
+    questions and references, which come from the built maps. Without a build, it is the
+    template, with stand-ins in its $placeholders.
     """
     built = site.SITE / "index.html"
     if built.exists():
@@ -92,7 +95,7 @@ def write(out: Path) -> int:
         raise SystemExit(f"{out} isn't empty and wasn't written by this tool; not touching it")
     out.mkdir(parents=True, exist_ok=True)
     (out / MARK).write_text("written by tools/lint_pages.py\n", encoding="utf-8")
-    for sub in ("pages", "js", "css"):  # only its own folders are replaced
+    for sub in ("pages", "js", "css"):  # it replaces only its own folders
         shutil.rmtree(out / sub, ignore_errors=True)
         (out / sub).mkdir()
     n = 0

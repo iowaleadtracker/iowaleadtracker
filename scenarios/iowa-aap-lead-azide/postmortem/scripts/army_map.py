@@ -4,21 +4,22 @@ Usage (from the repository root)::
 
     python army_map.py ARMY_DIR FORECAST_MAP ANALYSIS_MAP > army_map.json
 
-ARMY_DIR holds the 1200 x 675 JPEG images of the Army's advisory maps. Two issues are
-measured: ``final``, stamped a/o 250700NOV26 (7 a.m. on the day of the detonation), and
-``nov24``, stamped a/o 240630NOV26. Distances use each map's scale bar. Positions are
-measured from an anchor, the pixel taken to be the detonation point:
+ARMY_DIR holds the 1200 x 675 JPEG images of the Army's advisory maps. The script
+measures two issues: ``final``, stamped a/o 250700NOV26 (7 a.m. on the day of the
+detonation), and ``nov24``, stamped a/o 240630NOV26. Distances use each map's scale bar.
+The script measures positions from an anchor, the pixel taken to be the detonation point:
 
 - ``tip``: the upwind tip of the ground plume itself, where the 100 µg/ft² wedge starts
   at the magenta plant marker (read from an enlarged crop, good to about 2 px);
 - ``box``: the center of the magenta marker, 2 to 3 miles from the tip.
 
-North is assumed up. Shaded areas can't be measured reliably at 1.7 to 2.5 px per mile
-with anti-aliased edges, so areas quoted in the text are the ones printed on the maps.
+The script assumes that north is up. At 1.7 to 2.5 px per mile with anti-aliased edges,
+it can't measure shaded areas reliably. Thus the areas quoted in the text are the ones
+printed on the maps.
 
 The final air map draws the cloud's whole path and marks it with lines labeled T+0.5,
-T+2, T+3 and T+5 hours. Each line's end points were read from an enlarged, gridded crop;
-the script intersects them with the path's long axis. The Nov. 24 air map shows three
+T+2, T+3 and T+5 hours. Each line's end points were read from an enlarged, gridded crop.
+The script intersects them with the path's long axis. The Nov. 24 air map shows three
 separate shapes instead.
 """
 
@@ -76,7 +77,7 @@ def image(army_dir: Path, kind: str, name: str) -> Path:
 def nearest_piece(mask: np.ndarray, tip: Point) -> np.ndarray:
     """Return the connected piece of a mask that starts nearest the plume tip.
 
-    Drops other map features of the same color (rivers and lakes are blue).
+    The function drops other map features of the same color (rivers and lakes are blue).
     """
     lab, n = label(mask, structure=np.ones((3, 3)))
     best, best_d = mask, math.inf
@@ -93,8 +94,8 @@ def nearest_piece(mask: np.ndarray, tip: Point) -> np.ndarray:
 def masks(path: Path, tip: Point) -> dict[str, np.ndarray]:
     """Return boolean pixel masks of the map's shadings, by hue and saturation.
 
-    Along the plume the 100 µg/ft² wedge is blue (hue 195-270), turning purple (270-298)
-    where it lies over the magenta marker; the 5 µg/ft² zone is green (92-135). The 5 zone
+    Along the plume, the 100 µg/ft² wedge is blue (hue 195-270). It turns purple (270-298)
+    where it lies over the magenta marker. The 5 µg/ft² zone is green (92-135). The 5 zone
     contains the 100 zone. The air shading is cyan.
     """
     rgb = np.asarray(Image.open(path).convert("RGB")).astype(float) / 255
@@ -130,7 +131,7 @@ def measure(mask: np.ndarray, anchor: Point, px_per_mi: float) -> dict[str, floa
 
 
 def axis(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
-    """Return a shape's centroid, the unit vector of its long axis (pointing the way the
+    """Return a shape's centroid, the unit vector of its long axis (it points the way that the
     plume travels, in pixels) and that direction's bearing.
     """  # noqa: D205
     ys, xs = np.nonzero(mask)

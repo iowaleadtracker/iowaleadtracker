@@ -4,23 +4,27 @@
     python3 tools/tracer_sigma_z.py          # Markdown tables, as in TURBULENCE.md
 
 Prairie Grass (Barad 1958) measured each 10-minute plume across arcs at 50 to 800 m,
-1.5 m above the ground, from a release at 0.46 m. J. S. Irwin's analysis gives, for each
-run and arc, the crosswind-integrated concentration CY and the Gaussian centerline
-maximum CMAX, each divided by the release rate Q (``tests/data/tracer/``, see its
-README). CY/Q doesn't depend on the crosswind spread: for a plume carried at speed u it
-is the vertical profile's density at the samplers' height divided by u, so it checks
-sigma_z. CMAX/Q = CY/Q / (sqrt(2 pi) sigma_y) checks sigma_y and sigma_z together, which
-is what the maps' air shows.
+1.5 m above the ground, from a release at 0.46 m. For each run and arc, J. S. Irwin's
+analysis gives the crosswind-integrated concentration CY and the Gaussian centerline
+maximum CMAX. It gives each one divided by the release rate Q (``tests/data/tracer/``,
+see its README).
 
-The weather is each run's AERMOD surface file (as for :mod:`tools.tracer_sigma_y`).
-sigma_z is grown as the model grows it (:func:`dispersal.turbulence.grow`, with sigma_w at
-the release height, which :func:`dispersal.turbulence.sigma_vw` raises to 1 m), from a
-point (``SIZE0_Z``), over the travel time x/u with the wind at 10 m, the lowest height
-the model transports puffs at. The vertical profile is reflected
-at the ground and under the mixing height, and taken as evenly mixed once sigma_z passes
-1.6 times it, as in the model (:func:`dispersal.dispersion.ground_factor`), but at the
-samplers' 1.5 m rather than the ground. The tracer was sulfur dioxide, which grass takes
-up; nothing here removes it.
+CY/Q does not depend on the crosswind spread. For a plume carried at speed u, it is the
+vertical profile's density at the samplers' height divided by u. Thus it checks sigma_z.
+CMAX/Q = CY/Q / (sqrt(2 pi) sigma_y) checks sigma_y and sigma_z together, which is what
+the maps' air shows.
+
+The weather is each run's AERMOD surface file (as for :mod:`tools.tracer_sigma_y`). The
+script grows sigma_z as the model grows it (:func:`dispersal.turbulence.grow`), from a
+point (``SIZE0_Z``), over the travel time x/u. The travel time uses the wind at 10 m, the
+lowest height that the model transports puffs at. The growth uses sigma_w at the release
+height, which :func:`dispersal.turbulence.sigma_vw` raises to 1 m.
+
+As in the model (:func:`dispersal.dispersion.ground_factor`), the script reflects the
+vertical profile at the ground and under the mixing height. It takes the profile as
+evenly mixed once sigma_z passes 1.6 times the mixing height. But it finds the profile at
+the samplers' 1.5 m, not at the ground. The tracer was sulfur dioxide, which grass takes
+up. Nothing in this script removes it.
 
 References
 ----------
@@ -59,7 +63,7 @@ class Run(NamedTuple):
 
 
 def load() -> list[Run]:
-    """Prairie Grass arcs with weather, joined to Irwin's CY/Q and CMAX/Q by run and arc."""
+    """Return Prairie Grass arcs with weather, joined to Irwin's CY/Q and CMAX/Q by run and arc."""
     with (DATA / "prairie_grass_concentrations.csv").open() as f:
         air = {(r["run"], float(r["x_m"])): r for r in csv.DictReader(f)}
     with (DATA / "prairie_grass_sigma_y.csv").open() as f:
@@ -75,10 +79,10 @@ def load() -> list[Run]:
 
 
 def density_at(z: float, h: float, sz: np.ndarray, lid: np.ndarray) -> np.ndarray:
-    """Vertical Gaussian density (1/m) at height ``z`` of a plume centered at ``h``.
+    """Return the vertical Gaussian density (1/m) at height ``z`` of a plume centered at ``h``.
 
-    Reflected at the ground and under the lid, ``IMAGES`` times on each side; evenly
-    mixed (1/lid) once sigma_z > 1.6 lid, as in the model.
+    The function reflects the plume at the ground and under the lid, ``IMAGES`` times on
+    each side. As in the model, the plume is evenly mixed (1/lid) once sigma_z > 1.6 lid.
     """
     sz, lid = np.asarray(sz, float), np.asarray(lid, float)
     total = np.zeros(np.broadcast(sz, lid).shape)
@@ -91,14 +95,14 @@ def density_at(z: float, h: float, sz: np.ndarray, lid: np.ndarray) -> np.ndarra
 
 
 def sigma_z_briggs(runs: list[Run]) -> np.ndarray:
-    """sigma_z from the Briggs open-country curves for each run's class."""
+    """Return sigma_z from the Briggs open-country curves for each run's class."""
     return np.array(
         [briggs(SZ_C[r.case.cls], SZ_K[r.case.cls], SZ_E[r.case.cls], r.case.x) for r in runs]
     )
 
 
 def sigma_z_turbulence(runs: list[Run], wind: str = "10m") -> np.ndarray:
-    """sigma_z from :mod:`dispersal.turbulence`, grown step by step as in the model.
+    """Return sigma_z from :mod:`dispersal.turbulence`, grown step by step as in the model.
 
     The travel time is x / u with the wind at 10 m (the model's) or, for comparison, at
     1 m. sigma_w's floor takes each run's class from L and z0, as the Briggs curves do.
@@ -129,7 +133,7 @@ def sigma_z_turbulence(runs: list[Run], wind: str = "10m") -> np.ndarray:
 
 
 def cy_q(runs: list[Run], sz: np.ndarray, wind: str = "10m") -> list[float]:
-    """Predicted CY/Q (s/m2) at the samplers for the given sigma_z."""
+    """Return the predicted CY/Q (s/m2) at the samplers for the given sigma_z."""
     u = np.array([r.case.u if wind == "10m" else r.u_1m for r in runs])
     h = runs[0].case.z_release
     lid = np.array([r.case.zi for r in runs])
@@ -137,7 +141,7 @@ def cy_q(runs: list[Run], sz: np.ndarray, wind: str = "10m") -> list[float]:
 
 
 def predictions_cy(runs: list[Run]) -> dict[str, list[float]]:
-    """CY/Q from the Briggs curves, the turbulence scheme, and the scheme with the 1 m wind."""
+    """Return CY/Q from the Briggs curves, the turbulence scheme, and the scheme with a 1 m wind."""
     sz_b = sigma_z_briggs(runs)
     return {
         "Briggs (original)": cy_q(runs, sz_b),
@@ -147,7 +151,7 @@ def predictions_cy(runs: list[Run]) -> dict[str, list[float]]:
 
 
 def predictions_cmax(runs: list[Run]) -> dict[str, list[float]]:
-    """CMAX/Q from the Briggs curves and the turbulence scheme on both averaging bases."""
+    """Return CMAX/Q from the Briggs curves and the turbulence scheme on both averaging bases."""
     cases = [r.case for r in runs]
     k = math.sqrt(2 * math.pi)
     cy_b = cy_q(runs, sigma_z_briggs(runs))
@@ -161,7 +165,7 @@ def predictions_cmax(runs: list[Run]) -> dict[str, list[float]]:
 
 
 def table(runs: list[Run], preds: dict[str, list[float]], obs: list[float]) -> list[str]:
-    """Markdown rows: all runs, each arc, then unstable and stable runs where both occur.
+    """Return Markdown rows: all runs, each arc, then unstable and stable runs where both occur.
 
     Each cell is the geometric mean of predicted / measured, then the share within 2x.
     """

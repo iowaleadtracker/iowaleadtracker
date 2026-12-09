@@ -1,28 +1,33 @@
 #!/usr/bin/env python3
 """Forecast cloud cover and precipitation on a finer grid, for the maps' weather layer.
 
-Display only: the lead model keeps its own 5x5 weather grid (met_cache/map_met_all.json),
-whose points are about 90 miles apart, so nothing here changes the lead results. This
-grid has points SPACING degrees apart (about 24 miles) over Iowa, northern Missouri and
-western Illinois (AREA: every map's area too), from one model per day: HRRR (NOAA, 3 km,
-run every hour) when its run covers the day's maps, else GFS (NOAA's global model). HRRR
-reaches 18 to 48 hours ahead, depending on the run, so it is only asked for days whose
-maps end within HRRR_HOURS; further out GFS draws the layer.
+This grid is for display only. The lead model keeps its own 5x5 weather grid
+(met_cache/map_met_all.json), whose points are about 90 miles apart. Thus nothing here
+changes the lead results.
+
+This grid has points SPACING degrees apart (about 24 miles) over Iowa, northern Missouri
+and western Illinois (AREA: every map's area too). Each day comes from one model. It is
+HRRR (NOAA, 3 km, run every hour) when its run covers the day's maps, else GFS (NOAA's
+global model). HRRR reaches 18 to 48 hours ahead, and this range changes from run to run.
+Thus the script asks HRRR only for days whose maps end within HRRR_HOURS. Further out, GFS
+draws the layer.
 
     python3 sky_grid.py --fetch [--force]   # download into met_cache/sky_grid.json
     python3 sky_grid.py                     # say what is saved
 
---fetch only asks for days not yet over, and reuses each model's saved grid while it is
-younger than MAX_AGE (HRRR 6 hours, GFS 12); --force downloads anyway. It never fails
-the caller over a download problem: a failed download keeps the saved grid, and a new
-grid that covers fewer days than the saved one is not written. The site build only reads
-the saved file (export()); it never downloads. A forecast refresh
-(tools/refresh_forecast.py) runs --fetch with the lead model's forecasts.
+--fetch only asks for days that are not yet over. It reuses each model's saved grid
+while the grid is younger than MAX_AGE (HRRR 6 hours, GFS 12). --force downloads anyway.
+
+A download problem never makes the script fail the caller. A failed download keeps the
+saved grid. The script does not write a new grid that covers fewer days than the saved
+one. The site build only reads the saved file (export()), and it never downloads. A
+forecast refresh (tools/refresh_forecast.py) runs --fetch with the lead model's
+forecasts.
 
 Open-Meteo counts each point as a request: a download costs about 770 per model. With the
-3-hourly refresh that is at most about 4,600 a day while both models are needed (HRRR 4
-times, GFS twice), against a free limit of about 10,000 a day that the lead forecasts
-also use (README "Open-Meteo limits"). Requests are PAUSE seconds apart, for the
+3-hourly refresh, that is at most about 4,600 a day while the script needs both models
+(HRRR 4 times, GFS twice). The free limit is about 10,000 a day, and the lead forecasts
+also use it (README "Open-Meteo limits"). Requests are PAUSE seconds apart, for the
 per-minute limit (PAUSE_WITH_KEY with a commercial key in OPEN_METEO_API_KEY).
 """
 
@@ -53,21 +58,22 @@ SPACING = 0.35  # degrees between points (about 24 miles north-south)
 #: Points past AREA on each side, over which the map fades the layer out.
 FADE = 2
 ROWS_PER_REQUEST = 6  # rows of points per request, to keep each web address short
-#: Tried in this order; the first that covers a map's whole run is shown on it.
+#: Tried in this order. A map shows the first one that covers its whole run.
 MODELS = ("ncep_hrrr_conus", "gfs_seamless")
-HRRR_HOURS = 48  # HRRR is asked only for days whose maps end within this many hours
-#: How long a model's saved grid is reused before it is downloaded again. GFS runs every
-#: 6 hours and HRRR every hour, but each download costs about 770 requests (see above).
+HRRR_HOURS = 48  # ask HRRR only for days whose maps end within this many hours
+#: How long the script reuses a model's saved grid before it downloads it again. GFS runs
+#: every 6 hours and HRRR every hour, but each download costs about 770 requests (see
+#: above).
 MAX_AGE = {"ncep_hrrr_conus": dt.timedelta(hours=6), "gfs_seamless": dt.timedelta(hours=12)}
 PAUSE = 25.0  # seconds between requests: Open-Meteo also limits requests per minute
 #: The pause with a commercial key (OPEN_METEO_API_KEY), whose per-minute limit is higher.
 PAUSE_WITH_KEY = 2.0
 VARS = ("cloud_cover", "precipitation")
-#: The hours every map can need, in Central standard time: from the hour of the earliest
-#: blast (8:30, so 8:00) to 22:00, past the latest (9:30; noon on the staged Wednesday) plus
-#: the 8-hour run. The end is
-#: where it was for the old 11:00-13:00 blasts, so when HRRR is used (hrrr_days) and the
-#: daily request budget stay the same. Must cover make_map_picker.TIMES and staged.TIMES
+#: The hours that every map can need, in Central standard time. They go from the hour of
+#: the earliest blast (8:30, so 8:00) to 22:00. This end is past the latest blast (9:30;
+#: noon on the staged Wednesday) plus the 8-hour run. It is where the end was for the old
+#: 11:00-13:00 blasts. Thus the days that use HRRR (hrrr_days) and the daily request budget
+#: stay the same. The hours must cover make_map_picker.TIMES and staged.TIMES
 #: (tests/test_sky_grid.py checks).
 FIRST, LAST = dt.time(8), dt.timedelta(hours=14)
 CST = dt.timezone(dt.timedelta(hours=-6))
@@ -85,7 +91,7 @@ def grid() -> tuple[list[float], list[float]]:
 
 
 def urls(model: str, days: list[str]) -> list[str]:
-    """Open-Meteo requests for every grid point, a few rows each, south to north."""
+    """Return the Open-Meteo requests for every grid point, a few rows each, south to north."""
     lats, lons = grid()
     last = dt.date.fromisoformat(max(days)) + dt.timedelta(days=1)  # runs end after midnight
     out = []
@@ -155,7 +161,7 @@ def pause() -> float:
 
 
 def download(model: str, todo: list[str]) -> list[tuple[str, Any]] | None:
-    """Download a model's grid for ``todo``; None (and a message) if any request fails."""
+    """Download a model's grid for ``todo``; return None (and a message) if any request fails."""
     got = []
     for k, u in enumerate(urls(model, todo)):
         if k:
@@ -177,8 +183,8 @@ def model_grid(
 ) -> tuple[list[tuple[str, Any]] | None, dt.datetime]:
     """Return a model's grid for ``todo`` and when it was pulled: saved if recent, else new.
 
-    The saved grid is kept while it covers ``todo`` and is younger than MAX_AGE (unless
-    ``force``), and whenever the download fails.
+    The function keeps the saved grid while it covers ``todo`` and is younger than MAX_AGE
+    (unless ``force``). It also keeps it whenever the download fails.
     """
     old = saved_set(saved, model)
     stamp = now
@@ -202,9 +208,9 @@ def fetch(
 ) -> dict[str, str]:
     """Update CACHE for the ``days`` not yet over; return the model drawing each day.
 
-    Never raises for a download problem, and never replaces the saved grid with one that
-    covers fewer days. Each model's saved grid is reused while it is younger than
-    MAX_AGE (unless ``force``) or when its download fails.
+    The function never raises for a download problem. It never replaces the saved grid with
+    one that covers fewer days. It reuses each model's saved grid while the grid is younger
+    than MAX_AGE (unless ``force``), or when its download fails.
     """
     now = now or dt.datetime.now(dt.timezone.utc)
     saved = load()
@@ -246,10 +252,10 @@ def fetch(
 
 
 def export(path: Path = EXPORT) -> Path | None:
-    """Write the saved grid for puff_dispersal.py --sky-grid; None if nothing is saved.
+    """Write the saved grid for puff_dispersal.py --sky-grid; return None if nothing is saved.
 
-    One series per model, in MODELS order; the model run picks the first that covers its
-    hours.
+    It writes one series for each model, in MODELS order. The model run picks the first
+    series that covers its hours.
     """
     saved = load()
     if not saved or "__grid__" not in saved:

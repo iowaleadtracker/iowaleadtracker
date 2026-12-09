@@ -7,15 +7,15 @@ Usage (from this folder; needs matplotlib, and Pillow for the animation)::
     python draw_fields.py series OUT.png SITE RUN [RUN ...]
 
 RUN is a file name in ``../data/fields`` without ``.npz`` (``an_251``, ``fc_115`` ...).
-``side`` draws one field of each run on a shared map extent and color scale: the highest
-hourly mean (``air_hourly``, the default), ``air_5min_max``, ``air_15min_max`` or
-``ground``. ``animate`` plays the 10-minute frames of each run side by side. ``series``
+``side`` draws one field of each run on a shared map extent and color scale. The field is
+the highest hourly mean (``air_hourly``, the default), ``air_5min_max``, ``air_15min_max``
+or ``ground``. ``animate`` plays the 10-minute frames of each run side by side. ``series``
 plots the 10-minute values in the cell nearest an EPA site (``AS01`` ...). ``--miles N``
-draws only the square reaching N miles from the source, where the monitors are, in place
-of the whole cloud.
+draws only the square that reaches N miles from the source, where the monitors are, in
+place of the whole cloud.
 
 These are examples to copy from, kept short. Every picture carries "Model estimates, not
-measurements": keep that line on anything made from these files.
+measurements". Keep that line on anything made from these files.
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ def panel(ax: Axes, z: NpzFile, a: np.ndarray, norm: LogNorm, box: tuple[float, 
 
 
 def side(out: str, names: list[str], kind: str, miles: float | None) -> None:
-    """Draw one field of several runs side by side, same extent and color scale."""
+    """Draw one field of several runs side by side, with the same extent and color scale."""
     runs = [load(n) for n in names]
     title, unit, floor = KINDS[kind]
     got = [field(z, kind) for z in runs]

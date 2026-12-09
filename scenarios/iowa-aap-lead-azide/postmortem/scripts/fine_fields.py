@@ -6,14 +6,17 @@ Usage (from this folder)::
 
 The brief's tables first used the tracker's fields on its own map cells, about 0.66 km
 across. ``fine_grid.py`` showed that those cells draw the cloud about a cell too wide, and
-that this changes the value at the nearest monitor. The brief therefore reads the tracker
-on cells of about 0.17 km: the six runs in FINE_DIR that ``step_run.py`` made with
+that this changes the value at the nearest monitor. Thus the brief reads the tracker on
+cells of about 0.17 km. These are the six runs in FINE_DIR that ``step_run.py`` made with
 ``--grid 600 --extent-km 50`` (forecast and analyzed weather; cloud tops 251, 115 and
-61 m). This replaces the tracker's arrays (``forecast_*`` and ``analysis_*``: ``lat``,
-``lon`` and ``air``, the highest hourly mean lead in air at the ground, kg/m³) in
-``model_fields.npz`` (251 m), ``top115_fields.npz`` and ``low_top_fields.npz`` (61 m),
-cut to the brief's map as before. HYSPLIT's arrays in those files are left as they are.
-Run it after ``low_top.py`` and ``top115.py``, which write the tracker's coarse fields.
+61 m).
+
+This script replaces the tracker's arrays in ``model_fields.npz`` (251 m),
+``top115_fields.npz`` and ``low_top_fields.npz`` (61 m). The arrays are ``forecast_*`` and
+``analysis_*``: ``lat``, ``lon`` and ``air``, the highest hourly mean lead in air at the
+ground, kg/m³. The script cuts them to the brief's map as before. It does not change
+HYSPLIT's arrays in those files. Run it after ``low_top.py`` and ``top115.py``, which
+write the tracker's coarse fields.
 """
 
 from __future__ import annotations

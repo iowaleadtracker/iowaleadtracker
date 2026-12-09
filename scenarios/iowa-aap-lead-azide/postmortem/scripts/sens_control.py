@@ -5,12 +5,14 @@ Usage::
     python sens_control.py NAME BASE_CONTROL BASE_SETUP RUN_DIR
 
 BASE_CONTROL is the published run's control file after ``place_sources.py`` (two
-magazines, each a line from 10 to 250.9 m, released at 15:00 UTC over 0.1 hour) and
-BASE_SETUP its ``SETUP.CFG``. RUN_DIR gets ``CONTROL`` and ``SETUP.CFG`` for the run NAME,
-which changes one thing, or for the last two of them two (see ``VARIANTS``). Every run also
-writes its main grid as 5-minute means in place of hourly ones, as the ``-5min`` control
-files in ``blast-day`` do, so that ``save_hysplit_fields.py`` can save it for maps and
-animation; the hourly fields are the means of twelve of them.
+magazines, each a line from 10 to 250.9 m, released at 15:00 UTC over 0.1 hour).
+BASE_SETUP is its ``SETUP.CFG``. RUN_DIR gets ``CONTROL`` and ``SETUP.CFG`` for the run
+NAME. Each run changes one thing, but the last two runs change two things (see
+``VARIANTS``).
+
+Every run also writes its main grid as 5-minute means in place of hourly ones, as the
+``-5min`` control files in ``blast-day`` do. Thus ``save_hysplit_fields.py`` can save it
+for maps and animation. The hourly fields are the means of twelve of them.
 
 ``sensitivity.py`` reads the saved fields.
 """

@@ -2,23 +2,26 @@
 
 Steps:
 
-1. Move ``met_cache/map_met_all.json`` into ``met_cache_retrieved_<UTC time>/`` (git-ignored),
-   named for when that copy was downloaded.
-2. Fetch the maps' finer weather grid (``sky_grid.py --fetch``, display only), then run
-   ``make_map_picker.py --build``, which downloads new forecasts into ``met_cache/`` and
+1. Move ``met_cache/map_met_all.json`` into ``met_cache_retrieved_<UTC time>/`` (git-ignored).
+   The folder name gives the time when that copy was downloaded.
+2. Fetch the maps' finer weather grid (``sky_grid.py --fetch``, display only). Then run
+   ``make_map_picker.py --build``. It downloads new forecasts into ``met_cache/`` and
    rebuilds all the maps and the page.
 3. If the new forecasts hold the same numbers as the old ones (only the download times
-   differ), put the old files back and exit with status 3: nothing to publish.
-4. Otherwise regenerate the golden regression data (``tests/data/``) from the new file.
+   are different), put the old files back. Then exit with status 3: there is nothing to
+   publish.
+4. Otherwise, regenerate the golden regression data (``tests/data/``) from the new file.
 
-It doesn't commit, deploy or publish. Run it by hand (``python tools/refresh_forecast.py``)
-or let ``.github/workflows/refresh-forecast.yml`` run it and open a pull request.
+The script does not commit, deploy or publish. Run it by hand
+(``python tools/refresh_forecast.py``), or let ``.github/workflows/refresh-forecast.yml``
+run it and open a pull request.
 
-With ``--staged`` it does the same for the staged Wednesday-Friday maps
-(``scenarios/iowa-aap-lead-azide/staged.py``): their own saved file
-(``met_cache/staged_forecasts.json``), only those maps rebuilt (``staged.py --build``),
-no golden data. The first run, before that file exists, downloads it. The
-``refresh-staged.yml`` workflow runs it every 6 hours through Friday, Nov. 27, and by hand.
+With ``--staged``, it does the same for the staged Wednesday-Friday maps
+(``scenarios/iowa-aap-lead-azide/staged.py``). These maps have their own saved file
+(``met_cache/staged_forecasts.json``). It rebuilds only those maps
+(``staged.py --build``), and it makes no golden data. The first run, before that file
+exists, downloads it. The ``refresh-staged.yml`` workflow runs it every 6 hours through
+Friday, Nov. 27. That workflow also runs when you start it by hand.
 """
 
 from __future__ import annotations
@@ -59,7 +62,7 @@ def archive_name(data: dict[str, Any]) -> str:
 
 
 def run(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> None:
-    """Run a step, echoing it; stop on failure."""
+    """Run a step and echo it; stop on failure."""
     print("+", " ".join(args), file=sys.stderr)
     subprocess.run(args, cwd=cwd, env=env, check=True)  # noqa: S603 - our own scripts
 
@@ -92,7 +95,7 @@ def restore_sky_grid(old: bytes | None) -> None:
 
 
 def refresh(cache: Path, build: list[str], *, golden: bool) -> int:
-    """Download new forecasts into ``cache`` and rebuild; 0 when changed, 3 when not."""
+    """Download new forecasts into ``cache`` and rebuild; return 0 when changed, 3 when not."""
     if not cache.exists():
         if golden:
             raise SystemExit(f"no saved forecasts at {cache}")

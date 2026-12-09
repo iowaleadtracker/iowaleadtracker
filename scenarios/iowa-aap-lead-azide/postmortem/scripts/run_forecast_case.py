@@ -4,12 +4,12 @@ Usage::
 
     python run_forecast_case.py FORECAST_WORKTREE CASE OUT.html [puff_dispersal options]
 
-FORECAST_WORKTREE is the repository checked out at the commit of the forecast the site
-showed at 9 a.m. (``reproduce.sh`` makes it as ``WORK/forecast``). CASE is one of the
-site's case ids (``low``, ``mid``, ``high``, ``permit``). The command is the one that
-commit's ``make_map_picker.py --build`` runs for the 9 a.m. blast on the blast day, from
-its own saved forecast (no network), with the extra options added at the end: with none,
-OUT.html holds the same fields as the site's map.
+FORECAST_WORKTREE is the repository checked out at the commit of the forecast that the
+site showed at 9 a.m. (``reproduce.sh`` makes it as ``WORK/forecast``). CASE is one of the
+site's case ids (``low``, ``mid``, ``high``, ``permit``). The command is the one that the
+``make_map_picker.py --build`` of that commit runs for the 9 a.m. blast on the blast day,
+from its own saved forecast (no network). The script adds the extra options at the end.
+With no extra options, OUT.html holds the same fields as the site's map.
 """
 
 from __future__ import annotations

@@ -1,8 +1,8 @@
 // Browser tests for the map page (template.html): `pnpm test:map`.
-// They load the template with saved map data (tests/frontend/fixtures), so no build is needed.
-// Three engines: Chromium (Chrome, Edge), Firefox, and WebKit (Safari's engine). Locally,
-// `pnpm test:map --project=chromium-desktop` runs one; `pnpm exec playwright install
-// firefox webkit` adds the others.
+// The tests load the template with saved map data (tests/frontend/fixtures), so they need
+// no build. They use three engines: Chromium (Chrome, Edge), Firefox, and WebKit (Safari's
+// engine). Locally, `pnpm test:map --project=chromium-desktop` runs one engine, and
+// `pnpm exec playwright install firefox webkit` adds the others.
 import { defineConfig, devices } from "@playwright/test";
 
 const desktop = { viewport: { width: 1280, height: 900 } };

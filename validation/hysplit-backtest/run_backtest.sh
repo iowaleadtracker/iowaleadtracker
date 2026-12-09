@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
-# Run HYSPLIT on the four days of TURBULENCE.md's Check 2 and score it as the maps are.
+# Run HYSPLIT on the four days of TURBULENCE.md's Check 2 and score it in the same way as
+# the maps.
 # See README.md in this folder.
 #
 #   HYSPLIT_DIR=/path/to/hysplit.v5.4.2 validation/hysplit-backtest/run_backtest.sh WORK
 #
-# Run from the repository root. For each day it runs the published inputs (inputs/*.CONTROL,
-# each size settling at its fixed deposition speed) and the same inputs with HYSPLIT
-# working out settling from the particles and dry deposition by its resistance scheme
-# (tools/hysplit_control.py --deposition resistance; one run a day, as the deposition
-# speeds no longer enter). The published runs check the scoring: they should give the
-# numbers in tools/four_day_hysplit.py's HYSPLIT table. Writes WORK/hysplit_scores.json.
-# Needs HYSPLIT_DIR (the folder holding exec/hycs_std and bdyfiles/), about 14 GB for
-# NOAA ARL's four archived HRRR files, and about 10 CPU-minutes a run; JOBS runs at once
-# (default 4). Steps whose outputs are already in WORK are skipped.
+# Run it from the repository root. For each day, it runs the published inputs
+# (inputs/*.CONTROL), in which each size settles at its fixed deposition speed. It also
+# runs the same inputs with settling that HYSPLIT works out from the particles, and dry
+# deposition by its resistance scheme (tools/hysplit_control.py --deposition resistance).
+# This mode makes one run a day, because the deposition speeds no longer enter.
+#
+# The published runs check the scoring: they should give the numbers in
+# tools/four_day_hysplit.py's HYSPLIT table. The script writes WORK/hysplit_scores.json.
+# It needs HYSPLIT_DIR (the folder that holds exec/hycs_std and bdyfiles/), about 14 GB for
+# NOAA ARL's four archived HRRR files, and about 10 CPU-minutes a run. It makes JOBS runs
+# at once (default 4). It skips steps whose outputs are already in WORK.
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"
 WORK=$(mkdir -p "${1:?work folder}" && cd "$1" && pwd)

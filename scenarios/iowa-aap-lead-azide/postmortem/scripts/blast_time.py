@@ -6,15 +6,17 @@ Usage (from this folder; needs ``obspy``)::
         > ../data/blast_time.json
 
 The record is 40 minutes of the vertical seismogram from station N4 N41A, 36.7 km from the
-two magazines (``../data/seismic/README.md``). It is filtered to 1-10 Hz, and each
-second's root-mean-square motion is compared with the median second of the record. The
-first arrival is the first second at ``FIRST`` times the median or more that is followed
-within ten seconds by one at ``MAIN`` times or more; the main arrival is the first such
-second. If the first is the P wave and the main one the S wave, their gap gives the
-distance, and the first arrival less the P travel time gives the time at the source.
+two magazines (``../data/seismic/README.md``). The script filters it to 1-10 Hz. It
+compares each second's root-mean-square motion with the median second of the record.
 
-One station's vertical record gives a time and a rough distance, not a direction: that the
-signal came from the plant is likely, not shown.
+The first arrival is the first second at ``FIRST`` times the median or more, with a
+second at ``MAIN`` times or more in the next ten seconds. The main arrival is the first
+second at ``MAIN`` times or more. If the first is the P wave and the main one is
+the S wave, their gap gives the distance. Then the first arrival less the P travel time
+gives the time at the source.
+
+One station's vertical record gives a time and a rough distance, not a direction. Thus it
+is likely, but not shown, that the signal came from the plant.
 """
 
 from __future__ import annotations
@@ -37,7 +39,7 @@ FIRST, MAIN = 4.0, 10.0  # times the median second
 VP, VS = (5.5, 6.0, 6.5), 3.5  # km/s: a range for P in the upper crust, and S
 BLAST_TIMES = {"8:50": "2026-11-25T14:50:00", "9:00": "2026-11-25T15:00:00"}
 BLAST_TIMES["9:10"] = "2026-11-25T15:10:00"
-NEAR_S = 120  # seconds each side of a candidate time that are searched
+NEAR_S = 120  # seconds on each side of a candidate time that the script searches
 
 
 def main(path: Path) -> None:

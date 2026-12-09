@@ -5,8 +5,8 @@ Usage::
     python vad_decode.py NVW_FILE... > kdvn_vad.txt
 
 Files are from NOAA's Level III archive on AWS (bucket ``unidata-nexrad-level3``, keys
-like ``DVN_NVW_2026_11_25_15_00_58``). Needs MetPy. Heights are feet above sea level in
-the product; ``alt_m_agl`` subtracts the radar's elevation (KDVN: 754 ft).
+like ``DVN_NVW_2026_11_25_15_00_58``). The script needs MetPy. Heights are feet above sea
+level in the product. ``alt_m_agl`` subtracts the radar's elevation (KDVN: 754 ft).
 """
 
 from __future__ import annotations

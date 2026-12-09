@@ -1,28 +1,29 @@
-# Deploys https://iowaleadtracker.com/ (Cloudflare Worker) from `main`: on every merge
-# that touches the model or the site, and by hand. It reuses the site CI already built
-# from the same files, or else runs the full tests and builds the site from the saved
-# forecasts (no downloads). Then it deploys, checks the live page, and starts the GitHub
-# Pages mirror build.
+# This workflow deploys https://iowaleadtracker.com/ (Cloudflare Worker) from `main`.
+# It runs on every merge that touches the model or the site, and by hand. It reuses the
+# site that CI already built from the same files. If there is none, it runs the full
+# tests and builds the site from the saved forecasts (no downloads). Then it deploys,
+# checks the live page, and starts the GitHub Pages mirror build.
 #
-# Reusing CI's build: CI saves the site it builds as `site-<key>`, where the key
+# Reuse of CI's build: CI saves the site it builds as `site-<key>`, where the key
 # (tools/site_key.py) covers every file the build reads and CI's workflow. The deploy
-# takes the newest such site from a finished, passing CI run in this repository, after
-# checking that the run's own commit has the same key. Merging an up-to-date pull request
-# whose CI passed takes a minute or two instead of about 20. If main has changed since
-# the branch's CI ran, or CI hasn't finished, the deploy builds the site itself. Either
-# way the deploy rewrites the landing page, so "Last updated" is the deploy time.
+# takes the newest such site from a CI run in this repository that finished and passed.
+# Before it uses that site, it checks that the run's own commit has the same key. A merge
+# of an up-to-date pull request whose CI passed takes a minute or two instead of about 20.
+# If main changed after the branch's CI ran, or if CI is not finished, the deploy builds
+# the site itself. Either way the deploy rewrites the landing page, so "Last updated" is
+# the deploy time.
 #
-# Merging is deploying: check the news for the dated statements (court hold, Army time)
-# before merging. The deploy restamps "As of this update".
+# A merge is a deploy. Before you merge, check the news for the dated statements (court
+# hold, Army time). The deploy restamps "As of this update".
 #
 # Setup (the `cloudflare` environment, deployable from main only):
 #   secrets  CLOUDFLARE_API_TOKEN   Cloudflare API token, "Edit Cloudflare Workers" template
 #            CLOUDFLARE_ACCOUNT_ID  the account that holds the domain
 #            MIRROR_DISPATCH_TOKEN  optional: fine-grained GitHub token with Actions
 #                                   read/write on iowaleadtracker.github.io, to start the
-#                                   mirror at once. Without it the run shows a "Mirror not
-#                                   started" warning and the mirror waits for its own
-#                                   15-minute check, which GitHub may delay or skip.
+#                                   mirror at once. Without it, the run shows a "Mirror
+#                                   not started" warning. The mirror then waits for its
+#                                   own 15-minute check, which GitHub may delay or skip.
 name: Deploy
 
 on:

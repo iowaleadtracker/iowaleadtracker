@@ -1,10 +1,11 @@
-# Downloads EPA's public sampling sites and lead readings for the map's EPA layer
-# (tools/refresh_epa.py, which writes scenarios/iowa-aap-lead-azide/epa_sites.json) and
-# proposes them as a pull request (main takes changes only through a reviewed pull
-# request). Runs every 6 hours, and by hand: Actions → "Refresh EPA data" → Run workflow.
-# Run by hand with the `branch` input, it refreshes that branch instead and pushes the new
-# file onto it. It never deploys; merging the pull request does
-# (.github/workflows/deploy.yml), so check the news before merging.
+# This workflow downloads EPA's public sampling sites and lead readings for the map's
+# EPA layer (tools/refresh_epa.py, which writes scenarios/iowa-aap-lead-azide/epa_sites.json).
+# It proposes them as a pull request, because main takes changes only through a reviewed
+# pull request. It runs every 6 hours, and by hand:
+# Actions → "Refresh EPA data" → Run workflow. If you run it by hand with the `branch`
+# input, it refreshes that branch instead and pushes the new file onto it. It never
+# deploys. A merge of the pull request deploys (.github/workflows/deploy.yml), so check
+# the news before you merge.
 #
 # It touches only epa_sites.json: the modeled maps and the golden test numbers don't change.
 name: Refresh EPA data
@@ -81,7 +82,7 @@ jobs:
             echo "::warning::$w"
             echo "**Warning:** $w" >> "$GITHUB_STEP_SUMMARY"
           done
-          # Every pull restamps "retrieved" and the note's "saved ..." time; only a change
+          # Every pull restamps "retrieved" and the note's "saved ..." time. Only a change
           # in what EPA posted is worth a commit.
           if python - "$RUNNER_TEMP/before.json" "$FILE" <<'PY'
           import json, sys

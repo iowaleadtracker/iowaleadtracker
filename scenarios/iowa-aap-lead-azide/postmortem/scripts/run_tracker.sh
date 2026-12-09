@@ -3,10 +3,10 @@
 #
 #   scripts/run_tracker.sh OUT_DIR            (from the repository root)
 #
-# Uses the weather saved in data/met_hrrr_asof_20261126_0051Z.json: Open-Meteo's HRRR
-# as served at 6:51 p.m. CST on Nov. 25, after all eight modeled hours (9 a.m. to 5 p.m.)
-# had passed. No network is used. Settings are
-# the site's (make_map_picker.py MODEL_ARGS), with HRRR only and no deposition spread.
+# It uses the weather saved in data/met_hrrr_asof_20261126_0051Z.json. This is
+# Open-Meteo's HRRR as served at 6:51 p.m. CST on Nov. 25, after all eight modeled hours
+# (9 a.m. to 5 p.m.) passed. It does not use the network. The settings are the site's
+# (make_map_picker.py MODEL_ARGS), with HRRR only and no deposition spread.
 set -euo pipefail
 OUT=${1:?output folder}
 HERE=$(cd "$(dirname "$0")" && pwd)
