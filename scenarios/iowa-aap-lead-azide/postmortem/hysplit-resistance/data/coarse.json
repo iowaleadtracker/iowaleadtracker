@@ -1,0 +1,336 @@
+{
+ "sites_miles_bearing": {
+  "AS01": [
+   3.6252950221138494,
+   231.9561999167017
+  ],
+  "AS06": [
+   5.784809935262096,
+   215.53108481885542
+  ],
+  "AS12": [
+   8.825519428447476,
+   213.9362537706147
+  ]
+ },
+ "tracker": [
+  {
+   "diameter_um": 0.3,
+   "density_kg_m3": 9500.0,
+   "settling_cm_s": 0.004011996410087369,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 0.7495399008266723,
+    "AS06": 127.3004165813336,
+    "AS12": 114.2565067528032
+   },
+   "ring_max_at_as01_distance_ugm3": 281.96390002621115,
+   "share_on_ground_within_as01_distance": 0.004816691675724333,
+   "share_on_ground_within_15mi": 0.014816144096132933,
+   "share_on_ground": 0.06612359756066553,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 0.0,
+     "near_mi": 0.0,
+     "reach_mi": 0.0,
+     "far_bearing": 0.0
+    },
+    "5": {
+     "area_mi2": 42.357656600175005,
+     "near_mi": 0.22827959132027675,
+     "reach_mi": 23.964954101325464,
+     "far_bearing": 215.93442794281876
+    }
+   }
+  },
+  {
+   "diameter_um": 1.0,
+   "density_kg_m3": 9500.0,
+   "settling_cm_s": 0.03327962542953615,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 0.7501929899491513,
+    "AS06": 127.4481422033549,
+    "AS12": 114.38909558466497
+   },
+   "ring_max_at_as01_distance_ugm3": 282.2911047097268,
+   "share_on_ground_within_as01_distance": 0.003412381632584639,
+   "share_on_ground_within_15mi": 0.010118761587061152,
+   "share_on_ground": 0.043455683782227715,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 0.0,
+     "near_mi": 0.0,
+     "reach_mi": 0.0,
+     "far_bearing": 0.0
+    },
+    "5": {
+     "area_mi2": 25.448078273622922,
+     "near_mi": 0.22827959132027675,
+     "reach_mi": 17.82795652908311,
+     "far_bearing": 215.6100827468684
+    }
+   }
+  },
+  {
+   "diameter_um": 3.0,
+   "density_kg_m3": 9500.0,
+   "settling_cm_s": 0.27146776698899283,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 0.6931816681510804,
+    "AS06": 125.15614243106174,
+    "AS12": 114.76867094666734
+   },
+   "ring_max_at_as01_distance_ugm3": 283.2278264113241,
+   "share_on_ground_within_as01_distance": 0.011859451660573285,
+   "share_on_ground_within_15mi": 0.03329570551336092,
+   "share_on_ground": 0.1291773353041284,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 1.339372540716996,
+     "near_mi": 0.22827959132027675,
+     "reach_mi": 2.6112976178938663,
+     "far_bearing": 211.81609265129737
+    },
+    "5": {
+     "area_mi2": 86.89179357901513,
+     "near_mi": 0.22827959132027675,
+     "reach_mi": 34.35952418625516,
+     "far_bearing": 217.72080429049672
+    }
+   }
+  },
+  {
+   "diameter_um": 10.0,
+   "density_kg_m3": 9500.0,
+   "settling_cm_s": 2.9072406229281804,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 0.22767476532266803,
+    "AS06": 106.80830635852702,
+    "AS12": 95.66143974353086
+   },
+   "ring_max_at_as01_distance_ugm3": 286.4046856517913,
+   "share_on_ground_within_as01_distance": 0.12812686241695342,
+   "share_on_ground_within_15mi": 0.3211216695524888,
+   "share_on_ground": 0.792912438901133,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 29.678655546023176,
+     "near_mi": 0.22167792735505223,
+     "reach_mi": 19.076637293925305,
+     "far_bearing": 214.43154349569704
+    },
+    "5": {
+     "area_mi2": 619.0598659656359,
+     "near_mi": 0.22167792735505223,
+     "reach_mi": 80.29654235518045,
+     "far_bearing": 218.9848363626728
+    }
+   }
+  },
+  {
+   "diameter_um": 10.0,
+   "density_kg_m3": 2650.0,
+   "settling_cm_s": 0.8109671211325976,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 6.47248536074537,
+    "AS06": 103.57279015084217,
+    "AS12": 137.08282857022735
+   },
+   "ring_max_at_as01_distance_ugm3": 277.00031901661225,
+   "share_on_ground_within_as01_distance": 0.03446700747798984,
+   "share_on_ground_within_15mi": 0.0942627560728984,
+   "share_on_ground": 0.33626130910472424,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 8.203656811891602,
+     "near_mi": 0.2234810336487621,
+     "reach_mi": 10.052943522314386,
+     "far_bearing": 213.77255942431992
+    },
+    "5": {
+     "area_mi2": 281.4356551181588,
+     "near_mi": 0.2234810336487621,
+     "reach_mi": 58.842212768475505,
+     "far_bearing": 218.57821536101338
+    }
+   }
+  },
+  {
+   "diameter_um": 30.0,
+   "density_kg_m3": 2650.0,
+   "settling_cm_s": 6.912798878591371,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 1.8939440649131043,
+    "AS06": 66.02493182532558,
+    "AS12": 57.07875618726885
+   },
+   "ring_max_at_as01_distance_ugm3": 256.1920000344745,
+   "share_on_ground_within_as01_distance": 0.2985473494471472,
+   "share_on_ground_within_15mi": 0.6059763436875146,
+   "share_on_ground": 0.9707908125463052,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 35.54143365341651,
+     "near_mi": 0.26687892551085773,
+     "reach_mi": 20.021654964760305,
+     "far_bearing": 214.23851434128525
+    },
+    "5": {
+     "area_mi2": 424.150128033697,
+     "near_mi": 0.26687892551085773,
+     "reach_mi": 62.87434092342003,
+     "far_bearing": 218.94800820494524
+    }
+   }
+  },
+  {
+   "diameter_um": 100.0,
+   "density_kg_m3": 2650.0,
+   "settling_cm_s": 57.884069591025934,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 0.0,
+    "AS06": 0.7418126760171603,
+    "AS12": 0.1723544232508699
+   },
+   "ring_max_at_as01_distance_ugm3": 11.352054245710269,
+   "share_on_ground_within_as01_distance": 0.9809822426169719,
+   "share_on_ground_within_15mi": 1.000210155932215,
+   "share_on_ground": 1.000411861475855,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 5.466663074741415,
+     "near_mi": 0.018999786215327566,
+     "reach_mi": 5.908918016421666,
+     "far_bearing": 210.10684350196962
+    },
+    "5": {
+     "area_mi2": 14.21332399432768,
+     "near_mi": 0.018999786215327566,
+     "reach_mi": 10.771165932571137,
+     "far_bearing": 211.72813208037684
+    }
+   }
+  },
+  {
+   "diameter_um": 30.0,
+   "density_kg_m3": 9500.0,
+   "settling_cm_s": 23.6310769741239,
+   "hours": 8,
+   "air_100pct_ugm3": {
+    "AS01": 0.002719473877597189,
+    "AS06": 5.996495342634444,
+    "AS12": 12.095525542780397
+   },
+   "ring_max_at_as01_distance_ugm3": 110.94251275916467,
+   "share_on_ground_within_as01_distance": 0.7525067754840681,
+   "share_on_ground_within_15mi": 0.9600971997592213,
+   "share_on_ground": 0.996355523222406,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 17.262600572566853,
+     "near_mi": 0.24230270030277137,
+     "reach_mi": 12.428737575999495,
+     "far_bearing": 213.1278798325084
+    },
+    "5": {
+     "area_mi2": 85.47501254377764,
+     "near_mi": 0.24230270030277137,
+     "reach_mi": 27.64989389298195,
+     "far_bearing": 214.85288660501044
+    }
+   }
+  }
+ ],
+ "hysplit": [
+  {
+   "diameter_um": 10.0,
+   "density_kg_m3": 2650.0,
+   "hours": 2,
+   "air_100pct_ugm3": {
+    "AS01": 9.01,
+    "AS06": 58.7,
+    "AS12": 43.504999999999995
+   },
+   "ring_max_at_as01_distance_ugm3": 212.20000000000002,
+   "share_on_ground_within_as01_distance": 0.1416733232020521,
+   "share_on_ground_within_15mi": 0.33212228620715384,
+   "share_on_ground": 0.45314349989014885,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 27.746987687772435,
+     "near_mi": 0.07577677440273746,
+     "reach_mi": 16.011205273865144,
+     "far_bearing": 214.4659713503967
+    },
+    "5": {
+     "area_mi2": 181.26635200305265,
+     "near_mi": 0.07577677440273746,
+     "reach_mi": 32.660447373309346,
+     "far_bearing": 223.29350482350594
+    }
+   }
+  },
+  {
+   "diameter_um": 30.0,
+   "density_kg_m3": 2650.0,
+   "hours": 2,
+   "air_100pct_ugm3": {
+    "AS01": 5.12,
+    "AS06": 71.14999999999999,
+    "AS12": 33.050000000000004
+   },
+   "ring_max_at_as01_distance_ugm3": 216.0,
+   "share_on_ground_within_as01_distance": 0.34121420238363737,
+   "share_on_ground_within_15mi": 0.6752764225797322,
+   "share_on_ground": 0.8083258574735839,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 43.454170686286105,
+     "near_mi": 0.07577677440273746,
+     "reach_mi": 19.401030702927706,
+     "far_bearing": 216.03899519931602
+    },
+    "5": {
+     "area_mi2": 175.28393545722855,
+     "near_mi": 0.07577677440273746,
+     "reach_mi": 32.210663255480846,
+     "far_bearing": 224.0520324224477
+    }
+   }
+  },
+  {
+   "diameter_um": 100.0,
+   "density_kg_m3": 2650.0,
+   "hours": 2,
+   "air_100pct_ugm3": {
+    "AS01": 0.0,
+    "AS06": 0.13824999999999998,
+    "AS12": 1.2935e-05
+   },
+   "ring_max_at_as01_distance_ugm3": 2.452,
+   "share_on_ground_within_as01_distance": 0.9987369573642265,
+   "share_on_ground_within_15mi": 1.0000855477278783,
+   "share_on_ground": 1.0000855477599397,
+   "ground_zones_26pct": {
+    "100": {
+     "area_mi2": 2.4722543685384615,
+     "near_mi": 0.07577677440273746,
+     "reach_mi": 3.3834160178063475,
+     "far_bearing": 213.02920152680696
+    },
+    "5": {
+     "area_mi2": 6.767726680600859,
+     "near_mi": 0.07577677440273746,
+     "reach_mi": 6.779056025288512,
+     "far_bearing": 208.70685370819132
+    }
+   }
+  }
+ ]
+}

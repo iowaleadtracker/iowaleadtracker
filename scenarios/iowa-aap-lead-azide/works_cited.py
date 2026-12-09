@@ -1071,7 +1071,13 @@ CHANGES = [
             "shorter, and most are in the active voice. The facts, numbers, sources and maps "
             "did not change. Quotations, the titles of cited works and the warnings stay as "
             "they were. In the monitor-placement brief, three references to the points of "
-            "&ldquo;What it shows&rdquo; now give the correct point."
+            "&ldquo;What it shows&rdquo; now give the correct point. Separately, the brief has "
+            "a new section, &ldquo;HYSPLIT with its own deposition scheme,&rdquo; with two new "
+            "tables. It sets four HYSPLIT runs beside the same runs in HYSPLIT&rsquo;s "
+            "resistance mode. In that mode, HYSPLIT works out how fast each particle size "
+            "settles and deposits. The path changes little, and about four times as much lead "
+            "comes down. The brief&rsquo;s other numbers stay as published, and one source is "
+            "added: HYSPLIT&rsquo;s User&rsquo;s Guide."
         ),
     ),
     (

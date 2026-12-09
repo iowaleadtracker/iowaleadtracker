@@ -101,12 +101,16 @@ def load_hysplit_forecast() -> dict[str, Grid]:
 FIELDS = DATA.parent.parent / "data" / "fields"  # the runs saved for maps (its README.md)
 
 
-def open_fields(stem: str) -> dict[str, np.ndarray]:
-    """Open one of the field files saved for maps, whole or in parts (its README.md)."""
-    path = FIELDS / f"{stem}.npz"
+def open_fields(stem: str, folder: Path = FIELDS) -> dict[str, np.ndarray]:
+    """Open one of the field files saved for maps, whole or in parts (its README.md).
+
+    ``folder`` is ``FIELDS`` unless given. HYSPLIT's runs in its resistance mode are in
+    ``../hysplit-resistance/data/fields``.
+    """
+    path = folder / f"{stem}.npz"
     if path.exists():
         return dict(np.load(path))
-    parts = sorted(FIELDS.glob(f"{stem}.npz.part*"), key=lambda p: int(p.suffix[5:]))
+    parts = sorted(folder.glob(f"{stem}.npz.part*"), key=lambda p: int(p.suffix[5:]))
     return dict(np.load(io.BytesIO(b"".join(p.read_bytes() for p in parts))))
 
 

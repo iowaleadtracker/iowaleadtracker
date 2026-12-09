@@ -41,6 +41,8 @@ htmlcov/
 !scenarios/iowa-aap-lead-azide/hysplit-archived/overlay_0900.npz
 # ...and where each run of the plume-direction report reaches the Army's air line
 !scenarios/iowa-aap-lead-azide/postmortem/plume-direction/data/footprints.npz
+# ...and HYSPLIT's runs in its resistance mode, beside the published ones
+!scenarios/iowa-aap-lead-azide/postmortem/hysplit-resistance/**/*.npz
 *.pkl
 
 # --- Editors and OS ---

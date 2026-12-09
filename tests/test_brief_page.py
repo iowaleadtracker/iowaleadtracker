@@ -933,7 +933,7 @@ def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
     saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
     for key in ("low_top", "filters", "cassettes", "readings_latest", "short_peaks"):
         assert fresh[key] == saved[key], key
-    for key in ("start_width", "fine_grid", "video"):
+    for key in ("start_width", "fine_grid", "video", "hysplit_modes"):
         assert fresh[key] == saved[key], key
 
 
@@ -1115,3 +1115,96 @@ def test_brief_says_what_the_iowa_teams_other_sites_can_and_cannot_show() -> Non
         in readme
     )
     assert "which does not match its map, so Site 18's place is unsure" in readme
+
+
+def test_brief_sets_hysplits_two_deposition_modes_side_by_side() -> None:
+    """Tables 17 and 18 keep the published numbers, and the text quotes numbers.json."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    n = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    modes = n["hysplit_modes"]
+    runs = modes["runs"]
+    fixed, own = runs["hy_an_251"]["fixed"], runs["hy_an_251"]["resistance"]
+    # the fixed speeds are the published runs: the same values as elsewhere in the brief
+    assert fixed["path"] == {k: n["paths"]["hysplit"][k] for k in ("5", "10")}
+    for name in ("AS01", "AS06", "AS12"):
+        assert fixed["air_ugm3"][name] == pytest.approx(
+            n["sites"][name]["air_ugm3"]["hysplit"], rel=1e-3
+        )
+    for name in ("AS06", "AS12"):
+        assert (
+            fixed["filter_dose_ugm3_h"][name]
+            == n["filters"]["sites"][name]["dose_ugm3_h"]["hysplit"]
+        )
+    plate = modes["plate_site"]
+    assert plate == n["iowa_team"]["in_path"]["site"] == "10"
+    assert fixed["plate_ugft2"] == n["iowa_team"]["sites"][plate]["ground_ugft2"]["hy_an_251"]["at"]
+    assert modes["released_kg"] == pytest.approx(3130.228 * 0.07, rel=1e-6)
+    # the section, its two tables and its source, before "Reproduce it"
+    section = text[
+        text.index("## HYSPLIT with its own deposition scheme") : text.index("## Reproduce it")
+    ]
+    for name in ("modes_air", "modes_ground"):
+        table = section[
+            section.index(f"<!-- table:{name} -->") : section.index(f"<!-- /table:{name} -->")
+        ]
+        assert (
+            table.count("| Fixed speeds, as published |")
+            == table.count("| HYSPLIT's own scheme |")
+            == 4
+        )
+    assert "*Table 17. HYSPLIT's path" in section
+    assert "*Table 18. HYSPLIT's lead on the ground" in section
+    assert "(NOAA ARL 2025, S314)" in section
+    assert "- NOAA ARL, 2025: HYSPLIT User's Guide, version 5.4" in text
+    assert "every number above this section stays as published" in readme
+    # what the text says follows from numbers.json
+    archived = [runs[r] for r in ("hy_an_251", "hy_an_115", "hy_an_61")]
+    drops = [
+        1 - r["resistance"][q][s] / r["fixed"][q][s]
+        for r in archived
+        for q in ("air_ugm3", "filter_dose_ugm3_h")
+        for s in ("AS06", "AS12")
+    ]
+    assert f"get {100 * min(drops):.0f} to {100 * max(drops):.0f}% less" in readme
+    bend = [r["resistance"]["path"]["10"] - r["fixed"]["path"]["10"] for r in runs.values()]
+    assert min(bend) > 0  # west
+    assert max(bend) <= 2.5  # by 2.5° or less at 10 miles
+    assert (
+        f"goes from {fixed['air_ugm3']['AS01']:.2f} to {own['air_ugm3']['AS01']:.2f} µg/m³"
+        in readme
+    )
+    times = [r["resistance"]["deposited_kg"] / r["fixed"]["deposited_kg"] for r in archived]
+    assert {f"{x:.1f}" for x in times} == {"4.4"}
+    assert "HYSPLIT deposits 4.4 times as much lead in this mode" in readme
+    limit = n["iowa_team"]["wipe_limit_ugft2"]
+    there = (own["plate_ugft2"], fixed["plate_ugft2"])
+    assert "puts {:.1f} µg/ft² there in this mode, against {:.1f}".format(*there) in readme
+    assert f"That is {own['plate_ugft2'] / limit:.0f} times the wipes' reporting limit" in readme
+    assert f"against {fixed['plate_ugft2'] / limit:.0f}. So in this mode" in readme
+    soil, published = modes["table_a_resistance"], n["ground"]["runs"]["hysplit"]
+    said = f"goes from {published['highest_ugft2']:.0f} to {soil['highest_ugft2']:.0f} µg/ft²"
+    assert said in readme
+    assert f"That adds {soil['soil_added_mgkg']:.2f} mg/kg to the top inch of soil" in readme
+    assert f"it would add {soil['soil_added_mgkg_all_airborne']:.1f} mg/kg" in readme
+    assert published["soil_added_mgkg_all_airborne"] < 1 < soil["soil_added_mgkg_all_airborne"]
+    assert "holds only for the published speeds" in readme
+
+
+def test_the_resistance_runs_sit_beside_the_published_files() -> None:
+    """Every file in hysplit-resistance/ has a published twin, and its README names it."""
+    resistance = brief_page.README.parent.parent / "hysplit-resistance"
+    postmortem = resistance.parent
+    about = (resistance / "README.md").read_text(encoding="utf-8")
+    files = [p for p in resistance.rglob("*") if p.is_file() and p.name != "README.md"]
+    assert len(files) > 60
+    for path in files:
+        if path.suffix == ".pyc" or "__pycache__" in path.parts:
+            continue
+        twin = postmortem / path.relative_to(resistance)
+        assert twin.is_file(), twin  # the published file at the same path
+        name = re.sub(r"\.npz(\.part\d+)?$", ".npz", path.name)
+        assert name.startswith("hy_") or f"`{name}`" in about or name in about, name
+    assert "HYSPLIT_DEPOSITION=resistance" in about
+    assert "`0.0 1.0 0.0 0.0 0.0`" in about

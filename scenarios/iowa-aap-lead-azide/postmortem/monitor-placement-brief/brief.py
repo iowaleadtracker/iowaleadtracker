@@ -28,12 +28,15 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import brief_lib as lib
 import brief_map
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 HERE = Path(__file__).resolve().parent
 RELEASE_UTC = "2026-11-25 15:00"
@@ -54,6 +57,7 @@ GROUND_RUNS = {
     "hysplit": "HYSPLIT, archived weather",
 }
 UG_FT2 = 1e9 * 0.09290304  # kg/m2 to µg/ft2
+KG_PER_LB = 0.45359237
 ACTION_LEVEL = 5.0  # µg/ft2: EPA's lowest dust-lead action level, for floors (EPA 2024a)
 WIPE_LIMIT = 0.8 * ACTION_LEVEL  # µg/ft2 an accredited lab must be able to measure (EPA 2024b)
 GROUND_LEVELS = (ACTION_LEVEL, 1.0)  # µg/ft2
@@ -248,15 +252,11 @@ def filters(path: dict[str, dict[str, Any]], posted: dict[str, Any]) -> dict[str
     """
     tracker = json.loads((WIDER / "short_peaks.json").read_text())["runs"]["analysis"]["251"]
     z = lib.open_fields("hy_an_251")
-    lat, lon, hourly = z["lat"], z["lon"], z["air_hourly"].astype(float)
     out: dict[str, Any] = {}
     for name, s in path.items():
-        j = round((s["lat"] - lat[0]) / (lat[1] - lat[0]))
-        i = round((s["lon"] - lon[0]) / (lon[1] - lon[0]))
-        inside = 0 <= j < len(lat) and 0 <= i < len(lon)
         dose = {
             "tracker": tracker[name]["dose_ugm3_h"],
-            "hysplit": float(hourly[:, j, i].sum()) * UG if inside else 0.0,
+            "hysplit": cell_dose(z, s["lat"], s["lon"]),
         }
         per_lpm = sorted(v * M3_PER_HOUR_PER_LPM for v in dose.values())
         out[name] = {
@@ -270,6 +270,15 @@ def filters(path: dict[str, dict[str, Any]], posted: dict[str, Any]) -> dict[str
     return {"flows_lpm": FLOWS_LPM, "sites": out}
 
 
+def cell_dose(z: dict[str, np.ndarray], lat: float, lon: float) -> float:
+    """Return the sum of a saved run's hourly air in the cell nearest a point, µg·h/m³."""
+    j = round((lat - z["lat"][0]) / (z["lat"][1] - z["lat"][0]))
+    i = round((lon - z["lon"][0]) / (z["lon"][1] - z["lon"][0]))
+    if not (0 <= j < len(z["lat"]) and 0 <= i < len(z["lon"])):
+        return 0.0
+    return float(z["air_hourly"][:, j, i].astype(float).sum()) * UG
+
+
 def ground() -> dict[str, Any]:
     """Return what the two models put on the ground, and what that adds to soil."""
     z = np.load(HERE / "data" / "ground_fields.npz")
@@ -279,16 +288,21 @@ def ground() -> dict[str, Any]:
         "runs": {},
     }
     for run in GROUND_RUNS:
-        lat, lon, dep = z[f"{run}_lat"], z[f"{run}_lon"], z[f"{run}_dep"].astype(float)
-        peak = float(np.max(dep))
-        soil = peak / (SOIL_DEPTH_M * SOIL_KG_M3) * 1e6  # mg of lead per kg of soil
-        out["runs"][run] = {
-            "highest_ugft2": peak * UG_FT2,
-            "levels": ground_levels(lat, lon, dep),
-            "soil_added_mgkg": soil,
-            "soil_added_mgkg_all_airborne": soil / LOW_CASE,
-        }
+        out["runs"][run] = ground_run(z, run)
     return out
+
+
+def ground_run(z: Mapping[str, np.ndarray], run: str) -> dict[str, Any]:
+    """Return one run's lead on the ground in Table A: its highest, its levels, and soil."""
+    lat, lon, dep = z[f"{run}_lat"], z[f"{run}_lon"], z[f"{run}_dep"].astype(float)
+    peak = float(np.max(dep))
+    soil = peak / (SOIL_DEPTH_M * SOIL_KG_M3) * 1e6  # mg of lead per kg of soil
+    return {
+        "highest_ugft2": peak * UG_FT2,
+        "levels": ground_levels(lat, lon, dep),
+        "soil_added_mgkg": soil,
+        "soil_added_mgkg_all_airborne": soil / LOW_CASE,
+    }
 
 
 def ground_levels(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str, Any]:
@@ -783,6 +797,41 @@ IOWA_RUNS = {
 }
 IOWA_RERUNS = ("an_251", "hy_an_251")  # the two reruns on analyzed weather of Tables 1 and 2
 
+# HYSPLIT's runs again with its own settling and deposition ("HYSPLIT with its own
+# deposition scheme"): the files in ../hysplit-resistance/, beside the published ones.
+RESISTANCE = HERE.parent / "hysplit-resistance"
+RESISTANCE_FIELDS = RESISTANCE / "data" / "fields"
+#: Table A's HYSPLIT field from the run in this mode (``ground_fields.py --hysplit``)
+RESISTANCE_GROUND = RESISTANCE / "monitor-placement-brief" / "data" / "ground_fields.npz"
+#: The HYSPLIT runs of Tables 17 and 18, by saved file.
+MODE_RUNS = {
+    "hy_an_251": "Archived weather, top 251 m (the map's run)",
+    "hy_an_115": "Archived weather, top 115 m",
+    "hy_an_61": "Archived weather, top 61 m",
+    "hy_fc_251": "Forecast weather, top 251 m",
+}
+#: How each set of runs settles and deposits the lead (``tools/hysplit_control.py``).
+MODES = {"fixed": "Fixed speeds, as published", "resistance": "HYSPLIT's own scheme"}
+MODE_SITES = ("AS01", "AS06", "AS12")
+
+
+def team_point(d: dict[str, Any], name: str) -> tuple[float, float]:
+    """Return the latitude and longitude of one of the Iowa team's sites, from its map."""
+    (bx, by), per_mile = d["blast_px"], d["px_per_10_miles"] / 10
+    s = d["sites"][name]
+    east = (s["px"][0] - bx) / per_mile * lib.KM_PER_MI
+    south = (s["px"][1] - by) / per_mile * lib.KM_PER_MI
+    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    return lib.LAT0 - south / lib.KM_PER_DEG, lib.LON0 + east / lon_km
+
+
+def km_from(f: dict[str, np.ndarray], lat: float, lon: float) -> np.ndarray:
+    """Return the distance in km from a point to each cell of a saved field."""
+    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    la, lo = np.meshgrid(f["lat"], f["lon"], indexing="ij")
+    km: np.ndarray = np.hypot((la - lat) * lib.KM_PER_DEG, (lo - lon) * lon_km)
+    return km
+
 
 def iowa_team() -> dict[str, Any]:
     """Return what each run puts on the ground at the University of Iowa team's sites.
@@ -792,20 +841,15 @@ def iowa_team() -> dict[str, Any]:
     point.
     """
     d = json.loads((HERE / "data" / "iowa_team_sites.json").read_text())
-    (bx, by), per_mile = d["blast_px"], d["px_per_10_miles"] / 10
-    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
     fields = {run: lib.open_fields(run) for run in IOWA_RUNS}
     out: dict[str, Any] = {k: v for k, v in d.items() if k != "sites"}
     out["sites"] = {}
     for name, s in d["sites"].items():
-        east = (s["px"][0] - bx) / per_mile * lib.KM_PER_MI
-        south = (s["px"][1] - by) / per_mile * lib.KM_PER_MI
-        lat, lon = lib.LAT0 - south / lib.KM_PER_DEG, lib.LON0 + east / lon_km
+        lat, lon = team_point(d, name)
         miles, bearing = lib.dist_brg(lat, lon)
         ground = {}
         for run, f in fields.items():
-            la, lo = np.meshgrid(f["lat"], f["lon"], indexing="ij")
-            km = np.hypot((la - lat) * lib.KM_PER_DEG, (lo - lon) * lon_km)
+            km = km_from(f, lat, lon)
             near = f["ground"][km <= d["uncertain_km"]].astype(float) * UG_FT2
             here = float(f["ground"][np.unravel_index(np.argmin(km), km.shape)]) * UG_FT2
             wide = f["ground"][km <= 2 * d["uncertain_km"]].astype(float) * UG_FT2
@@ -819,7 +863,7 @@ def iowa_team() -> dict[str, Any]:
         air = {}
         for run in IOWA_RERUNS:
             f = fields[run]
-            j = (np.abs(f["lat"] - lat).argmin(), np.abs(f["lon"] - lon).argmin())
+            j = (np.argmin(np.abs(f["lat"] - lat)), np.argmin(np.abs(f["lon"] - lon)))
             air[run] = float(f["air_5min_max"][j]) * UG
         out["sites"][name] = {
             **{k: v for k, v in s.items() if k != "px"},
@@ -849,6 +893,122 @@ def iowa_team() -> dict[str, Any]:
     for s in plates.values():
         s["dish_hours"] = 24 * s["dish_ugft2"] / s["dish_ugft2_day"]
     return out
+
+
+def deposit_measures(f: dict[str, np.ndarray], plate: tuple[float, float]) -> dict[str, Any]:
+    """Return a saved run's lead on the ground: in all, at a point, and by level."""
+    lat, lon, dep = f["lat"], f["lon"], f["ground"].astype(float)
+    km2 = (
+        abs(lat[1] - lat[0])
+        * abs(lon[1] - lon[0])
+        * lib.KM_PER_DEG**2
+        * np.cos(np.radians(lat))[:, None]
+    )
+    km = km_from(f, *plate)
+    # ground_levels() on the rows and columns with any cell at the lowest level or more
+    rows, cols = np.nonzero(dep * UG_FT2 >= min(GROUND_LEVELS))
+    r = slice(int(np.min(rows)), int(np.max(rows)) + 1)
+    c = slice(int(np.min(cols)), int(np.max(cols)) + 1)
+    return {
+        "deposited_kg": float(np.sum(dep * km2)) * 1e6,
+        "plate_ugft2": float(dep[np.unravel_index(np.argmin(km), km.shape)]) * UG_FT2,
+        "levels": ground_levels(lat[r], lon[c], dep[r, c]),
+    }
+
+
+def hysplit_modes(site_list: dict[str, dict[str, Any]], team: dict[str, Any]) -> dict[str, Any]:
+    """Return HYSPLIT's measures with the published fixed speeds and with its own scheme.
+
+    In the published runs, each particle size settles and deposits at a fixed speed: the
+    tracker's deposition speed for that size at its 5 m/s reference wind. In the other
+    runs, HYSPLIT works out each size's settling speed from its diameter, density and
+    shape. It deposits the lead by its resistance scheme for particles (NOAA ARL 2025,
+    S314). These runs are in ``../hysplit-resistance/``, and nothing else in them changed.
+    Both sets are for the 7% case.
+
+    References
+    ----------
+    NOAA ARL (2025), HYSPLIT User's Guide, version 5.4, S314.
+    """
+    d = json.loads((HERE / "data" / "iowa_team_sites.json").read_text())
+    plate = team["in_path"]["site"]
+    as01 = site_list[XACT[0]]
+    released = json.loads((WIDER / "compare.json").read_text())["runs"]["hysplit analysis 7%"]
+    out: dict[str, Any] = {
+        "released_kg": released["released_lb"] * KG_PER_LB,
+        "plate_site": plate,
+        "runs": {},
+    }
+    # Table A's HYSPLIT column with the run in this mode, on the same 0.006° cells
+    with np.load(RESISTANCE_GROUND) as z:
+        out["table_a_resistance"] = ground_run(z, "hysplit")
+    for run in MODE_RUNS:
+        out["runs"][run] = {}
+        for mode, folder in (("fixed", lib.FIELDS), ("resistance", RESISTANCE_FIELDS)):
+            f = lib.open_fields(run, folder)
+            air = (f["lon"], f["lat"], f["air_hourly"].astype(float).max(axis=0))
+            five = (f["lon"], f["lat"], f["air_5min_max"].astype(float))
+            out["runs"][run][mode] = {
+                "path": {str(m): ring_peak(air, m) for m in (5, 10)},
+                "north_edge_at_as01": north_edge(air, as01["miles"], lib.ARMY_AIR),
+                "air_ugm3": {
+                    s: nearest(air, site_list[s]["lat"], site_list[s]["lon"]) * UG
+                    for s in MODE_SITES
+                },
+                "as01_5min_ugm3": nearest(five, as01["lat"], as01["lon"]) * UG,
+                "filter_dose_ugm3_h": {
+                    s: cell_dose(f, site_list[s]["lat"], site_list[s]["lon"])
+                    for s in MODE_SITES[1:]
+                },
+                **deposit_measures(f, team_point(d, plate)),
+            }
+    return out
+
+
+def degrees(x: float | None) -> str:
+    """Return a bearing to the nearest half degree, or that the field is below the line."""
+    return f"{round(2 * x) / 2:g}°" if x is not None else "below 0.18"
+
+
+def modes_tables(m: dict[str, Any], as01_bearing: float) -> dict[str, str]:
+    """Tables 17 and 18: HYSPLIT's runs with the published fixed speeds and its own scheme."""
+    air = [
+        (
+            "| HYSPLIT run | Deposition | Path at 5 and 10 mi | North edge of the 0.18 line at "
+            f"AS01's distance (AS01 is at {as01_bearing:.0f}°) | AS01, hourly | AS01, 5-minute "
+            "| AS06, hourly | AS12, hourly |"
+        ),
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    level = " | ".join(f"{v:g} µg/ft² or more" for v in GROUND_LEVELS)
+    ground = [
+        (
+            "| HYSPLIT run | Deposition | Lead on the ground | Share of the lead released to "
+            f"the air | {level} | At plate site {m['plate_site']} |"
+        ),
+        "|---|---|---|---|---|---|---|",
+    ]
+    for run, label in MODE_RUNS.items():
+        for mode, how in MODES.items():
+            r = m["runs"][run][mode]
+            cells = [
+                ", ".join(degrees(r["path"][k]) for k in ("5", "10")),
+                degrees(r["north_edge_at_as01"]),
+                num(r["air_ugm3"]["AS01"]),
+                num(r["as01_5min_ugm3"]),
+                *(num(r["air_ugm3"][s]) for s in MODE_SITES[1:]),
+            ]
+            air.append(f"| {label} | {how} | " + " | ".join(cells) + " |")
+            lv = [r["levels"][f"{v:g}"] for v in GROUND_LEVELS]
+            reach = " | ".join(
+                f"out to {x['miles_out']:.0f} mi, {x['square_miles']:.0f} sq mi" for x in lv
+            )
+            ground.append(
+                f"| {label} | {how} | {r['deposited_kg']:.0f} kg | "
+                f"{100 * r['deposited_kg'] / m['released_kg']:.0f}% | {reach} | "
+                f"{r['plate_ugft2']:.1f} µg/ft² |"
+            )
+    return {"modes_air": "\n".join(air), "modes_ground": "\n".join(ground)}
 
 
 def two(x: float) -> str:
@@ -919,6 +1079,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["fine_grid"] = fine_grid()
     out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
     out["iowa_team"] = iowa_team()
+    out["hysplit_modes"] = hysplit_modes(out["sites"], out["iowa_team"])
     if (lib.DATA / "sensitivity_fields.npz").exists():
         out["sensitivity"] = sensitivity(grids, out["sites"])
     return out
@@ -1252,6 +1413,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         "fine_grid": fine_grid_table(n["fine_grid"]),
         "filters": filters_table(n["filters"]),
         "iowa_team": iowa_team_table(n["iowa_team"]),
+        **modes_tables(n["hysplit_modes"], n["sites"][XACT[0]]["bearing"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),

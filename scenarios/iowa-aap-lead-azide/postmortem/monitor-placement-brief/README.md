@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 8, 2026, 7:30 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 9, 2026, 9:45 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -1380,6 +1380,93 @@ the team sampled is not known here. Because of that, the agreement in direction 
 the team's map and this brief should not be counted as a separate check. Its sampling and
 lab work are its own.
 
+## HYSPLIT with its own deposition scheme
+
+Every HYSPLIT run above gives each particle size a fixed speed: the tracker's deposition
+speed for that size at its 5 m/s reference wind. So HYSPLIT deposits the lead as the
+tracker does, and the two models differ in where the air takes the lead. HYSPLIT also uses
+that speed as the size's settling speed (NOAA ARL 2025, S314). HYSPLIT can work out both
+speeds itself. It then gets the settling speed from each size's diameter, density and
+shape, and it deposits the lead by its resistance scheme for particles (S314).
+
+On Dec. 9, 2026, all 45 HYSPLIT runs of the wider analysis ran again in that mode
+(`../scripts/reproduce.sh` with `HYSPLIT_DEPOSITION=resistance`). Nothing else changed in
+them. Their results are in the folder `../hysplit-resistance/`, beside the published
+files, and every number above this section stays as published. Tables 17 and 18 set four
+of the runs side by side in the two modes, for the 7% case.
+
+*Table 17. HYSPLIT's path and its lead in air at three EPA sites in the two modes, 7%
+case. The path is the direction from the modeled source of the highest hourly air at 5
+and 10 miles. The north edge is the largest direction at which the hourly air reaches the
+map's 0.18 µg/m³ line, at AS01's distance. Air is the highest hourly mean and the highest
+5-minute mean, µg/m³. Model estimates.*
+
+<!-- table:modes_air -->
+| HYSPLIT run | Deposition | Path at 5 and 10 mi | North edge of the 0.18 line at AS01's distance (AS01 is at 232°) | AS01, hourly | AS01, 5-minute | AS06, hourly | AS12, hourly |
+|---|---|---|---|---|---|---|---|
+| Archived weather, top 251 m (the map's run) | Fixed speeds, as published | 210.5°, 216.5° | 233.5° | 0.44 | 3.5 | 6.4 | 4.0 |
+| Archived weather, top 251 m (the map's run) | HYSPLIT's own scheme | 211°, 217.5° | 233.5° | 0.46 | 4.2 | 5.3 | 3.1 |
+| Archived weather, top 115 m | Fixed speeds, as published | 209°, 212.5° | 229° | 0.05 | 0.46 | 5.1 | 3.9 |
+| Archived weather, top 115 m | HYSPLIT's own scheme | 209.5°, 215° | 229° | 0.031 | 0.19 | 4.2 | 3.1 |
+| Archived weather, top 61 m | Fixed speeds, as published | 209°, 213° | 229° | 0.011 | 0.13 | 5.7 | 3.9 |
+| Archived weather, top 61 m | HYSPLIT's own scheme | 209.5°, 215° | 228.5° | 0.015 | 0.098 | 4.5 | 3.2 |
+| Forecast weather, top 251 m | Fixed speeds, as published | 231.5°, 233.5° | 249.5° | 8.3 | 59 | 0.38 | 0.03 |
+| Forecast weather, top 251 m | HYSPLIT's own scheme | 232.5°, 234° | 249° | 6.2 | 41 | 0.13 | 0.017 |
+<!-- /table:modes_air -->
+
+*Table 18. HYSPLIT's lead on the ground eight hours after the blast in the two modes, 7%
+case. It gives the lead in all and its share of the 219 kg in the air. It also gives the
+area at each level, and the lead at the team's plate site 10 (Table 16). These values come
+from HYSPLIT's own cells, smaller than Table A's 0.006° cells, so the first row differs a
+little from Table A. Model estimates.*
+
+<!-- table:modes_ground -->
+| HYSPLIT run | Deposition | Lead on the ground | Share of the lead released to the air | 5 µg/ft² or more | 1 µg/ft² or more | At plate site 10 |
+|---|---|---|---|---|---|---|
+| Archived weather, top 251 m (the map's run) | Fixed speeds, as published | 28 kg | 13% | out to 12 mi, 16 sq mi | out to 39 mi, 136 sq mi | 13.1 µg/ft² |
+| Archived weather, top 251 m (the map's run) | HYSPLIT's own scheme | 123 kg | 56% | out to 42 mi, 130 sq mi | out to 106 mi, 764 sq mi | 53.9 µg/ft² |
+| Archived weather, top 115 m | Fixed speeds, as published | 29 kg | 13% | out to 12 mi, 15 sq mi | out to 37 mi, 128 sq mi | 12.0 µg/ft² |
+| Archived weather, top 115 m | HYSPLIT's own scheme | 125 kg | 57% | out to 41 mi, 123 sq mi | out to 108 mi, 742 sq mi | 48.5 µg/ft² |
+| Archived weather, top 61 m | Fixed speeds, as published | 29 kg | 13% | out to 11 mi, 14 sq mi | out to 36 mi, 127 sq mi | 12.1 µg/ft² |
+| Archived weather, top 61 m | HYSPLIT's own scheme | 126 kg | 57% | out to 40 mi, 121 sq mi | out to 108 mi, 738 sq mi | 49.2 µg/ft² |
+| Forecast weather, top 251 m | Fixed speeds, as published | 24 kg | 11% | out to 7 mi, 7 sq mi | out to 35 mi, 88 sq mi | 0.5 µg/ft² |
+| Forecast weather, top 251 m | HYSPLIT's own scheme | 137 kg | 62% | out to 39 mi, 145 sq mi | out to 76 mi, 595 sq mi | 4.0 µg/ft² |
+<!-- /table:modes_ground -->
+
+- **The path hardly moves.** In each run, it moves west by 2.5° or less at 10 miles and
+  1° or less at 5 miles. At AS01's distance, the north edge of the 0.18 line moves by 0.5°
+  or less.
+- **AS01 hardly changes.** In the map's run, its hourly peak goes from 0.44 to 0.46 µg/m³.
+  With the 115 m and 61 m tops, it is 0.011 to 0.050 µg/m³ in both modes. Only the
+  forecast run puts AS01 in the path, and there its hourly peak goes from 8.3 to
+  6.2 µg/m³.
+- **AS06 and AS12 get 16 to 23% less.** This holds in the three runs on archived weather.
+  It holds for the hourly peak and for the sum over the hours. So HYSPLIT's filter amounts
+  in Table 15 would be 16 to 23% lower in this mode. The tracker's amounts do not change.
+- **Much more lead comes down.** In the three runs on archived weather, HYSPLIT deposits
+  4.4 times as much lead in this mode. That is 56 to 57% of the lead in the air, against
+  13%. The area at 5 µg/ft² or more is 8 times as large, and it reaches 40 to 42 miles,
+  against 11 to 12. The forecast run deposits 5.8 times as much.
+- **Plate site 10 gets about four times as much.** The map's run puts 53.9 µg/ft² there in
+  this mode, against 13.1 as published. That is 231 times the wipes' reporting limit,
+  against 56. So in this mode, the gap between the team's plate and HYSPLIT is about four
+  times as large.
+- **Soil is still far above the added lead.** On Table A's cells, HYSPLIT's highest point
+  goes from 163 to 697 µg/ft². That adds 0.23 mg/kg to the top inch of soil, about 1% of
+  Iowa's median of 21.7 mg/kg. If all of the lead became airborne, it would add
+  3.2 mg/kg. So "under 1 mg/kg" in "What is needed now" holds only for the published
+  speeds.
+
+Which mode is nearer to what happened is not known. No measurement here shows how fast the
+lead came down. On four other days, HYSPLIT's own scheme deposited 3.8 to 5.3 times as
+much lead by day. That is against the speeds of Zhang et al. (2001), which these runs use.
+The comparison is in `TURBULENCE.md` in the repository ("HYSPLIT with its own settling
+and deposition").
+
+The team's plate points the other way: it found less lead than either mode puts there. A
+smooth plate catches fine particles less well than the ground, which can explain part of
+that gap.
+
 ## Reproduce it
 
 Run these commands from the repository root, with Python 3.10 or later:
@@ -1390,15 +1477,15 @@ python3 scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.p
 ```
 
 The script redraws `monitor_placement_map.png` and the smaller `.jpg` that the site's
-page shows. It also rewrites `numbers.json` and the seventeen tables above from the files
-in [`data/`](data/README.md). It needs the network only for the aerial imagery. The
-`--no-map` option skips the map. The run takes under a minute.
+page shows. It also rewrites `numbers.json` and the twenty tables above from the files in
+[`data/`](data/README.md) and `../hysplit-resistance/`. It needs the network only for the
+aerial imagery. The `--no-map` option skips the map. The run takes under a minute.
 
-A reviewer needs three folders and nothing else from the repository: this one, `../data`
-and `../scripts`. If you copy these folders out on their own, `brief.py --no-map`
-reproduces every table and every number in `numbers.json`. You need HYSPLIT to make the
-model fields themselves again. HYSPLIT is NOAA's, and this repository does not include it
-(last two rows below).
+A reviewer needs four folders and nothing else from the repository: this one, `../data`,
+`../hysplit-resistance` and `../scripts`. If you copy these folders out on their own,
+`brief.py --no-map` reproduces every table and every number in `numbers.json`. You need
+HYSPLIT to make the model fields themselves again. HYSPLIT is NOAA's, and this repository
+does not include it (last four rows below).
 
 | To check | Run | Needs |
 |---|---|---|
@@ -1406,10 +1493,12 @@ model fields themselves again. HYSPLIT is NOAA's, and this repository does not i
 | EPA's sites and readings | `epa_fetch.py OUT_DIR` | network; EPA's layer keeps changing, so a new pull will differ |
 | Where the Army's map sits | `place_army_map.py` | network for county boundaries; about a minute |
 | The fields of lead on the ground | `ground_fields.py MAP.html OVERLAY.npz` | the site's built archived-weather map for the Low case (`make_map_picker.py --build`, no network) and the saved HYSPLIT run |
+| HYSPLIT's Table A field in its own deposition mode | `ground_fields.py --hysplit OVERLAY.npz OUT.npz`, with `overlay_0900_resistance.npz` | the saved HYSPLIT run in that mode |
 | The figures quoted from the wider analysis (`numbers.json`, `wider`) | `brief.py`, from the saved results in `../data` | Python |
 | The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4.2, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 | The 115 m fields, and HYSPLIT's on the forecast weather | the same `reproduce.sh`, with `TOP115_FIELDS` and `HYSPLIT_FORECAST_FIELDS` set to file names | the same, and NOAA's raw HRRR forecast files for the 12Z and 13Z cycles |
+| Everything in `../hysplit-resistance/` but its Table A field (Tables 17 and 18) | each `reproduce.sh` run above again, with `HYSPLIT_DEPOSITION=resistance`; then copy each file to the same path under `../hysplit-resistance/` | the same |
 
 The code is in six short files:
 
@@ -1697,6 +1786,8 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   U.S. EPA, https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf.
 - NOAA: High-Resolution Rapid Refresh (HRRR) forecasts and analyses, and NOAA Air
   Resources Laboratory's archive of HRRR for HYSPLIT.
+- NOAA ARL, 2025: HYSPLIT User's Guide, version 5.4, last revised April 2025,
+  https://www.ready.noaa.gov/hysplitusersguide/S000.htm (section S314).
 - SCI, 2024: Xact 625i Ambient Multi-Metals Monitoring System. Datasheet, Sailbri Cooper
   Inc. (Cooper Environmental), posted February 2024,
   https://sci-monitoring.com/wp-content/uploads/2024/02/Xact-625i-Datasheet.pdf (retrieved
@@ -1748,6 +1839,13 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 9, 2026, 9:45 a.m. CST: a new section, "HYSPLIT with its own deposition
+scheme," has the new Tables 17 and 18. It sets four HYSPLIT runs beside the same runs in
+HYSPLIT's resistance mode. In that mode, HYSPLIT works out how fast each particle size
+settles and deposits. The runs are in `../hysplit-resistance/`, and one source is added for them.
+The path and AS01 change little, AS06 and AS12 get 16 to 23% less, and about four times as
+much lead comes down. No published number changed.*
 
 *Updated Dec. 8, 2026, 7:30 p.m. CST: the tracker's runs on analyzed weather were made
 again with the model as it stood that evening, in which lead that settles out of the
