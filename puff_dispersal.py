@@ -58,6 +58,7 @@ from dispersal.deposition import (
     schmidt_number,
 )
 from dispersal.grid import angular_smear, grid_fields
+from dispersal.hybrid import PARTICLE_LAYER, PARTICLES_PER_PUFF, VERTICALS
 from dispersal.met import (
     CACHE_ONLY_ENV,
     MET_CACHE,
@@ -69,7 +70,7 @@ from dispersal.met import (
     build_met,
     rotated_met,
 )
-from dispersal.model import RESIDUAL_RETURNS, TRANSPORT_HEIGHTS, run_model
+from dispersal.model import PUFF_SPLITS, RESIDUAL_RETURNS, TRANSPORT_HEIGHTS, run_model
 from dispersal.output import hysplit_files, hysplit_overlay, pack, write_html
 from dispersal.particles import particle_properties
 from dispersal.source_term import (
@@ -301,10 +302,48 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--transport-height",
         choices=TRANSPORT_HEIGHTS,
-        default="centre",
+        default=None,
         help="the height whose wind moves a puff: 'centre' (default) its centre; 'lid' "
         "no higher than the mixing height (a test of how much the height matters after "
-        "sunset, not a fix or a bound)",
+        "sunset, not a fix or a bound); 'depth' the wind averaged over the depth the "
+        "puff's mass fills, as CALPUFF moves a puff (the default with --puff-split)",
+    )
+    p.add_argument(
+        "--puff-split",
+        choices=PUFF_SPLITS,
+        default="none",
+        help="'calpuff' splits a puff, as CALPUFF does, once the evening mixing height has "
+        "fallen to a quarter of the highest it has seen: the lead held aloft is cut at half "
+        "and a quarter of that height into puffs that each move with the wind over their "
+        "own depth (sets --transport-height depth); 'none' (default) keeps each puff whole",
+    )
+    p.add_argument(
+        "--vertical",
+        choices=VERTICALS,
+        default="puff",
+        help="'particles' carries each puff up and down as HYSPLIT's particles do (each a "
+        "Gaussian puff across, moving with the wind at its own height, with HYSPLIT's "
+        "turbulence and its mixed layer as a lid); 'puff' (default) keeps each puff "
+        "Gaussian in the vertical",
+    )
+    p.add_argument(
+        "--particles-per-puff",
+        type=int,
+        default=PARTICLES_PER_PUFF,
+        help=f"with --vertical particles: particles per puff (default {PARTICLES_PER_PUFF})",
+    )
+    p.add_argument(
+        "--particle-layer",
+        type=float,
+        default=PARTICLE_LAYER,
+        help="with --vertical particles: depth (m) of the layer at the ground whose mean "
+        f"is the ground-level air (default {PARTICLE_LAYER:g}, as in the HYSPLIT comparisons)",
+    )
+    p.add_argument(
+        "--particle-seed",
+        type=int,
+        default=0,
+        help="with --vertical particles: seed for the random turbulence (default 0)",
     )
     p.add_argument(
         "--no-pressure-levels",
@@ -723,6 +762,62 @@ def _check_spread(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
         )
 
 
+def _vertical_meta(a: argparse.Namespace) -> dict[str, object]:
+    """Describe the vertical options for the page; nothing with the defaults."""
+    if getattr(a, "vertical", "puff") == "particles":
+        return {
+            "vertical": f"HYSPLIT-style particles in the vertical, {a.particles_per_puff} per "
+            f"puff (random seed {a.particle_seed})",
+            "particleLayer": a.particle_layer,
+        }
+    notes = {
+        "lid": "puffs moved by the wind no higher than the mixing height (a sensitivity test)",
+        "depth": "each puff moved by the wind averaged over the depth its lead fills, as in "
+        "CALPUFF",
+    }
+    out = [notes[a.transport_height]] if a.transport_height in notes else []
+    if getattr(a, "puff_split", "none") == "calpuff":
+        out.append("puffs split as in CALPUFF when the mixed layer collapses in the evening")
+    return {"vertical": "; ".join(out)} if out else {}
+
+
+def _check_vertical(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
+    """Check the vertical options, and set the transport height if it wasn't given."""
+    split = a.puff_split != "none"
+    if a.transport_height is None:
+        a.transport_height = "depth" if split else "centre"
+    elif split and a.transport_height != "depth":
+        p.error(
+            "--puff-split moves each piece with the wind over its depth: leave out "
+            "--transport-height or give 'depth'"
+        )
+    if (a.transport_height == "depth" or split) and not a.residual_layer:
+        p.error("--transport-height depth and --puff-split need the residual layer")
+    particles = a.vertical == "particles"
+    tuned = (
+        a.particles_per_puff != PARTICLES_PER_PUFF
+        or a.particle_layer != PARTICLE_LAYER
+        or a.particle_seed != 0
+    )
+    if tuned and not particles:
+        p.error(
+            "--particles-per-puff, --particle-layer and --particle-seed need --vertical particles"
+        )
+    if particles and (
+        split
+        or a.transport_height != "centre"
+        or a.spray_flow
+        or not a.residual_layer
+        or a.residual_return != "height"
+    ):
+        p.error(
+            "--vertical particles moves each particle with the wind at its own height and "
+            "has no residual-layer, split or spray options"
+        )
+    if particles and not (a.particles_per_puff >= 1 and a.particle_layer > 0):
+        p.error("--particles-per-puff must be at least 1 and --particle-layer above 0")
+
+
 def _resolve_run(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
     """Cloud-height factor, cache, start time and range checks."""
     if a.church_factor is None:
@@ -730,6 +825,7 @@ def _resolve_run(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
     if a.ensemble < 1 or a.shots < 1:
         p.error("--ensemble and --shots must be at least 1")
     _check_spread(a, p)
+    _check_vertical(a, p)
     if a.met_cache:
         MET_CACHE["path"], MET_CACHE["data"] = a.met_cache, None
     a.start, a.display_tz = parse_time(a.time)
@@ -1629,6 +1725,8 @@ def _meta(
         "caseRange": getattr(a, "case_range", None),
         "scavenging": a.scavenging,
         "residualLayer": bool(getattr(a, "residual_layer", True)),
+        # Only with the vertical options, so default maps keep their exact payload.
+        **_vertical_meta(a),
         # Only with --spread turbulence, so default (Briggs) maps keep their exact payload.
         **(
             {

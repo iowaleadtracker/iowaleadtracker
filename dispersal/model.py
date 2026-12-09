@@ -10,8 +10,9 @@ Stull (2017), Practical Meteorology, sec. 18.3, the residual layer.
 
 from __future__ import annotations
 
+import datetime as dt
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -44,7 +45,8 @@ from .dispersion import (
     share_below,
     spread_since_cut,
 )
-from .met import MetField, transport_wind
+from .hybrid import VERTICALS, run_particles
+from .met import MetField, WindColumn, transport_wind
 from .source_term import HOTSPOT_CLOUD_HEIGHTS, HOTSPOT_CLOUD_SHARES, HOTSPOT_SIGMA_Z_FRAC
 from .turbulence import AVERAGING_DEFAULT_MIN, SIGMA_V_MIN_DEFAULT, T_AIR_DEFAULT, sigma_vw
 from .turbulence import grow as turbulent_grow
@@ -123,6 +125,9 @@ class PuffState:
     lid, by height in bins of its own: ``sm`` between ``slo`` and ``shi``, and ``sv`` the
     puff's sigma_z squared (m2) when it settled in (weighted by mass). All of them ride
     on the puff's settling: a height there is ``rset`` above the air's.
+
+    For ``--puff-split calpuff``, ``split_on`` is whether the puff may split
+    (:func:`_split_puffs`).
     """
 
     x: FloatArray
@@ -148,6 +153,7 @@ class PuffState:
     slo: FloatArray
     shi: FloatArray
     sv: FloatArray
+    split_on: BoolArray
 
     @classmethod
     def initial(cls, puffs: dict[str, FloatArray], *, residual: bool = True) -> PuffState:
@@ -178,7 +184,17 @@ class PuffState:
             slo=np.full((n, bins), np.inf),
             shi=np.full((n, bins), -np.inf),
             sv=np.zeros((n, bins)),
+            split_on=np.ones(n, bool),
         )
+
+    def extend(self, parents: IntArray) -> IntArray:
+        """Append a copy of each puff in ``parents``; return the new puffs' indices."""
+        n = len(self.x)
+        for f in fields(self):
+            arr = getattr(self, f.name)
+            setattr(self, f.name, np.concatenate((arr, arr[parents])))
+        out: IntArray = np.arange(n, n + len(parents))
+        return out
 
 
 @dataclass
@@ -243,6 +259,20 @@ class _DryDeposition:
             self.d[idx], self.vs[idx], self.sc[idx], u10, self.land_use, self.scheme
         )
         return vd, vd
+
+
+def _grow_dry(dry: _DryDeposition, parents: IntArray) -> _DryDeposition:
+    """Return ``dry`` with each new puff, a piece of a ``parents`` puff, given its particles."""
+
+    def ext(arr: FloatArray) -> FloatArray:
+        return np.concatenate((arr, arr[parents]))
+
+    def ext_or_none(arr: FloatArray | None) -> FloatArray | None:
+        return None if arr is None else ext(arr)
+
+    return replace(
+        dry, d=ext(dry.d), vs=ext(dry.vs), sc=ext_or_none(dry.sc), fixed=ext_or_none(dry.fixed)
+    )
 
 
 @dataclass
@@ -370,7 +400,11 @@ def _residual_layer_step(
 #: ``--transport-height``: the height whose wind moves a puff. ``centre``: the puff's
 #: centre (at least half its sigma_z, below the lid). ``lid``: that, but no higher than the
 #: lid (a test of how much the height matters after sunset, not a fix or a bound).
-TRANSPORT_HEIGHTS = ("centre", "lid")
+#: ``depth``: the wind averaged over the depth the puff's mass fills, as CALPUFF moves a
+#: puff (see :func:`_transport_depth`).
+TRANSPORT_HEIGHTS = ("centre", "lid", "depth")
+# Transport heights stop here, m: the top of the weather sources' useful winds.
+TRANSPORT_TOP = 3000.0
 
 
 def _transport(
@@ -387,21 +421,202 @@ def _transport(
     The wind at the puff's transport height (:func:`met.transport_wind`): its centre, but
     at least half its sigma_z below the lid, between 10 and 3000 m. With ``mode``
     ``"lid"`` that height is no higher than the lid. Either way the whole puff, the mass
-    held above the lid included, moves with one wind. CALPUFF averages the wind over a
-    puff's depth instead, and after the evening collapse can split a puff into pieces
-    that each move with the wind at their own height (Scire et al. 2000, sec. 2.2.4); this
-    model does not split puffs.
+    held above the lid included, moves with one wind. With ``mode`` ``"depth"`` the wind is
+    averaged over the depth the puff's mass fills instead (:func:`_transport_depth`), as
+    CALPUFF moves a puff (Scire et al. 2000, sec. 2.2.4); ``--puff-split calpuff`` then
+    also lets the mass held aloft go its own way (:func:`_split_puffs`).
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), sec. 2.2.4, p. 2-37.
+    """
+    if mode == "depth":
+        return _transport_depth(met, st, idx, where, cls, blh)
+    th, lat, lon = where
+    zt = np.clip(np.maximum(st.z[idx], 0.5 * np.minimum(st.sz[idx], blh)), 10.0, TRANSPORT_TOP)
+    if mode != "centre":
+        zt = np.minimum(zt, np.clip(blh, 10.0, TRANSPORT_TOP))
+    u, v = transport_wind(met, th, lat, lon, zt, cls, blh)
+    return u, v
+
+
+def _transport_depth(
+    met: MetField,
+    st: PuffState,
+    idx: IntArray,
+    where: tuple[FloatArray, FloatArray, FloatArray],
+    cls: IntArray,
+    blh: FloatArray,
+) -> tuple[FloatArray, FloatArray]:
+    """Return the wind averaged over the depth each active puff's mass fills (m/s, u and v).
+
+    CALPUFF moves each puff with the wind averaged from the bottom to the top of the
+    puff: for a puff Gaussian in the vertical, from z - sigma_z to z + sigma_z, cut at the
+    ground, and in classes A to D at the mixing height; for one mixed through the layer,
+    over the layer (Scire et al. 2000, sec. 2.2.4; CALPUFF 5.8.5's PUFFDZ). This model
+    holds a puff's mass in shares, so each share's wind is averaged over the depth that
+    share fills (:meth:`WindColumn.mean`, exactly, over the profile
+    :func:`met.transport_wind` uses, up to ``TRANSPORT_TOP``): the Gaussian share from
+    z - sigma_z to z + sigma_z, under the lid in every class (the model's choice: what is
+    above the lid is held in the bins) and under its cut if the lid has cut it (a share
+    whose centre is above that is taken from sigma_z below it up to it); the mixed share
+    from the ground to the depth it is mixed to; and each bin of mass held aloft or
+    settled in below the lid over that bin. The puff moves with the mean of these winds
+    weighted by mass, so its mass's centre moves as the mass does. CALPUFF's two-layer
+    puff (code 6) has one layer for both shares, from the ground to the top of its column
+    (ZIMAX), raised at the bottom when the layer aloft holds more than twice the mass of
+    the one below: a coarser weighting by mass.
 
     References
     ----------
     Scire, Strimaitis and Yamartino (2000), sec. 2.2.4, p. 2-37.
     """
     th, lat, lon = where
-    zt = np.clip(np.maximum(st.z[idx], 0.5 * np.minimum(st.sz[idx], blh)), 10.0, 3000.0)
-    if mode != "centre":
-        zt = np.minimum(zt, np.clip(blh, 10.0, 3000.0))
-    u, v = transport_wind(met, th, lat, lon, zt, cls, blh)
+    n = len(idx)
+    col = WindColumn.sample(met, th, lat, lon, cls, blh)
+    rows = np.arange(n)
+    top = TRANSPORT_TOP
+    mx = st.mmix[idx]
+    mg = np.maximum(st.m[idx] - mx, 0.0)
+    sz = st.sz[idx]
+    cap = np.minimum(blh, st.gtop[idx])
+    c = np.minimum(st.z[idx], cap)
+    gu, gv = col.mean(
+        np.minimum(np.maximum(c - sz, 0.0), top), np.minimum(np.minimum(c + sz, cap), top), rows
+    )
+    dm = np.where(np.isfinite(st.dmix[idx]), st.dmix[idx], blh)
+    xu, xv = col.mean(np.zeros(n), np.minimum(dm, top), rows)
+    su, sv, w = mg * gu + mx * xu, mg * gv + mx * xv, mg + mx
+    for held, bm, blo, bhi in ((st.mres, st.rm, st.rlo, st.rhi), (st.msin, st.sm, st.slo, st.shi)):
+        has = np.nonzero(held[idx] > 0)[0]
+        if not len(has):
+            continue
+        k = idx[has]
+        r, b = np.nonzero(bm[k] > 0)
+        pos, row = has[r], k[r]
+        off = st.rset[row]
+        lo = np.clip(blo[row, b] - off, 0.0, top)
+        hi = np.clip(bhi[row, b] - off, 0.0, top)
+        bu, bv = col.mean(lo, hi, pos)
+        mass = bm[row, b]
+        su += np.bincount(pos, mass * bu, n)
+        sv += np.bincount(pos, mass * bv, n)
+        w += np.bincount(pos, mass, n)
+    some = w > 0
+    zt = np.clip(np.maximum(st.z[idx], 0.5 * np.minimum(sz, blh)), 10.0, top)
+    u0, v0 = col.at(zt, rows)
+    u = np.where(some, su / np.where(some, w, 1.0), u0)
+    v = np.where(some, sv / np.where(some, w, 1.0), v0)
     return u, v
+
+
+#: ``--puff-split``: ``none`` (the default) or ``calpuff``, CALPUFF's vertical puff
+#: splitting (:func:`_split_puffs`).
+PUFF_SPLITS = ("none", "calpuff")
+# CALPUFF's defaults (Scire et al. 2000, Input Group 12): NSPLIT, the pieces a split makes;
+# ZISPLIT, the least mixing height (m) a split needs; ROLDMAX, the most the mixing height
+# may be of the highest the puff has seen; IRESPLIT, the hour of the day (local) at which
+# every puff may split again.
+SPLIT_PIECES = 3
+SPLIT_MIN_LID = 100.0
+SPLIT_MAX_RATIO = 0.25
+SPLIT_HOUR = 17
+
+
+def _split_puffs(st: PuffState, idx: IntArray) -> tuple[IntArray, FloatArray]:
+    """Split, as CALPUFF does, the puffs ``idx`` whose lid has collapsed under them.
+
+    CALPUFF splits a puff mixed evenly through the layer whose mixing height has fallen
+    to a small part of the top of the column it fills (code 6, mass both under and above
+    the lid): the column, of depth H, is cut at H/2, H/4, ... into ``SPLIT_PIECES``
+    pieces, so that only the thinnest, at the bottom, touches the ground, and each piece
+    then moves with the wind averaged over its own depth; the others reach the ground only
+    when a rising mixing height reaches them. Once an hour, a puff splits if its split
+    flag is on, it has mass under the lid, and the lid at its last step was at least
+    ``SPLIT_MIN_LID`` and at most ``SPLIT_MAX_RATIO`` of H; every piece's flag is then off
+    until the hour from ``SPLIT_HOUR`` local standard time (Scire et al. 2000, sec. 2.2.4;
+    CALPUFF 5.8.5's SPLIT). A puff still Gaussian in the vertical is not split.
+
+    H is CALPUFF's ZIMAX, the top of the puff's column, which it takes from the lids of
+    the hours the puff is mixed through (VMASS and COMP); a lid that rose higher while the
+    puff was still Gaussian doesn't count. Here the puff's mass under the lid is mixed
+    through the layer (all of ``m`` is the mixed share), and the mass above the lid is the
+    residual layer's, held in bins at the heights the falling lid left it, so H is the top
+    of the highest bin, where it is now (``rset`` below where it was cut off), or the lid
+    if that is higher. The mass under the lid, anything settled in below it and the bins
+    whose middles are under H/4 stay in the puff, which becomes the bottom piece; each
+    piece above is a new puff holding the bins whose middles are in its slice (whole: a
+    bin is ``RES_DZ`` deep, so a piece's share is off by at most half a bin's mass at each
+    cut), the top one everything above H/2. As in CALPUFF, a piece starts where the puff
+    is, with its sizes and centre height. A slice with no mass makes no puff, and a puff
+    with no mass above H / 2^(SPLIT_PIECES - 1) does not split. Returns the parent of each
+    new puff and its share of the parent's mass.
+
+    References
+    ----------
+    Scire, Strimaitis and Yamartino (2000), sec. 2.2.4, pp. 2-37 to 2-39, and Input
+    Group 12.
+    """
+    m = st.m[idx]
+    top = np.max(np.where(st.rm[idx] > 0, st.rhi[idx], -np.inf), axis=1) - st.rset[idx]
+    column = np.maximum(st.plid[idx], top)
+    go = (
+        st.split_on[idx]
+        & (m > 0)
+        & (st.mmix[idx] >= m * (1.0 - 1e-9))
+        & (st.mres[idx] > 0)
+        & (st.plid[idx] >= SPLIT_MIN_LID)
+        & (st.plid[idx] <= SPLIT_MAX_RATIO * column)
+    )
+    none = (np.zeros(0, int), np.zeros(0))
+    if not go.any():
+        return none
+    k = idx[go]
+    h = column[go]
+    total = st.m[k] + st.mres[k] + st.msin[k]
+    rm, rlo, rhi = st.rm[k], st.rlo[k], st.rhi[k]
+    # each bin goes whole to the piece its middle is in, so the pieces hold the bins the
+    # puff held (a bin is at most RES_DZ deep)
+    left = rm > 0
+    mid = np.where(left, 0.5 * (np.where(left, rlo, 0.0) + np.where(left, rhi, 0.0)), -np.inf)
+    mid -= st.rset[k][:, None]
+    pieces = []
+    for j in range(1, SPLIT_PIECES):  # the top piece first: cut at H/2, then H/4, ...
+        sel = left & (mid >= (h / 2.0**j)[:, None])
+        left &= ~sel
+        pieces.append(
+            (np.where(sel, rm, 0.0), np.where(sel, rlo, np.inf), np.where(sel, rhi, -np.inf))
+        )
+    rm, rlo, rhi = (
+        np.where(left, rm, 0.0),
+        np.where(left, rlo, np.inf),
+        np.where(left, rhi, -np.inf),
+    )
+    took = np.stack([p[0].sum(axis=1) for p in pieces], axis=1)  # (puffs, pieces)
+    splits = took.sum(axis=1) > 0
+    if not splits.any():
+        return none
+    st.split_on[k[splits]] = False
+    parents, shares = [], []
+    for j, (out, o_lo, o_hi) in enumerate(pieces):
+        make = splits & (took[:, j] > 0)
+        if not make.any():
+            continue
+        par = k[make]
+        new = st.extend(par)
+        st.m[new], st.mmix[new], st.dmix[new] = 0.0, 0.0, np.nan
+        st.gtop[new], st.gsz[new], st.gref[new] = np.inf, np.nan, np.inf
+        st.rm[new], st.rlo[new], st.rhi[new] = out[make], o_lo[make], o_hi[make]
+        st.mres[new] = st.rm[new].sum(axis=1)
+        st.sm[new], st.slo[new], st.shi[new], st.sv[new] = 0.0, np.inf, -np.inf, 0.0
+        st.msin[new] = 0.0
+        st.split_on[new] = False
+        parents.append(par)
+        shares.append(st.mres[new] / total[make])
+    keep = splits
+    st.rm[k[keep]], st.rlo[k[keep]], st.rhi[k[keep]] = rm[keep], rlo[keep], rhi[keep]
+    st.mres[k[keep]] = st.rm[k[keep]].sum(axis=1)
+    return np.concatenate(parents), np.concatenate(shares)
 
 
 def _split_bins(
@@ -919,7 +1134,136 @@ def _turbulent_growth(
     )
 
 
-def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
+def _vertical_options(a: argparse.Namespace, *, resid: bool) -> tuple[str, str, bool]:
+    """Check ``--vertical``, ``--residual-return``, ``--transport-height``, ``--puff-split``.
+
+    Returns the residual return, the transport height and whether puffs split. Raises
+    ValueError for an unknown value or settings that don't go together.
+    """
+    vertical = getattr(a, "vertical", "puff")
+    returns = getattr(a, "residual_return", "height")
+    transport = getattr(a, "transport_height", "centre")
+    split_by = getattr(a, "puff_split", "none")
+    if (
+        vertical not in VERTICALS
+        or returns not in RESIDUAL_RETURNS
+        or transport not in TRANSPORT_HEIGHTS
+        or split_by not in PUFF_SPLITS
+    ):
+        msg = (
+            f"unknown --vertical {vertical!r}, --residual-return {returns!r}, "
+            f"--transport-height {transport!r} or --puff-split {split_by!r}"
+        )
+        raise ValueError(msg)
+    split = split_by == "calpuff"
+    if vertical == "particles" and (
+        split
+        or getattr(a, "spray_flow", 0)
+        or transport != "centre"
+        or returns != "height"
+        or not resid
+    ):
+        msg = (
+            "--vertical particles has its own vertical: use it with the residual layer on "
+            "and the default --transport-height and --residual-return, without "
+            "--puff-split and the spray zone"
+        )
+        raise ValueError(msg)
+    if (transport == "depth" or split) and not resid:
+        msg = "--transport-height depth and --puff-split need the residual layer"
+        raise ValueError(msg)
+    if split and transport != "depth":
+        msg = (
+            "--puff-split calpuff moves each piece with the wind over its depth: use it "
+            "with --transport-height depth"
+        )
+        raise ValueError(msg)
+    return returns, transport, split
+
+
+def local_standard_hour(start: dt.datetime, t_s: float, lon: float) -> int:
+    """Return the hour of the day (0 to 23) ``t_s`` s after ``start``, local standard time.
+
+    Local standard time is UTC plus the longitude's whole hours, round(lon / 15); daylight
+    saving time is ignored, as in CALPUFF's base time zone.
+    """
+    utc = start.astimezone(dt.timezone.utc)
+    clock = utc.hour * 3600 + utc.minute * 60 + utc.second + t_s
+    return int((math.floor(clock / 3600.0) + round(lon / 15.0)) % 24)
+
+
+def _split_hour(
+    st: PuffState,
+    per_puff: tuple[FloatArray, FloatArray, FloatArray, FloatArray],
+    dry: _DryDeposition,
+    spray: SprayZone | None,
+    clock: tuple[dt.datetime, float, float, float],
+) -> tuple[tuple[FloatArray, FloatArray, FloatArray, FloatArray], _DryDeposition]:
+    """At the first step of each hour, split the puffs that may (:func:`_split_puffs`).
+
+    ``clock`` is the run's start, the step's time and length (s) and the release
+    longitude. In the hour from ``SPLIT_HOUR`` local standard time every puff may split
+    again. ``per_puff`` is each puff's starting mass, release time, settling speed and
+    particle mass; each piece gets its parent's, with its share of the parent's starting
+    mass moved to it. Returns them and ``dry``, grown the same way; ``spray`` grows in
+    place.
+    """
+    start, t, dt_s, lon = clock
+    hour = local_standard_hour(start, t, lon)
+    if t > 0 and hour == local_standard_hour(start, t - dt_s, lon):
+        return per_puff, dry
+    if hour == SPLIT_HOUR:
+        st.split_on[:] = True
+    m0 = per_puff[0]
+    live = np.nonzero(st.released & ((st.m + st.mres + st.msin) > m0 * 1e-9))[0]
+    parents, shares = _split_puffs(st, live)
+    if not len(parents):
+        return per_puff, dry
+    new_m0 = m0[parents] * shares
+    m0 = m0.copy()
+    np.subtract.at(m0, parents, new_m0)
+    rel_times, vs_all, pm_all = (np.concatenate((q, q[parents])) for q in per_puff[1:])
+    if spray:
+        spray.lam = np.concatenate((spray.lam, spray.lam[parents]))
+    grown = (np.concatenate((m0, new_m0)), rel_times, vs_all, pm_all)
+    return grown, _grow_dry(dry, parents)
+
+
+def run_model(
+    a: argparse.Namespace,
+    met: MetField,
+    bins: Sequence[Bin],
+    lat0: float,
+    lon0: float,
+) -> tuple[list[Record], list[Json]]:
+    """Run the model: puffs, or HYSPLIT's particles in the vertical.
+
+    With ``--vertical particles`` :func:`hybrid.run_particles` runs it, otherwise
+    :func:`_run_puffs`.
+
+    Parameters
+    ----------
+    a
+        Parsed options (see :func:`parse_args`).
+    met
+        Weather for the run.
+    bins
+        [(particle mass kg, mass fraction, settling velocity m/s)].
+    lat0, lon0
+        Release location.
+
+    Returns
+    -------
+    tuple
+        Per-step records for :func:`grid_fields`, and one summary per hour.
+    """
+    _vertical_options(a, resid=getattr(a, "residual_layer", True))
+    if getattr(a, "vertical", "puff") == "particles":
+        return run_particles(a, met, bins, lat0, lon0)
+    return _run_puffs(a, met, bins, lat0, lon0)
+
+
+def _run_puffs(  # noqa: PLR0915 - one time step, kept in one place on purpose
     a: argparse.Namespace,
     met: MetField,
     bins: Sequence[Bin],
@@ -950,6 +1294,8 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
     tuple
         Per-step records for :func:`grid_fields`, and one summary per hour.
     """
+    resid = getattr(a, "residual_layer", True)
+    returns, transport, split = _vertical_options(a, resid=resid)
     dt_s = a.dt
     n_steps = round(a.hours * 3600 / dt_s)
     steps_per_hour = round(3600 / dt_s)
@@ -957,7 +1303,6 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
 
     puffs = build_puffs(a, bins)
     rel_times, m0, vs_all, pm_all = puffs["t"], puffs["m0"], puffs["vs"], puffs["pm"]
-    resid = getattr(a, "residual_layer", True)
     st = PuffState.initial(puffs, residual=resid)
     budget = _Budget()
     rho_of = getattr(a, "rho_of", {})
@@ -976,16 +1321,15 @@ def run_model(  # noqa: PLR0915 - one time step, kept in one place on purpose
     spray = _spray_zone(a, bins, pm_all, rho_of)
 
     spread_turbulence = getattr(a, "spread", "briggs") == "turbulence"
-    returns = getattr(a, "residual_return", "height")
-    transport = getattr(a, "transport_height", "centre")
-    if returns not in RESIDUAL_RETURNS or transport not in TRANSPORT_HEIGHTS:
-        msg = f"unknown --residual-return {returns!r} or --transport-height {transport!r}"
-        raise ValueError(msg)
     records: list[Record] = []
     hourly: list[Json] = []
     for step in range(n_steps):
         t = step * dt_s
         hour = step // steps_per_hour
+        if split:  # once an hour, before new puffs, as CALPUFF splits
+            clock = (a.start, t, dt_s, lon0)
+            per_puff, dry = _split_hour(st, (m0, rel_times, vs_all, pm_all), dry, spray, clock)
+            m0, rel_times, vs_all, pm_all = per_puff
         new = (~st.released) & (rel_times <= t + 1e-6)
         st.m[new] = m0[new]
         st.released |= new

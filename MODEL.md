@@ -55,7 +55,10 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
 | `--deposition-spread` | off | also run every weather model with the other scheme, and include those runs in the uncertainty view |
 | `--vd-extra` | – | use settling plus this fixed speed (m/s) instead of the size-resolved scheme |
 | `--residual-return` | `height` | where lead held above the mixing height goes once it is under it: `height` mixes what the rising mixing height takes in and keeps what settles below it at its own height; `mixed` mixes all of it (an earlier version of this rule, never on the site); `held` keeps it from settling, an extreme, not an estimate (see Residual layer) |
-| `--transport-height` | `centre` | the height whose wind moves a puff: its centre, or `lid`, no higher than the mixing height, a test of the sensitivity (see Puffs) |
+| `--transport-height` | `centre` | the height whose wind moves a puff: its centre; `lid`, no higher than the mixing height, a test of the sensitivity; or `depth`, the wind averaged over the depth each share of its lead fills, as CALPUFF moves a puff (see Puffs) |
+| `--puff-split` | `none` | `calpuff` cuts the lead a collapsing mixing height leaves aloft into puffs of their own, each moved by the wind over its own layer, as CALPUFF does (implies `--transport-height depth`; see Puffs) |
+| `--vertical` | `puff` | `particles` carries each puff up and down as HYSPLIT's particles, each a Gaussian puff across (HYSPLIT's puff–particle hybrid; see Particles in the vertical) |
+| `--particles-per-puff`, `--particle-layer`, `--particle-seed` | 1000, 10, 0 | with `--vertical particles`: particles per puff, the depth (m) of the bottom layer whose lead gives the air at the ground, and the random seed |
 | `--rain` | from weather | override precipitation everywhere (mm/h) to test wet removal; one scavenging coefficient applies to every particle size, so removal of 1–3 µm particles is overstated |
 
 ### Explosion source

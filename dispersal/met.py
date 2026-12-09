@@ -860,3 +860,138 @@ def transport_wind(
     above = np.clip(zt, z_up, np.maximum(blh, z_up)) / z_up
     scale = above ** PROFILE_P[cls]
     return u * scale, v * scale
+
+
+def _ramp_integral(z: FloatArray, p: FloatArray, d: FloatArray) -> FloatArray:
+    """Integral from -inf to ``z`` of ``clip((s - p) / d, 0, 1)`` ds (0 below ``p``)."""
+    inside = (z - p) ** 2 / (2.0 * d)
+    beyond = z - p - 0.5 * d
+    out: FloatArray = np.where(z <= p, 0.0, np.where(z < p + d, inside, beyond))
+    return out
+
+
+@dataclass
+class WindColumn:
+    """The profile :func:`transport_wind` interpolates, sampled once over each point.
+
+    Holds what the profile needs at each point (the 10 m wind, the wind at the level
+    aloft, and the pressure-level winds or the stability power law above it), so that the
+    wind can then be found at many heights over the same point, and averaged exactly over
+    layers (:meth:`mean`), without sampling the weather again.
+    """
+
+    u10: FloatArray
+    v10: FloatArray
+    uu: FloatArray
+    vu: FloatArray
+    z_up: float
+    zl: FloatArray  # (points, levels): pressure-level heights, m
+    ul: FloatArray
+    vl: FloatArray
+    power: FloatArray  # stability power-law exponent (used without pressure levels)
+    top: FloatArray  # where the power law stops: max(mixing height, z_up), m
+
+    @classmethod
+    def sample(
+        cls,
+        met: MetField,
+        th: FloatArray,
+        lat: FloatArray,
+        lon: FloatArray,
+        stab: IntArray,
+        blh: FloatArray,
+    ) -> WindColumn:
+        """Sample the profile over each point (fractional met hour ``th``, ``lat``, ``lon``)."""
+        n = len(th)
+        lev = range(met.n_lev)
+        stack = (
+            (lambda p: np.stack([met.sample(f"{p}{k}", th, lat, lon) for k in lev], axis=1))
+            if met.n_lev
+            else (lambda _p: np.zeros((n, 0)))
+        )
+        return cls(
+            u10=met.sample("u", th, lat, lon),
+            v10=met.sample("v", th, lat, lon),
+            uu=met.sample("u_up", th, lat, lon),
+            vu=met.sample("v_up", th, lat, lon),
+            z_up=float(met.z_up),
+            zl=stack("zl"),
+            ul=stack("ul"),
+            vl=stack("vl"),
+            power=PROFILE_P[np.asarray(stab, int)],
+            top=np.maximum(blh, float(met.z_up)),
+        )
+
+    def _antiderivative(self, z: FloatArray, rows: IntArray) -> tuple[FloatArray, FloatArray]:
+        """Integral of the wind (u, v) from 0 to height ``z`` (m) over points ``rows``."""
+        z = np.maximum(z, 0.0)
+        z_up, big_l = self.z_up, math.log(self.z_up / 10.0)
+        u10, v10, uu, vu = self.u10[rows], self.v10[rows], self.uu[rows], self.vu[rows]
+        # below 10 m the 10 m wind; to z_up the log-height blend; above, the wind aloft
+        zb = np.clip(z, 10.0, z_up)
+        log_part = (zb * np.log(zb / 10.0) - zb + 10.0) / big_l
+        above = np.maximum(z - z_up, 0.0)
+        fu = u10 * np.minimum(z, z_up) + (uu - u10) * log_part
+        fv = v10 * np.minimum(z, z_up) + (vu - v10) * log_part
+        if self.zl.shape[1]:
+            fu = fu + uu * above
+            fv = fv + vu * above
+            zp, up, vp = np.full_like(z, z_up), uu, vu
+            for k in range(self.zl.shape[1]):
+                zk, uk, vk = self.zl[rows, k], self.ul[rows, k], self.vl[rows, k]
+                ramp = _ramp_integral(z, zp, np.maximum(zk - zp, 1.0))
+                fu = fu + ramp * (uk - up)
+                fv = fv + ramp * (vk - vp)
+                zp, up, vp = zk, uk, vk
+            return fu, fv
+        p, top = self.power[rows], self.top[rows]
+        zc = np.clip(z, z_up, top)
+        law = z_up / (p + 1.0) * ((zc / z_up) ** (p + 1.0) - 1.0) + (top / z_up) ** p * np.maximum(
+            z - top, 0.0
+        )
+        return fu + uu * law, fv + vu * law
+
+    def at(self, z: FloatArray, rows: IntArray) -> tuple[FloatArray, FloatArray]:
+        """Return the wind (u, v) at height ``z`` (m) over ``rows``, as :func:`transport_wind`."""
+        f = np.clip(np.log(np.maximum(z, 10.0) / 10.0) / math.log(self.z_up / 10.0), 0.0, 1.0)
+        u10, v10, uu, vu = self.u10[rows], self.v10[rows], self.uu[rows], self.vu[rows]
+        u = u10 + f * (uu - u10)
+        v = v10 + f * (vu - v10)
+        if self.zl.shape[1]:
+            zp, up, vp = np.full_like(z, self.z_up), uu, vu
+            for k in range(self.zl.shape[1]):
+                zk, uk, vk = self.zl[rows, k], self.ul[rows, k], self.vl[rows, k]
+                g = np.clip((z - zp) / np.maximum(zk - zp, 1.0), 0.0, 1.0)
+                u = u + g * (uk - up)
+                v = v + g * (vk - vp)
+                zp, up, vp = zk, uk, vk
+            return u, v
+        scale = (np.clip(z, self.z_up, self.top[rows]) / self.z_up) ** self.power[rows]
+        return u * scale, v * scale
+
+    def mean(
+        self, bottom: FloatArray, top: FloatArray, rows: IntArray
+    ) -> tuple[FloatArray, FloatArray]:
+        """Return the wind (u, v) averaged over height from ``bottom`` to ``top`` (m), exactly.
+
+        The profile is integrated piece by piece (the log-height blend, the linear pieces
+        between pressure levels, the power law), as CALPUFF averages its winds over a
+        puff's depth, layer by layer (Scire et al. 2000, sec. 2.2.4). A layer under a
+        millimetre deep gets the wind at its bottom.
+
+        References
+        ----------
+        Scire, Strimaitis and Yamartino (2000), sec. 2.2.4, p. 2-37.
+        """
+        bottom = np.maximum(bottom, 0.0)
+        top = np.maximum(top, bottom)
+        thick = top - bottom
+        deep = thick > 1e-3
+        u, v = self.at(bottom, rows)
+        if deep.any():
+            r, lo, hi = rows[deep], bottom[deep], top[deep]
+            fu_hi, fv_hi = self._antiderivative(hi, r)
+            fu_lo, fv_lo = self._antiderivative(lo, r)
+            u[deep] = (fu_hi - fu_lo) / thick[deep]
+            v[deep] = (fv_hi - fv_lo) / thick[deep]
+        return u, v

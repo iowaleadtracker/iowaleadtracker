@@ -226,6 +226,12 @@ REFERENCES = [
         + doi("10.1016/0004-6981(76)90226-2")
         + ". (Functions as given by Scire et al. 2000.)"
     ),
+    # HYSPLIT's particles in the vertical, an option for comparison (--vertical particles):
+    # read Eqs. 53-58, 61-73, 86 and 88 and sec. 4.5-5.2 in the 2014 revision.
+    "Draxler, R. R., and G. D. Hess, 1997: Description of the HYSPLIT_4 modeling system. "
+    "NOAA Tech. Memo. ERL ARL-224, NOAA Air Resources Laboratory, revised September 2014, "
+    + _a("https://repository.library.noaa.gov/view/noaa/31133")
+    + ".",
     "Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in "
     "radiative effect estimates. <i>Proc. Natl. Acad. Sci. USA</i>, <b>117</b>, "
     "26&thinsp;076&ndash;26&thinsp;082, " + doi("10.1073/pnas.2014761117") + ".",
@@ -466,6 +472,11 @@ REFERENCES = [
         "middletown-officials-say-normal-activities-can-resume-following-lead-azide-detonation"
     )
     + ".",
+    (
+        "Kantha, L. H., and C. A. Clayson, 2000: <i>Small Scale Processes in Geophysical Fluid "
+        "Flows</i>. International Geophysics Series, Vol. 67, Academic Press. (As given by "
+        "Draxler and Hess 1997.)"
+    ),
     "KCCI, 2026: Court records: Army plans to detonate lead azide by Tuesday. KCCI 8 News, "
     "22 November 2026, accessed 22 November 2026, "
     + _a("https://www.kcci.com/article/lead-azide-bomb-detonation-iowa-tuesday/74499570")
@@ -474,6 +485,12 @@ REFERENCES = [
     "court approval. KCRG-TV9, 23 November 2026, accessed 23 November 2026, "
     + _a("https://www.kcrg.com/2026/11/23/president-trump-orders-military-pause-iowa-detonation/")
     + ".",
+    (
+        "Legg, B. J., and M. Raupach, 1982: Markov chain simulation of particle dispersion "
+        "in inhomogeneous flows: The mean drift velocity induced by a gradient in Eulerian "
+        "velocity variance. <i>Bound.-Layer Meteor.</i>, <b>24</b>, 3&ndash;13. (As given by "
+        "Draxler and Hess 1997.)"
+    ),
     "Lis, A., 2026: Here&rsquo;s how Army plans to minimize toxic lead dust following Iowa "
     "ammunitions blast. Shaw Local, 24 November 2026, accessed 25 November 2026, "
     + _a(
@@ -686,6 +703,12 @@ REFERENCES = [
     "rain and snow. <i>Geosci. Model Dev.</i>, <b>7</b>, 799&ndash;819, "
     + doi("10.5194/gmd-7-799-2014")
     + ".",
+    (
+        "Wilson, J. D., B. J. Legg, and D. J. Thomson, 1983: Calculation of particle "
+        "trajectories in the presence of a gradient in turbulent velocity variance. "
+        "<i>Bound.-Layer Meteor.</i>, <b>27</b>, 163&ndash;169. (As given by Draxler and Hess "
+        "1997.)"
+    ),
     "Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry "
     "deposition scheme for an atmospheric aerosol module. <i>Atmos. Environ.</i>, <b>35</b>, "
     "549&ndash;560, " + doi("10.1016/S1352-2310(00)00326-5") + ".",
@@ -1153,7 +1176,13 @@ CHANGES = [
             "that settles out of the residual layer through the mixed layer at once, or keep "
             "the residual layer&rsquo;s lead aloft until the mixed layer grows back up to it, "
             "and it can move a puff with the wind no higher than the top of the mixed layer. "
-            "None of this changes the maps."
+            "Two more come from the models the maps are checked against. As the CALPUFF model "
+            "does (Scire et al. 2000), it can move each puff with the wind averaged over the "
+            "heights its lead fills, and split a puff into three when the mixed layer "
+            "collapses in the evening, so the lead left aloft moves with the faster winds "
+            "there. As NOAA&rsquo;s HYSPLIT model can (Draxler and Hess 1997), it can carry "
+            "the lead up and down as particles, each spreading sideways as a puff, with "
+            "HYSPLIT&rsquo;s turbulence. None of this changes the maps."
         ),
     ),
     (
