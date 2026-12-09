@@ -331,7 +331,7 @@ measurements. The last column says where the site falls on the Army's final grou
   directions to see whether the monitors still catch the 7% case. They do so in all 24 on
   the forecast, but in only 12 on analyzed weather in the tracker and 15 in HYSPLIT
   (`../data/monitor_coverage.json`). This test, and the test that turns the cloud in point
-  3, used the tracker on its larger map cells (see "Two more checks").
+  4, used the tracker on its larger map cells (see "Two more checks").
 
 **3. The monitors posted almost nothing.**
 
@@ -650,7 +650,7 @@ lead. Model estimates, not measurements.
   0.034 at AS01 and AS02, about five and eight times the highest they posted. Every other
   run puts at least 0.44 µg/m³ there.
 - Agreement with the readings would not show the cloud was low. A smaller release, or a
-  small shift of the path, gives the same (point 3).
+  small shift of the path, gives the same (point 4).
 - **Farther out, HYSPLIT hardly changes and the tracker changes a lot.** HYSPLIT's values
   at AS06, AS12, and AS13 fall by 2% to 15%. The tracker's values on analyzed weather fall
   by four fifths at AS06 and by two fifths at AS13, and hardly change at AS12. The reason
@@ -867,7 +867,7 @@ measurements.*
 - **What this does not change.** The forecast put the cloud over AS01 and the analyzed
   weather put AS01 at or beyond its edge, in both models.
 - **What this brief did not redo.** The tests that turn and shift the cloud still use the
-  larger cells (point 3 of "What it shows," from `../data/monitor_coverage.json`). The
+  larger cells (points 2 and 4 of "What it shows," from `../data/monitor_coverage.json`). The
   tracker's lead on the ground (Table A) also still uses them.
 
 ## More tests of the published run
