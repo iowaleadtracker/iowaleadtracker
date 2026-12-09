@@ -7,7 +7,7 @@ Plant. This report compares the paths of 244 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 9, 2026, 10:45 a.m. CST. This is a draft for review. It is not on the
+*Last updated Dec. 9, 2026, 11:45 a.m. CST. This is a draft for review. It is not on the
 site.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -33,8 +33,13 @@ road stations.
 EPA's continuous monitors posted almost no lead. As 5-minute means, the runs at 226° or
 more put 15,000 to 29,000 times the detection limit at the nearest monitor. The runs at
 221° or less put 47 to 4,300 times the limit there. So every pooled run needs a release
-at least 47 times smaller than the 7% case, and the northern paths need much more. On balance, the
-evidence favors a path toward 213° to 221°. It does not rule out 227° to 232°.
+at least 47 times smaller than the 7% case, and the northern paths need much more.
+
+EPA's air filters at 39 sites all read "non-detect" for lead. Every pooled run, on either
+path, puts 0.37 to 1.0 µg of lead on one of them for each liter a minute of pump flow.
+Until EPA publishes the filters' flows and detection limits, these results can't test a
+path. On balance, the evidence favors a path toward 213° to 221°. It does not rule out
+227° to 232°.
 
 ## Summary
 
@@ -59,7 +64,11 @@ evidence favors a path toward 213° to 221°. It does not rule out 227° to 232�
    at 226° or more put 99 to 184 µg/m³ at AS01 in the 7% case. The runs at 221° or less
    put 0.30 to 27 µg/m³ there, and 0.17 µg/m³ or less at AS02 to AS04 (Table 7, Figure
    4).
-7. **Taken together, the evidence favors a path toward 213° to 221°.** The HRRR and ERA5
+7. **EPA's air filters can't yet tell the paths apart.** Each pooled run puts lead on at
+   least one filter that EPA reported as non-detect. It puts 0.37 to 1.0 µg there for each
+   liter a minute of flow (Table 8). The southern runs put it at AS06, and the northern
+   runs at AS01. EPA has not published the filters' flows or detection limits.
+8. **Taken together, the evidence favors a path toward 213° to 221°.** The HRRR and ERA5
    analyses, HYSPLIT on NOAA's archived HRRR and the analyses turned to all five stations
    lie there. That path crosses the area of EPA's filter sites AS06 and AS12, not the
    continuous monitors. The RAP analysis and the analyses turned to the airports give 226°
@@ -223,6 +232,12 @@ a.m. the next day, 246 were zero. The highest was 0.010 µg/m³ (the brief, Tabl
 day of the blast they averaged over 5 minutes from 7 a.m. to 2 p.m. (EPA 2026d). The
 maker's detection limit for lead in a 5-minute sample is 0.0064 µg/m³ (SCI 2024).
 
+EPA also had an air filter (cassette) at each of its 43 air sites. EPA says that it has 61
+filter results from 39 sites, from before, during and up to eight hours after the blast.
+All are "non-detect" for lead (EPA 2026f). EPA's map, as the site saved it on Nov. 30,
+shows one result for each of the 39 sites, with no start or stop time. EPA did not publish the
+filters' air flow, lab method or detection limit.
+
 ## Methods
 
 ### The model runs
@@ -285,6 +300,19 @@ test plumes with a known bearing, on cells of that size, the measure finds the p
 0.9° at 10 and 20 miles. At 3 and 5 miles it finds it within 2.7°. The arc's center is
 within 0.3° at every distance (`tests/test_plume_report.py`). So this report compares
 paths at 10 miles.
+
+### What a filter would hold
+
+A filter adds up the lead that passes it. So it holds the dose at its site times its
+pump's flow. The dose is the air added up over the run, times the hours (µg·h/m³). Each
+liter a minute of flow takes in 0.06 m³ an hour. This holds however long the filter ran,
+if it ran while the cloud passed.
+
+The report reads each run's dose at all 43 of EPA's air sites (`measure.py`). For the
+tracker, the dose comes from the run's one-minute steps, as in the brief. For HYSPLIT and
+the saved runs, it is the sum of the hourly means. The report gives what a filter would
+hold for each liter a minute of flow (`report.py`, `filter_check`). EPA did not publish
+its flows. The brief uses 2 and 10 L/min.
 
 ### Pooled numbers and agreement maps
 
@@ -411,32 +439,32 @@ set over 6°.
 *Table 7. The highest mean of lead in air at the ground at EPA's sites (µg/m³, 7% case).
 Each row is a weather source's run with the published settings. AS01 to AS04 are the
 continuous monitors, which averaged over 5 minutes: they get the highest 5-minute mean.
-AS06 and AS12 are filter sites: they get the highest hourly mean. Under 0.001 is shown as
-0.*
+The filter sites AS06 and AS12 get the highest hourly and 5-minute means for reference,
+though a filter measures neither (Table 8). Under 0.001 is shown as 0.*
 
 <!-- table:sites -->
-| Run with the published settings | Path at 10 mi | AS01, 5 min | AS02, 5 min | AS03, 5 min | AS04, 5 min | AS06, 1 h | AS12, 1 h |
-|---|---|---|---|---|---|---|---|
-| **References, not pooled** | | | | | | | |
-| Tracker, site's 9 a.m. map (code of Nov. 25) † | 229° | 96 | 22 | 7.2 | 2.8 | 0.43 | 0 |
-| Tracker, site's 9 a.m. HRRR forecast † | 228° | 136 | 15 | 7.4 | 2.9 | 0.13 | 0 |
-| Tracker, brief's run (Open-Meteo HRRR) † | 214° | 5.3 | 0 | 0 | 0 | 9.6 | 8.8 |
-| Tracker, Open-Meteo HRRR (served Nov. 25, 6:51 p.m.) † | 214° | 5.3 | 0 | 0 | 0 | 9.6 | 8.8 |
-| **Analyzed afterward** | | | | | | | |
-| HYSPLIT, NOAA ARL's archived HRRR | 216° | 3.3 | 0.17 | 0 | 0 | 6.1 | 4.0 |
-| Tracker, HRRR analysis | 213° | 4.8 | 0 | 0 | 0 | 9.9 | 8.9 |
-| Tracker, RAP analysis | 227° | 99 | 7.9 | 1.7 | 0.35 | 0.60 | 0.014 |
-| Tracker, ERA5 reanalysis | 219° | 3.4 | 0 | 0.0040 | 0.0036 | 11 | 2.1 |
-| **Turned to three airports** | | | | | | | |
-| Tracker, HRRR, near-ground wind only † | 224° | 99 | 0.0030 | 0 | 0 | 0.13 | 0 |
-| Tracker, HRRR | 229° | 184 | 28 | 13 | 3.8 | 0.11 | 0 |
-| Tracker, RAP | 232° | 164 | 48 | 14 | 4.3 | 0.019 | 0 |
-| Tracker, ERA5 | 226° | 110 | 0.46 | 0.51 | 0.22 | 0.057 | 0 |
-| **Turned to airports and road stations** | | | | | | | |
-| Tracker, HRRR, road stations only † | 209° | 0.27 | 0 | 0 | 0 | 4.6 | 3.9 |
-| Tracker, HRRR | 219° | 27 | 0 | 0 | 0 | 12 | 4.0 |
-| Tracker, RAP | 221° | 16 | 0.0025 | 0.021 | 0.012 | 8.9 | 1.1 |
-| Tracker, ERA5 | 216° | 0.30 | 0 | 0 | 0 | 14 | 8.7 |
+| Run with the published settings | Path at 10 mi | AS01, 5 min | AS02, 5 min | AS03, 5 min | AS04, 5 min | AS06, 1 h | AS12, 1 h | AS06, 5 min | AS12, 5 min |
+|---|---|---|---|---|---|---|---|---|---|
+| **References, not pooled** | | | | | | | | | |
+| Tracker, site's 9 a.m. map (code of Nov. 25) † | 229° | 96 | 22 | 7.2 | 2.8 | 0.43 | 0 | 4.8 | 0.0015 |
+| Tracker, site's 9 a.m. HRRR forecast † | 228° | 136 | 15 | 7.4 | 2.9 | 0.13 | 0 | 1.5 | 0.0021 |
+| Tracker, brief's run (Open-Meteo HRRR) † | 214° | 5.3 | 0 | 0 | 0 | 9.6 | 8.8 | 93 | 86 |
+| Tracker, Open-Meteo HRRR (served Nov. 25, 6:51 p.m.) † | 214° | 5.3 | 0 | 0 | 0 | 9.6 | 8.8 | 93 | 86 |
+| **Analyzed afterward** | | | | | | | | | |
+| HYSPLIT, NOAA ARL's archived HRRR | 216° | 3.3 | 0.17 | 0 | 0 | 6.1 | 4.0 | 35 | 21 |
+| Tracker, HRRR analysis | 213° | 4.8 | 0 | 0 | 0 | 9.9 | 8.9 | 101 | 87 |
+| Tracker, RAP analysis | 227° | 99 | 7.9 | 1.7 | 0.35 | 0.60 | 0.014 | 6.2 | 0.13 |
+| Tracker, ERA5 reanalysis | 219° | 3.4 | 0 | 0.0040 | 0.0036 | 11 | 2.1 | 122 | 22 |
+| **Turned to three airports** | | | | | | | | | |
+| Tracker, HRRR, near-ground wind only † | 224° | 99 | 0.0030 | 0 | 0 | 0.13 | 0 | 1.3 | 0.0035 |
+| Tracker, HRRR | 229° | 184 | 28 | 13 | 3.8 | 0.11 | 0 | 1.2 | 0 |
+| Tracker, RAP | 232° | 164 | 48 | 14 | 4.3 | 0.019 | 0 | 0.19 | 0.0017 |
+| Tracker, ERA5 | 226° | 110 | 0.46 | 0.51 | 0.22 | 0.057 | 0 | 0.61 | 0 |
+| **Turned to airports and road stations** | | | | | | | | | |
+| Tracker, HRRR, road stations only † | 209° | 0.27 | 0 | 0 | 0 | 4.6 | 3.9 | 46 | 35 |
+| Tracker, HRRR | 219° | 27 | 0 | 0 | 0 | 12 | 4.0 | 123 | 44 |
+| Tracker, RAP | 221° | 16 | 0.0025 | 0.021 | 0.012 | 8.9 | 1.1 | 91 | 9.3 |
+| Tracker, ERA5 | 216° | 0.30 | 0 | 0 | 0 | 14 | 8.7 | 148 | 89 |
 <!-- /table:sites -->
 
 ![Two scatter plots of the modeled lead at AS01 and at AS02 against each run's path, on a log scale.](figures/monitors.png)
@@ -455,9 +483,48 @@ release must be for AS01 to see nothing.
 
 At AS01 the highest 5-minute mean is 8 to 12 times the highest hourly mean, because the
 cloud passes in much less than an hour. In every southern run, the filter site AS06 gets
-6.1 to 14 µg/m³ as an hourly mean, and AS12 gets 1.1 to 8.9. In the northern runs, AS06
-gets 0.60 µg/m³ or less. EPA reports these filters as non-detect but gives no detection
-limit. So they can't test these paths yet (the brief, "What EPA's filter results can and
+6.1 to 14 µg/m³ as an hourly mean, and AS12 gets 1.1 to 8.9. As 5-minute means, they get
+35 to 148 and 9.3 to 89 µg/m³. In the northern runs, AS06 gets 0.60 µg/m³ or less as an
+hourly mean. A filter measures neither mean, so the next section gives what each filter
+would hold.
+
+### What the runs put on EPA's air filters
+
+*Table 8. What a filter would hold in each pooled run with the published settings (7%
+case). The values are µg of lead for each liter a minute of pump flow: multiply each by
+the flow. The sites are those where a run puts 0.1 µg or more on a filter, nearest first.
+Under 0.001 is shown as 0. Model estimates, not measurements.*
+
+<!-- table:filters -->
+| Site | From the modeled source | Southern runs (6) | Northern runs (4) | EPA's posted result |
+|---|---|---|---|---|
+| AS01 | 3.6 mi at 232° | 0.0016–0.14 | 0.59–1.0 | non-detect |
+| AS06 | 5.8 mi at 216° | 0.37–0.84 | 0.0012–0.036 | non-detect |
+| AS11 | 6.6 mi at 235° | 0–0.0020 | 0.0077–0.40 | non-detect |
+| AS12 | 8.8 mi at 214° | 0.064–0.53 | 0 | non-detect |
+| AS02 | 11.8 mi at 233° | 0 | 0.0034–0.42 | non-detect |
+| AS13 | 12.8 mi at 224° | 0.0013–0.35 | 0.023–0.28 | non-detect |
+| AS09 | 16.0 mi at 232° | 0 | 0.017–0.30 | non-detect |
+| AS03 | 19.1 mi at 234° | 0 | 0.0060–0.18 | non-detect |
+| AS14 | 20.5 mi at 222° | 0.0056–0.20 | 0.0060–0.089 | none posted |
+| AS18 | 24.7 mi at 219° | 0.076–0.11 | 0–0.020 | non-detect |
+| AS16 | 24.9 mi at 231° | 0–0.0051 | 0.037–0.15 | non-detect |
+<!-- /table:filters -->
+
+Each pooled run puts lead on at least one filter that EPA reported as non-detect. It puts
+0.37 to 1.0 µg there for each liter a minute of flow. The 6 southern runs put 0.37 to
+0.84 µg at AS06, and the 4 northern runs put 0.59 to 1.0 µg at AS01. At 2 L/min that is
+0.74 to 2.0 µg on one filter, and at 10 L/min 3.7 to 10 µg.
+
+So the filters cover both sets of paths, unlike the continuous monitors. On the southern
+paths, AS06 and AS12 get the most lead. On the northern paths, AS01, AS02, AS11 and AS09
+get the most. AS13, near 224°, gets up to 0.35 µg on the southern paths and 0.28 µg on the
+northern ones. EPA posted no filter result for AS14.
+
+Thus the filters can't choose between the paths, but they can test the release on either
+one. Suppose that a filter's detection limit is well below these amounts at its flow. Then
+its non-detect points to a smaller release than the 7% case. EPA has not published the
+flows or the limits, so that test must wait (the brief, "What EPA's filter results can and
 can't show").
 
 ## Discussion
@@ -478,6 +545,10 @@ EPA's monitors give a third line of evidence. They saw almost nothing. On a path
 that needs a release at least 15,000 times smaller than the 7% case. On a path near 218° a
 release 47 to 4,300 times smaller suffices. Neither account is ruled out. But for the same
 release, the readings fit the southern paths much better.
+
+EPA's air filters don't change this. Every pooled run, on either path, puts lead on a
+filter that EPA reported as non-detect. Once EPA publishes the flows and the detection
+limits, the filters can test the release on any path.
 
 Taken together, the HRRR and ERA5 analyses, HYSPLIT on NOAA's archived HRRR and the
 monitors' readings favor a path toward 213° to 221°. The RAP analysis and the airports
@@ -507,8 +578,9 @@ a fact.
   map cells about 0.66 km wide. A monitor samples the air at one point.
 - **The assumed release.** The amount, the particle sizes and the cloud's height are
   assumptions (see the brief). A lower cloud top moves the path by 1° to 2°.
-- **The filters.** EPA's filter results can't test the southern path until EPA publishes
-  their detection limit and flow.
+- **The filters.** The filter values hold only if each filter ran while the cloud
+  passed. EPA's filter results can't test a path or the release until EPA publishes each
+  filter's flow and detection limit.
 
 ## Reproduce it
 
@@ -585,7 +657,8 @@ assumed release. It is not a measurement and not a probability.
 **Do the near-zero readings prove that little lead got out?**
 No. On the southern paths the cloud passes south of the monitors, so they can read near
 zero with a larger release. On the forecast path they can read near zero only with a much
-smaller one.
+smaller one. EPA's air filters cover both paths. But no one can read their non-detects
+until EPA publishes the filters' flows and detection limits.
 
 ## Sources
 
@@ -614,6 +687,13 @@ smaller one.
   serve as sources of drinking water. News release, Nov. 28, 2026,
   https://www.epa.gov/newsreleases/epa-releases-initial-water-source-lab-results-indicating-wednesdays-controlled.
   Source of the monitors' averaging times.
+- EPA, 2026f: New lab results: EPA provides update on latest sample results received
+  regarding Army's controlled detonation in Iowa. News release, Nov. 29, 2026,
+  https://www.epa.gov/newsreleases/new-lab-results-epa-provides-update-latest-sample-results-received-regarding-armys
+  (retrieved Nov. 30, 2026). Source of the air filter results: "61 lab results from all
+  air cassettes which were placed at 39 locations." EPA took them "prior to, during and up
+  to eight hours after the controlled detonation," and all were "non-detect for lead." The
+  release does not say how EPA took the samples, or give a detection limit.
 - EPA, 2026k: AERMOD model formulation. EPA-454/B-26-003, U.S. Environmental Protection
   Agency, July 2026,
   https://gaftp.epa.gov/aqmg/SCRAM/models/preferred/aermod/aermod_mfd.pdf.
@@ -672,3 +752,7 @@ numbers now use only analyzed weather. The HRRR and RAP analyses come from NOAA'
 and the report drops the hours that Open-Meteo serves from forecast runs. The continuous
 monitors now get the highest 5-minute mean, as they measured. The site's 9 a.m. forecast
 and the brief's HRRR stay as references.
+
+*Third draft, Dec. 9, 2026, 11:45 a.m. CST, for review. Not on the site.* The report now
+gives what each run would put on EPA's air filters at all 43 air sites (Table 8). Table 7
+also gives the highest 5-minute means at the filter sites AS06 and AS12, for reference.

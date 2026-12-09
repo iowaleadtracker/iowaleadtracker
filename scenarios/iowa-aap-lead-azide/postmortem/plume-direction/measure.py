@@ -25,7 +25,9 @@ writes three files in ``data/``:
   EPA's sites. ``hour`` is the highest hourly mean. ``five_min`` is the highest mean over
   5 minutes: for the tracker, the highest running mean of its one-minute steps (``air5``
   of ``run_members.py``); for a saved field, its ``air_5min_max``. For HYSPLIT, that is
-  the highest of its 5-minute means.
+  the highest of its 5-minute means. ``dose`` is the run's dose at each of EPA's 43 air
+  sites (µg·h/m³): the air added up over the run, times the hours. A filter that ran
+  while the cloud passed holds this dose times its flow.
 """
 
 from __future__ import annotations
@@ -54,13 +56,16 @@ ARMY_LON = np.arange(-91.95, -91.15, 0.002)
 ARMY_LINE = 0.5
 #: EPA's sites at which the report reads each run.
 SITES = pl.XACT + pl.FILTERS
+#: The hours in each frame of a saved field or an overlay.
+HOURS_PER_FRAME = 1.0
 
 
 class Run(NamedTuple):
     """One model run: its names and its field of lead in air (kg/m³) on a lat/lon grid.
 
     ``five`` is the highest 5-minute mean of a run with the published settings, on the
-    same grid, or None.
+    same grid, or None. ``dose`` is the air added up over the run times the hours
+    (kg·h/m³), or None.
     """
 
     model: str
@@ -70,6 +75,7 @@ class Run(NamedTuple):
     lat: np.ndarray
     field: np.ndarray
     five: np.ndarray | None = None
+    dose: np.ndarray | None = None
 
 
 def tracker_runs(members: Path) -> Iterator[Run]:
@@ -79,32 +85,37 @@ def tracker_runs(members: Path) -> Iterator[Run]:
         z = np.load(path)
         scale = pl.KG_7PCT / float(z["released_kg"])
         five = z["air5"].astype(float) * scale if "air5" in z.files else None
+        dose = z["dose"].astype(float) * scale if "dose" in z.files else None
         air = z["air"].astype(float) * scale
-        yield Run("tracker", weather, option, z["lon"], z["lat"], air, five)
+        yield Run("tracker", weather, option, z["lon"], z["lat"], air, five, dose)
 
 
 def saved_runs() -> Iterator[Run]:
     """Yield the postmortem's saved fields and the site's archived HYSPLIT overlays.
 
     The saved fields are already for the 7% case. The files that end in ``_5min`` hold
-    5-minute frames of the same runs, so the function leaves them out.
+    5-minute frames of the same runs, so the function leaves them out. Each frame of
+    ``air_hourly`` and of an overlay is an hourly mean, so a run's dose is their sum times
+    one hour.
     """
     stems = {p.name.split(".npz")[0] for p in FIELDS.glob("*.npz*")}
     for stem in sorted(s for s in stems if not s.endswith("_5min")):
         z = pl.bl.open_fields(stem)
-        air = z["air_hourly"].astype(float).max(axis=0)
+        hourly = z["air_hourly"].astype(float)
+        air, dose = hourly.max(axis=0), hourly.sum(axis=0) * HOURS_PER_FRAME
         if stem.startswith("hy_"):
             model, weather, option = "hysplit", stem[:5], stem[6:]
         else:
             first, option = stem.split("_", 1)
             model, weather = "tracker", SAVED_WEATHER[first]
         five = z["air_5min_max"].astype(float) if "air_5min_max" in z else None
-        yield Run(model, weather, option, z["lon"], z["lat"], air, five)
+        yield Run(model, weather, option, z["lon"], z["lat"], air, five, dose)
     for stem, option in OVERLAY_OPTIONS.items():
         z = np.load(OVERLAYS / f"{stem}.npz")
         scale = pl.KG_7PCT / float(z["released_kg"])
-        air = z["air"].astype(float).max(axis=0) * scale
-        yield Run("hysplit", "hy_an", option, z["lon"], z["lat"], air)
+        hourly = z["air"].astype(float) * scale
+        air, dose = hourly.max(axis=0), hourly.sum(axis=0) * HOURS_PER_FRAME
+        yield Run("hysplit", "hy_an", option, z["lon"], z["lat"], air, dose=dose)
 
 
 def army_run() -> Run:
@@ -125,11 +136,19 @@ def army_run() -> Run:
 
 
 def site_values(run: Run, places: dict[str, tuple[float, float]]) -> dict[str, dict[str, float]]:
-    """Return a run's lead in air at EPA's sites (µg/m³, 7% case): hourly and 5-minute."""
+    """Return a run's lead in air at EPA's sites, 7% case.
+
+    ``hour`` and ``five_min`` are µg/m³ at the sites of ``SITES``. ``dose`` is µg·h/m³ at
+    every site of ``places``.
+    """
     out = {"hour": {s: pl.value_at(run.lon, run.lat, run.field, *places[s]) * pl.UG for s in SITES}}
     if run.five is not None:
         out["five_min"] = {
             s: pl.value_at(run.lon, run.lat, run.five, *places[s]) * pl.UG for s in SITES
+        }
+    if run.dose is not None:
+        out["dose"] = {
+            s: pl.value_at(run.lon, run.lat, run.dose, *xy) * pl.UG for s, xy in places.items()
         }
     return out
 

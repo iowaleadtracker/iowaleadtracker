@@ -78,7 +78,9 @@ The scripts write these files. `../reproduce.sh WORK` makes all of them again.
 - `sites.json` (`../measure.py`): the highest mean air (µg/m³) at EPA's sites AS01 to
   AS04, AS06 and AS12, for the 7% case. It gives the values of each weather source's run
   with the published settings. `hour` is the highest hourly mean. `five_min` is the
-  highest 5-minute mean, for every run but the Army's map.
+  highest 5-minute mean, for every run but the Army's map. `dose` is the dose
+  (µg·h/m³) at all 43 of EPA's air sites: the mean air times the hours. A filter holds
+  the dose times its flow.
 - `skill.json` (`../station_skill.py`): each analysis' mean error and mean absolute error
   in 10 m wind direction at the stations. It gives them for the 18 airports, all 21
   stations and the 5 stations within 16 miles.
@@ -87,4 +89,5 @@ The scripts write these files. `../reproduce.sh WORK` makes all of them again.
 figures and `../plume_direction.html`.
 
 The tracker's 208 runs are not saved here, because they are large (about 43 MB).
-`../run_members.py WORK` makes them again in `WORK/members`.
+`../run_members.py WORK` makes them again in `WORK/members`. The runs with the published
+settings also keep the dose (`dose`).

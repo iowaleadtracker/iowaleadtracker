@@ -13,8 +13,9 @@ and the ground field after 8 hours in ``WORK/members/WEATHER__OPTION.npz``, and 
 deletes the page. A run whose file is there already is kept.
 
 A run with the published settings (``base``) also keeps ``air5``: the highest mean air
-over any 5 minutes, as the brief's ``short_peaks.py`` finds it. The run catches the field
-of each one-minute model step (``../scripts/step_run.py``) for this.
+over any 5 minutes, as the brief's ``short_peaks.py`` finds it. It also keeps ``dose``:
+the sum of the air over the run times the hours, which is what a filter adds up. The run
+catches the field of each one-minute model step (``../scripts/step_run.py``) for these.
 
 The script makes no downloads. The weather comes from:
 
@@ -185,6 +186,8 @@ def one(code: Path, work: Path, weather: str, option: str, source: tuple[list[st
     if option == "base":
         _, steps, dt = short_peaks.steps_at_sources(folder, name)
         fields["air5"] = save_fields.running_max(steps, 5 * round(60 / dt)).astype(np.float32)
+        # the dose (the mean times the hours, kg·h/m³): what a filter adds up
+        fields["dose"] = (steps.sum(axis=0) * dt / 3600).astype(np.float32)
         shutil.rmtree(folder)
     else:
         page.unlink()

@@ -10,10 +10,12 @@ The script reads the saved results in ``data/`` (see ``data/README.md``):
 - ``measure.json`` and ``footprints.npz`` (``measure.py``): each run's path, and where
   each run reaches the Army's air line;
 - ``sites.json`` (``measure.py``): what each weather source's run with the published
-  settings puts at EPA's sites, as the highest hourly and 5-minute means;
+  settings puts at EPA's sites, as the highest hourly and 5-minute means, and the dose
+  at all of EPA's air sites;
 - ``skill.json`` (``station_skill.py``) and ``steering.json`` (``steer.py``).
 
-It also reads EPA's real-time readings from the monitor-placement brief's ``data/epa``.
+It also reads EPA's real-time readings and posted filter results from the
+monitor-placement brief's ``data/epa`` (``brief.cassettes()`` for the filters).
 It writes ``numbers.json`` and the tables between the ``<!-- table:NAME -->`` markers in
 ``README.md``. Then it draws the figures in ``figures/`` (``report_figures.py``) and
 writes the page ``plume_direction.html`` (``report_page.py``). ``--no-figures`` skips the
@@ -104,6 +106,9 @@ RUN_HOURS = tuple(
 )
 #: Below this (µg/m³) the sites table shows 0.
 SMALL = 0.001
+#: A site goes in the filter table if a pooled run puts this much lead or more on a filter
+#: there (µg per L/min of flow).
+FILTER_ROW = 0.1
 #: The dash of a range or an empty cell, and the minus sign of a change, as in the tables.
 DASH, MINUS = "\u2013", "\u2212"
 #: The published runs of the pooled sources fall on either side of these paths (degrees):
@@ -256,7 +261,8 @@ def sites(sources: dict[str, Any]) -> dict[str, Any]:
     """Return what each source's published run puts at EPA's sites, and its path.
 
     ``ugm3`` is the highest hourly mean. ``five_min`` is the highest 5-minute mean, where
-    the run has it (all but the Army's map).
+    the run has it (all but the Army's map). ``dose`` is the run's dose at each of EPA's
+    air sites (µg·h/m³).
     """
     values = json.loads((pl.DATA / "sites.json").read_text(encoding="utf-8"))
     return {
@@ -264,6 +270,7 @@ def sites(sources: dict[str, Any]) -> dict[str, Any]:
             "path": sources[key]["base"][RING],
             "ugm3": got["hour"],
             "five_min": got.get("five_min"),
+            "dose": got.get("dose"),
         }
         for key, got in values.items()
     }
@@ -275,7 +282,8 @@ def monitor_check(found: dict[str, Any], readings: dict[str, Any]) -> dict[str, 
     The function splits the pooled sources' published runs at ``NORTH`` and ``SOUTH``. For
     each side it gives the paths and the modeled air at the continuous monitors: at AS01,
     and the most at AS02 to AS04. These are the highest 5-minute means, as the monitors
-    measure. At the filter sites AS06 and AS12 it gives the highest hourly means. ``ratio``
+    measure. At the filter sites AS06 and AS12 it gives the highest hourly means, and in
+    ``five`` the highest 5-minute means, which a filter does not measure. ``ratio``
     is the modeled air at AS01 over the maker's 5-minute detection limit. It is the factor
     by which the release must be smaller for AS01 to see nothing. The model's air is
     proportional to the release. ``five_over_hour`` is the range, over all the runs, of the
@@ -309,8 +317,75 @@ def monitor_check(found: dict[str, Any], readings: dict[str, Any]) -> dict[str, 
                 s: [min(v["ugm3"][s] for v in got), max(v["ugm3"][s] for v in got)]
                 for s in pl.FILTERS
             },
+            "five": {
+                s: [min(v["five_min"][s] for v in got), max(v["five_min"][s] for v in got)]
+                for s in pl.FILTERS
+            },
         }
     return out
+
+
+def filter_check(found: dict[str, Any]) -> dict[str, Any]:
+    """Return what a filter at each of EPA's air sites would hold, 7% case.
+
+    A filter adds up the lead that passes it. So it holds the run's dose at its site
+    (µg·h/m³) times its flow, and each liter a minute of flow takes in 0.06 m³ an hour.
+    This holds for any sampling period, if the filter ran while the cloud passed. The
+    values are µg per L/min of flow, from the pooled sources' published runs on each side
+    of ``NORTH`` and ``SOUTH``. ``top`` gives, for each of those runs, the filter with a
+    posted result that would hold the most lead. ``rows`` are the sites of the README's
+    table, nearest first: those where a run puts ``FILTER_ROW`` or more on a filter.
+    """
+    import brief  # noqa: PLC0415 - the brief's folder is on the path once plume_lib loads
+
+    posted = brief.cassettes()
+    per = brief.M3_PER_HOUR_PER_LPM
+    runs = {
+        s.key: found[s.key]
+        for s in pl.SOURCES
+        if s.pooled and s.key in found and found[s.key]["dose"]
+    }
+    sides = {
+        "south": [v["dose"] for v in runs.values() if v["path"] <= SOUTH],
+        "north": [v["dose"] for v in runs.values() if v["path"] >= NORTH],
+    }
+    sites: dict[str, Any] = {}
+    for site, place in pl.epa_sites().items():
+        miles, bearing = pl.bl.dist_brg(*place)
+        got = posted["by_site"].get(site)
+        sites[site] = {
+            "miles": miles,
+            "bearing": bearing,
+            "posted": got["results"] if got else None,
+            **{side: _held(doses, site, per) for side, doses in sides.items()},
+        }
+    top = {key: _most_held(v["dose"], posted["by_site"], per) for key, v in runs.items()}
+    held = [t["ug_per_lpm"] for t in top.values()]
+    return {
+        "m3_per_hour_per_lpm": per,
+        "flows_lpm": list(brief.FLOWS_LPM),
+        "posted": {k: posted[k] for k in ("sites", "posted", "nondetect", "timed")},
+        "row_min": FILTER_ROW,
+        "rows": sorted(
+            (s for s, v in sites.items() if max(v["south"][1], v["north"][1]) >= FILTER_ROW),
+            key=lambda s: sites[s]["miles"],
+        ),
+        "sites": sites,
+        "top": top,
+        "top_range": [min(held), max(held)],
+    }
+
+
+def _held(doses: list[dict[str, float]], site: str, per: float) -> list[float]:
+    """Return the least and the most that a set of runs puts on a filter at a site."""
+    got = [d[site] * per for d in doses] or [0.0]
+    return [min(got), max(got)]
+
+
+def _most_held(dose: dict[str, float], posted: dict[str, Any], per: float) -> dict[str, Any]:
+    """Return the filter with a posted result that a run puts the most lead on."""
+    site = max(posted, key=lambda s: dose[s])
+    return {"site": site, "ug_per_lpm": dose[site] * per}
 
 
 def has_values(hourly: dict[str, Any], name: str) -> bool:
@@ -404,6 +479,7 @@ def numbers() -> dict[str, Any]:
         "sites": found,
         "epa": readings,
         "monitors": monitor_check(found, readings),
+        "filters": filter_check(found),
     }
 
 
@@ -564,10 +640,12 @@ def pooled_table(n: dict[str, Any]) -> str:
 def sites_table(n: dict[str, Any]) -> str:
     """Return the table of what each published run puts at EPA's sites.
 
-    The continuous monitors get the highest 5-minute mean. The filter sites, which take
-    one sample a day, get the highest hourly mean.
+    The continuous monitors get the highest 5-minute mean. The filter sites get the
+    highest hourly mean, and then the highest 5-minute mean for reference: a filter
+    measures neither (``filters_table``).
     """
     heads = [f"{x}, 5 min" for x in pl.XACT] + [f"{x}, 1 h" for x in pl.FILTERS]
+    heads += [f"{x}, 5 min" for x in pl.FILTERS]
     lines = [
         "| Run with the published settings | Path at 10 mi | " + " | ".join(heads) + " |",
         "|---|---|" + "---|" * len(heads),
@@ -579,8 +657,38 @@ def sites_table(n: dict[str, Any]) -> str:
             five = v["five_min"] or {}
             cells = [ugm3(five[x]) if x in five else DASH for x in pl.XACT]
             cells += [ugm3(v["ugm3"][x]) for x in pl.FILTERS]
+            cells += [ugm3(five[x]) if x in five else DASH for x in pl.FILTERS]
             lines.append(f"| {label(s)} | {deg(v['path'])} | {' | '.join(cells)} |")
     return "\n".join(lines)
+
+
+def filters_table(n: dict[str, Any]) -> str:
+    """Return the table of what the pooled runs put on EPA's air filters (µg per L/min)."""
+    f, m = n["filters"], n["monitors"]
+    head = (
+        f"| Site | From the modeled source | Southern runs ({m['south']['runs']}) | "
+        f"Northern runs ({m['north']['runs']}) | EPA's posted result |"
+    )
+    lines = [head, "|---|---|---|---|---|"]
+    for site in f["rows"]:
+        v = f["sites"][site]
+        result = ", ".join(posted(x) for x in v["posted"]) if v["posted"] else "none posted"
+        lines.append(
+            f"| {site} | {v['miles']:.1f} mi at {deg(v['bearing'])} | {held(v['south'])} | "
+            f"{held(v['north'])} | {result} |"
+        )
+    return "\n".join(lines)
+
+
+def held(pair: list[float]) -> str:
+    """Return a range of lead on a filter (µg per L/min) to two figures, or one value."""
+    low, high = ugm3(pair[0]), ugm3(pair[1])
+    return low if low == high else f"{low}{DASH}{high}"
+
+
+def posted(result: str) -> str:
+    """Return one of EPA's posted lab results as the README writes it."""
+    return result.lower().replace("non detect", "non-detect")
 
 
 def tables(n: dict[str, Any]) -> dict[str, str]:
@@ -593,6 +701,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         "levels": levels_table(n),
         "pooled": pooled_table(n),
         "sites": sites_table(n),
+        "filters": filters_table(n),
     }
 
 

@@ -591,3 +591,75 @@ def test_the_readme_states_the_monitor_check(
         "So every pooled run needs a release at least 47 times smaller than the 7% case",
     ):
         assert words in text, words
+
+
+#: The tracker's page packs each field in 254 steps over 9 decades. So a page's hourly
+#: mean can differ from the model's own by up to one step, a factor of 1.085.
+PAGE_STEP = 10 ** (9 / 254)
+
+
+def test_sites_json_has_the_dose_at_every_air_site(code: dict[str, ModuleType]) -> None:
+    pl = code["pl"]
+    saved = json.loads((pl.DATA / "sites.json").read_text(encoding="utf-8"))
+    places = set(pl.epa_sites())
+    assert len(places) == 43
+    pooled = {s.key for s in pl.SOURCES if s.pooled}
+    assert pooled <= set(saved)
+    for key, got in saved.items():
+        assert set(got["dose"]) == places, key
+        # A run's dose is at least its highest hourly mean times one hour. The tracker's
+        # dose comes from its one-minute steps, and its hourly means from its page.
+        page = key.startswith("tracker|") and not key.startswith("tracker|saved_")
+        floor = 1 / PAGE_STEP if page else 1.0
+        for site, hour in got["hour"].items():
+            assert got["dose"][site] >= hour * floor, (key, site)
+
+
+def test_the_readme_states_the_filter_check(
+    numbers: dict[str, Any], code: dict[str, ModuleType]
+) -> None:
+    ugm3 = code["report"].ugm3
+    text = flat(README.read_text(encoding="utf-8"))
+    f = numbers["filters"]
+    assert f["posted"] == {"sites": 39, "posted": 39, "nondetect": 39, "timed": 0}
+    assert (f["m3_per_hour_per_lpm"], f["flows_lpm"], f["row_min"]) == (0.06, [2.0, 10.0], 0.1)
+    sites, top = f["sites"], f["top"]
+    # each pooled source's published run: the 6 southern ones at AS06, the 4 northern at AS01
+    assert sorted(t["site"] for t in top.values()) == ["AS01"] * 4 + ["AS06"] * 6
+    assert all(sites[t["site"]]["posted"] == ["NON DETECT"] for t in top.values())
+    low, high = (ugm3(x) for x in f["top_range"])
+    south = [ugm3(x) for x in sites["AS06"]["south"]]
+    north = [ugm3(x) for x in sites["AS01"]["north"]]
+    assert (low, high, south, north) == ("0.37", "1.0", ["0.37", "0.84"], ["0.59", "1.0"])
+    two = [ugm3(x * 2) for x in f["top_range"]]
+    ten = [ugm3(x * 10) for x in f["top_range"]]
+    assert (two, ten) == (["0.74", "2.0"], ["3.7", "10"])
+    most = {side: sorted(sites, key=lambda s: -sites[s][side][1]) for side in ("south", "north")}
+    assert most["south"][:2] == ["AS06", "AS12"]
+    assert most["north"][:4] == ["AS01", "AS02", "AS11", "AS09"]
+    as13 = [ugm3(sites["AS13"][side][1]) for side in ("south", "north")]
+    assert as13 == ["0.35", "0.28"]
+    assert sites["AS14"]["posted"] is None
+    five = numbers["monitors"]["south"]["five"]
+    assert [ugm3(x) for x in five["AS06"]] == ["35", "148"]
+    assert [ugm3(x) for x in five["AS12"]] == ["9.3", "89"]
+    for words in (
+        f'EPA\'s air filters at {f["posted"]["sites"]} sites all read "non-detect" for lead.',
+        f"puts {low} to {high} µg of lead on one of them for each liter a minute of pump flow",
+        (
+            f"The 6 southern runs put {south[0]} to {south[1]} µg at AS06, and the 4 northern "
+            f"runs put {north[0]} to {north[1]} µg at AS01."
+        ),
+        (
+            f"At 2 L/min that is {two[0]} to {two[1]} µg on one filter, and at 10 L/min "
+            f"{ten[0]} to {ten[1]} µg."
+        ),
+        "On the southern paths, AS06 and AS12 get the most lead.",
+        "On the northern paths, AS01, AS02, AS11 and AS09 get the most.",
+        f"gets up to {as13[0]} µg on the southern paths and {as13[1]} µg on the northern ones",
+        "EPA posted no filter result for AS14.",
+        "As 5-minute means, they get 35 to 148 and 9.3 to 89 µg/m³.",
+        "The sites are those where a run puts 0.1 µg or more on a filter, nearest first.",
+        "Thus the filters can't choose between the paths, but they can test the release",
+    ):
+        assert words in text, words
