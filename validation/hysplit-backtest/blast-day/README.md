@@ -71,7 +71,8 @@ spanning 3° × 4° (about 330 × 340 km), chosen before the wind direction was 
 because the cloud travels about 125 miles southwest in 8 hours and would have reached
 the southern edge of the first grid. The cell edges of the two grids line up, and the
 8-hour runs reproduce the 2-hour runs' results. Release, particle sizes, output levels
-(0, 0–10 m, 0–100 m) and `SETUP.CFG` (200,000 particles) are as in the back-test.
+(deposition, and air in the 0–10 m and 10–100 m layers) and `SETUP.CFG` (200,000
+particles) are as in the back-test.
 The three Zhang inputs also write a second grid, `csnap`: a snapshot of the 0–10 m layer
 every 30 minutes, for comparing the cloud's position with the time marks on the Army's
 map. Adding it does not change the hourly output (`cdump` is byte-identical).
@@ -90,7 +91,14 @@ the cloud was not checked (see the scenario's `hysplit-archived/README.md`).
 
 The fixed dry deposition speeds are the tracker's values at its 5 m/s reference wind (the
 back-test's "Method"); they are the same on every day, while the tracker itself varies them
-with the hourly wind.
+with the hourly wind. HYSPLIT also uses a deposition speed given this way as the particles'
+settling speed (its User's Guide, S314), so with Zhang's speeds the 0.3 and 1 µm lead fell
+about 40 and 3 times as fast as the tracker settles it, and the 3 and 10 µm lead 1.2–1.3
+times (26, 8, 2.7 and 1.3 times with Emerson's). On the back-test's four days, standing the
+tracker's particles in for HYSPLIT's, this changed the daytime results by up to 8% (hour
+5's low peak air more) and peak air in the stable evening by up to 1.5× (Zhang) and 2.2×
+(Emerson) ([TURBULENCE.md](../../../TURBULENCE.md#hysplits-settling-in-these-runs)); it was not
+measured for this morning.
 
 ## Running
 

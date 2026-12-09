@@ -516,7 +516,12 @@ assumed here, deep by day and shallow at night, not taken from a source.
   100 m holding their share to within about 2% (a step longer than Eq. 55's where σw
   changes fast near the ground gathered 6–14% too many in the bottom 10 m); settling lead
   gathers in the same layer above the ground at any model step; and the mass budget
-  closes (`tests/test_vertical_options.py`).
+  closes (`tests/test_vertical_options.py`). This mode follows HYSPLIT's Gh-Pv
+  (`initd = 3`), but the comparison's HYSPLIT runs used its default, 3D particles
+  (`initd = 0`; NOAA ARL 2025, S622), which also spread across as particles, so it matches
+  them in the vertical only. Their particles also settled at the deposition speeds they
+  were given (S314), up to 40 times faster than this mode settles the smallest;
+  TURBULENCE.md ("HYSPLIT's settling in these runs") measures what that changes.
   On the four days of the HYSPLIT comparison ([`TURBULENCE.md`](TURBULENCE.md),
   CALPUFF's and HYSPLIT's verticals) it keeps more lead near the ground by day: peak air
   in hours 2–3 is 1.07–1.18× the default's and in hour 5 1.4–1.7× (overcast and sunny

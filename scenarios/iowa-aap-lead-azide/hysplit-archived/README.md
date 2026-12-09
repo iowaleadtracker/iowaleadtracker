@@ -29,7 +29,12 @@ instructions.
 - **Release.** 9:00 a.m. CST (15:00 UTC), over 6 minutes, 3,130 kg of lead (all of it; the
   maps scale the result to their case) in the site's four particle sizes (0.3, 1, 3, and
   10 µm at 9.5 g/cm³, 30/40/20/10% by mass), with the site's deposition speeds for those
-  sizes (Zhang et al. 2001).
+  sizes (Zhang et al. 2001) at its 5 m/s reference wind. HYSPLIT also uses a deposition
+  speed given this way as the particles' settling speed (NOAA ARL 2025, S314), so its 0.3
+  and 1 µm lead fell about 40 and 3 times as fast as the site's model settles it, and the
+  3 and 10 µm lead 1.2–1.3 times. On four other days this changed HYSPLIT-like results
+  by up to 8% in daytime and by up to 1.5× in a stable evening (`TURBULENCE.md`,
+  "HYSPLIT's settling in these runs"); it was not measured for this morning.
 - **Rain washout.** `0.0 4.0E+04 5.0E-06` in `CONTROL`: an in-cloud ratio of 40,000 and
   5 × 10⁻⁶ s⁻¹ below clouds, the values of one of NOAA's test cases (test 043 in HYSPLIT
   5.4.2). The site's HYSPLIT files used them until Dec. 8, 2026; they now use the 8 × 10⁻⁵
@@ -82,6 +87,7 @@ The site build does not run HYSPLIT. It reads `overlay_0900.npz` (`--hysplit-ove
   pointer give the numbers.
 - HYSPLIT and the site's model were given the same lead, particle sizes, time, place and
   cloud top, but since Dec. 7, 2026 not the same starting cloud (see "Starting heights"),
-  and not the same copy of the weather, and they treat mixing differently. They are two estimates, and neither is a
-  check against what happened.
+  and not the same copy of the weather, and they treat mixing differently; HYSPLIT's
+  smaller particles also fell faster (see "Release"). They are two estimates, and neither
+  is a check against what happened.
 - The amount of lead that got into the air is not known. Both models scale with it.

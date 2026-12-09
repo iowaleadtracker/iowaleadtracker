@@ -34,10 +34,13 @@ truth, and its results here are not official NOAA or government material.
   3 km). The Briggs rural curves the model uses were fitted to short-period sampling and
   grow the cloud too slowly over hours. Our cloud also stays closer to the ground than
   HYSPLIT's well-mixed daytime layer.
-- **HYSPLIT's 0–100 m layer average is not the cause in daytime.** There its 0–10 m
-  layer is only 1.2–2× its 0–100 m average. In the stable evening it is 3–5×, so in stable
-  air a 0–100 m average would understate what people breathe; all comparisons here use
-  HYSPLIT's 0–10 m layer.
+- **HYSPLIT's layer averages are not the cause in daytime.** There its 0–10 m layer is
+  only 1.2–2× its 10–100 m layer. In the stable evening it is 3–5×, so in stable air an
+  average over a deeper layer would understate what people breathe; all comparisons here
+  use HYSPLIT's 0–10 m layer. (These were first described as ratios to a 0–100 m average,
+  but HYSPLIT's second level, 100 m, is the layer from the level below it, 10 m, up to
+  100 m (NOAA ARL 2025, S313). Against a 0–100 m average, a tenth of the 0–10 m layer and
+  nine tenths of the 10–100 m layer, they would be about 1.2–1.8× and 2.5–3.6×.)
 - **In stable evening air (class F) the current model underpredicts peak air.** Distances
   are 1.2–1.8× HYSPLIT's, but peak hourly air at hours 2–3 is about half of HYSPLIT's:
   HYSPLIT keeps the lead in a thin, concentrated layer near the ground. This matters for
@@ -111,12 +114,21 @@ written by `puff_dispersal.py --hysplit`, then changed by hand:
 
 - the weather file name and directory (the export writes a GDAS1 name);
 - output levels `0 10 100`, so HYSPLIT reports deposition (level 0) and air in the 0–10 m
-  and 0–100 m layers;
+  and 10–100 m layers (each level is the layer from the one below it; NOAA ARL 2025,
+  S313);
 - a fixed dry deposition velocity per particle size, taken from our model's map for that
   run (the speeds it reports at its reference wind of about 5 m/s): Zhang
   0.16 / 0.10 / 0.32 / 3.66 cm/s, Emerson 0.11 / 0.26 / 0.73 / 3.91 cm/s for 0.3 / 1 / 3 /
   10 µm. Our model varies these with the wind each hour, so the match is approximate,
-  most of all on the windy day.
+  most of all on the windy day. HYSPLIT also takes a deposition velocity given there as
+  the particle's settling velocity, in place of the one it would work out from the size
+  and density (NOAA ARL 2025, S314), so in these runs each size also fell at that speed:
+  the 0.3 and 1 µm lead 40 and 3 times (Zhang; 26 and 8 times with Emerson's) faster than
+  ours settles (0.004, 0.033, 0.27 and 2.9 cm/s for the four sizes), and the 3 and 10 µm
+  lead 1.2–2.7 times. The difference is measured, with our model's particles standing in
+  for HYSPLIT's, in [TURBULENCE.md](../../TURBULENCE.md#hysplits-settling-in-these-runs):
+  by day within 8% but for hour 5's low peak air, and in the stable evening up to 1.5×
+  (Zhang) and 2.2× (Emerson) on peak air;
 
 The wet-removal line of each pollutant, `0.0 4.0E+04 5.0E-06`, is what the export wrote
 until Dec. 8, 2026 (the values of NOAA's test case 043); it now writes the `0.0 8.0E-05
@@ -479,6 +491,8 @@ NOAA's weather files are not in this repository; only our inputs and the numbers
 - Heffter, J. L., 1980: Air Resources Laboratories atmospheric transport and dispersion
   model (ARL-ATAD). NOAA Tech. Memo. ERL ARL-81. (σy = 0.5t as given by Hanna et al. 1982,
   p. 88.)
+- NOAA ARL, 2025: HYSPLIT User's Guide, version 5.4, last revised April 2025,
+  https://www.ready.noaa.gov/hysplitusersguide/S000.htm (sections S313, S314 and S622).
 - Stein, A. F., and Coauthors, 2015: NOAA's HYSPLIT atmospheric transport and dispersion
   modeling system. *Bull. Amer. Meteor. Soc.*, **96**, 2059–2077.
 - Turner, D. B., 1970: *Workbook of Atmospheric Dispersion Estimates.* Rev. ed., Public

@@ -19,8 +19,10 @@ key of the saved answer, differs; ``OUT_DIR/weather-briggs/`` holds a copy of ea
 that variable taken out.
 
 HYSPLIT is not run here: its numbers are the ones in TURBULENCE.md (HYSPLIT 5.4.2 on NOAA
-ARL's archived HRRR, with this model's deposition speeds). ``--figure`` (needs matplotlib)
-draws ours / HYSPLIT with Zhang's speeds for both spreads.
+ARL's archived HRRR, 3D particles, with this model's deposition speeds, which HYSPLIT also
+took as the particles' settling speeds; ``tools/hysplit_settling.py`` measures what that
+changes). ``--figure`` (needs matplotlib) draws ours / HYSPLIT with Zhang's speeds for both
+spreads.
 """
 
 from __future__ import annotations
@@ -86,10 +88,10 @@ METRICS = (
     "ground >= 5",
     "lead deposited",
 )
-#: HYSPLIT 5.4.2 on NOAA ARL's archived HRRR, with this model's deposition speeds
-#: (TURBULENCE.md, Check 2): the highest hourly mean in its 0-10 m layer in hours 1, 2, 3
-#: and 5 (ug/m3); the farthest an hourly mean reached PAC-1 (mi); the farthest the ground
-#: reached 100, 40 and 5 ug/ft2 after 5 hours (mi); lead deposited (lb).
+#: HYSPLIT 5.4.2 on NOAA ARL's archived HRRR, with this model's deposition speeds, also its
+#: settling speeds (TURBULENCE.md, Check 2): the highest hourly mean in its 0-10 m layer in
+#: hours 1, 2, 3 and 5 (ug/m3); the farthest an hourly mean reached PAC-1 (mi); the farthest
+#: the ground reached 100, 40 and 5 ug/ft2 after 5 hours (mi); lead deposited (lb).
 HYSPLIT: dict[tuple[str, str], tuple[float, ...]] = {
     ("overcast", "zhang"): (1000, 21, 13, 9, 12, 5.9, 14, 69, 595),
     ("overcast", "emerson"): (1007, 20, 13, 7, 11, 8.0, 15, 70, 778),

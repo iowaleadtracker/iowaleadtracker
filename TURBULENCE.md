@@ -73,7 +73,11 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   to 5× high. The highest hourly air in hours 1–3 is below HYSPLIT's in 14 of the 24 cases
   (four days, two deposition schemes, three hours): all of the stable evening's
   (0.4–0.7×), all of the windy day's (class D, 0.6–0.8×) and the overcast day's first hour
-  (0.8×). At Prairie Grass the air on the centreline is 1.40× measured in unstable air but
+  (0.8×). Part of the stable evening's may be HYSPLIT's: its particles settled at the
+  deposition speeds it was given, for the smaller sizes many times faster than ours, and
+  with this model's particles standing in for HYSPLIT's that raises the evening's peak air
+  in hours 2–5 by 1.2–1.5× (1.5–2.2× with Emerson's speeds; [HYSPLIT's
+  settling](#hysplits-settling-in-these-runs)). At Prairie Grass the air on the centreline is 1.40× measured in unstable air but
   0.64× in stable air.
 - **On Wednesday's forecast it changes the map's shape.** For the EPA permit case at
   noon, the high levels pull in (air above DOE PAC-1 from 19 to 10 miles; ground above
@@ -457,9 +461,14 @@ Reading these:
 The site's EPA permit release (9,700 lb of lead azide, 100% of its 6,900 lb of lead
 airborne in 0.3–10 µm sizes, cloud top 251 m) on four past cases chosen for different
 weather, 5 hours each, compared with NOAA's HYSPLIT 5.4.2 (public Linux build) running on
-NOAA's archived 3 km HRRR weather. HYSPLIT's inputs were written by this model's
-`--hysplit` export; HYSPLIT used this model's deposition speeds (Zhang, or Emerson), so
-differences come from transport and spread, and on the windy day also from rain washout
+NOAA's archived 3 km HRRR weather, as 3D particles (its default). HYSPLIT's inputs were
+written by this model's `--hysplit` export, then given this model's deposition speeds
+(Zhang, or Emerson) at its 5 m/s reference wind, one fixed speed per size. HYSPLIT takes
+such a speed as the size's settling speed too, so its 0.3 and 1 µm lead fell many times
+faster than ours settles. Differences come from transport and spread, from that settling
+(within 8% by day but for hour 5, up to 2.2× on the stable evening's peak air; see
+[HYSPLIT's settling in these runs](#hysplits-settling-in-these-runs)), and on the windy
+day also from rain washout
 (see the [Dec. 7 rerun](#rerun-after-the-dec-7-changes)). Our model used Open-Meteo's HRRR on its usual
 5×5 grid. Air values: ours at ground level, HYSPLIT's in its 0–10 m layer. Full setup,
 HYSPLIT inputs and earlier variants: [`validation/hysplit-backtest/`](validation/hysplit-backtest/README.md).
@@ -743,7 +752,10 @@ wind up there. As HYSPLIT can (Draxler and Hess 1997, sec. 4.5–4.7), `--vertic
 particles` carries each puff's lead up and down as 1,000 particles, each a Gaussian puff
 across that moves with the wind at its own height, with HYSPLIT's turbulence; the air at
 the ground is then the lead in the bottom 10 m over that depth, as HYSPLIT's 0–10 m
-layer here. All three were run on the same saved HRRR as the rows above, with the Dec. 8
+layer here. HYSPLIT's runs here were 3D particles, which also spread across as particles
+(NOAA ARL 2025, S622), so `--vertical particles` matches them in the vertical only, and
+its particles settle at their own speeds, not at the deposition speeds HYSPLIT's did (see
+the next section). All three were run on the same saved HRRR as the rows above, with the Dec. 8
 rule. The split never happens on these days, so its runs are the depth wind's: the
 daytime runs end at 5 p.m., and a split needs a mixing height of at least 100 m, deeper
 than the stable evening's 50–65 m. Ours ÷ HYSPLIT, same deposition speeds (Emerson's
@@ -794,6 +806,63 @@ with any of the three, so that column is left out of the summaries below.
   particles a little further from them.
 - **Run time.** The depth wind and the split run about as fast as the default (3–9 s for
   each five-hour run); particles take 2–5 minutes.
+
+### HYSPLIT's settling in these runs
+
+HYSPLIT's inputs here give each particle size a fixed dry deposition speed, the first
+entry of its line 28, and HYSPLIT then uses that speed as the size's settling speed as
+well: "If a dry deposition velocity is specified as the first entry in the next line
+(28), then that value is used as the particle settling velocity rather than the value
+computed from the particle diameter and density" (NOAA ARL 2025, S314). So in the runs
+above HYSPLIT's lead fell at these speeds (cm/s), where ours settles at its own:
+
+| Size | Ours | HYSPLIT, Zhang's runs | HYSPLIT, Emerson's runs |
+|---|---|---|---|
+| 0.3 µm | 0.004 | 0.16 (40×) | 0.11 (26×) |
+| 1 µm | 0.033 | 0.10 (3.1×) | 0.26 (7.9×) |
+| 3 µm | 0.27 | 0.32 (1.2×) | 0.73 (2.7×) |
+| 10 µm | 2.9 | 3.7 (1.3×) | 3.9 (1.3×) |
+
+HYSPLIT can't be run here, so `tools/hysplit_settling.py` stands this model's particles
+(`--vertical particles`) in for HYSPLIT's: it runs each case twice, with each size settling
+at its own speed and at the speed HYSPLIT's input gave it, with this model's dry deposition
+in both. The second run's numbers over the first's:
+
+| Case | Peak air h1 | Peak air h2 | Peak air h3 | Peak air h5 | Air ≥ PAC-1 | Ground ≥100 | Ground ≥40 | Ground ≥5 | Lead deposited |
+|---|---|---|---|---|---|---|---|---|---|
+| Overcast, Zhang | 1.04 | 1.04 | 1.00 | 1.05 | 1.00 | 1.05 | 1.00 | 1.01 | 1.02 |
+| Overcast, Emerson | 1.01 | 1.00 | 1.02 | 1.10 | 0.97 | 1.00 | 0.99 | 1.01 | 1.03 |
+| Sunny, Zhang | 1.03 | 1.05 | 1.05 | 1.05 | 0.98 | 0.95 | 1.00 | 1.01 | 1.02 |
+| Sunny, Emerson | 1.02 | 1.06 | 1.03 | 1.26 | 1.00 | 0.96 | 1.00 | 1.01 | 1.03 |
+| Windy, Zhang | 1.03 | 1.05 | 1.02 | 0.87 | 1.00 | 1.03 | 1.00 | 1.00 | 1.02 |
+| Windy, Emerson | 1.03 | 1.01 | 1.08 | 1.09 | 1.00 | 1.00 | 1.06 | 1.00 | 1.03 |
+| Stable evening, Zhang | 1.07 | 1.20 | 1.29 | 1.50 | 1.05 | 0.92 | 1.07 | 1.01 | 1.04 |
+| Stable evening, Emerson | 1.15 | 1.50 | 1.73 | 2.18 | 1.40 | 1.09 | 1.15 | 1.06 | 1.22 |
+
+- **By day it hardly matters.** Zones and deposited lead move by at most 6%, peak air in
+  hours 1–3 by at most 8%; only peak air in hour 5, low by then, moves more (up to 1.26×
+  on the sunny day with Emerson's speeds; the windy day's hour 5 is under 0.02 µg/m³).
+- **In the stable evening it does.** Lead that falls faster gathers in the bottom 10 m of
+  a shallow, weakly mixed layer: peak air in hours 2, 3 and 5 is 1.20, 1.29 and 1.50×
+  with Zhang's speeds and 1.50, 1.73 and 2.18× with Emerson's, whose 1 and 3 µm speeds
+  are further from the settling. With Emerson's speeds air above PAC-1 reaches 41 mi
+  instead of 29 and 22% more lead is deposited.
+- **Particles against HYSPLIT, settling alike.** The second runs are this model's
+  particles settling as HYSPLIT's did, so their ratios to HYSPLIT compare the two with
+  the settling taken out. On the stable evening peak air in hours 1, 2, 3 and 5 is then
+  1.41 / 1.29 / 0.49 / 0.83× HYSPLIT's with Zhang's speeds (1.32 / 1.07 / 0.38 / 0.55×
+  above) and 1.41 / 1.36 / 0.55 / 0.95× with Emerson's (1.23 / 0.91 / 0.32 / 0.44×); air
+  above PAC-1 reaches 0.79× and 1.04× as far (0.75× and 0.74×). Over the 70 ratios of
+  the summary above, the geometric mean of the factor off HYSPLIT is 1.35, and 62 are
+  within 2× (1.40 and 61 above).
+- **What it means for the other rows.** If HYSPLIT's own particles respond to the faster
+  settling as ours do, HYSPLIT's stable-evening peak air is that much higher than it would
+  be with its own settling, and every model's evening peak-air ratios above read low by
+  the same factors: by default, 0.67 / 0.49 / 1.27× in hours 2, 3 and 5 with Zhang's
+  speeds would be about 0.8 / 0.6 / 1.9×. That is an estimate, not a measurement: these
+  are this model's particles, which follow HYSPLIT in the vertical only, and the puffs
+  of the default may respond differently. A HYSPLIT run with line 28 left at zeros, so
+  that it works out the settling itself, would measure it.
 
 ## Sensitivity
 
@@ -915,7 +984,9 @@ forecast has winds around 3 m/s into the evening, above the 1.5 m/s threshold.
   map is an instantaneous puff over 8 hours and 100 miles. A single puff starts narrower
   than a plume, so near-site peaks could still be underestimated.
 - HYSPLIT used fixed deposition speeds (our values at a 5 m/s reference wind), while ours
-  vary with the wind each hour.
+  vary with the wind each hour, and took them as its settling speeds as well, so its
+  smaller particles fell faster than ours (see HYSPLIT's settling in these runs). Its
+  runs were 3D particles, and `--vertical particles` follows them in the vertical only.
 - Albedo and Bowen ratio are assumed, not measured; heat flux is estimated, not forecast.
 - Only Prairie Grass checks σz, for a release at 0.46 m within 800 m, and only through
   the air at 1.5 m. Its one direct measure of vertical spread is a set of towers 100 m
@@ -945,6 +1016,7 @@ download). The [Dec. 7 rerun](#rerun-after-the-dec-7-changes) and the four-day f
 ```bash
 python3 tools/four_day_hysplit.py OUT_DIR       # the sixteen runs, offline, and ours ÷ HYSPLIT
 python3 tools/four_day_hysplit.py OUT_DIR --score-only --figure docs/turbulence/four_day_ratios.png
+python3 tools/hysplit_settling.py OUT_DIR       # HYSPLIT's settling: 16 particle runs, ~30 min
 ```
 
 One run by hand:
@@ -961,7 +1033,9 @@ PUFF_MET_CACHE_ONLY=1 python3 puff_dispersal.py --lat 40.825518 --lon -91.266502
 
 (other cases: `--time 2026-11-19T12:00-06:00` with `sunny.json`, `2026-11-22T12:00-06:00`
 with `windy.json`, `2026-11-19T18:00-06:00` with `evening.json`; add `--deposition emerson`,
-`--spread-averaging 60` or `--sigma-v-min 0.5` for the variants). `--as-of` asks for the
+`--spread-averaging 60` or `--sigma-v-min 0.5` for the variants, and `--transport-height
+depth --puff-split calpuff` or `--vertical particles` for CALPUFF's and HYSPLIT's
+verticals). `--as-of` asks for the
 weather as the model did on Nov. 25, which is what the files hold, and `PUFF_MET_CACHE_ONLY=1`
 turns downloads off. `--spread briggs` asks for the same variables but `temperature_2m`, so
 its requests, the files' keys, differ: `tools/four_day_hysplit.py` writes a copy of each
@@ -1018,6 +1092,8 @@ its pull time); for the Briggs rows, `--spread briggs` instead.
   https://www.osti.gov/biblio/6220366.)
 - NOAA ARL, 2016: Project Sagebrush Phase 2 (technical memorandum),
   https://repository.library.noaa.gov/view/noaa/15646.
+- NOAA ARL, 2025: HYSPLIT User's Guide, version 5.4, last revised April 2025,
+  https://www.ready.noaa.gov/hysplitusersguide/S000.htm (sections S313, S314 and S622).
 - Paumier, J. O., and R. W. Brode, 1998: Comparison of CALPUFF modeling results to two
   tracer field experiments. EPA-454/R-98-009,
   https://gaftp.epa.gov/aqmg/SCRAM/models/other/calpuff/tracer.pdf.
