@@ -1,4 +1,4 @@
-"""Input parsing: masses, concentrations, size distributions and times."""
+"""Parsers for the inputs: masses, concentrations, size distributions and times."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ MASS_UNITS = {
     "lb": 0.45359237,
     "oz": 0.028349523125,
     "gr": 6.479891e-5,
-    # "t" is a metric ton (tonne); "ton" is a U.S. short ton (2,000 lb)
+    # "t" is a metric ton (tonne). "ton" is a U.S. short ton (2,000 lb).
     "tonne": 1e3,
     "tonnes": 1e3,
     "ton": 907.18474,
@@ -50,7 +50,7 @@ _NUMBER = r"\s*([0-9.]+(?:[eE][-+]?\d+)?)\s*"
 def parse_mass(text: str | float) -> float:
     """Parse a mass such as ``'25ng'``, ``'1.5 ug'``, ``'2e-11'`` or ``'3 kg'``.
 
-    Returns kilograms. A bare number is taken as kg.
+    The result is in kilograms. A bare number is in kg.
     """
     m = re.fullmatch(_NUMBER + r"([a-zA-Zµ]*)\s*", str(text))
     if not m:
@@ -64,9 +64,9 @@ def parse_mass(text: str | float) -> float:
 
 
 def parse_conc(text: str) -> float:
-    """Parse a concentration such as ``'0.2ug/cm3'`` or ``'150ug/m3'``; returns kg/m3.
+    """Parse a concentration such as ``'0.2ug/cm3'`` or ``'150ug/m3'`` into kg/m3.
 
-    Without a volume unit the mass is taken as per m3.
+    Without a volume unit, the mass is per m3.
     """
     mass, _, vol = str(text).strip().partition("/")
     v = vol.strip().lower().replace("³", "3") or "m3"
@@ -76,9 +76,9 @@ def parse_conc(text: str) -> float:
 
 
 def parse_areal(text: str) -> float:
-    """Parse a mass per area such as ``'5ug/ft2'`` or ``'1mg/m2'``; returns kg/m2.
+    """Parse a mass per area such as ``'5ug/ft2'`` or ``'1mg/m2'`` into kg/m2.
 
-    Without an area unit the mass is taken as per m2.
+    Without an area unit, the mass is per m2.
     """
     mass, _, area = str(text).strip().partition("/")
     a_ = area.strip().lower().replace("²", "2") or "m2"
@@ -98,7 +98,7 @@ def _normalized(bins: SizeDist, text: str, what: str) -> SizeDist:
 def parse_diam_dist(text: str) -> SizeDist:
     """Parse ``'3um'`` or ``'1um:0.25,10um:0.75'`` into [(diameter m, mass fraction)].
 
-    A bare number is in micrometers; fractions are normalized to sum to 1.
+    A bare number is in micrometers. The function normalizes the fractions to sum to 1.
     """
     bins = []
     for part in str(text).split(","):
@@ -120,7 +120,7 @@ def parse_diam_dist(text: str) -> SizeDist:
 def parse_size_dist(text: str) -> SizeDist:
     """Parse ``'25ng'`` or ``'1pg:0.2,30pg:0.3,1ng:0.5'`` into [(particle mass kg, fraction)].
 
-    Fractions are normalized to sum to 1.
+    The function normalizes the fractions to sum to 1.
     """
     bins = []
     for part in str(text).split(","):
@@ -132,12 +132,12 @@ def parse_size_dist(text: str) -> SizeDist:
 
 
 def parse_time(text: str | None) -> tuple[dt.datetime, dt.tzinfo]:
-    """Parse an ISO 8601 time; naive times are UTC.
+    """Parse an ISO 8601 time (a naive time is in UTC).
 
     Returns
     -------
     tuple
-        The time as an aware UTC datetime, and the time zone it was given in (for display).
+        The time as an aware UTC datetime, and the time zone of the input (for display).
         ``None``, ``''`` and ``'now'`` mean the current hour.
     """
     if text in (None, "", "now"):

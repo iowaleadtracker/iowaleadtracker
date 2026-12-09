@@ -22,8 +22,8 @@ if TYPE_CHECKING:
 def pack(arr: FloatArray, decades: int = 9) -> Json:
     """Encode a field for the page: log10-quantized to uint8, zlib-compressed, base64.
 
-    Level 0 means below ``max / 10**decades``; levels 1-255 span the ``decades``
-    decades below the maximum. Returns ``hi`` and ``lo`` (log10 bounds), ``max`` and
+    Level 0 means below ``max / 10**decades``. Levels 1-255 span the ``decades`` decades
+    below the maximum. The result holds ``hi`` and ``lo`` (log10 bounds), ``max`` and
     ``data``.
     """
     vmax = float(np.max(arr))
@@ -53,7 +53,7 @@ MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", 
 
 
 def gdas1_files(start: dt.datetime, hours: int) -> list[str]:
-    """NOAA ARL GDAS1 (1 degree) archive files covering the run: ``gdas1.mmmyy.wN``."""
+    """Return the NOAA ARL GDAS1 (1 degree) archive files that cover the run: ``gdas1.mmmyy.wN``."""
     names, t = [], start
     end = start + dt.timedelta(hours=hours)
     while t <= end + dt.timedelta(days=1):
@@ -74,12 +74,14 @@ def hysplit_overlay(
 ) -> tuple[dict[str, FloatArray], Json]:
     """Put a saved NOAA HYSPLIT run on the map's grid, scaled to this run's release.
 
-    ``path`` is a file made by a scenario's ``make_overlay.py``: HYSPLIT's hourly mean air
-    concentration near the ground and its deposition since the release, on a latitude and
-    longitude grid, for a stated mass released at a stated time. HYSPLIT's results scale
-    with the mass released, so they are multiplied by ``release_kg`` over the file's mass,
-    then read at the map's cell centers (``centers``: latitudes and longitudes of the rows
-    and columns) by interpolating between HYSPLIT's cells.
+    ``path`` is a file that a scenario's ``make_overlay.py`` makes. It holds HYSPLIT's hourly
+    mean air concentration near the ground and its deposition since the release. These are
+    on a latitude and longitude grid, for a stated mass released at a stated time.
+
+    HYSPLIT's results scale with the mass released, so the function multiplies them by
+    ``release_kg`` over the file's mass. Then it reads them at the map's cell centers
+    (``centers``: latitudes and longitudes of the rows and columns). It interpolates
+    between HYSPLIT's cells.
 
     Returns
     -------
@@ -104,7 +106,7 @@ def hysplit_overlay(
         msg = f"the HYSPLIT overlay covers {air.shape[0]} hours, fewer than the run's {hours}"
         raise ValueError(msg)
     rows, cols = centers
-    # position of each map row and column on HYSPLIT's grid, in cells; outside it, nothing
+    # position of each map row and column on HYSPLIT's grid, in cells (nothing outside it)
     fj = (rows - lat[0]) / (lat[1] - lat[0])
     fi = (cols - lon[0]) / (lon[1] - lon[0])
     inside = ((fj >= 0) & (fj <= len(lat) - 1))[:, None] & ((fi >= 0) & (fi <= len(lon) - 1))
@@ -135,15 +137,17 @@ WET_REMOVAL = "0.0 8.0E-05 8.0E-05"
 
 
 def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> dict[str, str]:
-    """CONTROL and SETUP.CFG for an equivalent NOAA HYSPLIT concentration run.
+    """Return CONTROL and SETUP.CFG for an equivalent concentration run of NOAA HYSPLIT.
 
-    The source is a vertical line (two starting heights at one location) for an
-    explosion, from 10 m to the cloud top, which HYSPLIT fills evenly; the model itself
-    starts an explosion's cloud at five heights after HotSpot (``model.py``). Otherwise
-    it is a point at ``--release-height``; one pollutant per
-    particle-size bin with gravitational settling from diameter and density, and the
-    particle wet removal the HYSPLIT User's Guide suggests (NOAA ARL 2025, S314).
-    Mass units are kg, so HYSPLIT concentrations come out in kg/m3.
+    For an explosion, the source is a vertical line (two starting heights at one location)
+    from 10 m to the cloud top. HYSPLIT fills this line evenly. The model itself starts an
+    explosion's cloud at five heights, after HotSpot (``model.py``). For other releases, the
+    source is a point at ``--release-height``.
+
+    Each particle-size bin is one pollutant, with gravitational settling from diameter and
+    density. Each pollutant has the particle wet removal that the HYSPLIT User's Guide
+    suggests (NOAA ARL 2025, S314). Mass units are kg, so HYSPLIT concentrations come out
+    in kg/m3.
 
     References
     ----------
@@ -189,9 +193,10 @@ def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> di
             f"{b['d'] * 1e6:.3g} {b.get('rho', a.density) / 1000:.3g} 1.0",
             "0.0 0.0 0.0 0.0 0.0",  # settling computed from size/density
             # Henry's constant, in-cloud and below-cloud removal (1/s; an in-cloud value under
-            # 1 is a rate): the particle values the HYSPLIT User's Guide suggests (S314), also
-            # the menu's particle default. Until Dec. 8, 2026 this wrote 0.0 4.0E+04 5.0E-06,
-            # the values of NOAA's test case 043 (testing/CONTROL.043 in HYSPLIT 5.4.2).
+            # 1 is a rate). These are the particle values that the HYSPLIT User's Guide
+            # suggests (S314). They are also the menu's particle default. Until Dec. 8, 2026
+            # this wrote 0.0 4.0E+04 5.0E-06, the values of NOAA's test case 043
+            # (testing/CONTROL.043 in HYSPLIT 5.4.2).
             WET_REMOVAL,
             "0.0",
             "0.0",
@@ -217,15 +222,15 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "template.html"
 
 
 def load_template() -> str:
-    """Read the interactive map page that the data is embedded into."""
+    """Read the interactive map page that :func:`write_html` puts the data into."""
     return TEMPLATE.read_text(encoding="utf-8")
 
 
 def write_html(payload: Json, out: str | Path) -> int:
-    """Write the self-contained map page; returns its size in characters.
+    """Write the self-contained map page and return its size in characters.
 
-    Keys starting with ``_`` are left out. The JSON is escaped so that no string in it
-    can close the ``<script>`` element it sits in.
+    The function leaves out keys that start with ``_``. It escapes the JSON so that no
+    string in it can close the ``<script>`` element that holds it.
     """
     data = {k: v for k, v in payload.items() if not k.startswith("_")}
     # Escape <, >, & and line separators so no string in the data can close the <script>.

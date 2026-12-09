@@ -41,20 +41,21 @@ STD_PRESSURE_LEVELS = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500]  # hPa
 
 #: Near-surface wind level aloft (m) asked of the forecast API, and of named models that
 #: serve a different one. Open-Meteo's HRRR has 80 m wind but no 120 m (every value comes
-#: back empty), so before Nov. 25, 2026 HRRR runs used a power-law guess from 10 m instead.
+#: back empty). Thus before Nov. 25, 2026, HRRR runs used a power-law guess from 10 m instead.
 FORECAST_WIND_ALOFT_M = 120
 MODEL_WIND_ALOFT_M = {"ncep_hrrr_conus": 80}
 
 #: Named models without a mixing height, and the model that has it for the same forecast.
-#: ECMWF's 0.25 deg open data (ecmwf_ifs025) has no boundary-layer height; Open-Meteo's
-#: 9 km IFS (ecmwf_ifs) does, but no pressure levels. Without this the class default was
-#: used: about 800 m from the blast on Nov. 25, 2026, against 345-470 m in HRRR and ECMWF.
+#: ECMWF's 0.25 deg open data (ecmwf_ifs025) has no boundary-layer height. Open-Meteo's
+#: 9 km IFS (ecmwf_ifs) has it, but it has no pressure levels. Without this table, the model
+#: used the class default: about 800 m from the blast on Nov. 25, 2026, against 345-470 m in
+#: HRRR and ECMWF.
 MIXING_HEIGHT_FROM = {"ecmwf_ifs025": "ecmwf_ifs"}
 
 
 # Built-in weather-model ensemble for --weather-model ensemble (Open-Meteo model names; the
-# Iowa site passes its own list). The first is the run shown;
-# the rest feed the uncertainty view. HRRR is used only when it covers the whole run.
+# Iowa site passes its own list). The first is the run shown. The rest feed the uncertainty
+# view. The model uses HRRR only when it covers the whole run.
 WEATHER_ENSEMBLE = [
     "ecmwf_ifs025",
     "gfs_global",  # the GFS alone; gfs_seamless is HRRR for the first two days over the US
@@ -76,8 +77,8 @@ MET_CACHE: dict[str, Any] = {"path": None, "data": None}
 _RETRY_STATUS = (429, 500, 502, 503, 504)
 
 
-#: Set (to any value) by the site build when every forecast should already be saved: a request
-#: that isn't in the saved file then stops the run with :class:`NotSaved` instead of downloading.
+#: The site build sets this (to any value) when every forecast should already be saved. Then a
+#: request that is not in the saved file stops the run with :class:`NotSaved`, with no download.
 CACHE_ONLY_ENV = "PUFF_MET_CACHE_ONLY"
 #: The command line's exit status for :class:`NotSaved`.
 NOT_SAVED_EXIT = 3
@@ -86,22 +87,22 @@ NOT_SAVED_EXIT = 3
 class NotSaved(BaseException):
     """A forecast the run needs isn't saved and downloads are off (``CACHE_ONLY_ENV``).
 
-    A BaseException, so the per-model fallbacks (``except Exception``) can't swallow it and
-    quietly build a map from fewer weather models.
+    It is a BaseException, so the per-model fallbacks (``except Exception``) can't swallow it
+    and quietly build a map from fewer weather models.
     """
 
 
 #: Key in the cache file for requests that failed when they were downloaded: URL ->
-#: {"code": HTTP status or None, "detail": text}. With downloads off they fail the same way
-#: again (:class:`SavedFailure`), so a replay takes the same fallbacks the download did.
+#: {"code": HTTP status or None, "detail": text}. With downloads off, they fail the same way
+#: again (:class:`SavedFailure`). Thus a replay takes the same fallbacks that the download took.
 FAILED_KEY = "__failed__"
 
 
 class SavedFailure(Exception):  # noqa: N818 - named for what it is, a replayed failure
     """A request that failed when the forecasts were downloaded, replayed with downloads off.
 
-    An ordinary Exception, unlike :class:`NotSaved`: the fallbacks (fewer variables, the
-    next source, the next weather model) handle it exactly as they handled the original
+    It is an ordinary Exception, unlike :class:`NotSaved`. The fallbacks (fewer variables,
+    the next source, the next weather model) handle it exactly as they handled the original
     failure. ``code`` is the HTTP status, or None.
     """
 
@@ -110,8 +111,8 @@ class SavedFailure(Exception):  # noqa: N818 - named for what it is, a replayed 
         self.code = code
 
 
-#: Environment variable holding an Open-Meteo commercial API key. When it is set,
-#: requests go to the customer servers with the key; without it, to the free API.
+#: Environment variable that holds an Open-Meteo commercial API key. When it is set,
+#: requests go to the customer servers with the key. Without it, they go to the free API.
 API_KEY_ENV = "OPEN_METEO_API_KEY"
 
 #: Free API host -> commercial (customer) host.
@@ -125,8 +126,8 @@ def _request_url(url: str) -> str:
     """Return the address to send ``url`` to: the customer API with the key, if one is set.
 
     Everything else (the cache keys, the saved forecasts, error messages) uses the
-    free-API address, so the key is never written to a file and saved forecasts still
-    match whether or not a key is set.
+    free-API address. Thus the code never writes the key to a file, and saved forecasts
+    still match whether or not a key is set.
     """
     key = os.environ.get(API_KEY_ENV, "").strip()
     parts = urllib.parse.urlsplit(url)
@@ -138,7 +139,7 @@ def _request_url(url: str) -> str:
 
 
 def _cache_lookup(url: str) -> Any:  # noqa: ANN401 - Open-Meteo JSON (object or list)
-    """Return the cached response for ``url``, loading the cache file on first use."""
+    """Return the cached response for ``url``, and load the cache file on first use."""
     if not MET_CACHE["path"]:
         return None
     if MET_CACHE["data"] is None:
@@ -156,7 +157,7 @@ def _cache_store(url: str, data: Any) -> None:  # noqa: ANN401 - Open-Meteo JSON
         return
     MET_CACHE["data"][url] = data
     MET_CACHE["data"].get(FAILED_KEY, {}).pop(url, None)
-    # when each response was downloaded, so pages can say how old the forecast is
+    # the time of each download, so pages can say how old the forecast is
     MET_CACHE["data"].setdefault("__fetched__", {})[url] = dt.datetime.now(
         dt.timezone.utc
     ).isoformat(timespec="seconds")
@@ -177,7 +178,8 @@ def _saved(url: str) -> Any:  # noqa: ANN401 - Open-Meteo JSON
     """Return the saved response for ``url``, or None to download it.
 
     With downloads off (``CACHE_ONLY_ENV``), a request that failed when it was downloaded
-    fails again (:class:`SavedFailure`) and one never made stops the run (:class:`NotSaved`).
+    fails again (:class:`SavedFailure`). A request that was never made stops the run
+    (:class:`NotSaved`).
     """
     cached = _cache_lookup(url)
     if cached is not None or not os.environ.get(CACHE_ONLY_ENV):
@@ -189,11 +191,11 @@ def _saved(url: str) -> Any:  # noqa: ANN401 - Open-Meteo JSON
 
 
 def http_json(url: str, timeout: float = 60, tries: int = 4) -> Any:  # noqa: ANN401
-    """GET a JSON document, retrying rate limits (429) and server errors with backoff.
+    """GET a JSON document, and retry rate limits (429) and server errors with backoff.
 
-    With ``--met-cache``, responses are stored in (and replayed from) a JSON file, so a
-    rerun makes no requests. With OPEN_METEO_API_KEY set, Open-Meteo requests use the
-    commercial API (see ``_request_url``); ``url`` stays the cache key either way.
+    With ``--met-cache``, the function stores the responses in a JSON file and replays them
+    from it, so a rerun makes no requests. With OPEN_METEO_API_KEY set, Open-Meteo requests
+    use the commercial API (see ``_request_url``). ``url`` stays the cache key either way.
     """
     cached = _saved(url)
     if cached is not None:
@@ -229,20 +231,20 @@ def http_json(url: str, timeout: float = 60, tries: int = 4) -> Any:  # noqa: AN
 #: How far (hPa) a level may sit below the standard-atmosphere ground pressure and still be
 #: asked for. Real ground pressure runs well above the standard value on high-pressure days
 #: (1005 vs 987 hPa at the Iowa plant on Nov. 25, 2026, which put 975 hPa near 250 m above
-#: ground); a level that turns out to be under ground is carried up from the one below it
-#: (``_pressure_level_fields``), so asking for one costs only download size.
+#: ground). If a level is under ground, ``_pressure_level_fields`` carries it up from the one
+#: below it. Thus a request for such a level costs only download size.
 LEVEL_MARGIN_HPA = 50.0
 
 
 def pressure_levels_for(elev_m: float | None, n: int = 8) -> list[int]:
     """Return the lowest ``n`` standard pressure levels (hPa) that may sit above the ground.
 
-    Ground pressure comes from the standard-atmosphere barometric formula, which misses
-    the day's weather by tens of hPa, so levels up to ``LEVEL_MARGIN_HPA`` below it are
-    kept. Before Nov. 25, 2026 a level had to be 20 hPa above that estimate, which dropped
-    1000 and 975 hPa in Iowa and left no wind data between 80 m and about 450 m. (At the
-    plant 1000 hPa sits below the 80 m level, so it is carried up from it; 975 hPa, near
-    250 m, is the one that adds data.)
+    The ground pressure comes from the standard-atmosphere barometric formula, which misses
+    the day's weather by tens of hPa. Thus the function keeps levels up to
+    ``LEVEL_MARGIN_HPA`` below it. Before Nov. 25, 2026, a level had to be 20 hPa above that
+    estimate. This rule dropped 1000 and 975 hPa in Iowa and left no wind data between 80 m
+    and about 450 m. (At the plant, 1000 hPa sits below the 80 m level, so the model carries
+    it up from that level. 975 hPa, near 250 m, is the one that adds data.)
     """
     p_sfc = 1013.25 * (1.0 - 2.25577e-5 * max(elev_m or 0.0, 0.0)) ** 5.25588
     return [p for p in STD_PRESSURE_LEVELS if p < p_sfc + LEVEL_MARGIN_HPA][:n]
@@ -257,10 +259,10 @@ def _open_meteo_url(
     upper: bool,
     extra: Sequence[str] = (),
 ) -> str:
-    """Request URL for the hourly variables, optional wind aloft and pressure levels.
+    """Return the request URL for the hourly variables, optional wind aloft and pressure levels.
 
-    ``extra`` adds hourly variables after the standard ones (``--spread turbulence``
-    asks for ``temperature_2m``); without it the URL, and so the cache key, is unchanged.
+    ``extra`` adds hourly variables after the standard ones (``--spread turbulence`` asks
+    for ``temperature_2m``). Without it, the URL, and so the cache key, does not change.
     """
     hourly = list(HOURLY_VARS) + list(extra)
     if upper:
@@ -276,7 +278,7 @@ def _open_meteo_url(
 
 
 def _error_detail(e: Exception) -> str:
-    """Open-Meteo's ``reason`` from an HTTP error body, else the exception text."""
+    """Return Open-Meteo's ``reason`` from an HTTP error body, else the exception text."""
     try:
         return str(json.loads(e.read().decode()).get("reason"))  # type: ignore[attr-defined]
     except (AttributeError, ValueError, OSError):
@@ -290,8 +292,9 @@ def _data_problem(
 ) -> str | None:
     """Describe why a response can't be used, or return None if it can.
 
-    Only the hours from ``start`` to ``end`` (the run) count when they are given: a
-    request covers whole days, and a model that stops after the run is still usable.
+    When ``start`` and ``end`` are given, only the hours from ``start`` to ``end`` (the run)
+    count. A request covers whole days, and a model that stops after the run is still
+    usable.
     """
     if isinstance(data, dict) and data.get("error"):
         return str(data.get("reason"))
@@ -318,17 +321,21 @@ def fetch_open_meteo(
     now: dt.datetime | None = None,
     extra: Sequence[str] = (),
 ) -> tuple[str, list[Json], int | None, list[int]]:
-    """Hourly weather for the given points from Open-Meteo.
+    """Get the hourly weather for the given points from Open-Meteo.
 
-    ``now`` is the time the choice of source is made against (default: the clock). Set
-    it to when saved forecasts were pulled to replay them on a later date.
+    ``now`` is the time against which the function chooses the source (default: the
+    clock). To replay saved forecasts on a later date, set it to the time when they were
+    pulled.
 
-    Picks the ERA5 archive for past dates and the forecast API otherwise. Also asks
-    for one near-surface wind level aloft (100 m in ERA5; 120 m in the forecast API, or
-    the model's own level from ``MODEL_WIND_ALOFT_M``, e.g. 80 m for HRRR)
-    and, when ``levels`` is given, wind and geopotential height on those pressure
-    levels (served by the forecast API; the archive returns none). If a request is
-    refused, retries with fewer variables, then tries the other source.
+    The function chooses the ERA5 archive for past dates and the forecast API otherwise. It
+    also asks for one near-surface wind level aloft: 100 m in ERA5, and 120 m in the
+    forecast API. For a named model in ``MODEL_WIND_ALOFT_M``, it asks for that model's own
+    level, for example 80 m for HRRR.
+
+    When ``levels`` is given, the function also asks for wind and geopotential height on
+    those pressure levels. The forecast API serves these, and the archive returns none. If
+    the source refuses a request, the function tries again with fewer variables, then tries
+    the other source.
 
     Returns
     -------
@@ -391,11 +398,16 @@ def fetch_open_meteo(
 class MetField:
     """Hourly weather on a regular lat/lon grid, interpolated to puff positions.
 
-    Fields are arrays (hours, ny, nx): ``u``, ``v`` (10 m wind components), ``u_up``,
-    ``v_up`` (wind at ``z_up``), ``ws``, ``wd``, ``cloud``, ``sw``, ``precip``, ``stab``
-    (class index), ``blh`` (mixing height, m), and for each pressure level ``k`` its
-    height above ground ``zl{k}`` and wind ``ul{k}``, ``vl{k}``. With ``--spread
-    turbulence`` also ``t2`` (2 m air temperature, K) when the source has it.
+    The fields are arrays (hours, ny, nx):
+
+    - ``u``, ``v``: 10 m wind components;
+    - ``u_up``, ``v_up``: wind at ``z_up``;
+    - ``ws``, ``wd``, ``cloud``, ``sw``, ``precip``;
+    - ``stab``: class index;
+    - ``blh``: mixing height, m;
+    - ``zl{k}``, ``ul{k}``, ``vl{k}``: for each pressure level ``k``, its height above
+      ground and its wind;
+    - ``t2``: 2 m air temperature, K, with ``--spread turbulence`` when the source has it.
     """
 
     def __init__(
@@ -419,7 +431,7 @@ class MetField:
 
     @staticmethod
     def _idx(arr: FloatArray, v: FloatArray) -> tuple[IntArray, FloatArray]:
-        """Lower node index and linear weight of each value along one axis."""
+        """Return the lower node index and linear weight of each value along one axis."""
         if len(arr) == 1:
             return np.zeros_like(v, int), np.zeros_like(v)
         i = np.clip(np.searchsorted(arr, v) - 1, 0, len(arr) - 2)
@@ -435,10 +447,10 @@ class MetField:
         *,
         nearest: bool = False,
     ) -> FloatArray:
-        """Field ``name`` at fractional met hours ``th`` and positions ``lat``, ``lon``.
+        """Return the field ``name`` at fractional met hours ``th`` and positions ``lat``, ``lon``.
 
-        Trilinear interpolation in time, latitude and longitude, or the nearest node
-        and hour (for class indices).
+        The function uses trilinear interpolation in time, latitude and longitude. For
+        class indices, it uses the nearest node and hour.
         """
         it = np.clip(np.floor(th).astype(int), 0, self.nt - 2)
         wt = np.clip(th - it, 0.0, 1.0)
@@ -513,7 +525,7 @@ def _check_model_covers(src: list[Json], t_first: dt.datetime, hours: int, model
 
 
 def _stack(data: list[Json], var: str, fill: float, ny: int, nx: int) -> FloatArray:
-    """One hourly variable as an array (T, ny, nx), gaps filled forward, back, then ``fill``."""
+    """Return one hourly variable (T, ny, nx), with gaps filled forward, back, then ``fill``."""
     arr = np.array(
         [[np.nan if v is None else v for v in d["hourly"][var]] for d in data], float
     )  # (npts, T)
@@ -528,7 +540,7 @@ def _stack(data: list[Json], var: str, fill: float, ny: int, nx: int) -> FloatAr
 
 
 def _wind_components(ws: FloatArray, wd_deg: FloatArray) -> tuple[FloatArray, FloatArray]:
-    """Eastward and northward components of a wind blowing FROM ``wd_deg``."""
+    """Return the eastward and northward components of a wind that blows FROM ``wd_deg``."""
     th = np.radians(wd_deg)
     return -ws * np.sin(th), -ws * np.cos(th)
 
@@ -548,11 +560,16 @@ class _MetSource:
 def _borrow_mixing_height(src: _MetSource, model: str | None) -> str | None:
     """Fill a named model's missing mixing height from ``MIXING_HEIGHT_FROM``.
 
-    Asks the other model for ``boundary_layer_height`` alone, on the same points and days,
-    and puts it into copies of the points in ``src.data``, hour by hour; the responses
-    themselves stay as downloaded, since the saved-forecast cache holds the same objects.
-    Returns that model's name, or None when the model has its own mixing height, has no
-    stand-in, or the other model gives no usable value (the class default then applies).
+    The function asks the other model for ``boundary_layer_height`` alone, on the same
+    points and days. It puts the values into copies of the points in ``src.data``, hour by
+    hour. The responses themselves stay as downloaded, because the saved-forecast cache
+    holds the same objects.
+
+    The function returns that model's name. It returns None in these cases:
+
+    - the model has its own mixing height;
+    - the model has no stand-in;
+    - the other model gives no usable value (the class default then applies).
     """
     other = MIXING_HEIGHT_FROM.get(model or "")
     have = [x for d in src.data for x in d["hourly"].get("boundary_layer_height") or []]
@@ -586,7 +603,8 @@ def _borrow_mixing_height(src: _MetSource, model: str | None) -> str | None:
 def _filled_points(data: list[Json], got: Any) -> list[Json]:  # noqa: ANN401 - Open-Meteo JSON
     """Return copies of ``data`` with ``got``'s ``boundary_layer_height``, matched by time.
 
-    Raises ValueError, KeyError or TypeError when ``got`` isn't one answer per point.
+    The function raises ValueError, KeyError or TypeError when ``got`` is not one answer per
+    point.
     """
     points = got if isinstance(got, list) else [got]
     if (isinstance(got, dict) and got.get("error")) or len(points) != len(data):
@@ -615,7 +633,7 @@ def _fetch_wind_grid(  # noqa: PLR0913 - the request's own settings
 ) -> tuple[_MetSource, float | None]:
     """Fetch the source point, size the wind grid from the wind there, then fetch the grid.
 
-    Returns the grid data and the ground elevation at the source (m), if known.
+    The function returns the grid data and the ground elevation at the source (m), if known.
     """
     # Stage 1: winds at the source, to size the wind grid and pick pressure levels.
     src_name, src, z_up, _ = fetch_open_meteo(
@@ -626,8 +644,8 @@ def _fetch_wind_grid(  # noqa: PLR0913 - the request's own settings
     levels = pressure_levels_for(src[0].get("elevation")) if use_levels else []
     _, i0 = _hour_index(src, t_first)
     ws = np.array(src[0]["hourly"]["wind_speed_10m"], float)
-    # m; winds aloft are faster than the 10 m wind, more so where real upper-level
-    # winds are used (forecast source) than with the power-law profile
+    # m; winds aloft are faster than the 10 m wind. The difference is larger with real
+    # upper-level winds (forecast source) than with the power-law profile.
     reach = (
         np.nansum(ws[i0 : i0 + hours + 1])
         * 3600.0
@@ -668,10 +686,10 @@ def _pressure_level_fields(
     shape: tuple[int, int],
     lowest: tuple[FloatArray, FloatArray, FloatArray],
 ) -> tuple[dict[str, MetArray], list[str]]:
-    """Winds on pressure levels as height above each node's ground, lowest first.
+    """Return the winds on pressure levels, as heights above each node's ground, lowest first.
 
-    Levels without data are skipped. A level below (or within 30 m of) the one under
-    it, e.g. under ground, carries that lower level's wind up instead. ``lowest`` is
+    The function skips levels without data. A level below (or within 30 m of) the one under
+    it, for example under ground, carries that lower level's wind up instead. ``lowest`` is
     (height, u, v) of the wind level aloft that the pressure levels continue from.
     """
     ny, nx = shape
@@ -722,13 +740,13 @@ def build_met(  # noqa: PLR0913 - mirrors the command-line options
     now: dt.datetime | None = None,
     extra: Sequence[str] = (),
 ) -> tuple[str, MetField, float | None]:
-    """Hourly weather for the run as a :class:`MetField`.
+    """Return the hourly weather for the run as a :class:`MetField`.
 
-    Fetches a ``grid_n`` x ``grid_n`` grid of Open-Meteo points sized to the distance
-    the wind could carry the cloud, derives the stability class (Pasquill-Turner) and
-    fills a missing mixing height from ``MIXING_HEIGHT_FROM``, else with the class
-    default. Without a level aloft, the 10 m wind is extended to 100 m with the stability
-    power law.
+    The function fetches a ``grid_n`` x ``grid_n`` grid of Open-Meteo points, sized to the
+    distance that the wind could carry the cloud. It derives the stability class
+    (Pasquill-Turner). It fills a missing mixing height from ``MIXING_HEIGHT_FROM``, else
+    with the class default. Without a level aloft, it extends the 10 m wind to 100 m with
+    the stability power law.
 
     Returns
     -------
@@ -808,9 +826,9 @@ def build_met(  # noqa: PLR0913 - mirrors the command-line options
 
 
 def rotated_met(met: MetField, deg: float) -> MetField:
-    """Copy of the met field with every wind vector turned clockwise by ``deg``.
+    """Return a copy of the met field with every wind vector turned clockwise by ``deg``.
 
-    Wind FROM 180 becomes FROM 180 + deg. Used for the wind-direction ensemble.
+    Wind FROM 180 becomes FROM 180 + deg. The wind-direction ensemble uses this function.
     """
     c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     f = dict(met.f)
@@ -831,12 +849,13 @@ def transport_wind(
     cls: IntArray,
     blh: FloatArray,
 ) -> tuple[FloatArray, FloatArray]:
-    """Wind (u, v) at transport height ``zt``.
+    """Return the wind (u, v) at transport height ``zt``.
 
-    10 m to the level aloft (100, 120 or 80 m): blended on a log-height scale. Above that:
-    linear interpolation through the pressure-level winds when the weather source has
-    them (held constant above the top level); otherwise the stability power law, up to
-    the mixing height.
+    From 10 m to the level aloft (100, 120 or 80 m), the function blends the wind on a
+    log-height scale. Above that, it interpolates linearly through the pressure-level winds
+    when the weather source has them. The wind is held constant above the top level.
+    Without pressure-level winds, the function uses the stability power law, up to the
+    mixing height.
     """
     u10 = met.sample("u", th, lat, lon)
     v10 = met.sample("v", th, lat, lon)
@@ -863,7 +882,7 @@ def transport_wind(
 
 
 def _ramp_integral(z: FloatArray, p: FloatArray, d: FloatArray) -> FloatArray:
-    """Integral from -inf to ``z`` of ``clip((s - p) / d, 0, 1)`` ds (0 below ``p``)."""
+    """Return the integral from -inf to ``z`` of ``clip((s - p) / d, 0, 1)`` ds (0 below ``p``)."""
     inside = (z - p) ** 2 / (2.0 * d)
     beyond = z - p - 0.5 * d
     out: FloatArray = np.where(z <= p, 0.0, np.where(z < p + d, inside, beyond))
@@ -874,10 +893,10 @@ def _ramp_integral(z: FloatArray, p: FloatArray, d: FloatArray) -> FloatArray:
 class WindColumn:
     """The profile :func:`transport_wind` interpolates, sampled once over each point.
 
-    Holds what the profile needs at each point (the 10 m wind, the wind at the level
-    aloft, and the pressure-level winds or the stability power law above it), so that the
-    wind can then be found at many heights over the same point, and averaged exactly over
-    layers (:meth:`mean`), without sampling the weather again.
+    The class holds what the profile needs at each point: the 10 m wind, the wind at the
+    level aloft, and the pressure-level winds or the stability power law above it. With it,
+    the model can find the wind at many heights over the same point and average it exactly
+    over layers (:meth:`mean`), with no new sample of the weather.
     """
 
     u10: FloatArray
@@ -923,7 +942,7 @@ class WindColumn:
         )
 
     def _antiderivative(self, z: FloatArray, rows: IntArray) -> tuple[FloatArray, FloatArray]:
-        """Integral of the wind (u, v) from 0 to height ``z`` (m) over points ``rows``."""
+        """Return the integral of the wind (u, v) from 0 to height ``z`` (m) over ``rows``."""
         z = np.maximum(z, 0.0)
         z_up, big_l = self.z_up, math.log(self.z_up / 10.0)
         u10, v10, uu, vu = self.u10[rows], self.v10[rows], self.uu[rows], self.vu[rows]
@@ -974,10 +993,10 @@ class WindColumn:
     ) -> tuple[FloatArray, FloatArray]:
         """Return the wind (u, v) averaged over height from ``bottom`` to ``top`` (m), exactly.
 
-        The profile is integrated piece by piece (the log-height blend, the linear pieces
-        between pressure levels, the power law), as CALPUFF averages its winds over a
-        puff's depth, layer by layer (Scire et al. 2000, sec. 2.2.4). A layer under a
-        millimeter deep gets the wind at its bottom.
+        The function integrates the profile piece by piece: the log-height blend, the linear
+        pieces between pressure levels, and the power law. This follows CALPUFF, which
+        averages its winds over a puff's depth, layer by layer (Scire et al. 2000,
+        sec. 2.2.4). A layer under a millimeter deep gets the wind at its bottom.
 
         References
         ----------
