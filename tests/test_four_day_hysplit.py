@@ -53,22 +53,34 @@ def test_spread_factor_counts_as_the_tables_show() -> None:
 
 
 def test_every_run_scores_against_resistance_mode() -> None:
-    """Every scheme scores against resistance mode; only Zhang's and Emerson's against the table."""
+    """Every run scores against resistance mode, and against the same speeds if HYSPLIT ran them."""
     ours, res = [1.0] * len(fd.METRICS), [2.0] * len(fd.METRICS)
-    isc3 = fd.score("sunny", "isc3", ours, res)
-    assert isc3["resistance_ratio"] == [0.5] * len(fd.METRICS)
-    assert "ratio" not in isc3
-    assert "hysplit" not in isc3
-    zhang = fd.score("sunny", "zhang", ours, res)
-    assert zhang["hysplit"] == list(fd.HYSPLIT["sunny", "zhang"])
-    assert zhang["ratio"][0] == pytest.approx(1 / 801)
+    alone = fd.score(ours, res)
+    assert alone["resistance_ratio"] == [0.5] * len(fd.METRICS)
+    assert "ratio" not in alone
+    assert "hysplit" not in alone
+    both = fd.score(ours, res, fd.HYSPLIT["sunny", "zhang"])
+    assert both["hysplit"] == list(fd.HYSPLIT["sunny", "zhang"])
+    assert both["ratio"][0] == pytest.approx(1 / 801)
+
+
+def test_same_speeds_reads_the_regulatory_runs(tmp_path: Path) -> None:
+    """Zhang's and Emerson's speeds come from the table, the others from the runs' file."""
+    runs = {"sunny-isc3": [3.0] * len(fd.METRICS), "sunny-zhang": [5.0] * len(fd.METRICS)}
+    path = tmp_path / "hysplit_scores.json"
+    path.write_text(json.dumps(runs), encoding="utf-8")
+    same = fd.same_speeds(path)
+    assert same["sunny", "isc3"] == runs["sunny-isc3"]
+    assert same["sunny", "zhang"] == fd.HYSPLIT["sunny", "zhang"]
+    assert ("windy", "isc3") not in same
+    assert ("sunny", "aermod") not in same
 
 
 def test_summary_rows(capsys: pytest.CaptureFixture[str]) -> None:
     """The summary has a row for each scheme and HYSPLIT run that it can score."""
-    res = fd.resistance()
+    res, same = fd.resistance(), fd.HYSPLIT
     scores = {
-        f"{case}-{dep}-{spread}": fd.score(case, dep, res[case], res[case])
+        f"{case}-{dep}-{spread}": fd.score(res[case], res[case], same.get((case, dep)))
         for case in fd.CASES
         for dep in ("zhang", "isc3")
         for spread in fd.SPREADS

@@ -25,12 +25,13 @@ that variable.
 This script does not run HYSPLIT. It compares each run with two sets of HYSPLIT 5.4.2
 numbers, both on NOAA ARL's archived HRRR, with 3D particles:
 
-- ``HYSPLIT``, the numbers in TURBULENCE.md. These runs used this model's deposition
-  speeds, and HYSPLIT also took these speeds as the particles' settling speeds. Only the
-  Zhang and Emerson runs have them.
-- ``HYSPLIT_RUNS``, from ``validation/hysplit-backtest/run_backtest.sh``. Its resistance
-  mode works out settling from each size and density, and dry deposition by HYSPLIT's
-  resistance scheme. Every run has these.
+- HYSPLIT with the same fixed deposition speeds as the run (``same_speeds``). HYSPLIT
+  also took these speeds as the particles' settling speeds. For Zhang's and Emerson's
+  speeds, the numbers are the ones in TURBULENCE.md (``HYSPLIT``). For the regulatory
+  schemes' speeds, they come from ``HYSPLIT_RUNS``, if it has them.
+- HYSPLIT in resistance mode, from ``HYSPLIT_RUNS``. This mode works out settling from
+  each size and density, and dry deposition by HYSPLIT's resistance scheme. Every run
+  has these.
 
 ``tools/hysplit_settling.py`` estimates what the settling speeds change. ``--figure`` (it
 needs matplotlib) draws ours / HYSPLIT with Zhang's speeds for both spreads.
@@ -57,7 +58,7 @@ sys.path[:0] = [str(ROOT), str(SCENARIO)]
 import forecast_summary as fs  # noqa: E402
 import make_map_picker as mmp  # noqa: E402
 
-from dispersal.deposition import DEPOSITION_SCHEMES  # noqa: E402
+from dispersal.deposition import DEPOSITION_SCHEMES, REGULATORY_SCHEMES  # noqa: E402
 from dispersal.turbulence import spread_weather  # noqa: E402
 
 if TYPE_CHECKING:
@@ -127,7 +128,8 @@ HYSPLIT: dict[tuple[str, str], tuple[float, ...]] = {
 }
 #: HYSPLIT's numbers from ``validation/hysplit-backtest/run_backtest.sh``, in the order of
 #: ``METRICS``. ``<case>-resistance`` is its resistance mode. ``<case>-zhang`` and
-#: ``<case>-emerson`` are the published inputs again, unrounded.
+#: ``<case>-emerson`` are the published inputs again, unrounded. ``<case>-isc3``,
+#: ``<case>-calpuff`` and ``<case>-aermod`` have each regulatory scheme's fixed speeds.
 HYSPLIT_RUNS = ROOT / "validation" / "hysplit-backtest" / "hysplit_scores.json"
 #: The numbers that the summaries leave out. On the windy day, ours in hour 5 is under
 #: 0.02 ug/m3, and HYSPLIT's is about 1 (TURBULENCE.md).
@@ -222,17 +224,34 @@ def resistance(path: Path = HYSPLIT_RUNS) -> dict[str, list[float]]:
     return {case: runs[f"{case}-resistance"] for case in CASES}
 
 
-def score(case: str, dep: str, ours: list[float], res: Sequence[float]) -> dict[str, Any]:
+def same_speeds(path: Path = HYSPLIT_RUNS) -> dict[tuple[str, str], Sequence[float]]:
+    """Return HYSPLIT's numbers with the same fixed speeds as each run, by case and scheme.
+
+    Zhang's and Emerson's come from ``HYSPLIT``. The regulatory schemes' come from
+    ``path``, for each ``<case>-<scheme>`` that it has.
+    """
+    runs = json.loads(path.read_text(encoding="utf-8"))
+    refs: dict[tuple[str, str], Sequence[float]] = dict(HYSPLIT)
+    for case, dep in itertools.product(CASES, REGULATORY_SCHEMES):
+        if f"{case}-{dep}" in runs:
+            refs[case, dep] = runs[f"{case}-{dep}"]
+    return refs
+
+
+def score(
+    ours: list[float], res: Sequence[float], same: Sequence[float] | None = None
+) -> dict[str, Any]:
     """Score one run against HYSPLIT in resistance mode, and with the same speeds if it ran them.
 
-    The keys are ``ours``, ``resistance`` (HYSPLIT's numbers) and ``resistance_ratio``. A
-    run with Zhang's or Emerson's speeds also has ``hysplit`` and ``ratio``, from ``HYSPLIT``.
+    The keys are ``ours``, ``resistance`` (HYSPLIT's numbers in that mode) and
+    ``resistance_ratio``. With ``same``, HYSPLIT's numbers with the run's speeds, there are
+    also ``hysplit`` and ``ratio``.
     """
     out: dict[str, Any] = {"ours": ours, "resistance": list(res)}
     out["resistance_ratio"] = [x / r for x, r in zip(ours, res, strict=True)]
-    if (ref := HYSPLIT.get((case, dep))) is not None:
-        out["hysplit"] = list(ref)
-        out["ratio"] = [x / r for x, r in zip(ours, ref, strict=True)]
+    if same is not None:
+        out["hysplit"] = list(same)
+        out["ratio"] = [x / r for x, r in zip(ours, same, strict=True)]
     return out
 
 
@@ -256,10 +275,10 @@ def spread_factor(runs: Iterable[tuple[str, Sequence[float]]]) -> tuple[float, i
 
 def score_all(out: Path, deposition: Sequence[str]) -> dict[str, Any]:
     """Score the maps in ``out`` of each case, scheme and spread."""
-    res = resistance()
+    res, same = resistance(), same_speeds()
     return {
         f"{case}-{dep}-{spread}": score(
-            case, dep, metrics(out / f"{case}-{dep}-{spread}.html"), res[case]
+            metrics(out / f"{case}-{dep}-{spread}.html"), res[case], same.get((case, dep))
         )
         for case, dep, spread in itertools.product(CASES, deposition, SPREADS)
     }
