@@ -5,13 +5,15 @@
 #
 #   HYSPLIT_DIR=/path/to/hysplit.v5.4.2 validation/hysplit-backtest/run_backtest.sh WORK
 #
-# Run it from the repository root. For each day, it runs the published inputs
-# (inputs/*.CONTROL), in which each size settles at its fixed deposition speed. It also
-# runs the same inputs with settling that HYSPLIT works out from the particles, and dry
-# deposition by its resistance scheme (tools/hysplit_control.py --deposition resistance).
-# This mode makes one run a day, because the deposition speeds no longer enter.
+# Run it from the repository root. For each day, it runs the inputs with fixed deposition
+# speeds (inputs/*.CONTROL). There is one input for each of five schemes: Zhang, Emerson,
+# ISC3, CALPUFF and AERMOD. In these inputs, each size settles at its fixed deposition
+# speed. It also runs the Zhang inputs with settling that HYSPLIT works out from the
+# particles, and dry deposition by its resistance scheme (tools/hysplit_control.py
+# --deposition resistance). This mode makes one run a day, because the deposition speeds
+# no longer enter. That is six runs a day and 24 runs in all.
 #
-# The published runs check the scoring: they should give the numbers in
+# The Zhang and Emerson runs check the scoring: they should give the numbers in
 # tools/four_day_hysplit.py's HYSPLIT table. The script writes WORK/hysplit_scores.json.
 # It needs HYSPLIT_DIR (the folder that holds exec/hycs_std and bdyfiles/), about 14 GB for
 # NOAA ARL's four archived HRRR files, and about 10 CPU-minutes a run. It makes JOBS runs
@@ -55,11 +57,12 @@ run() {  # run NAME INPUTS MODE: one HYSPLIT run in WORK/hysplit/NAME
 for date in "${DATES[@]}"; do fetch "$(met "$HERE/inputs/$date-zhang.CONTROL")"; done
 [[ -f $WORK/ours/scores.json ]] || python3 tools/four_day_hysplit.py "$WORK/ours" > /dev/null
 
-# 2. HYSPLIT: the published inputs, then computed settling with the resistance scheme
+# 2. HYSPLIT: the inputs with fixed speeds, then computed settling with the resistance scheme
 for c in "${!DATES[@]}"; do
   d=${DATES[$c]}
   for name in "$c-zhang:$d-zhang:fixed" "$c-emerson:$d-emerson:fixed" \
-      "$c-resistance:$d-zhang:resistance"; do
+      "$c-resistance:$d-zhang:resistance" "$c-isc3:$d-isc3:fixed" \
+      "$c-calpuff:$d-calpuff:fixed" "$c-aermod:$d-aermod:fixed"; do
     IFS=: read -r n inputs mode <<< "$name"
     run "$n" "$inputs" "$mode" &
     (( $(jobs -r | wc -l) < JOBS )) || wait -n
@@ -71,6 +74,7 @@ wait
 rm -f "$WORK/hysplit_scores.json"
 for c in "${!DATES[@]}"; do
   python3 tools/score_hysplit.py "$WORK/ours/$c-zhang-turbulence.html" "$WORK/hysplit/$c-zhang" \
-    "$WORK/hysplit/$c-emerson" "$WORK/hysplit/$c-resistance" --into "$WORK/hysplit_scores.json"
+    "$WORK/hysplit/$c-emerson" "$WORK/hysplit/$c-resistance" "$WORK/hysplit/$c-isc3" \
+    "$WORK/hysplit/$c-calpuff" "$WORK/hysplit/$c-aermod" --into "$WORK/hysplit_scores.json"
 done
 echo "scores: $WORK/hysplit_scores.json"
