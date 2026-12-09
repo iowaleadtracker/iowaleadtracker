@@ -12,22 +12,27 @@ the two magazines, as in the brief. It keeps the highest hourly mean air at the 
 and the ground field after 8 hours in ``WORK/members/WEATHER__OPTION.npz``, and then
 deletes the page. A run whose file is there already is kept.
 
+A run with the published settings (``base``) also keeps ``air5``: the highest mean air
+over any 5 minutes, as the brief's ``short_peaks.py`` finds it. The run catches the field
+of each one-minute model step (``../scripts/step_run.py``) for this.
+
 The script makes no downloads. The weather comes from:
 
 - the forecast that the site showed at 9 a.m. (``FORECAST_COMMIT``, from git);
 - the HRRR that the brief uses (``../data/met_hrrr_asof_20261126_0051Z.json``);
-- the analyses in ``data/weather/``;
+- the analyses in ``data/weather/`` (``analyses.py`` and ``fetch.py``);
 - the steered files of ``steer.py`` in ``WORK/weather/``.
 
 ``--code`` runs the model from another checkout, for example a snapshot of a commit. By
 default the script runs the model of this checkout. Each run takes about 5 seconds, and
-those with particles about 2 minutes. 496 runs, 4 at a time, take about 40 minutes.
+those with particles about 2 minutes. 208 runs, 4 at a time, take about 18 minutes.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -40,6 +45,8 @@ import plume_lib as pl
 ROOT = pl.HERE.parents[3]
 sys.path.insert(0, str(pl.POSTMORTEM / "scripts"))
 import lib  # noqa: E402
+import save_fields  # noqa: E402
+import short_peaks  # noqa: E402
 
 #: The commit whose saved forecast the site showed at 9 a.m. (pulled 8:36 a.m. CST).
 FORECAST_COMMIT = "c9f8e59"
@@ -56,19 +63,15 @@ BASE = [
     *("--spread", "turbulence", "--hours", "8", "--dt", "60", "--grid", "360"),
     *("--scale-min", "0.15ug", "--decades", "4", "--release-case", "ap42-floor"),
 ]
-MODELS = {
-    "hrrr": "ncep_hrrr_conus",
-    "rrfs": "ncep_rrfs_conus",
-    "gfs": "gfs_global",
-    "ecmwf": "ecmwf_ifs025",
-    "icon": "icon_seamless",
-    "gem": "gem_seamless",
-}
-#: The analyses that Open-Meteo's archive serves, with the archive's model name. ``ifs9`` is
-#: its default answer, which is ECMWF's 9 km IFS. ``era5`` is ERA5, named in the request.
-ARCHIVE = {"ifs9": None, "era5": "era5"}
+#: The weather model that each source's requests name. ``analyses.py`` answers the HRRR's
+#: requests with NOAA's HRRR (``hrrr0``) and RAP (``rap0``) analyses, so these two read
+#: their files as the HRRR.
+MODELS = {"hrrr": "ncep_hrrr_conus", "hrrr0": "ncep_hrrr_conus", "rap0": "ncep_hrrr_conus"}
+#: The analyses that Open-Meteo's archive serves, with the archive's model name. ``era5`` is
+#: ERA5, named in the request.
+ARCHIVE = {"era5": "era5"}
 #: The analyses in ``data/weather/``, as ``now_KEY.json``.
-ANALYSES = ("hrrr", "rrfs", "gfs", "ecmwf", "ifs9", "era5", "icon", "gem")
+ANALYSES = ("hrrr0", "rap0", "era5")
 #: The model options. ``base`` is the site's settings; each other changes one of them.
 OPTIONS: dict[str, list[str]] = {
     "base": [],
@@ -91,6 +94,8 @@ OPTIONS: dict[str, list[str]] = {
 }
 #: The flag of the hidden mode that runs a changed model (see ``patched``).
 PATCH_FLAG = "--run-patched"
+#: The variable that names the file of a run's step fields (see ``patched``).
+STEPS_ENV = "PLUME_STEPS_FILE"
 
 
 def model_args(model: str | None, as_of: str) -> list[str]:
@@ -106,6 +111,7 @@ def model_args(model: str | None, as_of: str) -> list[str]:
 def patches(weather: str, option: str) -> list[str]:
     """Return the changes that ``patched`` makes for a run (see there)."""
     out = ["briggs"] if option == "briggs" else []
+    out += ["steps"] if option == "base" else []
     return [*out, "era5"] if weather.split("_")[1] == "era5" else out
 
 
@@ -126,7 +132,7 @@ def command(code: Path, weather: str, option: str) -> list[str]:
 def weather_sources(work: Path) -> dict[str, tuple[list[str], Path]]:
     """Return each weather source's options and saved weather file."""
     fc = work / "weather" / "forecast_0900.json"
-    out = {f"fc_{k}": (model_args(k, FC_ASOF), fc) for k in ("hrrr", "rrfs", "gfs", "ecmwf")}
+    out = {"fc_hrrr": (model_args("hrrr", FC_ASOF), fc)}
     out["an_hrrr"] = (model_args("hrrr", AN_ASOF), pl.POSTMORTEM / "data" / AN_FILE)
     for k in ANALYSES:
         out[f"now_{k}"] = (model_args(k, AN_ASOF), pl.DATA / "weather" / f"now_{k}.json")
@@ -155,8 +161,13 @@ def one(code: Path, work: Path, weather: str, option: str, source: tuple[list[st
     if npz.exists():
         return f"{name}: kept"
     extra, cache = source
-    page = work / "members" / f"{name}.html"
+    # A run that keeps its steps has its own folder: short_peaks reads NAME.html and NAME.npz.
+    folder = work / "members" / name if option == "base" else work / "members"
+    folder.mkdir(exist_ok=True)
+    page = folder / f"{name}.html"
     env = dict(os.environ, PUFF_MET_CACHE_ONLY="1", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    if option == "base":
+        env[STEPS_ENV] = str(folder / f"{name}.npz")
     cmd = command(code, weather, option)
     cmd += [*BASE, *extra, "--met-cache", str(cache), *OPTIONS[option], "-o", str(page)]
     r = subprocess.run(cmd, cwd=code, env=env, capture_output=True, text=True, check=False)  # noqa: S603
@@ -164,15 +175,20 @@ def one(code: Path, work: Path, weather: str, option: str, source: tuple[list[st
         return f"{name}: FAILED ({r.returncode}) {r.stderr.strip()[-400:]}"
     f = lib.tracker(page)
     air = np.max(np.stack([f.air[h] for h in sorted(f.air)]), axis=0)
-    np.savez_compressed(
-        npz,
-        lat=f.lat,
-        lon=f.lon,
-        air=air.astype(np.float32),
-        ground=f.dep[max(f.dep)].astype(np.float32),
-        released_kg=f.released_kg,
-    )
-    page.unlink()
+    fields = {
+        "lat": f.lat,
+        "lon": f.lon,
+        "air": air.astype(np.float32),
+        "ground": f.dep[max(f.dep)].astype(np.float32),
+        "released_kg": f.released_kg,
+    }
+    if option == "base":
+        _, steps, dt = short_peaks.steps_at_sources(folder, name)
+        fields["air5"] = save_fields.running_max(steps, 5 * round(60 / dt)).astype(np.float32)
+        shutil.rmtree(folder)
+    else:
+        page.unlink()
+    np.savez_compressed(npz, **fields)  # type: ignore[arg-type]
     return f"{name}: ok"
 
 
@@ -185,7 +201,45 @@ def patched(code: Path, changes: list[str], argv: list[str]) -> None:
       makes the model ask for the turbulence spread's variables.
     - ``era5``: the model asks the archive for its default answer, which is ECMWF's 9 km
       IFS. This change names ERA5 in each archive request.
+    - ``steps``: the run also saves the field of air at the ground of each model step, in
+      the file that ``STEPS_ENV`` names, as ``../scripts/step_run.py`` does.
     """
+    _apply(code, changes)
+    import puff_dispersal  # noqa: PLC0415 - from the checkout given on the command line
+
+    if "steps" not in changes:
+        puff_dispersal.main(argv)
+        return
+    from dispersal import grid  # noqa: PLC0415
+
+    passes: list[list[np.ndarray]] = []
+    last_hour = [10**9]
+    add_step = grid._add_step  # noqa: SLF001 - the one place every step's field passes
+
+    def catch(
+        F: dict[str, np.ndarray],  # noqa: N803 - the name of grid._add_step's own argument
+        h: int,
+        step: tuple[np.ndarray, np.ndarray],
+        dt_s: float,
+        *,
+        last: bool,
+        counts: bool,
+    ) -> None:
+        if h < last_hour[0]:  # a forecast run grids its uncertainty members too
+            passes.append([])
+        last_hour[0] = h
+        passes[-1].append((step[0] / dt_s).astype(np.float32))
+        add_step(F, h, step, dt_s, last=last, counts=counts)
+
+    grid._add_step = catch  # noqa: SLF001
+    puff_dispersal.main(argv)
+    dt = float(argv[argv.index("--dt") + 1])
+    # the first pass is the run the page shows, as in ../scripts/step_run.py
+    np.savez(os.environ[STEPS_ENV], air=np.stack(passes[0]), dt=dt)
+
+
+def _apply(code: Path, changes: list[str]) -> None:
+    """Make the weather-request changes of ``patched`` in the loaded model."""
     sys.path.insert(0, str(code))
     import puff_dispersal  # noqa: PLC0415 - from the checkout given on the command line
     from dispersal import met  # noqa: PLC0415
@@ -205,7 +259,6 @@ def patched(code: Path, changes: list[str], argv: list[str]) -> None:
         puff_dispersal.spread_weather = ask
     if "era5" in changes:
         met._open_meteo_url = era5_url  # noqa: SLF001
-    puff_dispersal.main(argv)
 
 
 def main(argv: list[str] | None = None) -> None:

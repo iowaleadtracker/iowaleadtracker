@@ -13,6 +13,8 @@ Usage (after ``run_members.py``)::
   (``../../hysplit-archived``);
 - the Army's final ground map, as the monitor-placement brief places it.
 
+It keeps only the runs of the sources in ``plume_lib.SOURCES``.
+
 Each field is the highest hourly mean lead in air at the ground for the 7% case (219 kg of
 lead airborne). The Army's map is its 5 µg/ft² ground zone for its 26% case. The script
 writes three files in ``data/``:
@@ -20,7 +22,10 @@ writes three files in ``data/``:
 - ``measure.json``: each run's path and arc at 3, 5, 10 and 20 miles;
 - ``footprints.npz``: where each run reaches the Army's air line, on one common grid;
 - ``sites.json``: what each weather source's run with the published settings puts at
-  EPA's sites.
+  EPA's sites. ``hour`` is the highest hourly mean. ``five_min`` is the highest mean over
+  5 minutes: for the tracker, the highest running mean of its one-minute steps (``air5``
+  of ``run_members.py``); for a saved field, its ``air_5min_max``. For HYSPLIT, that is
+  the highest of its 5-minute means.
 """
 
 from __future__ import annotations
@@ -52,7 +57,11 @@ SITES = pl.XACT + pl.FILTERS
 
 
 class Run(NamedTuple):
-    """One model run: its names and its field of lead in air (kg/m³) on a lat/lon grid."""
+    """One model run: its names and its field of lead in air (kg/m³) on a lat/lon grid.
+
+    ``five`` is the highest 5-minute mean of a run with the published settings, on the
+    same grid, or None.
+    """
 
     model: str
     weather: str
@@ -60,6 +69,7 @@ class Run(NamedTuple):
     lon: np.ndarray
     lat: np.ndarray
     field: np.ndarray
+    five: np.ndarray | None = None
 
 
 def tracker_runs(members: Path) -> Iterator[Run]:
@@ -68,7 +78,9 @@ def tracker_runs(members: Path) -> Iterator[Run]:
         weather, option = path.stem.split("__")
         z = np.load(path)
         scale = pl.KG_7PCT / float(z["released_kg"])
-        yield Run("tracker", weather, option, z["lon"], z["lat"], z["air"].astype(float) * scale)
+        five = z["air5"].astype(float) * scale if "air5" in z.files else None
+        air = z["air"].astype(float) * scale
+        yield Run("tracker", weather, option, z["lon"], z["lat"], air, five)
 
 
 def saved_runs() -> Iterator[Run]:
@@ -86,7 +98,8 @@ def saved_runs() -> Iterator[Run]:
         else:
             first, option = stem.split("_", 1)
             model, weather = "tracker", SAVED_WEATHER[first]
-        yield Run(model, weather, option, z["lon"], z["lat"], air)
+        five = z["air_5min_max"].astype(float) if "air_5min_max" in z else None
+        yield Run(model, weather, option, z["lon"], z["lat"], air, five)
     for stem, option in OVERLAY_OPTIONS.items():
         z = np.load(OVERLAYS / f"{stem}.npz")
         scale = pl.KG_7PCT / float(z["released_kg"])
@@ -111,9 +124,14 @@ def army_run() -> Run:
     return Run("army", "army_fc", "ground5_26pct", ARMY_LON, ARMY_LAT, field)
 
 
-def site_values(run: Run, places: dict[str, tuple[float, float]]) -> dict[str, float]:
-    """Return a run's lead in air at EPA's sites (µg/m³, 7% case)."""
-    return {s: pl.value_at(run.lon, run.lat, run.field, *places[s]) * pl.UG for s in SITES}
+def site_values(run: Run, places: dict[str, tuple[float, float]]) -> dict[str, dict[str, float]]:
+    """Return a run's lead in air at EPA's sites (µg/m³, 7% case): hourly and 5-minute."""
+    out = {"hour": {s: pl.value_at(run.lon, run.lat, run.field, *places[s]) * pl.UG for s in SITES}}
+    if run.five is not None:
+        out["five_min"] = {
+            s: pl.value_at(run.lon, run.lat, run.five, *places[s]) * pl.UG for s in SITES
+        }
+    return out
 
 
 def main(argv: list[str]) -> None:
@@ -124,7 +142,13 @@ def main(argv: list[str]) -> None:
     places = pl.epa_sites()
     base = {s.key: pl.base_option(s.key) for s in pl.SOURCES}
     out, prints, sites = [], {}, {}
-    runs = [*tracker_runs(members), *saved_runs(), army_run()]
+    keys = {s.key for s in pl.SOURCES}
+    # the saved fields also hold HYSPLIT on the 13Z HRRR forecast, which is not a source here
+    runs = [
+        r
+        for r in (*tracker_runs(members), *saved_runs(), army_run())
+        if f"{r.model}|{r.weather}" in keys
+    ]
     for run in runs:
         key = f"{run.model}|{run.weather}"
         line = ARMY_LINE if run.model == "army" else pl.LINE

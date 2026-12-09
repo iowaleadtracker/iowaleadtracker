@@ -6,8 +6,11 @@ Usage::
 
 The reports come from the postmortem's ``../data/station_vs_hrrr.json``: 18 airports and
 3 road stations within about 84 miles. Each is the vector mean of the reports within 20
-minutes of 15 or 16 UTC (9 or 10 a.m. CST). The models' winds are Open-Meteo's at each station's
-point, in ``data/skill/MODEL.json`` (``fetch.py`` gets them). The script needs no network.
+minutes of 15 or 16 UTC (9 or 10 a.m. CST). The analyses' winds at each station's point
+are in ``data/skill/MODEL.json``. ERA5's come from Open-Meteo (``fetch.py``). The HRRR,
+RAP and RTMA analyses' come from NOAA (``analyses.py``): the grid point nearest the
+station. RTMA's analysis uses the stations' own reports, so its score is not an independent
+test. The script needs no network.
 
 It writes ``data/skill.json``: each model's mean direction error (model minus report,
 degrees; positive is clockwise) and mean absolute error. It gives them for all stations,
@@ -27,20 +30,15 @@ import plume_lib as pl
 OBS = pl.POSTMORTEM / "data" / "station_vs_hrrr.json"
 COORDS = pl.POSTMORTEM / "data" / "obs" / "station_coords.csv"
 SKILL = pl.DATA / "skill"
-#: Open-Meteo's name of each model. ``ifs9`` and ``era5`` come from its archive service
-#: (``run_members.ARCHIVE``): ``None`` asks for the archive's default answer.
-MODELS: dict[str, str | None] = {
-    "hrrr": "ncep_hrrr_conus",
-    "rrfs": "ncep_rrfs_conus",
-    "gfs": "gfs_global",
-    "ecmwf": "ecmwf_ifs025",
-    "ifs9": None,
-    "era5": "era5",
-    "icon": "icon_seamless",
-    "gem": "gem_seamless",
-}
+#: Open-Meteo's name of each analysis that ``fetch.py`` gets from it. ``era5`` comes from
+#: its archive service (``run_members.ARCHIVE``).
+MODELS: dict[str, str | None] = {"era5": "era5"}
 #: The models that come from the archive service.
-ARCHIVE_MODELS = ("ifs9", "era5")
+ARCHIVE_MODELS = ("era5",)
+#: The analyses that ``analyses.py`` gets from NOAA.
+NOAA = ("hrrr0", "rap0", "rtma")
+#: Every analysis that the script scores, in the order of the report's table.
+SCORED = ("hrrr0", "rap0", "era5", "rtma")
 #: The lightest report (kt) that the scores use.
 MIN_KT = 3.0
 #: The distance (miles) of the near stations.
@@ -116,7 +114,7 @@ def skill() -> dict[str, Any]:
         "airports": lambda r: not r["station"].startswith("R"),
     }
     out: dict[str, Any] = {"min_kt": MIN_KT, "near_mi": NEAR_MI, "models": {}}
-    for model in MODELS:
+    for model in SCORED:
         winds = model_winds(model)
         errors = []
         for r in reports:

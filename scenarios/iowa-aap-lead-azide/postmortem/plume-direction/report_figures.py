@@ -1,11 +1,11 @@
 """The plume-direction report's three figures, drawn from its saved results.
 
 ``report.py`` calls ``draw_all``. The figures use one color for each group of weather
-sources, in a fixed order. Orange is the forecasts, blue the analyses, and aqua the
-analyses turned to the airports. Violet is the analyses turned to the airports and the
-road stations. These four pass the color-vision checks of the palette tool used for them. Their
-contrast against white is low for two of them, so every mark also has a text label or a
-table.
+sources, in a fixed order. Orange is the references (the forecast at 9 a.m. and the HRRR
+as Open-Meteo served it), and blue is the analyses. Aqua is the analyses turned to the
+airports, and violet the analyses turned to the airports and the road stations. These four
+pass the color-vision checks of the palette tool used for them. Their contrast against white
+is low for two of them, so every mark also has a text label or a table.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 FIGURES = pl.HERE / "figures"
 ORANGE, BLUE, AQUA, VIOLET = "#f47230", "#257de0", "#00b894", "#6a4ce2"
 TEXT, MUTED, GRID, GRAY = "#191919", "#666666", "#e5e5e5", "#999999"
-COLORS = {pl.FORECAST: ORANGE, pl.ANALYZED: BLUE, pl.AIRPORTS: AQUA, pl.ALL_STATIONS: VIOLET}
+COLORS = {pl.REFERENCE: ORANGE, pl.ANALYZED: BLUE, pl.AIRPORTS: AQUA, pl.ALL_STATIONS: VIOLET}
 DPI = 200
 CASE = "Nov. 25, 2026, 9 a.m. CST blast, 7% airborne case. Model estimates, not measurements."
 #: The agreement maps' classes: one blue, light to dark.
@@ -264,8 +264,17 @@ def _places(ax: Axes, stations: dict[str, Any]) -> None:
 
 
 def _share(group: str, prints: NpzFile) -> tuple[np.ndarray, int, int]:
-    """Return a group's share of runs at or above the line, with its sources and runs."""
-    sources = [s for s in pl.SOURCES if s.group == group and s.pooled]
+    """Return a group's share of runs at or above the line, with its sources and runs.
+
+    A group's pooled sources make its share. The references are not pooled, so their panel
+    shows the share of the tracker's reference runs. The Army's map is a ground zone, not
+    air, so it is an outline in that panel.
+    """
+    sources = [
+        s
+        for s in pl.SOURCES
+        if s.group == group and (s.pooled or group == pl.REFERENCE) and s.key != "army|army_fc"
+    ]
     share = np.zeros((len(prints["lat"]), len(prints["lon"])))
     count = 0
     for key, weight in pl.source_weights(sources).items():
@@ -288,7 +297,7 @@ def agreement(steering: dict[str, Any]) -> None:
     for ax, group in zip(axes.ravel(), pl.GROUPS, strict=True):
         share, sources, count = _share(group, prints)
         filled = ax.contourf(lon, lat, share, levels=SHARE_LEVELS, cmap=cmap, zorder=1)
-        if group == pl.FORECAST:
+        if group == pl.REFERENCE:
             army = prints["army|army_fc|ground5_26pct"].astype(float)
             ax.contour(lon, lat, army, levels=[0.5], colors=[ORANGE], linewidths=1.2, zorder=3)
         ax.set_title(f"{group}\n{sources} weather sources, {count} runs", fontsize=8.5, color=TEXT)
@@ -398,18 +407,27 @@ def winds(n: dict[str, Any], steering: dict[str, Any]) -> None:
 
 
 def monitors(n: dict[str, Any]) -> None:
-    """Draw Figure 4: what each published run puts at AS01 and AS02, against its path."""
+    """Draw Figure 4: what each published run puts at AS01 and AS02, against its path.
+
+    The value is the highest 5-minute mean, the measure of the monitors' 5-minute reports.
+    """
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.9), dpi=DPI, sharey=True, layout="constrained")
     floor = 1e-3
+    top = max(v["five_min"][x] for v in n["sites"].values() if v["five_min"] for x in pl.XACT)
+    line = pl.LINE * pl.UG
     for ax, site in zip(axes, ("AS01", "AS02"), strict=True):
+        # the air-line label sits above its line unless a dot sits there, under the label
+        above = True
         for s in pl.SOURCES:
             v = n["sites"].get(s.key)
-            if v is None:
+            if v is None or not v["five_min"]:
                 continue
             color = COLORS[s.group]
+            if v["path"] < 222 and line < v["five_min"][site] < line * 2.5:
+                above = False
             ax.scatter(
                 [v["path"]],
-                [max(v["ugm3"][site], floor)],
+                [max(v["five_min"][site], floor)],
                 s=30,
                 zorder=4,
                 facecolor=color if s.pooled else "white",
@@ -435,15 +453,29 @@ def monitors(n: dict[str, Any]) -> None:
             fontsize=6.5,
             color=TEXT,
         )
-        ax.axhline(pl.LINE * pl.UG, color=GRAY, lw=0.8, ls=(0, (1, 2)), zorder=2)
+        ax.axhline(line, color=GRAY, lw=0.8, ls=(0, (1, 2)), zorder=2)
         ax.text(
-            201, pl.LINE * pl.UG * 1.3, "The Army's air line, 0.18 µg/m³", fontsize=6.5, color=MUTED
+            201,
+            line * 1.3 if above else line / 1.25,
+            "The Army's air line, 0.18 µg/m³",
+            fontsize=6.5,
+            color=MUTED,
+            va="bottom" if above else "top",
         )
         b = _bearings()[site]
         ax.axvline(b, color=GRAY, lw=0.8, zorder=1)
-        ax.text(b + 0.4, 40, f"{site}'s bearing", fontsize=6.5, color=MUTED, va="top")
+        right = b < 232.5  # the label needs about 7 degrees of room
+        ax.text(
+            b + 0.4 if right else b - 0.4,
+            top * 2,
+            f"{site}'s bearing",
+            fontsize=6.5,
+            color=MUTED,
+            va="top",
+            ha="left" if right else "right",
+        )
         ax.set_yscale("log")
-        ax.set_ylim(floor * 0.7, 60)
+        ax.set_ylim(floor * 0.7, top * 3)
         ax.set_xlim(200, 240)
         ax.set_title(
             f"{site}, {pl.bl.dist_brg(*pl.epa_sites()[site])[0]:.1f} miles out",
@@ -453,7 +485,9 @@ def monitors(n: dict[str, Any]) -> None:
         ax.set_xlabel("Path at 10 miles (degrees)", fontsize=7.5, color=TEXT)
         ax.grid(color=GRID, lw=0.6, zorder=0)
         ax.tick_params(labelsize=6.5, colors=MUTED)
-    axes[0].set_ylabel("Highest hourly mean lead in air, 7% case (µg/m³)", fontsize=7.5, color=TEXT)
+    axes[0].set_ylabel(
+        "Highest 5-minute mean lead in air, 7% case (µg/m³)", fontsize=7.5, color=TEXT
+    )
     handles = [
         Line2D([], [], marker="o", ls="", color=c, label=g, markersize=5) for g, c in COLORS.items()
     ]

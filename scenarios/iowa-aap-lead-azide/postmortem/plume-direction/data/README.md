@@ -6,8 +6,10 @@ this one. Each script's docstring gives its full use.
 
 ## Inputs
 
-These files come from public services. `../fetch.py OUT_DIR` downloads them again into a
-new folder, so that you can compare them with the saved copies.
+These files come from public services. `../fetch.py OUT_DIR` downloads the station reports
+and ERA5 again into a new folder, so that you can compare them with the saved copies.
+`../analyses.py OUT_DIR` makes the NOAA analyses again from NOAA's archive. It downloads
+about 2.5 GB.
 
 - `stations/asos.csv`: the reports of three airports near the plant: Burlington (BRL),
   Fort Madison (FSW) and Mount Pleasant (MPZ). They cover 12 UTC on Nov. 25, 2026 to 02
@@ -24,19 +26,24 @@ new folder, so that you can compare them with the saved copies.
   service's road-weather network
   (<https://mesonet.agron.iastate.edu/cgi-bin/request/rwis.py>; `../fetch.py` has the
   full request). `../steer.py` uses RBUI4 and RMPI4.
-- `weather/now_MODEL.json`: the weather that the tracker reads for each analysis. MODEL
-  is `hrrr`, `rrfs`, `ecmwf` (ECMWF IFS 0.25°), `ifs9` (ECMWF IFS 9 km), `era5`, `icon`,
-  `gem` or `gfs`. Each file is a tracker weather cache: the request addresses of
-  Open-Meteo's API, each with its reply, and the time of each pull (`__fetched__`). The
-  tracker made them itself, in one run with the site's settings (`../fetch.py`). Most were
-  pulled on Dec. 9, 2026, from 4:00 to 4:03 a.m. CST. The RRFS and ERA5 were pulled at
-  8:45 a.m. CST.
-- `ifs9` and `era5` come from Open-Meteo's archive service. `ifs9` is the archive's
-  answer to a request without a model name, which is ECMWF's 9 km IFS. `era5` names ERA5
-  in the request (`../run_members.py`, `ARCHIVE`). Neither has pressure levels.
-- `skill/MODEL.json`: each model's 10 m wind at the 21 stations of `../station_skill.py`,
-  for Nov. 25. Each file is a list of Open-Meteo's replies, one for each station,
-  in the order of the station names. The pulls were made on Dec. 9, 2026.
+- `weather/now_KEY.json`: the weather that the tracker reads for each analysis. Each file
+  is a tracker weather cache. It has the request addresses of Open-Meteo's API, each with
+  its reply, and the time that each reply was saved (`__fetched__`). The tracker made the
+  requests itself, in one run with the site's settings.
+  - `hrrr0` and `rap0` are hour 0 of each HRRR and RAP run, the analysis. NOAA keeps
+    these files on Amazon's open data service (NOAA 2026a, 2026b). `../analyses.py` made
+    the two files on Dec. 9, 2026; it saved them at 10:20 and 10:23 a.m. CST. It answers the tracker's
+    HRRR requests from NOAA's files, so the request addresses are those of Open-Meteo's
+    HRRR. The replies are not Open-Meteo's. The rain of both is MRMS's hourly total
+    (NOAA 2026d).
+  - `era5` is ECMWF's ERA5 reanalysis, from Open-Meteo's archive service, which names it
+    in the request (`../run_members.py`, `ARCHIVE`). `../fetch.py` pulled it on Dec. 9,
+    2026, at 8:45 a.m. CST. It has no pressure levels.
+- `skill/KEY.json`: each analysis' 10 m wind (kt) at the 21 stations of
+  `../station_skill.py`, for Nov. 25. Each file is a list of replies in Open-Meteo's
+  layout, one for each station, in the order of the station names. `../analyses.py` made
+  `hrrr0`, `rap0` and `rtma` (RTMA, NOAA 2026c) from NOAA's files. `era5` is Open-Meteo's
+  reply, pulled on Dec. 9, 2026.
 
 The report also reads files of the postmortem that other work made:
 
@@ -60,7 +67,7 @@ The scripts write these files. `../reproduce.sh WORK` makes all of them again.
   reports within 20 minutes of the hour. It also gives each station set's weights and its
   wind at the modeled source. Last, it gives the angle by which each steered source turns
   the analysis at each hour.
-- `measure.json` (`../measure.py`): one entry for each of the 535 runs. Each entry has
+- `measure.json` (`../measure.py`): one entry for each of the 244 runs. Each entry has
   the model, the weather source and the option. At 3, 5, 10 and 20 miles it gives the
   path (`path`), the bearing of the highest air. It also gives the arc at or above 0.18
   µg/m³ (`from` and `to`) and the arc's center (`center`). A ring where the run stays
@@ -68,9 +75,10 @@ The scripts write these files. `../reproduce.sh WORK` makes all of them again.
 - `footprints.npz` (`../measure.py`): for each run, where its air at the ground is at or
   above 0.18 µg/m³, on one common grid (`lat`, `lon`). The keys are
   `MODEL|WEATHER|OPTION`. The agreement maps of Figure 3 come from this file.
-- `sites.json` (`../measure.py`): the highest hourly mean air (µg/m³) at EPA's sites AS01
-  to AS04, AS06 and AS12, for the 7% case. It gives the values of each weather source's
-  run with the published settings.
+- `sites.json` (`../measure.py`): the highest mean air (µg/m³) at EPA's sites AS01 to
+  AS04, AS06 and AS12, for the 7% case. It gives the values of each weather source's run
+  with the published settings. `hour` is the highest hourly mean. `five_min` is the
+  highest 5-minute mean, for every run but the Army's map.
 - `skill.json` (`../station_skill.py`): each analysis' mean error and mean absolute error
   in 10 m wind direction at the stations. It gives them for the 18 airports, all 21
   stations and the 5 stations within 16 miles.
@@ -78,5 +86,5 @@ The scripts write these files. `../reproduce.sh WORK` makes all of them again.
 `../report.py` reads these files and writes `../numbers.json`, the report's tables, its
 figures and `../plume_direction.html`.
 
-The tracker's 496 runs are not saved here, because they are large (about 90 MB).
+The tracker's 208 runs are not saved here, because they are large (about 43 MB).
 `../run_members.py WORK` makes them again in `WORK/members`.

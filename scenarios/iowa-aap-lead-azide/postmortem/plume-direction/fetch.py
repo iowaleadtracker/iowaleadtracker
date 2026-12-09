@@ -1,9 +1,9 @@
-"""Download the report's station reports and model weather again, into a new folder.
+"""Download the report's station reports and ERA5 weather again, into a new folder.
 
 Usage (from the repository root; needs the network)::
 
     python3 scenarios/iowa-aap-lead-azide/postmortem/plume-direction/fetch.py OUT_DIR
-    python3 .../fetch.py OUT_DIR --only rrfs,era5
+    python3 .../fetch.py OUT_DIR --only era5
 
 The script writes the same files as ``data/`` holds, under ``OUT_DIR``:
 
@@ -12,18 +12,18 @@ The script writes the same files as ``data/`` holds, under ``OUT_DIR``:
   Mesonet;
 - ``stations/rwis.csv``: the Iowa DOT road stations' reports for the same hours, from the
   same service;
-- ``skill/MODEL.json``: each model's 10 m wind at the 21 stations of
-  ``station_skill.py``, from Open-Meteo;
-- ``weather/now_MODEL.json``: each model's weather for the tracker, as Open-Meteo serves
-  it now. The tracker gets it itself, in one run with the site's settings.
+- ``skill/era5.json``: ERA5's 10 m wind at the 21 stations of ``station_skill.py``, from
+  Open-Meteo's archive;
+- ``weather/now_era5.json``: ERA5's weather for the tracker, as Open-Meteo's archive
+  serves it now. The tracker gets it itself, in one run with the site's settings.
 
-``--only`` gets the files of the models that it names and nothing else. With
-``OPEN_METEO_API_KEY`` set, the tracker sends its requests to Open-Meteo's customer servers.
-The archive's customer server needs a plan that includes it.
+``analyses.py`` gets the other analyses, from NOAA. ``--only era5`` gets the ERA5 files
+and nothing else. The archive's customer server needs a plan that includes it, so leave
+``OPEN_METEO_API_KEY`` unset for this script.
 
 Compare the new files with ``data/`` before you use them. The station files can change a
-little when the services add late reports. Open-Meteo can serve a model's analysis again
-with small changes, so a new ``now_*`` file is almost never the same as the saved one.
+little when the services add late reports. Open-Meteo can serve ERA5 again with small
+changes, so a new ``now_era5.json`` is almost never the same as the saved one.
 """
 
 from __future__ import annotations
@@ -84,6 +84,9 @@ def weather(model: str, dest: Path) -> None:
     env = {k: v for k, v in os.environ.items() if k != "PUFF_MET_CACHE_ONLY"}
     subprocess.run(cmd, cwd=rm.ROOT, env=env, check=True, capture_output=True)  # noqa: S603
     page.unlink()
+    text = dest.read_text(encoding="utf-8")  # the tracker ends the file with no newline
+    if not text.endswith("\n"):
+        dest.write_text(text + "\n", encoding="utf-8")
     print(f"{dest}: {dest.stat().st_size:,} bytes")
 
 
@@ -103,7 +106,7 @@ def main(argv: list[str]) -> None:
     for model in station_skill.MODELS:
         if not only or model in only:
             skill(model, out / "skill" / f"{model}.json")
-    for model in rm.ANALYSES:
+    for model in rm.ARCHIVE:
         if not only or model in only:
             weather(model, out / "weather" / f"now_{model}.json")
 

@@ -1,13 +1,13 @@
-# Where did the Nov. 25 plume go? A comparison of 535 model runs
+# Where did the Nov. 25 plume go? A comparison of 244 model runs
 
 **Iowa Lead Tracker (iowaleadtracker.com) · Preliminary analysis, pending peer review**
 
 At 9 a.m. CST on Nov. 25, 2026, the Army detonated lead azide at the Iowa Army Ammunition
-Plant. This report compares the paths of 535 model runs of the cloud. It asks which way
+Plant. This report compares the paths of 244 model runs of the cloud. It asks which way
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 9, 2026, 9:09 a.m. CST. This is a draft for review. It is not on the
+*Last updated Dec. 9, 2026, 10:45 a.m. CST. This is a draft for review. It is not on the
 site.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -17,86 +17,104 @@ site.*
 
 ## Abstract
 
-At 9 a.m. the forecasts sent the cloud toward a bearing of about 229°, a little south of
-southwest. Models rerun afterward on analyzed weather send it toward about 221°. At 10
-miles, 8° is about 1.4 miles. That difference decides whether EPA's four continuous lead
-monitors were in the cloud. This report runs the tracker on 31 weather sources with 16
-model options each. It adds 28 HYSPLIT runs, 10 saved tracker runs and the Army's map.
+At 9 a.m. the site's HRRR forecast sent the cloud toward a bearing of 228°, a little south
+of southwest. Analyses of that morning's weather send it toward 213° to 227°. At 10 miles,
+10° is about 1.7 miles. That difference decides whether EPA's four continuous lead monitors
+were in the cloud. This report runs the tracker on 13 weather sources with 16 model options
+each. It adds 25 HYSPLIT runs, 10 saved tracker runs and the Army's map.
 
-The model options move the path by 2.2° or less in the median. The weather sources move
-it from 205° to 238°. The analyses put the path at 214° to 234° (10th to 90th percentile at
-10 miles), or at 214° to 226° without GFS. Analyses turned to the winds of nearby stations
-give 228° with three airports, and 218° with the airports and two road stations. The
-station data alone can't choose between the two.
+The report pools only analyzed weather: the HRRR and RAP analyses from NOAA's archive, ERA5
+and HYSPLIT on NOAA's archived HRRR. The model options move the path by 2.5° or less in
+the median. The analyses differ more: the HRRR gives 213°, ERA5 219° and the RAP 227°.
+Their runs give 212° to 227° (10th to 90th percentile at 10 miles). Analyses turned to the
+winds of nearby stations give 229° with three airports, and 219° with the airports and two
+road stations.
 
-EPA's continuous monitors posted almost no lead. For the nearest monitor to see nothing,
-the paths at 225° or more need a release 1,000 to 3,000 times smaller than the 7% case.
-The paths at 222° or less need one 4 to 480 times smaller. On balance, the evidence favors
-a path toward 214° to 222°. It does not rule out 229°.
+EPA's continuous monitors posted almost no lead. As 5-minute means, the runs at 226° or
+more put 15,000 to 29,000 times the detection limit at the nearest monitor. The runs at
+221° or less put 47 to 4,300 times the limit there. So every pooled run needs a release
+at least 47 times smaller than the 7% case, and the northern paths need much more. On balance, the
+evidence favors a path toward 213° to 221°. It does not rule out 227° to 232°.
 
 ## Summary
 
-1. **The weather, not the model's options, sets the path.** Over 31 weather sources, no
-   option moves the median path at 10 miles by more than 2.2° (Table 4). The four
-   deposition schemes and the three residual-layer choices move it by 0.2° or less.
-2. **The forecasts at 9 a.m. agreed on about 229°.** Six forecast sources give a median of
-   229°, and 222° to 234° from the 10th to the 90th percentile (Table 6). The Army's
-   final ground map lies along about 236°.
-3. **The analyses point farther south.** Eight analyses give a median of 221°. Without
-   GFS, their range is 214° to 226°. At 18 airports of the region, GFS turns the wind 12°
-   clockwise on average. The other seven analyses are within 3.1° (Table 2).
+1. **The weather, not the model's options, sets the path.** Over 13 weather sources, no
+   option moves the median path at 10 miles by more than 2.5° (Table 4). The deposition
+   schemes and the residual-layer choices do not move it.
+2. **The 9 a.m. forecast sent the cloud toward 228°.** The tracker on the site's HRRR
+   forecast gives 228°, and the site's own 9 a.m. map 229°. The Army's final ground map
+   lies along about 236°.
+3. **The analyses differ by 14°.** The HRRR analysis gives 213°, HYSPLIT on NOAA's
+   archived HRRR 216°, ERA5 219° and the RAP analysis 227°. Their runs give a median of
+   218°, and 212° to 227° from the 10th to the 90th percentile (Table 6). At the 18
+   airports of the region, all three analyses are within 2.8° on average (Table 2).
 4. **The stations near the plant disagree.** Burlington airport and the road station on
    US 34 are 3.1 miles apart, and their winds differ by 14° to 28°. Mount Pleasant
    airport and the road station on US 218 are 4.1 miles apart, and differ by 50° to 70°
    (Table 1).
 5. **So the analyses turned to the stations give two answers.** Turned to the three
-   airports, they give a median of 228°. Turned to the airports and the two road
-   stations, they give 218°. The road stations alone give 210°.
-6. **EPA's continuous monitors favor the southern paths.** Runs at 225° or more put 6.7 to
-   19 µg/m³ at AS01 in the 7% case. Runs at 222° or less put 0.026 to 3.1 µg/m³ there,
-   and 0.33 µg/m³ or less at AS02 to AS04 (Table 7, Figure 4).
-7. **Taken together, the evidence favors a path toward 214° to 222°.** The HRRR, ECMWF
-   IFS and ERA5 analyses, HYSPLIT on NOAA's archived weather and the analyses turned to
-   all five stations lie there. That path crosses the area of EPA's filter sites AS06 and
-   AS12, not the continuous monitors. A path near 229° stays possible only with a much
-   smaller release.
+   airports, they give a median of 229°. Turned to the airports and the two road
+   stations, they give 219°. The road stations alone give 209°.
+6. **EPA's continuous monitors favor the southern paths.** As 5-minute means, the runs
+   at 226° or more put 99 to 184 µg/m³ at AS01 in the 7% case. The runs at 221° or less
+   put 0.30 to 27 µg/m³ there, and 0.17 µg/m³ or less at AS02 to AS04 (Table 7, Figure
+   4).
+7. **Taken together, the evidence favors a path toward 213° to 221°.** The HRRR and ERA5
+   analyses, HYSPLIT on NOAA's archived HRRR and the analyses turned to all five stations
+   lie there. That path crosses the area of EPA's filter sites AS06 and AS12, not the
+   continuous monitors. The RAP analysis and the analyses turned to the airports give 226°
+   to 232°. That path stays possible only with a much smaller release.
 
 ## Data
 
 ### Weather sources
 
-The report groups its weather sources in four sets. The forecasts are what the site had at
-9 a.m. The site's saved file of that morning (pulled at 8:36 a.m. CST) holds the HRRR,
-RRFS, GFS and ECMWF forecasts from Open-Meteo (Zippenfenig 2023). This set also has the
-site's own 9 a.m. map, five runs of the tracker as it ran that morning. It has HYSPLIT
-(Stein et al. 2015) on NOAA's 13Z HRRR forecast (three runs), and the Army's final ground
-map (U.S. Army 2026a).
+The report pools only analyzed weather: the state that a model fits to the measurements of
+each hour. A past hour that a weather service serves is not always an analysis. Open-Meteo
+(Zippenfenig 2023) puts together the first hours of each model run. The global models start
+a run only every 6 or 12 hours, so most of those hours are short forecasts. So this report
+takes its analyses from the models' own archives. It groups its weather sources in four
+sets.
 
-The analyses are model weather served after the fact. Open-Meteo serves past hours from
-each model's runs that cover them; this report calls these the analyses, as the brief
-does. The HRRR (Dowell et al. 2022) is here twice: as served at 6:51 p.m. CST on Nov. 25
-for the brief, and on Dec. 9. The RRFS, ECMWF IFS (0.25°), ICON, GEM and GFS are as
-served on Dec. 9. The GFS is Open-Meteo's `gfs_global`, the GFS alone. Open-Meteo's GFS
-blend gives the HRRR over the US for the first two days.
+The analyses are hour 0 of each hourly run of the HRRR (Dowell et al. 2022) and the RAP
+(Benjamin et al. 2016). They come from NOAA's archives (NOAA 2026a, 2026b). The HRRR has a
+3 km grid and the RAP a 13 km grid. `analyses.py` reads the fields that the tracker needs from these
+files, and writes them in the tracker's weather format. Hour 0 has no rain total. So both
+take the hourly rain from MRMS, NOAA's analysis of radar and rain gauges (Zhang et al.
+2016; NOAA 2026d).
 
-Open-Meteo's archive gives two more analyses. ERA5 (Hersbach et al. 2020) is ECMWF's
-reanalysis on a 0.25° grid, and the report asks for it by name. Without a model name, the
-archive gives ECMWF's 9 km IFS, not ERA5. The two ECMWF IFS analyses share one weight in
-the pooled numbers, as the two copies of the HRRR do.
-
-At the plant, the archive's default mixing height is the same as that of the 9 km IFS in
-Open-Meteo's forecast service at all 48 hours. Both come from the same grid point
-(`report.py`, `archive_check`). The tracker's code calls this archive answer "ERA5"
-(`dispersal/met.py`); this report calls it the 9 km IFS.
-
-The analyses also include HYSPLIT on NOAA Air Resources Laboratory's archived HRRR. These
+The analyses also include ERA5 (Hersbach et al. 2020), ECMWF's reanalysis on a 0.25°
+grid. It comes from Open-Meteo's archive, which names it in the request. Last, they
+include HYSPLIT (Stein et al. 2015) on NOAA Air Resources Laboratory's archived HRRR. These
 are the postmortem's 23 saved runs, with the published run and its tests. They also
 include the site's two archived HYSPLIT overlays, in HYSPLIT's two deposition modes
 ([`hysplit-archived`](../../hysplit-archived/README.md)).
 
-The last two sets are the analyses turned, hour by hour, to the winds that stations near
-the plant reported. The section "How the analyses are turned to the stations" gives the
-method.
+The next two sets are the HRRR, RAP and ERA5 analyses turned, hour by hour, to the winds
+that stations near the plant reported. The section "How the analyses are turned to the
+stations" gives the method.
+
+The last set holds the references, which the pooled numbers leave out. The first is the
+site's saved forecast of 9 a.m., pulled at 8:36 a.m.; the tracker runs on its HRRR
+forecast. The set also has the site's 9 a.m. map, five runs of that morning's tracker and
+the Army's final ground map (U.S. Army 2026a). The last is the HRRR that the brief uses:
+Open-Meteo's, as served on Nov. 25 at 6:51 p.m. CST. The tracker runs on it, and the report
+also keeps the brief's saved run on it.
+
+### Open-Meteo's HRRR and the HRRR analysis
+
+For the HRRR, Open-Meteo's past hours are hour 0 of each run, and not short forecasts. The
+report compares the two at the plant, at each hour from 9 a.m. to 6 p.m. CST (`report.py`,
+`hour0_check`). Up to 4 p.m., the two agree within 0.8° in 10 m wind direction, 0.05 m/s in
+speed and 1.4 m in mixing height. The cloud cover is the same. At 5 and 6 p.m., the brief's
+file differs by up to 115 m in mixing height and 5.4° in direction. These two hours were
+still forecasts when Open-Meteo served the file.
+
+The sunshine differs at most hours. The analysis gives the sunshine at the hour, and
+Open-Meteo gives the mean of the hour before. From 10 a.m. to noon, the analysis has 115 to
+193 W/m², and the brief's HRRR 264 to 350 W/m². The tracker uses the sunshine for its
+turbulence. So the brief's label "analysis" holds for the HRRR's winds and mixing height up
+to 4 p.m., but not for its sunshine.
 
 ### Station reports
 
@@ -114,7 +132,7 @@ the same winds on a map.
 
 *Table 1. The winds near the plant, 9 a.m. to noon CST, Nov. 25. Directions are where the
 wind comes from. "At the source" rows are the interpolations of "How the analyses are
-turned to the stations" and the HRRR analysis as the brief uses it.*
+turned to the stations" and NOAA's HRRR analysis.*
 
 <!-- table:winds -->
 | Station or estimate | Miles from the source | 9 a.m. | 10 a.m. | 11 a.m. | Noon |
@@ -127,7 +145,7 @@ turned to the stations" and the HRRR analysis as the brief uses it.*
 | At the source: the three airports | 0 | 43° at 7 kt | 44° at 11 kt | 50° at 11 kt | 48° at 12 kt |
 | At the source: airports and road stations | 0 | 31° at 7 kt | 36° at 11 kt | 39° at 11 kt | 36° at 12 kt |
 | At the source: road stations only | 0 | 19° at 6 kt | 28° at 9 kt | 32° at 13 kt | 30° at 12 kt |
-| At the source: HRRR analysis, 10 m | 0 | 26° at 7 kt | 29° at 10 kt | 38° at 11 kt | 40° at 12 kt |
+| At the source: HRRR analysis, 10 m | 0 | 26° at 7 kt | 29° at 10 kt | 38° at 11 kt | 41° at 12 kt |
 | At the source: HRRR analysis, 80 m | 0 | 28° at 10 kt | 30° at 12 kt | 40° at 14 kt | 41° at 15 kt |
 <!-- /table:winds -->
 
@@ -147,7 +165,13 @@ paths.
 To check the analyses' winds, the report also scores each analysis against 21 stations of
 the region at 9 and 10 a.m. These are 18 airports and three road stations within 84 miles.
 These are the reports that the postmortem keeps in `../data/station_vs_hrrr.json`. The
-models' winds are Open-Meteo's at each station's point.
+HRRR's and the RAP's winds are those of the grid point nearest to each station
+(`analyses.py`). ERA5's are Open-Meteo's at each station's point.
+
+The table also scores RTMA, NOAA's 2.5 km analysis of the weather at the ground (De Pondeca
+et al. 2011; NOAA 2026c). RTMA fits the station reports themselves, so its errors at the
+stations are not an independent test. It shows how near an analysis can come to these
+stations.
 
 *Table 2. Each analysis' error in 10 m wind direction at the stations, 9 and 10 a.m. CST.
 The error is the model's direction minus the station's; positive is clockwise. Reports
@@ -156,30 +180,24 @@ under 3 kt are left out.*
 <!-- table:skill -->
 | Model | 18 airports: mean | mean absolute | All 21 stations: mean | mean absolute | 5 stations within 16 mi: mean | mean absolute |
 |---|---|---|---|---|---|---|
-| HRRR | +0.3° | 8.7° | +2.6° | 10.4° | +6.0° | 19.6° |
-| RRFS | +3.0° | 10.5° | +5.5° | 12.0° | +13.4° | 19.8° |
-| ECMWF IFS 0.25° | −3.1° | 8.2° | −0.9° | 10.0° | +8.2° | 18.5° |
-| ECMWF IFS 9 km | −1.1° | 7.8° | +1.1° | 10.0° | +12.8° | 21.0° |
+| HRRR analysis | +0.4° | 8.8° | +2.7° | 10.5° | +6.2° | 19.8° |
+| RAP analysis | +2.8° | 9.3° | +5.0° | 11.1° | +14.1° | 19.3° |
 | ERA5 | −0.7° | 8.1° | +2.0° | 9.9° | +12.1° | 19.5° |
-| ICON | −1.3° | 8.5° | +1.1° | 9.8° | +10.3° | 18.5° |
-| GEM | +1.5° | 7.5° | +4.0° | 9.8° | +14.6° | 19.8° |
-| GFS | +12.4° | 13.1° | +15.4° | 15.9° | +26.9° | 27.1° |
+| RTMA (made from the stations' reports) | +0.6° | 7.5° | +3.3° | 9.8° | +8.7° | 18.5° |
 <!-- /table:skill -->
 
-At the 18 airports, seven analyses are within 3.1° of the reports on average, with mean
-absolute errors of 7.5° to 10.5°. GFS turns the wind 12° clockwise on average. A wind from
-farther clockwise sends the cloud farther west, so GFS's path is too far west if this
-error holds at the plant. At the five stations within 16 miles every analysis is clockwise
-of the reports, by 6° to 27° on average. These errors are larger because the two road
-stations differ much from the models and from the nearby airports.
+At the 18 airports, the three analyses are within 2.8° of the reports on average, with mean
+absolute errors of 8.1° to 9.3°. RTMA's mean absolute error is 7.5°. At the five stations
+within 16 miles, every analysis is clockwise of the reports, by 6° to 14° on average. RTMA
+is clockwise by 9°. These errors are larger because the two road stations differ much from
+the models and from the nearby airports.
 
 ### What each analysis gives at each height
 
 The tracker uses each model's winds at 10 m, at one height near 100 m and on eight
 pressure levels. It also uses the model's mixing height. Table 3 gives what each analysis
 has at the plant from 9 to 11 a.m. The 975 hPa level is near 250 m, at the modeled cloud
-top of 251 m. The 9 a.m. forecasts of the HRRR, RRFS, GFS and ECMWF have the same levels as
-their analyses.
+top of 251 m. The site's 9 a.m. HRRR forecast has the same levels as the HRRR analysis.
 
 *Table 3. What each analysis gives at the plant, 9 to 11 a.m. CST, Nov. 25, from the files
 in `data/weather/`.*
@@ -187,21 +205,15 @@ in `data/weather/`.*
 <!-- table:levels -->
 | Model | Pressure levels with wind (of 8) | 975 hPa (near 250 m) | Wind near 100 m | Mixing height |
 |---|---|---|---|---|
-| HRRR | 8 | yes | 80 m | yes |
-| RRFS | 8 | yes | 120 m | yes |
-| ECMWF IFS 0.25° | 4 (none at 975, 950, 900, 800 hPa) | no | 120 m | yes, from the 9 km IFS |
-| ECMWF IFS 9 km | 0 | no | 100 m | yes |
+| HRRR analysis | 8 | yes | 80 m | yes |
+| RAP analysis | 8 | yes | 80 m | yes |
 | ERA5 | 0 | no | 100 m | yes |
-| ICON | 8 | yes | 120 m | no |
-| GEM | 7 (none at 975 hPa) | no | 120 m | no |
-| GFS | 8 | yes | 120 m | yes |
 <!-- /table:levels -->
 
-Above the level near 100 m, the tracker interpolates linearly through the pressure levels
-that a model has. So with no 975 hPa level, the wind at the cloud top comes from the
-levels below and above it. The 9 km IFS and ERA5 have no pressure levels. Above 100 m,
-their wind keeps the direction that it has at 100 m. Without a mixing height, the
-tracker uses a default for the stability class (`dispersal/met.py`).
+The HRRR and RAP analyses have all eight levels and a mixing height. Above the level near
+100 m, the tracker interpolates linearly through them. ERA5, as Open-Meteo's archive
+serves it, has no pressure levels. Above 100 m, its wind keeps the direction that it has at
+100 m.
 
 ### EPA's readings
 
@@ -218,7 +230,10 @@ maker's detection limit for lead in a 5-minute sample is 0.0064 µg/m³ (SCI 202
 The tracker runs the blast in the site's lowest case, with 7% of the lead airborne (219
 kg). It uses the site's settings, with the release at the two magazines, as in the brief
 (`../scripts/run_tracker.sh`). Each run lasts 8 hours in steps of one minute. The report
-keeps each run's highest hourly mean of lead in the air at the ground.
+keeps each run's highest hourly mean of lead in the air at the ground. For each weather
+source's run with the site's settings, it also keeps the highest mean over any 5 minutes,
+as the brief's `short_peaks.py` finds it. EPA's continuous monitors averaged over 5
+minutes, so the report compares their readings with these 5-minute values.
 
 Each weather source has 16 runs: the site's settings, and 15 runs with one setting changed
 each (Table 4). The options are the tracker's own; [MODEL.md](../../../../MODEL.md) and
@@ -229,7 +244,8 @@ the spread, the wind that moves a puff, the vertical motion, the residual layer,
 lowest crosswind turbulence and the cloud top.
 
 The HYSPLIT runs and the tracker's saved runs come from the postmortem's saved fields
-(`../data/fields`), already for the 7% case. The script scales the site's two HYSPLIT
+(`../data/fields`), already for the 7% case. These fields also hold the highest 5-minute
+mean. The script scales the site's two HYSPLIT
 overlays to the same case. The Army's map is for its own case, 26% of the
 lead airborne. So this report reads only its direction, from its 5 µg/ft² ground zone.
 
@@ -252,7 +268,7 @@ changes only the direction of its winds (`steer.py`):
    speeds stay as analyzed, and so does the turn of the wind with height.
 
 An hour with no report from one of the stations keeps the analysis. Two single tests use
-the HRRR. One turns only the winds at 10 m and near 100 m. The other uses the road
+the HRRR analysis. One turns only the winds at 10 m and near 100 m. The other uses the road
 stations alone. The pooled numbers leave both out.
 
 ### The path
@@ -273,10 +289,8 @@ paths at 10 miles.
 ### Pooled numbers and agreement maps
 
 The pooled numbers are percentiles of the paths of a set of weather sources (Table 6).
-Each weather source has the same weight, and so does each of its runs. The two copies of
-Open-Meteo's HRRR share one weight, and so do the two ECMWF IFS analyses. The pooled
-numbers leave out the Army's map, which measures a different thing. They also leave out
-the brief's saved HRRR run, a copy of a run already here, and the two single tests above.
+Each weather source has the same weight, and so does each of its runs. The pooled numbers
+leave out the references and the two single tests above.
 
 An agreement map gives, at each place, the weighted share of a set's runs whose air there
 is at or above 0.18 µg/m³ (Figure 3). It shows where the models agree. It is not a
@@ -292,31 +306,31 @@ settings on the same weather. Positive is clockwise (farther west).*
 <!-- table:options -->
 | Option | Weather sources | Median shift | Smallest to largest |
 |---|---|---|---|
-| Transport wind: the mean over the puff's depth | 31 | +2.2° | −1.0° to +6.5° |
-| CALPUFF's puff split (with the depth wind) | 31 | +2.2° | −1.0° to +6.5° |
-| Spread: Briggs's curves, not the turbulence scheme | 31 | −1.8° | −4.5° to +5.8° |
-| Vertical: HYSPLIT-style particles | 31 | +1.8° | −1.2° to +4.0° |
-| Cloud top 61 m, not 251 m | 31 | −1.0° | −2.8° to +0.5° |
-| Cloud top 115 m, not 251 m | 31 | −0.8° | −2.5° to +0.5° |
-| Deposition: Emerson et al., not Zhang et al. | 31 | +0.0° | +0.0° to +0.2° |
-| Deposition: ISC3's scheme | 31 | +0.0° | +0.0° to +0.0° |
-| Deposition: CALPUFF's scheme | 31 | +0.0° | +0.0° to +0.0° |
-| Deposition: AERMOD's scheme | 31 | +0.0° | +0.0° to +0.2° |
-| Transport wind: no higher than the mixing height | 31 | +0.0° | +0.0° to +0.0° |
-| Residual layer: returned lead mixed at once | 31 | +0.0° | +0.0° to +0.0° |
-| Residual layer: returned lead held aloft | 31 | +0.0° | +0.0° to +0.0° |
-| No residual layer | 31 | +0.0° | +0.0° to +0.0° |
-| Lowest crosswind turbulence 0.5 m/s | 31 | +0.0° | −0.8° to +0.5° |
+| Spread: Briggs's curves, not the turbulence scheme | 13 | −2.5° | −5.5° to +0.8° |
+| Cloud top 61 m, not 251 m | 13 | −1.8° | −2.5° to 0.0° |
+| Vertical: HYSPLIT-style particles | 13 | +1.5° | −0.2° to +3.0° |
+| Cloud top 115 m, not 251 m | 13 | −1.2° | −2.8° to 0.0° |
+| Transport wind: the mean over the puff's depth | 13 | +0.8° | −0.5° to +3.0° |
+| CALPUFF's puff split (with the depth wind) | 13 | +0.8° | −0.5° to +3.0° |
+| Deposition: Emerson et al., not Zhang et al. | 13 | 0.0° | 0.0° to 0.0° |
+| Deposition: ISC3's scheme | 13 | 0.0° | 0.0° to 0.0° |
+| Deposition: CALPUFF's scheme | 13 | 0.0° | 0.0° to 0.0° |
+| Deposition: AERMOD's scheme | 13 | 0.0° | 0.0° to 0.0° |
+| Transport wind: no higher than the mixing height | 13 | 0.0° | 0.0° to 0.0° |
+| Residual layer: returned lead mixed at once | 13 | 0.0° | 0.0° to 0.0° |
+| Residual layer: returned lead held aloft | 13 | 0.0° | 0.0° to 0.0° |
+| No residual layer | 13 | 0.0° | 0.0° to 0.0° |
+| Lowest crosswind turbulence 0.5 m/s | 13 | 0.0° | −0.5° to +0.5° |
 <!-- /table:options -->
 
-The wind that moves a puff matters most. The mean wind over a puff's depth moves the path
-by 2.2° clockwise in the median, and by up to 6.5°. CALPUFF's puff split acts only when the
-mixing height falls in the evening. So at 10 miles its shift is that of the depth wind,
-which it turns on.
+The spread matters most. Briggs's spread moves the path by 2.5° counterclockwise in the
+median, and by up to 5.5°. HYSPLIT-style particles move it by 1.5° clockwise in the median.
+The mean wind over a puff's depth moves it by 0.8°, and by up to 3.0°. CALPUFF's puff
+split acts only when the mixing height falls in the evening. So at 10 miles its shift is
+that of the depth wind, which it turns on.
 
-Briggs's spread and HYSPLIT-style particles move the path by about 2°. A lower cloud top
-moves it by about 1° counterclockwise. The deposition schemes and the residual-layer
-choices move it by 0.2° or less.
+A lower cloud top moves the path by 1.2° to 1.8° counterclockwise in the median. The
+deposition schemes and the residual-layer choices do not move it at 10 miles.
 
 ### The weather sets the path
 
@@ -327,46 +341,27 @@ not in the pooled numbers.*
 <!-- table:sources -->
 | Weather source | Runs | 5 mi | 10 mi | 20 mi | 10 mi, over the options | Arc at 10 mi |
 |---|---|---|---|---|---|---|
-| **Forecast at 9 a.m.** | | | | | | |
+| **References, not pooled** | | | | | | |
 | Army's final ground map (5 µg/ft², 26% case) † | 1 | – | 236° | 229° | 236–236° | 232–240° |
-| Tracker, site's 9 a.m. map (code of Nov. 25) | 5 | 227° | 229° | 231° | 226–229° | 218–240° |
-| HYSPLIT, 13Z HRRR forecast | 3 | 232° | 234° | 233° | 232–234° | 220–246° |
-| Tracker, HRRR forecast | 16 | 227° | 228° | 230° | 226–230° | 219–238° |
-| Tracker, RRFS forecast | 16 | 230° | 232° | 232° | 229–234° | 222–241° |
-| Tracker, GFS forecast | 16 | 236° | 234° | 235° | 234–237° | 226–244° |
-| Tracker, ECMWF forecast | 16 | 220° | 222° | 227° | 219–225° | 212–231° |
+| Tracker, site's 9 a.m. map (code of Nov. 25) † | 5 | 227° | 229° | 231° | 226–229° | 218–240° |
+| Tracker, site's 9 a.m. HRRR forecast † | 16 | 227° | 228° | 230° | 226–230° | 219–238° |
+| Tracker, brief's run (Open-Meteo HRRR) † | 5 | 211° | 214° | 216° | 212–214° | 204–226° |
+| Tracker, Open-Meteo HRRR (served Nov. 25, 6:51 p.m.) † | 16 | 211° | 214° | 216° | 210–216° | 204–226° |
 | **Analyzed afterward** | | | | | | |
 | HYSPLIT, NOAA ARL's archived HRRR | 25 | 210° | 216° | 217° | 205–218° | 198–231° |
-| Tracker, HRRR, brief's saved run † | 5 | 211° | 214° | 216° | 212–214° | 204–226° |
-| Tracker, HRRR (served Nov. 25, 6:51 p.m.) | 16 | 211° | 214° | 216° | 210–216° | 204–226° |
-| Tracker, HRRR (served Dec. 9) | 16 | 213° | 215° | 216° | 210–216° | 204–226° |
-| Tracker, RRFS | 16 | 223° | 226° | 227° | 224–228° | 215–236° |
-| Tracker, ECMWF IFS 0.25° | 16 | 216° | 218° | 222° | 215–221° | 208–227° |
-| Tracker, ECMWF IFS 9 km (archive) | 16 | 219° | 220° | 222° | 220–220° | 211–230° |
+| Tracker, HRRR analysis | 16 | 213° | 213° | 215° | 210–216° | 203–226° |
+| Tracker, RAP analysis | 16 | 226° | 227° | 227° | 223–228° | 217–238° |
 | Tracker, ERA5 reanalysis | 16 | 217° | 219° | 220° | 218–219° | 210–228° |
-| Tracker, ICON | 16 | 223° | 225° | 232° | 224–231° | 216–236° |
-| Tracker, GEM | 16 | 227° | 226° | 232° | 226–232° | 218–237° |
-| Tracker, GFS | 16 | 232° | 234° | 234° | 233–237° | 225–243° |
 | **Turned to three airports** | | | | | | |
-| Tracker, HRRR, near-ground wind only † | 16 | 225° | 224° | 220° | 223–224° | 214–233° |
-| Tracker, HRRR | 16 | 229° | 229° | 231° | 226–233° | 220–242° |
-| Tracker, RRFS | 16 | 226° | 227° | 228° | 225–230° | 218–238° |
-| Tracker, ECMWF IFS 0.25° | 16 | 228° | 230° | 234° | 228–234° | 220–239° |
-| Tracker, ECMWF IFS 9 km | 16 | 226° | 226° | 225° | 225–226° | 217–235° |
+| Tracker, HRRR, near-ground wind only † | 16 | 224° | 224° | 220° | 224–225° | 215–233° |
+| Tracker, HRRR | 16 | 228° | 229° | 230° | 226–232° | 219–242° |
+| Tracker, RAP | 16 | 230° | 232° | 232° | 226–234° | 221–242° |
 | Tracker, ERA5 | 16 | 226° | 226° | 226° | 226–226° | 218–234° |
-| Tracker, ICON | 16 | 231° | 232° | 237° | 230–238° | 222–243° |
-| Tracker, GEM | 16 | 229° | 230° | 234° | 228–234° | 220–240° |
-| Tracker, GFS | 16 | 226° | 225° | 226° | 224–228° | 216–234° |
 | **Turned to airports and road stations** | | | | | | |
-| Tracker, HRRR, road stations only † | 16 | 208° | 210° | 212° | 206–212° | 198–222° |
-| Tracker, HRRR | 16 | 218° | 220° | 222° | 216–222° | 209–232° |
-| Tracker, RRFS | 16 | 217° | 217° | 218° | 215–220° | 207–228° |
-| Tracker, ECMWF IFS 0.25° | 16 | 216° | 220° | 225° | 218–223° | 210–230° |
-| Tracker, ECMWF IFS 9 km | 16 | 216° | 216° | 216° | 215–216° | 206–226° |
+| Tracker, HRRR, road stations only † | 16 | 206° | 209° | 212° | 206–211° | 198–221° |
+| Tracker, HRRR | 16 | 218° | 219° | 221° | 216–222° | 209–232° |
+| Tracker, RAP | 16 | 220° | 221° | 222° | 216–223° | 210–231° |
 | Tracker, ERA5 | 16 | 215° | 216° | 216° | 215–216° | 207–224° |
-| Tracker, ICON | 16 | 220° | 221° | 227° | 219–227° | 212–232° |
-| Tracker, GEM | 16 | 218° | 219° | 224° | 217–224° | 209–229° |
-| Tracker, GFS | 16 | 214° | 214° | 216° | 214–218° | 205–224° |
 <!-- /table:sources -->
 
 ![Dot plot. One row for each weather source, in four groups. Each dot is one run's path at 10 miles.](figures/paths_10mi.png)
@@ -376,12 +371,16 @@ the published settings. The gray band holds the bearings of EPA's continuous mon
 the dotted lines those of the filter sites AS06 and AS12. Hollow dots and †: not in the
 pooled numbers.*
 
-Within a weather source, the tracker's 16 runs differ by less than 1° to 8°. HYSPLIT's 25
-runs on archived weather differ by 13°, because they also move the start in place and
-time. The published runs of the pooled sources lie at 214° to 234°. The forecasts lie at
-222° to 234°, with the Army's map at 236°, and the analyses at 214° to 234°. Among the
-analyses, the HRRR, the two ECMWF IFS analyses and ERA5 lie at 214° to 220°. RRFS, ICON
-and GEM lie at 225° to 226°, and GFS at 234°.
+Within a weather source, the tracker's 16 runs differ by 0.3° to 7.5°. HYSPLIT's 25 runs
+on archived weather differ by 13°, because they also move the start in place and time.
+The published runs of the pooled sources lie at 213° to 232°. Among the analyses, the HRRR
+lies at 213°, HYSPLIT at 216°, ERA5 at 219° and the RAP at 227°.
+
+The RAP's path is the farthest west of the analyses because of its wind at 9 a.m. At the
+plant, its 10 m wind comes from 39°, against 26° for the HRRR and 33° for ERA5 (the files
+in `data/weather/`). Turned to the same stations, the three analyses lie within 6° of each
+other. The HRRR analysis and the brief's HRRR differ by 0.3° at 10 miles. So their
+difference in sunshine hardly moves the path.
 
 ### Pooled paths
 
@@ -390,13 +389,9 @@ and GEM lie at 225° to 226°, and GFS at 234°.
 <!-- table:pooled -->
 | Weather sources pooled | Sources | Runs | 10th percentile | Median | 90th percentile | Lowest–highest |
 |---|---|---|---|---|---|---|
-| Forecast at 9 a.m. | 6 | 72 | 222° | 229° | 234° | 219–237° |
-| Analyzed afterward | 8 | 169 | 214° | 221° | 234° | 205–237° |
-| Analyzed afterward, without GFS | 7 | 153 | 214° | 220° | 226° | 205–232° |
-| Turned to three airports | 7 | 128 | 225° | 228° | 232° | 224–238° |
-| Turned to three airports, without GFS | 6 | 112 | 226° | 229° | 232° | 225–238° |
-| Turned to airports and road stations | 7 | 128 | 214° | 218° | 221° | 214–227° |
-| Turned to airports and road stations, without GFS | 6 | 112 | 216° | 219° | 221° | 215–227° |
+| Analyzed afterward | 4 | 73 | 212° | 218° | 227° | 205–228° |
+| Turned to three airports | 3 | 48 | 226° | 229° | 232° | 226–234° |
+| Turned to airports and road stations | 3 | 48 | 216° | 219° | 222° | 215–223° |
 <!-- /table:pooled -->
 
 ![Four maps of the share of runs at or above 0.18 µg/m³, one for each set of weather sources.](figures/agreement_map.png)
@@ -405,104 +400,89 @@ and GEM lie at 225° to 226°, and GFS at 234°.
 µg/m³ (7% case). Each weather source has the same weight. The orange outline is the
 Army's 5 µg/ft² ground zone (26% case). This is model agreement, not probability.*
 
-The forecasts and the analyses turned to the airports agree: a median of 228° to 229°,
-along the line of the continuous monitors. The analyses and the analyses turned to all
-five stations agree too: a median of 218° to 221°, between AS01 and the filter sites.
-The spread within each set is 7° to 20° from the 10th to the 90th percentile.
+The analyses turned to the airports agree with the 9 a.m. forecast: a median of 229°, along
+the line of the continuous monitors. The analyses and the analyses turned to all five
+stations agree: a median of 218° to 219°, between AS01 and the filter
+sites. From the 10th to the 90th percentile, the analyses spread over 15°, and each turned
+set over 6°.
 
 ### What the runs put at EPA's sites
 
-*Table 7. The highest hourly mean of lead in air at the ground at EPA's sites (µg/m³, 7%
-case). Each row is a weather source's run with the published settings. AS01 to AS04 are
-the continuous monitors; AS06 and AS12 are filter sites. Under 0.001 is shown as 0.*
+*Table 7. The highest mean of lead in air at the ground at EPA's sites (µg/m³, 7% case).
+Each row is a weather source's run with the published settings. AS01 to AS04 are the
+continuous monitors, which averaged over 5 minutes: they get the highest 5-minute mean.
+AS06 and AS12 are filter sites: they get the highest hourly mean. Under 0.001 is shown as
+0.*
 
 <!-- table:sites -->
-| Run with the published settings | Path at 10 mi | AS01 | AS02 | AS03 | AS04 | AS06 | AS12 |
+| Run with the published settings | Path at 10 mi | AS01, 5 min | AS02, 5 min | AS03, 5 min | AS04, 5 min | AS06, 1 h | AS12, 1 h |
 |---|---|---|---|---|---|---|---|
-| **Forecast at 9 a.m.** | | | | | | | |
-| Tracker, site's 9 a.m. map (code of Nov. 25) | 229° | 13 | 3.0 | 1.7 | 0.81 | 0.43 | 0 |
-| HYSPLIT, 13Z HRRR forecast | 234° | 7.7 | 2.0 | 0.91 | 0.62 | 0.30 | 0.035 |
-| Tracker, HRRR forecast | 228° | 14 | 1.9 | 1.4 | 0.74 | 0.13 | 0 |
-| Tracker, RRFS forecast | 232° | 19 | 5.5 | 2.6 | 0.90 | 0 | 0 |
-| Tracker, GFS forecast | 234° | 18 | 7.1 | 3.4 | 1.9 | 0 | 0 |
-| Tracker, ECMWF forecast | 222° | 1.4 | 0.0015 | 0.20 | 0.24 | 8.8 | 0.41 |
+| **References, not pooled** | | | | | | | |
+| Tracker, site's 9 a.m. map (code of Nov. 25) † | 229° | 96 | 22 | 7.2 | 2.8 | 0.43 | 0 |
+| Tracker, site's 9 a.m. HRRR forecast † | 228° | 136 | 15 | 7.4 | 2.9 | 0.13 | 0 |
+| Tracker, brief's run (Open-Meteo HRRR) † | 214° | 5.3 | 0 | 0 | 0 | 9.6 | 8.8 |
+| Tracker, Open-Meteo HRRR (served Nov. 25, 6:51 p.m.) † | 214° | 5.3 | 0 | 0 | 0 | 9.6 | 8.8 |
 | **Analyzed afterward** | | | | | | | |
-| HYSPLIT, NOAA ARL's archived HRRR | 216° | 0.39 | 0.014 | 0 | 0 | 6.1 | 4.0 |
-| Tracker, HRRR, brief's saved run † | 214° | 0.45 | 0 | 0 | 0 | 9.6 | 8.8 |
-| Tracker, HRRR (served Nov. 25, 6:51 p.m.) | 214° | 0.45 | 0 | 0 | 0 | 9.6 | 8.8 |
-| Tracker, HRRR (served Dec. 9) | 215° | 0.30 | 0 | 0 | 0 | 10 | 9.0 |
-| Tracker, RRFS | 226° | 7.5 | 0.27 | 0.26 | 0.12 | 1.5 | 0.0080 |
-| Tracker, ECMWF IFS 0.25° | 218° | 0.29 | 0 | 0.0052 | 0.0087 | 15 | 6.1 |
-| Tracker, ECMWF IFS 9 km (archive) | 220° | 0.93 | 0 | 0.0056 | 0.0072 | 9.2 | 0.75 |
-| Tracker, ERA5 reanalysis | 219° | 0.30 | 0 | 0 | 0 | 11 | 2.1 |
-| Tracker, ICON | 225° | 6.7 | 0.39 | 1.4 | 1.3 | 0.78 | 0.0046 |
-| Tracker, GEM | 226° | 12 | 0.59 | 1.3 | 1.1 | 0.026 | 0 |
-| Tracker, GFS | 234° | 18 | 6.2 | 2.8 | 1.6 | 0 | 0 |
+| HYSPLIT, NOAA ARL's archived HRRR | 216° | 3.3 | 0.17 | 0 | 0 | 6.1 | 4.0 |
+| Tracker, HRRR analysis | 213° | 4.8 | 0 | 0 | 0 | 9.9 | 8.9 |
+| Tracker, RAP analysis | 227° | 99 | 7.9 | 1.7 | 0.35 | 0.60 | 0.014 |
+| Tracker, ERA5 reanalysis | 219° | 3.4 | 0 | 0.0040 | 0.0036 | 11 | 2.1 |
 | **Turned to three airports** | | | | | | | |
-| Tracker, HRRR, near-ground wind only † | 224° | 9.7 | 0.0015 | 0 | 0 | 0.19 | 0.0055 |
-| Tracker, HRRR | 229° | 16 | 4.3 | 2.4 | 1.0 | 0.034 | 0 |
-| Tracker, RRFS | 227° | 14 | 1.2 | 0.37 | 0.20 | 0.16 | 0 |
-| Tracker, ECMWF IFS 0.25° | 230° | 16 | 3.7 | 2.6 | 0.84 | 0.020 | 0 |
-| Tracker, ECMWF IFS 9 km | 226° | 13 | 0.071 | 0.044 | 0.024 | 0.038 | 0 |
-| Tracker, ERA5 | 226° | 9.8 | 0.055 | 0.10 | 0.056 | 0.057 | 0 |
-| Tracker, ICON | 232° | 15 | 5.1 | 1.2 | 0.33 | 0 | 0 |
-| Tracker, GEM | 230° | 18 | 2.4 | 2.4 | 0.97 | 0 | 0 |
-| Tracker, GFS | 225° | 7.2 | 0.012 | 0.030 | 0.032 | 0.45 | 0.0010 |
+| Tracker, HRRR, near-ground wind only † | 224° | 99 | 0.0030 | 0 | 0 | 0.13 | 0 |
+| Tracker, HRRR | 229° | 184 | 28 | 13 | 3.8 | 0.11 | 0 |
+| Tracker, RAP | 232° | 164 | 48 | 14 | 4.3 | 0.019 | 0 |
+| Tracker, ERA5 | 226° | 110 | 0.46 | 0.51 | 0.22 | 0.057 | 0 |
 | **Turned to airports and road stations** | | | | | | | |
-| Tracker, HRRR, road stations only † | 210° | 0.039 | 0 | 0 | 0 | 4.6 | 4.4 |
-| Tracker, HRRR | 220° | 3.1 | 0 | 0.0011 | 0.0015 | 11 | 2.6 |
-| Tracker, RRFS | 217° | 0.95 | 0 | 0 | 0 | 13 | 7.2 |
-| Tracker, ECMWF IFS 0.25° | 220° | 0.35 | 0 | 0.071 | 0.070 | 13 | 2.4 |
-| Tracker, ECMWF IFS 9 km | 216° | 0.27 | 0 | 0 | 0 | 13 | 7.9 |
-| Tracker, ERA5 | 216° | 0.026 | 0 | 0 | 0 | 14 | 8.7 |
-| Tracker, ICON | 221° | 2.3 | 0.0024 | 0.095 | 0.33 | 6.8 | 0.64 |
-| Tracker, GEM | 219° | 0.78 | 0 | 0 | 0.014 | 12 | 3.0 |
-| Tracker, GFS | 214° | 0.032 | 0 | 0 | 0 | 11 | 8.1 |
+| Tracker, HRRR, road stations only † | 209° | 0.27 | 0 | 0 | 0 | 4.6 | 3.9 |
+| Tracker, HRRR | 219° | 27 | 0 | 0 | 0 | 12 | 4.0 |
+| Tracker, RAP | 221° | 16 | 0.0025 | 0.021 | 0.012 | 8.9 | 1.1 |
+| Tracker, ERA5 | 216° | 0.30 | 0 | 0 | 0 | 14 | 8.7 |
 <!-- /table:sites -->
 
 ![Two scatter plots of the modeled lead at AS01 and at AS02 against each run's path, on a log scale.](figures/monitors.png)
 
-*Figure 4. What each run with the published settings puts at AS01 and AS02, against its
-path at 10 miles. Lines: the Army's air line, the maker's 5-minute detection limit and
-each monitor's highest posted reading.*
+*Figure 4. What each run with the published settings puts at AS01 and AS02, as its highest
+5-minute mean, against its path at 10 miles. Lines: the Army's air line, the maker's
+5-minute detection limit and each monitor's highest posted reading.*
 
-The published runs fall in two sets, with no path between 222° and 225°. All 17 runs at
-225° or more put 6.7 to 19 µg/m³ at AS01. That is about 1,000 to 3,000 times the maker's
-5-minute detection limit. The 15 runs at 222° or less put 0.026 to 3.1 µg/m³ at AS01, 4 to
-480 times the limit. They put 0.33 µg/m³ or less at AS02 to AS04. The model's air is in
-proportion to the release, so each ratio is how much smaller the release must be for AS01
-to see nothing.
+The published runs fall in two sets, with no path between 221° and 226°. All 4 runs at 226°
+or more put 99 to 184 µg/m³ at AS01 as a 5-minute mean. That is about 15,000 to 29,000
+times the maker's 5-minute detection limit. The 6 runs at 221° or less put 0.30 to 27
+µg/m³ at AS01, 47 to 4,300 times the limit. They put 0.17 µg/m³ or less at AS02 to AS04.
 
-The monitors averaged over 5 minutes, and the 5-minute peak of a cloud that passes is
-higher than its hourly mean. So these ratios are the least that the release must shrink.
-In every southern run, the filter site AS06 gets 6.1 to 15 µg/m³, and AS12 gets 0.41 to
-9.0. In the northern runs, AS06 gets 1.5 µg/m³ or less. EPA reports these filters as
-non-detect but gives no detection limit. So they can't test these paths yet (the brief,
-"What EPA's filter results can and can't show").
+The model's air is in proportion to the release. So each ratio is how much smaller the
+release must be for AS01 to see nothing.
+
+At AS01 the highest 5-minute mean is 8 to 12 times the highest hourly mean, because the
+cloud passes in much less than an hour. In every southern run, the filter site AS06 gets
+6.1 to 14 µg/m³ as an hourly mean, and AS12 gets 1.1 to 8.9. In the northern runs, AS06
+gets 0.60 µg/m³ or less. EPA reports these filters as non-detect but gives no detection
+limit. So they can't test these paths yet (the brief, "What EPA's filter results can and
+can't show").
 
 ## Discussion
 
-The forecasts and the analyses disagree by about 8°. The analyses are the better guide to
-the wind of that morning. They blend observations into the model, and seven of eight match
-the region's airports within 3.1° on average. GFS does not, and it gives the most western
-path of the analyses.
+The forecast and the analyses disagree by up to 15°. The analyses are the better guide to
+the wind of that morning, because each fits its model to that hour's measurements. But
+they also disagree with each other, by 14°. At the region's airports all three are within
+2.8° on average, so that test does not choose between them.
 
-The stations near the plant split the answer. The three airports turn the analyses to the
-forecasts' path. The airports and the road stations turn them to the analyses' own path.
-Two stations a few miles apart can differ by 50° to 70°, so the wind at the plant is not
-known within that range. The data here don't say which stations represent the plant best.
-The brief notes that the mean of the five nearest stations, 28° and 31° at 9 and 10 a.m.,
-is nearer the analysis.
+The stations near the plant split the answer. Turned to the three airports, all three
+analyses send the cloud toward 226° to 232°. Turned to the airports and the road stations,
+they send it toward 216° to 221°. Two stations a few miles apart can differ by 50° to 70°,
+so the wind at the plant is not known within that range. The data here don't say which
+stations represent the plant best. The brief notes that the mean of the five nearest
+stations, 28° and 31° at 9 and 10 a.m., is nearer the analysis.
 
 EPA's monitors give a third line of evidence. They saw almost nothing. On a path near 229°
-that needs a release at least 1,000 times smaller than the 7% case. On a path near 220° a
-release 4 to 480 times smaller suffices. Neither account is ruled out; a much smaller
-release fits both. But for any release larger than about a thousandth of the 7% case, the
-readings fit the southern paths better.
+that needs a release at least 15,000 times smaller than the 7% case. On a path near 218° a
+release 47 to 4,300 times smaller suffices. Neither account is ruled out. But for the same
+release, the readings fit the southern paths much better.
 
-Taken together, the analyses, HYSPLIT on NOAA's archived weather and the monitors'
-readings favor a path toward 214° to 222°. The airports alone favor 229°. A reader should
-take the southern path as the more likely one, not as a fact.
+Taken together, the HRRR and ERA5 analyses, HYSPLIT on NOAA's archived HRRR and the
+monitors' readings favor a path toward 213° to 221°. The RAP analysis and the airports
+favor 227° to 229°. A reader should take the southern path as the more likely one, not as
+a fact.
 
 ## Limits
 
@@ -516,13 +496,17 @@ take the southern path as the more likely one, not as a fact.
   random sample. The percentiles and the agreement maps show how the models agree.
 - **The cells.** At 3 and 5 miles, the tracker's map cells can move a path by up to
   about 3°. At 10 miles they move it by less than 1°.
-- **The analyses as served now.** Open-Meteo can serve past hours again with small
-  changes. The two copies of the HRRR differ by about 1° at 10 miles.
-- **Winds aloft.** The 0.25° and 9 km ECMWF IFS, ERA5 and GEM have no wind at 975 hPa,
-  near the cloud top. The 9 km IFS and ERA5 have no pressure levels at all (Table 3).
-  ICON and GEM have no mixing height.
+- **The analyses.** An analysis is a model's fit to the measurements, and it can be wrong
+  where there are few measurements. The HRRR and RAP analyses give each point the value
+  of the nearest grid point. Their sunshine is the value at the hour, not the mean of the
+  hour before. The report did not check which hour of each HRRR run NOAA ARL's archive
+  holds.
+- **Winds aloft.** ERA5, as Open-Meteo's archive serves it, has no pressure levels
+  (Table 3).
+- **5-minute values.** The tracker's 5-minute values come from its one-minute steps, on
+  map cells about 0.66 km wide. A monitor samples the air at one point.
 - **The assumed release.** The amount, the particle sizes and the cloud's height are
-  assumptions (see the brief). A lower cloud top moves the path by about 1°.
+  assumptions (see the brief). A lower cloud top moves the path by 1° to 2°.
 - **The filters.** EPA's filter results can't test the southern path until EPA publishes
   their detection limit and flow.
 
@@ -535,14 +519,14 @@ pip install numpy scipy matplotlib pillow
 python3 scenarios/iowa-aap-lead-azide/postmortem/plume-direction/report.py
 ```
 
-The script rewrites `numbers.json` and the six tables above from the files in
+The script rewrites `numbers.json` and the seven tables above from the files in
 [`data/`](data/README.md). It redraws the four figures in `figures/` and writes this page
 as `plume_direction.html`. It needs no network, and it takes under a minute.
 
-To make the 496 tracker runs and their measures again, run `reproduce.sh` with a work
+To make the 208 tracker runs and their measures again, run `reproduce.sh` with a work
 folder. It turns the analyses to the stations, runs the tracker, measures every run and
-then runs `report.py`. It needs no network, and takes about 40 minutes with 4 runs at a
-time.
+then runs `report.py`. It uses the saved weather in `data/weather`. It needs no network,
+and takes about 18 minutes with 4 runs at a time.
 
 ```bash
 scenarios/iowa-aap-lead-azide/postmortem/plume-direction/reproduce.sh /tmp/plume-work
@@ -552,17 +536,18 @@ scenarios/iowa-aap-lead-azide/postmortem/plume-direction/reproduce.sh /tmp/plume
 |---|---|---|
 | The tables, numbers, figures and page, from the saved results | `report.py` | Python |
 | The station winds and the turned weather | `steer.py WORK` | Python |
-| The 496 tracker runs | `run_members.py WORK` | Python; about 40 minutes with 4 at a time |
+| The 208 tracker runs | `run_members.py WORK` | Python; about 18 minutes with 4 at a time |
 | Each run's path, footprint and values at EPA's sites | `measure.py WORK` | the runs |
 | The analyses' errors at the stations | `station_skill.py` | Python |
-| The station reports and the model weather, pulled again | `fetch.py OUT_DIR` | network; a new pull will differ a little |
-| Everything above but the pull | `reproduce.sh WORK` | about 40 minutes |
+| The station reports and ERA5, pulled again | `fetch.py OUT_DIR` | network; a new pull can differ a little |
+| The HRRR and RAP analyses and the RTMA winds, from NOAA's archive | `analyses.py OUT_DIR` | network; about 10 minutes and 2.5 GB of downloads |
+| Everything above but the downloads | `reproduce.sh WORK` | about 18 minutes |
 
 The HYSPLIT runs are saved fields in `../data/fields`. To make them again, you need
 HYSPLIT, which is NOAA's and which this repository does not include (the brief, "Reproduce
 it").
 
-The code is in nine short files:
+The code is in eleven short files:
 
 - `plume_lib.py`: the sources, the wind arithmetic and the measure of a path
 - `steer.py`: the stations' winds and the turned weather
@@ -572,14 +557,16 @@ The code is in nine short files:
 - `report.py`: the numbers and the tables
 - `report_figures.py`: the figures
 - `report_page.py`: this page as HTML
-- `fetch.py`: a new pull of the data
+- `fetch.py`: a new pull of the station reports and ERA5
+- `analyses.py`: the HRRR and RAP analyses from NOAA's archive, as tracker weather
+- `grib2.py`: a small reader of the GRIB2 files of NOAA's archive
 
 ## Questions and answers
 
 **Why not use one best model?**
 No single source is known to be right for that morning. The analyses match the region's
-airports well on average but disagree with the stations nearest the plant. Many sources
-show how far the answer can move.
+airports well on average, but they disagree with each other and with the stations nearest
+the plant. Many sources show how far the answer can move.
 
 **Why turn the analyses, and not use the stations' winds alone?**
 The tracker needs winds aloft, mixing heights and the rest of the weather on a grid. The
@@ -602,6 +589,13 @@ smaller one.
 
 ## Sources
 
+- Benjamin, S. G., and Coauthors, 2016: A North American hourly assimilation and model
+  forecast cycle: The Rapid Refresh. *Mon. Wea. Rev.*, **144**, 1669–1694,
+  doi:10.1175/MWR-D-15-0242.1 (as given by OpenAlex).
+- De Pondeca, M. S. F. V., and Coauthors, 2011: The Real-Time Mesoscale Analysis at
+  NOAA's National Centers for Environmental Prediction: Current status and development.
+  *Wea. Forecasting*, **26**, 593–612, doi:10.1175/WAF-D-10-05037.1 (as given by
+  OpenAlex).
 - Dowell, D. C., and Coauthors, 2022: The High-Resolution Rapid Refresh (HRRR): An hourly
   updating convection-allowing forecast model. Part I: Motivation and system description.
   *Wea. Forecasting*, **37**, 1371–1395, doi:10.1175/WAF-D-21-0151.1.
@@ -634,6 +628,19 @@ smaller one.
   University, retrieved Dec. 9, 2026, from its service
   https://mesonet.agron.iastate.edu/cgi-bin/request/rwis.py (the full request is in
   `fetch.py`). The report uses RBUI4 and RMPI4.
+- NOAA, 2026a: High-Resolution Rapid Refresh (HRRR), files
+  `hrrr.tHHz.wrfprsf00.grib2` and their `.idx` lists for Nov. 25 and 26, 2026. NOAA's
+  archive on Amazon's open data service, https://noaa-hrrr-bdp-pds.s3.amazonaws.com
+  (retrieved Dec. 9, 2026).
+- NOAA, 2026b: Rapid Refresh (RAP), files `rap.tHHz.awp130pgrbf00.grib2` and
+  `rap.tHHz.awp130bgrbf00.grib2` for Nov. 25 and 26, 2026. NOAA's archive on Amazon's open
+  data service, https://noaa-rap-pds.s3.amazonaws.com (retrieved Dec. 9, 2026).
+- NOAA, 2026c: Real-Time Mesoscale Analysis (RTMA), 2.5 km, files
+  `rtma2p5.tHHz.2dvaranl_ndfd.grb2_wexp` for Nov. 25, 2026. NOAA's archive on Amazon's
+  open data service, https://noaa-rtma-pds.s3.amazonaws.com (retrieved Dec. 9, 2026).
+- NOAA, 2026d: Multi-Radar Multi-Sensor (MRMS), hourly rain total, pass 2
+  (`MultiSensor_QPE_01H_Pass2_00.00`), for Nov. 25 and 26, 2026. NOAA's archive on Amazon's
+  open data service, https://noaa-mrms-pds.s3.amazonaws.com (retrieved Dec. 9, 2026).
 - SCI, 2024: Xact 625i Ambient Multi-Metals Monitoring System. Datasheet, Sailbri Cooper
   Inc. (Cooper Environmental), posted February 2024,
   https://sci-monitoring.com/wp-content/uploads/2024/02/Xact-625i-Datasheet.pdf (retrieved
@@ -647,9 +654,21 @@ smaller one.
 - U.S. Army, 2026a: Public advisory maps, "Mitigated 0.26" dispersion and deposition,
   detonation 25 Nov 2026 0900 CST, issued Nov. 25, 2026, a/o 250700NOV26 (in the brief's
   `data/army/`; the ground map only).
+- WMO, 2019: *Manual on Codes, Volume I.2: International Codes, Part B and Part C*.
+  WMO-No. 306, World Meteorological Organization. The GRIB edition 2 code (FM 92), which
+  `grib2.py` reads.
+- Zhang, J., and Coauthors, 2016: Multi-Radar Multi-Sensor (MRMS) quantitative
+  precipitation estimation: Initial operating capabilities. *Bull. Amer. Meteor. Soc.*,
+  **97**, 621–638, doi:10.1175/BAMS-D-14-00174.1 (as given by OpenAlex).
 - Zippenfenig, P., 2023: Open-Meteo.com Weather API. Zenodo, software,
   doi:10.5281/zenodo.7970649.
 
 ## Revision history
 
 *First draft, Dec. 9, 2026, 9:09 a.m. CST, for review. Not on the site.*
+
+*Second draft, Dec. 9, 2026, 10:45 a.m. CST, for review. Not on the site.* The pooled
+numbers now use only analyzed weather. The HRRR and RAP analyses come from NOAA's archive,
+and the report drops the hours that Open-Meteo serves from forecast runs. The continuous
+monitors now get the highest 5-minute mean, as they measured. The site's 9 a.m. forecast
+and the brief's HRRR stay as references.

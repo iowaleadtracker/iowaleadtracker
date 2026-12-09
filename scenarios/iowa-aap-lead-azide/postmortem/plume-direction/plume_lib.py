@@ -48,11 +48,11 @@ XACT = ("AS01", "AS02", "AS03", "AS04")
 FILTERS = ("AS06", "AS12")
 
 # The groups of weather sources, in the order of the tables and figures.
-FORECAST = "Forecast at 9 a.m."
+REFERENCE = "References, not pooled"
 ANALYZED = "Analyzed afterward"
 AIRPORTS = "Turned to three airports"
 ALL_STATIONS = "Turned to airports and road stations"
-GROUPS = (FORECAST, ANALYZED, AIRPORTS, ALL_STATIONS)
+GROUPS = (REFERENCE, ANALYZED, AIRPORTS, ALL_STATIONS)
 
 
 @dataclass(frozen=True)
@@ -60,8 +60,8 @@ class Source:
     """One weather source of the report: its key in ``measure.json``, label and group.
 
     ``pooled`` is False for a source that the pooled numbers and the agreement maps leave
-    out. These are the Army's map (a different measure), a copy of another source's run,
-    and the two single tests of the steering.
+    out. These are the references (the Army's map, the forecast at 9 a.m. and the HRRR as
+    Open-Meteo served it), and the two single tests of the steering.
     """
 
     key: str
@@ -73,42 +73,27 @@ class Source:
 
 
 SOURCES: tuple[Source, ...] = (
-    Source("army|army_fc", "Army's final ground map (5 µg/ft², 26% case)", FORECAST, False),
-    Source("tracker|saved_fc_site", "Tracker, site's 9 a.m. map (code of Nov. 25)", FORECAST),
-    Source("hysplit|hy_fc", "HYSPLIT, 13Z HRRR forecast", FORECAST),
-    Source("tracker|fc_hrrr", "Tracker, HRRR forecast", FORECAST),
-    Source("tracker|fc_rrfs", "Tracker, RRFS forecast", FORECAST),
-    Source("tracker|fc_gfs", "Tracker, GFS forecast", FORECAST),
-    Source("tracker|fc_ecmwf", "Tracker, ECMWF forecast", FORECAST),
+    Source("army|army_fc", "Army's final ground map (5 µg/ft², 26% case)", REFERENCE, False),
+    Source(
+        "tracker|saved_fc_site", "Tracker, site's 9 a.m. map (code of Nov. 25)", REFERENCE, False
+    ),
+    Source("tracker|fc_hrrr", "Tracker, site's 9 a.m. HRRR forecast", REFERENCE, False),
+    Source("tracker|saved_an_hrrr", "Tracker, brief's run (Open-Meteo HRRR)", REFERENCE, False),
+    Source(
+        "tracker|an_hrrr", "Tracker, Open-Meteo HRRR (served Nov. 25, 6:51 p.m.)", REFERENCE, False
+    ),
     Source("hysplit|hy_an", "HYSPLIT, NOAA ARL's archived HRRR", ANALYZED),
-    Source("tracker|saved_an_hrrr", "Tracker, HRRR, brief's saved run", ANALYZED, False),
-    Source("tracker|an_hrrr", "Tracker, HRRR (served Nov. 25, 6:51 p.m.)", ANALYZED, True, "hrrr"),
-    Source("tracker|now_hrrr", "Tracker, HRRR (served Dec. 9)", ANALYZED, True, "hrrr"),
-    Source("tracker|now_rrfs", "Tracker, RRFS", ANALYZED),
-    Source("tracker|now_ecmwf", "Tracker, ECMWF IFS 0.25°", ANALYZED, True, "ecmwf"),
-    Source("tracker|now_ifs9", "Tracker, ECMWF IFS 9 km (archive)", ANALYZED, True, "ecmwf"),
+    Source("tracker|now_hrrr0", "Tracker, HRRR analysis", ANALYZED),
+    Source("tracker|now_rap0", "Tracker, RAP analysis", ANALYZED),
     Source("tracker|now_era5", "Tracker, ERA5 reanalysis", ANALYZED),
-    Source("tracker|now_icon", "Tracker, ICON", ANALYZED),
-    Source("tracker|now_gem", "Tracker, GEM", ANALYZED),
-    Source("tracker|now_gfs", "Tracker, GFS", ANALYZED),
-    Source("tracker|obs_hrrr_surface", "Tracker, HRRR, near-ground wind only", AIRPORTS, False),
-    Source("tracker|obs_hrrr_turn", "Tracker, HRRR", AIRPORTS),
-    Source("tracker|obs_rrfs_turn", "Tracker, RRFS", AIRPORTS),
-    Source("tracker|obs_ecmwf_turn", "Tracker, ECMWF IFS 0.25°", AIRPORTS, True, "ecmwf"),
-    Source("tracker|obs_ifs9_turn", "Tracker, ECMWF IFS 9 km", AIRPORTS, True, "ecmwf"),
+    Source("tracker|obs_hrrr0_surface", "Tracker, HRRR, near-ground wind only", AIRPORTS, False),
+    Source("tracker|obs_hrrr0_turn", "Tracker, HRRR", AIRPORTS),
+    Source("tracker|obs_rap0_turn", "Tracker, RAP", AIRPORTS),
     Source("tracker|obs_era5_turn", "Tracker, ERA5", AIRPORTS),
-    Source("tracker|obs_icon_turn", "Tracker, ICON", AIRPORTS),
-    Source("tracker|obs_gem_turn", "Tracker, GEM", AIRPORTS),
-    Source("tracker|obs_gfs_turn", "Tracker, GFS", AIRPORTS),
-    Source("tracker|obsroad_hrrr_turn", "Tracker, HRRR, road stations only", ALL_STATIONS, False),
-    Source("tracker|obsall_hrrr_turn", "Tracker, HRRR", ALL_STATIONS),
-    Source("tracker|obsall_rrfs_turn", "Tracker, RRFS", ALL_STATIONS),
-    Source("tracker|obsall_ecmwf_turn", "Tracker, ECMWF IFS 0.25°", ALL_STATIONS, True, "ecmwf"),
-    Source("tracker|obsall_ifs9_turn", "Tracker, ECMWF IFS 9 km", ALL_STATIONS, True, "ecmwf"),
+    Source("tracker|obsroad_hrrr0_turn", "Tracker, HRRR, road stations only", ALL_STATIONS, False),
+    Source("tracker|obsall_hrrr0_turn", "Tracker, HRRR", ALL_STATIONS),
+    Source("tracker|obsall_rap0_turn", "Tracker, RAP", ALL_STATIONS),
     Source("tracker|obsall_era5_turn", "Tracker, ERA5", ALL_STATIONS),
-    Source("tracker|obsall_icon_turn", "Tracker, ICON", ALL_STATIONS),
-    Source("tracker|obsall_gem_turn", "Tracker, GEM", ALL_STATIONS),
-    Source("tracker|obsall_gfs_turn", "Tracker, GFS", ALL_STATIONS),
 )
 #: Each model's run with the published settings, by model and by saved-field weather.
 BASE_OPTION = {"tracker": "base", "hysplit": "251", "army": "ground5_26pct"}

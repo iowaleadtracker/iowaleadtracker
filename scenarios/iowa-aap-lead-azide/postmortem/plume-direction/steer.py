@@ -42,15 +42,9 @@ from typing import Any
 
 import plume_lib as pl
 
-#: The base analyses: the HRRR that the brief uses, and the files of data/weather.
-AN_HRRR = pl.POSTMORTEM / "data" / "met_hrrr_asof_20261126_0051Z.json"
-BASES = {
-    "hrrr": AN_HRRR,
-    **{
-        k: pl.DATA / "weather" / f"now_{k}.json"
-        for k in ("rrfs", "gfs", "ecmwf", "ifs9", "era5", "icon", "gem")
-    },
-}
+#: The base analyses: the files of data/weather. ``hrrr0`` and ``rap0`` are NOAA's HRRR and
+#: RAP analyses (``analyses.py``); ``era5`` is ERA5 from Open-Meteo's archive.
+BASES = {k: pl.DATA / "weather" / f"now_{k}.json" for k in ("hrrr0", "rap0", "era5")}
 AIRPORT_IDS = ("BRL", "FSW", "MPZ")
 ROAD_IDS = ("RBUI4", "RMPI4")
 STATION_SETS = {
@@ -61,9 +55,9 @@ STATION_SETS = {
 #: The steered sources: name -> (base, station set, mode).
 STEERED = {
     **{f"obs_{k}_turn": (k, "airports", "turn") for k in BASES},
-    "obs_hrrr_surface": ("hrrr", "airports", "surface"),
+    "obs_hrrr0_surface": ("hrrr0", "airports", "surface"),
     **{f"obsall_{k}_turn": (k, "all", "turn") for k in BASES},
-    "obsroad_hrrr_turn": ("hrrr", "road", "turn"),
+    "obsroad_hrrr0_turn": ("hrrr0", "road", "turn"),
 }
 NEAR_GROUND = (
     "wind_direction_10m",

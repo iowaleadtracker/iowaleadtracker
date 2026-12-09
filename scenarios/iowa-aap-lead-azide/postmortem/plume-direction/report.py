@@ -10,7 +10,7 @@ The script reads the saved results in ``data/`` (see ``data/README.md``):
 - ``measure.json`` and ``footprints.npz`` (``measure.py``): each run's path, and where
   each run reaches the Army's air line;
 - ``sites.json`` (``measure.py``): what each weather source's run with the published
-  settings puts at EPA's sites;
+  settings puts at EPA's sites, as the highest hourly and 5-minute means;
 - ``skill.json`` (``station_skill.py``) and ``steering.json`` (``steer.py``).
 
 It also reads EPA's real-time readings from the monitor-placement brief's ``data/epa``.
@@ -26,10 +26,14 @@ import json
 import statistics
 import sys
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import plume_lib as pl
 import report_page
+import run_members as rm
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 README = pl.HERE / "README.md"
 NUMBERS = pl.HERE / "numbers.json"
@@ -76,35 +80,28 @@ OPTION_LABELS = {
     "top61": "Cloud top 61 m, not 251 m",
 }
 SKILL_MODELS = {
-    "hrrr": "HRRR",
-    "rrfs": "RRFS",
-    "ecmwf": "ECMWF IFS 0.25°",
-    "ifs9": "ECMWF IFS 9 km",
+    "hrrr0": "HRRR analysis",
+    "rap0": "RAP analysis",
     "era5": "ERA5",
-    "icon": "ICON",
-    "gem": "GEM",
-    "gfs": "GFS",
+    "rtma": "RTMA (made from the stations' reports)",
 }
+#: The analyses that the tracker runs on, as in ``run_members.ANALYSES``.
+LEVEL_MODELS = {k: SKILL_MODELS[k] for k in ("hrrr0", "rap0", "era5")}
 SKILL_SETS = ("airports", "all", "near")
 #: The pressure levels (hPa) that the tracker asks for at the plant, lowest first.
 LEVELS = (1000, 975, 950, 925, 900, 850, 800, 700)
 #: The hours (UTC) of the levels table: 9 to 11 a.m. CST.
 LEVEL_HOURS = ("2026-11-25T15:00", "2026-11-25T16:00", "2026-11-25T17:00")
-GFS = {"tracker|fc_gfs", "tracker|now_gfs", "tracker|obs_gfs_turn", "tracker|obsall_gfs_turn"}
-#: The pooled sets: name -> (group, label, without GFS).
+#: The pooled sets: name -> (group, label).
 POOLS = {
-    "forecast": (pl.FORECAST, "Forecast at 9 a.m.", False),
-    "analyzed": (pl.ANALYZED, "Analyzed afterward", False),
-    "analyzed_no_gfs": (pl.ANALYZED, "Analyzed afterward, without GFS", True),
-    "airports": (pl.AIRPORTS, "Turned to three airports", False),
-    "airports_no_gfs": (pl.AIRPORTS, "Turned to three airports, without GFS", True),
-    "all_stations": (pl.ALL_STATIONS, "Turned to airports and road stations", False),
-    "all_stations_no_gfs": (
-        pl.ALL_STATIONS,
-        "Turned to airports and road stations, without GFS",
-        True,
-    ),
+    "analyzed": (pl.ANALYZED, "Analyzed afterward"),
+    "airports": (pl.AIRPORTS, "Turned to three airports"),
+    "all_stations": (pl.ALL_STATIONS, "Turned to airports and road stations"),
 }
+#: The hours (UTC) of the hour-0 check: the run, 9 a.m. to 6 p.m. CST.
+RUN_HOURS = tuple(
+    f"2026-11-{d}T{h:02d}:00" for d, h in [*((25, h) for h in range(15, 24)), (26, 0)]
+)
 #: Below this (µg/m³) the sites table shows 0.
 SMALL = 0.001
 #: The dash of a range or an empty cell, and the minus sign of a change, as in the tables.
@@ -183,16 +180,14 @@ def option_shifts(by: Runs) -> dict[str, Any]:
 
 def pool_sources(name: str) -> list[pl.Source]:
     """Return the sources of one pooled set."""
-    group, _, no_gfs = POOLS[name]
-    return [
-        s for s in pl.SOURCES if s.group == group and s.pooled and not (no_gfs and s.key in GFS)
-    ]
+    group, _ = POOLS[name]
+    return [s for s in pl.SOURCES if s.group == group and s.pooled]
 
 
 def pooled(by: Runs) -> dict[str, Any]:
     """Return the pooled paths of each set of ``POOLS``."""
     out = {}
-    for name, (_, label, _) in POOLS.items():
+    for name, (_, label) in POOLS.items():
         got = pl.pool(by, pool_sources(name), RING)
         if got is not None:
             out[name] = {"label": label, **got}
@@ -213,7 +208,7 @@ def winds() -> dict[str, Any]:
     """
     steering = json.loads((pl.DATA / "steering.json").read_text(encoding="utf-8"))
     stations = steering["stations"]
-    hrrr = {row["utc"]: row for row in steering["sources"]["obs_hrrr_turn"]["hours"]}
+    hrrr = {row["utc"]: row for row in steering["sources"]["obs_hrrr0_turn"]["hours"]}
     pairs = {}
     for a, b in PAIRS:
         diffs = [
@@ -258,10 +253,18 @@ def epa() -> dict[str, Any]:
 
 
 def sites(sources: dict[str, Any]) -> dict[str, Any]:
-    """Return what each source's published run puts at EPA's sites, and its path."""
+    """Return what each source's published run puts at EPA's sites, and its path.
+
+    ``ugm3`` is the highest hourly mean. ``five_min`` is the highest 5-minute mean, where
+    the run has it (all but the Army's map).
+    """
     values = json.loads((pl.DATA / "sites.json").read_text(encoding="utf-8"))
     return {
-        key: {"path": sources[key]["base"][RING], "ugm3": got, "xact": max(got[s] for s in pl.XACT)}
+        key: {
+            "path": sources[key]["base"][RING],
+            "ugm3": got["hour"],
+            "five_min": got.get("five_min"),
+        }
         for key, got in values.items()
     }
 
@@ -270,10 +273,13 @@ def monitor_check(found: dict[str, Any], readings: dict[str, Any]) -> dict[str, 
     """Compare the published runs at AS01 with the monitor's detection limit.
 
     The function splits the pooled sources' published runs at ``NORTH`` and ``SOUTH``. For
-    each side it gives the paths, the modeled air at AS01, and the most at AS02 to AS04.
-    ``ratio`` is the modeled air at AS01 over the maker's 5-minute detection limit. It is
-    the factor by which the release must be smaller for AS01 to see nothing. The model's air
-    is proportional to the release.
+    each side it gives the paths and the modeled air at the continuous monitors: at AS01,
+    and the most at AS02 to AS04. These are the highest 5-minute means, as the monitors
+    measure. At the filter sites AS06 and AS12 it gives the highest hourly means. ``ratio``
+    is the modeled air at AS01 over the maker's 5-minute detection limit. It is the factor
+    by which the release must be smaller for AS01 to see nothing. The model's air is
+    proportional to the release. ``five_over_hour`` is the range, over all the runs, of the
+    highest 5-minute mean at AS01 over the highest hourly mean there.
     """
     limit = readings["limit_5min"]
     runs = [found[s.key] for s in pl.SOURCES if s.pooled and s.key in found]
@@ -281,19 +287,24 @@ def monitor_check(found: dict[str, Any], readings: dict[str, Any]) -> dict[str, 
         "north": [v for v in runs if v["path"] >= NORTH],
         "south": [v for v in runs if v["path"] <= SOUTH],
     }
+    peaks = [v["five_min"]["AS01"] / v["ugm3"]["AS01"] for v in runs]
     out: dict[str, Any] = {
         "as01_reading": readings["AS01"]["highest"],
         "limit_5min": limit,
         "between": sum(SOUTH < v["path"] < NORTH for v in runs),
+        "five_over_hour": [min(peaks), max(peaks)],
     }
     for side, got in sides.items():
-        as01 = [v["ugm3"]["AS01"] for v in got]
+        if not got:
+            out[side] = {"runs": 0}
+            continue
+        as01 = [v["five_min"]["AS01"] for v in got]
         out[side] = {
             "runs": len(got),
             "paths": [min(v["path"] for v in got), max(v["path"] for v in got)],
             "as01": [min(as01), max(as01)],
             "ratio": [min(as01) / limit, max(as01) / limit],
-            "as02_04": max(v["ugm3"][s] for v in got for s in pl.XACT[1:]),
+            "as02_04": max(v["five_min"][s] for v in got for s in pl.XACT[1:]),
             **{
                 s: [min(v["ugm3"][s] for v in got), max(v["ugm3"][s] for v in got)]
                 for s in pl.FILTERS
@@ -313,58 +324,57 @@ def levels() -> dict[str, Any]:
     """Return what each analysis gives at the plant from 9 to 11 a.m.: winds and mixing height.
 
     The values come from each saved file's request on the 5 by 5 grid, at its center point.
-    ``borrowed`` is True where the mixing height comes from another request of the same
-    file (ECMWF's 9 km IFS, for the 0.25° data; ``dispersal.met.MIXING_HEIGHT_FROM``).
     """
     out = {}
-    for model in SKILL_MODELS:
+    for model in LEVEL_MODELS:
         saved = json.loads((pl.DATA / "weather" / f"now_{model}.json").read_text("utf-8"))
-        grids = [v for k, v in saved.items() if k != "__fetched__" and isinstance(v, list)]
-        main = next(g for g in grids if any("hPa" in x for x in g[len(g) // 2]["hourly"]))
-        hourly = main[len(main) // 2]["hourly"]
+        grid = next(v for k, v in saved.items() if k != "__fetched__" and isinstance(v, list))
+        hourly = grid[len(grid) // 2]["hourly"]
         near = [
             int(x.removeprefix("wind_direction_").removesuffix("m"))
             for x in hourly
             if x.startswith("wind_direction_") and x.endswith("m") and x != "wind_direction_10m"
             if has_values(hourly, x)
         ]
-        blh = has_values(hourly, "boundary_layer_height")
-        borrowed = not blh and any(
-            has_values(g[len(g) // 2]["hourly"], "boundary_layer_height") for g in grids
-        )
         out[model] = {
             "levels": [p for p in LEVELS if has_values(hourly, f"wind_direction_{p}hPa")],
             "near_ground_m": near,
-            "mixing_height": blh or borrowed,
-            "borrowed": borrowed,
+            "mixing_height": has_values(hourly, "boundary_layer_height"),
         }
     return out
 
 
-def archive_check() -> dict[str, Any]:
-    """Compare the archive's default answer at the plant with ECMWF's 9 km IFS.
+def _plant(path: Path) -> dict[str, Any]:
+    """Return the hourly values of a weather file's single-point request at the plant."""
+    saved = json.loads(path.read_text("utf-8"))
+    point = next(v for k, v in saved.items() if k != "__fetched__" and isinstance(v, dict))
+    hourly: dict[str, Any] = point["hourly"]
+    return hourly
 
-    The archive answer is ``now_ifs9.json``'s single-point request. The 9 km IFS is the
-    mixing height that ``now_ecmwf.json`` gets from it, at its grid's center point. Both
-    files ask for the same point. The function counts the hours where the mixing heights
-    match, and checks that both answers come from the same model point.
+
+def hour0_check() -> dict[str, Any]:
+    """Compare the HRRR analysis with the HRRR that Open-Meteo served for the brief.
+
+    For each hour of the run, the function gives the largest difference at the plant in
+    the 10 m wind's direction (degrees) and speed (m/s), and in the mixing height (m). It
+    also gives the hours where the shortwave radiation differs by more than 10 W/m².
     """
-    weather = pl.DATA / "weather"
-    archive = json.loads((weather / "now_ifs9.json").read_text("utf-8"))
-    ecmwf = json.loads((weather / "now_ecmwf.json").read_text("utf-8"))
-    point = next(v for k, v in archive.items() if "latitude=40.8255&" in k)
-    grid = next(v for k, v in ecmwf.items() if "models=ecmwf_ifs&" in k)
-    ifs = grid[len(grid) // 2]
-    a = dict(zip(point["hourly"]["time"], point["hourly"]["boundary_layer_height"], strict=True))
-    b = dict(zip(ifs["hourly"]["time"], ifs["hourly"]["boundary_layer_height"], strict=True))
-    hours = [t for t in a if t in b and a[t] is not None and b[t] is not None]
-    return {
-        "hours": len(hours),
-        "same_hours": sum(a[t] == b[t] for t in hours),
-        "same_point": (point["latitude"], point["longitude"])
-        == (ifs["latitude"], ifs["longitude"]),
-        "point": [point["latitude"], point["longitude"]],
-    }
+    ours = _plant(pl.DATA / "weather" / "now_hrrr0.json")
+    served = _plant(pl.POSTMORTEM / "data" / rm.AN_FILE)
+    out: dict[str, Any] = {}
+    for t in RUN_HOURS:
+        i, j = ours["time"].index(t), served["time"].index(t)
+        out[t] = {
+            "direction": abs(
+                pl.turn(ours["wind_direction_10m"][i], served["wind_direction_10m"][j])
+            ),
+            "speed": abs(ours["wind_speed_10m"][i] - served["wind_speed_10m"][j]),
+            "mixing_height": abs(
+                ours["boundary_layer_height"][i] - served["boundary_layer_height"][j]
+            ),
+            "sunshine": [ours["shortwave_radiation"][i], served["shortwave_radiation"][j]],
+        }
+    return out
 
 
 def numbers() -> dict[str, Any]:
@@ -390,7 +400,7 @@ def numbers() -> dict[str, Any]:
         "winds": winds(),
         "skill": json.loads((pl.DATA / "skill.json").read_text(encoding="utf-8")),
         "levels": levels(),
-        "archive_check": archive_check(),
+        "hour0_check": hour0_check(),
         "sites": found,
         "epa": readings,
         "monitors": monitor_check(found, readings),
@@ -406,7 +416,9 @@ def deg(x: float | None) -> str:
 
 
 def signed(x: float) -> str:
-    """Return a change in degrees with its sign and one decimal."""
+    """Return a change in degrees with its sign and one decimal; no sign for no change."""
+    if f"{abs(x):.1f}" == "0.0":
+        return "0.0°"
     return f"{x:+.1f}°".replace("-", MINUS)
 
 
@@ -521,7 +533,7 @@ def levels_table(n: dict[str, Any]) -> str:
         ),
         "|---|---|---|---|---|",
     ]
-    for model, name in SKILL_MODELS.items():
+    for model, name in LEVEL_MODELS.items():
         v = n["levels"][model]
         have = v["levels"]
         missing = [p for p in LEVELS if p not in have]
@@ -529,7 +541,7 @@ def levels_table(n: dict[str, Any]) -> str:
             f" (none at {', '.join(map(str, missing))} hPa)" if 0 < len(missing) < 8 else ""
         )
         near = ", ".join(f"{m} m" for m in v["near_ground_m"]) or "none"
-        mix = ("yes, from the 9 km IFS" if v["borrowed"] else "yes") if v["mixing_height"] else "no"
+        mix = "yes" if v["mixing_height"] else "no"
         lines.append(f"| {name} | {count} | {'yes' if 975 in have else 'no'} | {near} | {mix} |")
     return "\n".join(lines)
 
@@ -550,18 +562,24 @@ def pooled_table(n: dict[str, Any]) -> str:
 
 
 def sites_table(n: dict[str, Any]) -> str:
-    """Return the table of what each published run puts at EPA's sites."""
-    names = pl.XACT + pl.FILTERS
+    """Return the table of what each published run puts at EPA's sites.
+
+    The continuous monitors get the highest 5-minute mean. The filter sites, which take
+    one sample a day, get the highest hourly mean.
+    """
+    heads = [f"{x}, 5 min" for x in pl.XACT] + [f"{x}, 1 h" for x in pl.FILTERS]
     lines = [
-        "| Run with the published settings | Path at 10 mi | " + " | ".join(names) + " |",
-        "|---|---|" + "---|" * len(names),
+        "| Run with the published settings | Path at 10 mi | " + " | ".join(heads) + " |",
+        "|---|---|" + "---|" * len(heads),
     ]
     for group in pl.GROUPS:
-        lines.append(group_row(group, len(names) + 2))
+        lines.append(group_row(group, len(heads) + 2))
         for s in (s for s in pl.SOURCES if s.group == group and s.key in n["sites"]):
             v = n["sites"][s.key]
-            cells = " | ".join(ugm3(v["ugm3"][x]) for x in names)
-            lines.append(f"| {label(s)} | {deg(v['path'])} | {cells} |")
+            five = v["five_min"] or {}
+            cells = [ugm3(five[x]) if x in five else DASH for x in pl.XACT]
+            cells += [ugm3(v["ugm3"][x]) for x in pl.FILTERS]
+            lines.append(f"| {label(s)} | {deg(v['path'])} | {' | '.join(cells)} |")
     return "\n".join(lines)
 
 

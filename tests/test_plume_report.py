@@ -29,6 +29,8 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 FOLDER = SCENARIO / "postmortem" / "plume-direction"
+#: The pressure levels (hPa) that the tracker asks for.
+LEVELS = (1000, 975, 950, 925, 900, 850, 800, 700)
 PAGE = FOLDER / "plume_direction.html"
 README = FOLDER / "README.md"
 #: The files that build and publish the site.
@@ -345,9 +347,12 @@ def test_measure_json_has_the_saved_runs(code: dict[str, ModuleType]) -> None:
     pl, measure = code["pl"], code["measure"]
     saved = json.loads((pl.DATA / "measure.json").read_text(encoding="utf-8"))
     by_name = {(r["model"], r["weather"], r["option"]): r["rings"] for r in saved}
-    assert len(saved) == len(by_name) == 535
-    runs = [*measure.saved_runs(), measure.army_run()]
-    assert len(runs) == 39
+    assert len(saved) == len(by_name) == 244
+    keys = {s.key for s in pl.SOURCES}
+    runs = [
+        r for r in (*measure.saved_runs(), measure.army_run()) if f"{r.model}|{r.weather}" in keys
+    ]
+    assert len(runs) == 36  # 25 HYSPLIT runs, 10 saved tracker runs and the Army's map
     for run in runs:
         line = measure.ARMY_LINE if run.model == "army" else pl.LINE
         got = json.loads(json.dumps(pl.measure(run.lon, run.lat, run.field, line)))
@@ -365,25 +370,47 @@ def test_skill_json_comes_from_the_saved_winds(code: dict[str, ModuleType]) -> N
 
 def test_era5_is_asked_for_by_name(code: dict[str, ModuleType]) -> None:
     runs, skill = code["runs"], code["skill"]
-    weather = FOLDER / "data" / "weather"
-    for name, model in (("now_era5", "models=era5&"), ("now_ifs9", None)):
-        data = json.loads((weather / f"{name}.json").read_text(encoding="utf-8"))
-        asks = [k for k in data if not k.startswith("__")]
-        assert len(asks) == 2, name  # the point at the source and the 5 by 5 grid
-        for ask in asks:
-            assert ask.startswith("https://archive-api.open-meteo.com/v1/archive?"), name
-            assert ("models=" in ask) == (model is not None), name
-            assert model is None or model in ask, name
+    era5 = json.loads((FOLDER / "data" / "weather" / "now_era5.json").read_text("utf-8"))
+    asks = [k for k in era5 if not k.startswith("__")]
+    assert len(asks) == 2  # the point at the source and the 5 by 5 grid
+    for ask in asks:
+        assert ask.startswith("https://archive-api.open-meteo.com/v1/archive?")
+        assert "&models=era5&" in ask
     # ERA5's point at the source is on its 0.25° grid
-    era5 = json.loads((weather / "now_era5.json").read_text(encoding="utf-8"))
     point = next(v for k, v in era5.items() if "latitude=40.8255&" in k)
     assert (point["latitude"], point["longitude"]) == (40.75, -91.25)
-    assert runs.patches("now_era5", "base") == ["era5"]
+    # a run with the site's settings also catches its one-minute steps, for the 5-minute peak
+    assert runs.patches("now_era5", "base") == ["steps", "era5"]
     assert runs.patches("obsall_era5_turn", "briggs") == ["briggs", "era5"]
-    assert runs.patches("now_ifs9", "base") == []
+    assert runs.patches("now_hrrr0", "base") == ["steps"]
+    assert runs.patches("now_hrrr0", "briggs") == ["briggs"]
     assert skill.url("era5").startswith("https://archive-api.open-meteo.com/v1/archive?")
     assert skill.url("era5").endswith("&models=era5")
-    assert "models=" not in skill.url("ifs9")
+
+
+def test_the_noaa_analyses_answer_the_trackers_hrrr_requests() -> None:
+    # analyses.py answers the tracker's own HRRR requests from NOAA's hour-0 files: so the
+    # addresses are Open-Meteo's, and every reply is analyses.py's, not Open-Meteo's
+    for key in ("hrrr0", "rap0"):
+        data = json.loads((FOLDER / "data" / "weather" / f"now_{key}.json").read_text("utf-8"))
+        asks = [k for k in data if not k.startswith("__")]
+        assert sorted(asks) == sorted(data["__fetched__"]), key
+        assert len(asks) == 2, key  # the point at the source and the 5 by 5 grid
+        for ask in asks:
+            assert ask.startswith("https://api.open-meteo.com/v1/forecast?"), key
+            assert "&models=ncep_hrrr_conus&" in ask, key
+            assert "start_date=2026-11-25&end_date=2026-11-26" in ask, key
+            replies = data[ask] if isinstance(data[ask], list) else [data[ask]]
+            for reply in replies:
+                assert reply["generationtime_ms"] == 0.0, key
+                hourly = reply["hourly"]
+                assert len(hourly["time"]) == 48, key
+                # every hour of the run has its wind, mixing height and rain
+                run = slice(15, 25)
+                for name in ("wind_direction_10m", "boundary_layer_height", "precipitation"):
+                    assert None not in hourly[name][run], (key, name)
+    skill_files = sorted(p.stem for p in (FOLDER / "data" / "skill").glob("*.json"))
+    assert skill_files == ["era5", "hrrr0", "rap0", "rtma"]
 
 
 def test_the_data_hold_no_key() -> None:
@@ -401,44 +428,60 @@ def numbers(code: dict[str, ModuleType]) -> dict[str, Any]:
     return out
 
 
-def test_the_archive_default_is_the_9_km_ifs(numbers: dict[str, Any]) -> None:
-    # with no model name, Open-Meteo's archive gives the 9 km IFS's mixing height at every
-    # hour, at the same model point: so the report calls it the 9 km IFS, not ERA5
-    assert numbers["archive_check"] == {
-        "hours": 48,
-        "same_hours": 48,
-        "same_point": True,
-        "point": [40.808434, -91.27841],
-    }
+def test_the_hrrr_analysis_matches_the_briefs_hrrr(numbers: dict[str, Any]) -> None:
+    # Open-Meteo's HRRR is hour 0 of each run: its winds and mixing height match NOAA's
+    # analysis up to 4 p.m. CST (22 UTC). The brief's file was served at 6:51 p.m., when
+    # 5 and 6 p.m. were still forecasts. The sunshine is the value at the hour in the
+    # analysis, and the mean of the hour before in Open-Meteo's.
+    check = numbers["hour0_check"]
+    assert len(check) == 10
+    early = [v for t, v in check.items() if t <= "2026-11-25T22:00"]
+    late = [v for t, v in check.items() if t > "2026-11-25T22:00"]
+    assert len(early) == 8
+    assert round(max(v["direction"] for v in early), 1) == 0.8
+    assert round(max(v["speed"] for v in early), 2) == 0.05
+    assert round(max(v["mixing_height"] for v in early), 1) == 1.4
+    assert round(max(v["mixing_height"] for v in late)) == 115
+    assert round(max(v["direction"] for v in late), 1) == 5.4
+    noon = [check[f"2026-11-25T{h}:00"]["sunshine"] for h in (16, 17, 18)]
+    assert [round(a) for a, _ in noon] == [115, 170, 193]
+    assert [round(b) for _, b in noon] == [264, 288, 350]
+    text = flat(README.read_text(encoding="utf-8"))
+    for words in (
+        "the two agree within 0.8° in 10 m wind direction, 0.05 m/s in speed and 1.4 m",
+        "differs by up to 115 m in mixing height and 5.4° in direction",
+        "the analysis has 115 to 193 W/m², and the brief's HRRR 264 to 350 W/m²",
+    ):
+        assert words in text, words
 
 
 def test_the_readme_states_the_levels_and_the_skill(numbers: dict[str, Any]) -> None:
     text = flat(README.read_text(encoding="utf-8"))
     levels = numbers["levels"]
-    assert [m for m, v in levels.items() if 975 not in v["levels"]] == [
-        "ecmwf",
-        "ifs9",
-        "era5",
-        "gem",
-    ]
-    assert "The 0.25° and 9 km ECMWF IFS, ERA5 and GEM have no wind at 975 hPa" in text
-    assert [m for m, v in levels.items() if not v["levels"]] == ["ifs9", "era5"]
-    assert "The 9 km IFS and ERA5 have no pressure levels at all (Table 3)." in text
-    assert [m for m, v in levels.items() if not v["mixing_height"]] == ["icon", "gem"]
-    assert "ICON and GEM have no mixing height." in text
-    assert [m for m, v in levels.items() if v["borrowed"]] == ["ecmwf"]
-    airports = {m: v["airports"] for m, v in numbers["skill"]["models"].items()}
-    within = [m for m, v in airports.items() if abs(v["mean"]) <= 3.1]
-    assert sorted(set(airports) - set(within)) == ["gfs"]
-    assert round(airports["gfs"]["mean"]) == 12
-    low = min(v["mean_abs"] for m, v in airports.items() if m in within)
-    high = max(v["mean_abs"] for m, v in airports.items() if m in within)
-    assert f"{low:.1f}° to {high:.1f}°" == "7.5° to 10.5°"
+    assert list(levels) == ["hrrr0", "rap0", "era5"]
+    for model in ("hrrr0", "rap0"):
+        assert levels[model] == {"levels": [*LEVELS], "near_ground_m": [80], "mixing_height": True}
+    assert levels["era5"] == {"levels": [], "near_ground_m": [100], "mixing_height": True}
+    assert "The HRRR and RAP analyses have all eight levels and a mixing height." in text
+    assert "ERA5, as Open-Meteo's archive serves it, has no pressure levels." in text
+    models = numbers["skill"]["models"]
+    analyses = {m: models[m] for m in ("hrrr0", "rap0", "era5")}
+    airports = {m: v["airports"] for m, v in analyses.items()}
+    assert round(max(abs(v["mean"]) for v in airports.values()), 1) == 2.8
+    low = min(v["mean_abs"] for v in airports.values())
+    high = max(v["mean_abs"] for v in airports.values())
+    assert f"{low:.1f}° to {high:.1f}°" == "8.1° to 9.3°"
+    assert f"{models['rtma']['airports']['mean_abs']:.1f}°" == "7.5°"
+    near = [v["near"]["mean"] for v in analyses.values()]
+    assert min(near) > 0
+    assert (round(min(near)), round(max(near))) == (6, 14)
+    assert round(models["rtma"]["near"]["mean"]) == 9
     assert (
-        "At the 18 airports, seven analyses are within 3.1° of the reports on average, with "
-        "mean absolute errors of 7.5° to 10.5°."
+        "At the 18 airports, the three analyses are within 2.8° of the reports on average, with "
+        "mean absolute errors of 8.1° to 9.3°. RTMA's mean absolute error is 7.5°. At the five "
+        "stations within 16 miles, every analysis is clockwise of the reports, by 6° to 14° on "
+        "average. RTMA is clockwise by 9°."
     ) in text
-    assert "The other seven analyses are within 3.1° (Table 2)." in text
 
 
 def test_numbers_json_is_what_the_code_makes(numbers: dict[str, Any]) -> None:
@@ -469,51 +512,82 @@ def test_the_readme_states_the_numbers(
     text = flat(README.read_text(encoding="utf-8"))
     runs = numbers["runs"]
     assert f"A comparison of {runs['all']} model runs" in text
+    assert (runs["all"], runs["tracker"], runs["tracker_sources"]) == (244, 208, 13)
     assert (
-        f"runs the tracker on {runs['tracker_sources']} weather sources with "
+        f"This report runs the tracker on {runs['tracker_sources']} weather sources with "
         f"{runs['options']} model options each. It adds {runs['hysplit']} HYSPLIT runs, "
         f"{runs['tracker_saved']} saved tracker runs and the Army's map"
     ) in text
-    fc, an = numbers["pooled"]["forecast"], numbers["pooled"]["analyzed"]
+    sources = {k: deg(v["base"]["10"]) for k, v in numbers["sources"].items()}
+    assert sources["tracker|fc_hrrr"] == "228°"
+    assert sources["tracker|saved_fc_site"] == "229°"
+    assert sources["army|army_fc"] == "236°"
+    analyses = ("tracker|now_hrrr0", "hysplit|hy_an", "tracker|now_era5", "tracker|now_rap0")
+    assert [sources[k] for k in analyses] == ["213°", "216°", "219°", "227°"]
     assert (
-        f"Six forecast sources give a median of {deg(fc['p50'])}, and {deg(fc['p10'])} to "
-        f"{deg(fc['p90'])} from the 10th to the 90th percentile"
+        "The HRRR analysis gives 213°, HYSPLIT on NOAA's archived HRRR 216°, ERA5 219° and the "
+        "RAP analysis 227°."
     ) in text
-    assert (fc["sources"], an["sources"]) == (6, 8)
-    no_gfs = numbers["pooled"]["analyzed_no_gfs"]
-    assert f"Eight analyses give a median of {deg(an['p50'])}." in text
-    assert f"Without GFS, their range is {deg(no_gfs['p10'])} to {deg(no_gfs['p90'])}." in text
-    army = numbers["sources"]["army|army_fc"]["base"]["10"]
-    assert f"lies along about {deg(army)}" in text
+    pooled = numbers["pooled"]
+    an, air, alls = pooled["analyzed"], pooled["airports"], pooled["all_stations"]
+    assert (an["sources"], air["sources"], alls["sources"]) == (4, 3, 3)
+    assert (
+        f"Their runs give a median of {deg(an['p50'])}, and {deg(an['p10'])} to "
+        f"{deg(an['p90'])} from the 10th to the 90th percentile"
+    ) in text
+    assert f"Turned to the three airports, they give a median of {deg(air['p50'])}." in text
+    assert (
+        f"Turned to the airports and the two road stations, they give {deg(alls['p50'])}." in text
+    )
+    road = sources["tracker|obsroad_hrrr0_turn"]
+    assert f"The road stations alone give {road}." in text
+    shifts = numbers["options"]
+    biggest = max(shifts.values(), key=lambda v: abs(v["median"]))
+    assert biggest == shifts["briggs"]
+    assert f"by more than {abs(biggest['median']):.1f}°" in text
+    still = ("emerson", "isc3", "calpuff", "aermod", "lid", "mixed", "held", "noresid")
+    assert all(shifts[o]["lowest"] == shifts[o]["highest"] == 0 for o in still)
+    # the HRRR analysis and the brief's HRRR differ only in sunshine at these hours
+    a = numbers["sources"]["tracker|now_hrrr0"]["base"]["10"]
+    b = numbers["sources"]["tracker|an_hrrr"]["base"]["10"]
+    assert abs(a - b) == pytest.approx(0.25)
+    assert "The HRRR analysis and the brief's HRRR differ by 0.3° at 10 miles." in text
 
 
 def test_the_readme_states_the_monitor_check(
     numbers: dict[str, Any], code: dict[str, ModuleType]
 ) -> None:
-    ugm3 = code["report"].ugm3
+    report = code["report"]
+    ugm3, deg = report.ugm3, report.deg
     text = flat(README.read_text(encoding="utf-8"))
     m = numbers["monitors"]
     north, south = m["north"], m["south"]
     assert m["between"] == 0
     assert m["limit_5min"] == numbers["epa"]["limit_5min"] == 0.0064
-    assert f"All {north['runs']} runs at 225° or more" in text
-    assert f"The {south['runs']} runs at 222° or less" in text
-    assert north["paths"][0] >= 224.5
-    assert south["paths"][1] <= 222.0
-    assert [ugm3(x) for x in north["as01"]] == ["6.7", "19"]
-    assert [round(x, -3) for x in north["ratio"]] == [1000, 3000]
-    assert [round(south["ratio"][0]), round(south["ratio"][1], -1)] == [4, 480]
-    assert [ugm3(x) for x in south["as01"]] == ["0.026", "3.1"]
-    assert ugm3(south["as02_04"]) == "0.33"
-    assert [ugm3(x) for x in south["AS06"]] == ["6.1", "15"]
-    assert [ugm3(x) for x in south["AS12"]] == ["0.41", "9.0"]
-    assert ugm3(north["AS06"][1]) == "1.5"
+    assert (north["runs"], south["runs"]) == (4, 6)
+    assert north["paths"][0] > report.SOUTH
+    assert south["paths"][1] < report.NORTH
+    assert [deg(x) for x in (south["paths"][1], north["paths"][0])] == ["221°", "226°"]
+    assert "with no path between 221° and 226°" in text
+    assert f"All {north['runs']} runs at 226° or more" in text
+    assert f"The {south['runs']} runs at 221° or less" in text
+    assert [ugm3(x) for x in north["as01"]] == ["99", "184"]
+    assert [round(x, -3) for x in north["ratio"]] == [15000, 29000]
+    assert [round(south["ratio"][0]), round(south["ratio"][1], -2)] == [47, 4300]
+    assert [ugm3(x) for x in south["as01"]] == ["0.30", "27"]
+    assert ugm3(south["as02_04"]) == "0.17"
+    assert [ugm3(x) for x in south["AS06"]] == ["6.1", "14"]
+    assert [ugm3(x) for x in south["AS12"]] == ["1.1", "8.9"]
+    assert ugm3(north["AS06"][1]) == "0.60"
+    assert [round(x) for x in m["five_over_hour"]] == [8, 12]
     for words in (
-        "put 6.7 to 19 µg/m³ at AS01",
-        "about 1,000 to 3,000 times the maker's 5-minute detection limit",
-        "0.026 to 3.1 µg/m³ at AS01, 4 to 480 times the limit",
-        "0.33 µg/m³ or less at AS02 to AS04",
-        "AS06 gets 6.1 to 15 µg/m³, and AS12 gets 0.41 to 9.0",
-        "AS06 gets 1.5 µg/m³ or less",
+        "put 99 to 184 µg/m³ at AS01 as a 5-minute mean",
+        "about 15,000 to 29,000 times the maker's 5-minute detection limit",
+        "0.30 to 27 µg/m³ at AS01, 47 to 4,300 times the limit",
+        "0.17 µg/m³ or less at AS02 to AS04",
+        "AS06 gets 6.1 to 14 µg/m³ as an hourly mean, and AS12 gets 1.1 to 8.9",
+        "AS06 gets 0.60 µg/m³ or less",
+        "the highest 5-minute mean is 8 to 12 times the highest hourly mean",
+        "So every pooled run needs a release at least 47 times smaller than the 7% case",
     ):
         assert words in text, words
