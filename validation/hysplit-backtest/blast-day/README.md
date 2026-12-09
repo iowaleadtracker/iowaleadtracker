@@ -65,9 +65,9 @@ analyses above, these files are on pressure levels every 25 hPa, not HRRR's nati
 | `2026-11-25-9am-emerson` | 8 | Emerson; on both archive files |
 
 Made from the back-test's Monday (overcast) inputs. Changed: start `26 11 25 15 00`,
-the two met files, and the grid. The 2-hour inputs keep a grid centred on the plant
+the two met files, and the grid. The 2-hour inputs keep a grid centered on the plant
 spanning 3° × 4° (about 330 × 340 km), chosen before the wind direction was known. The
-8-hour inputs use a 3.6° × 4.5° grid centred 0.9° south and 1.1° west of the plant,
+8-hour inputs use a 3.6° × 4.5° grid centered 0.9° south and 1.1° west of the plant,
 because the cloud travels about 125 miles southwest in 8 hours and would have reached
 the southern edge of the first grid. The cell edges of the two grids line up, and the
 8-hour runs reproduce the 2-hour runs' results. Release, particle sizes, output levels
@@ -111,7 +111,7 @@ export HYSPLIT_DIR=/path/to/hysplit.v5.4.2   # holds exec/hycs_std and bdyfiles/
 `fetch` only downloads. Downloads go to `work/` (git-ignored); each run writes
 `work/<name>/cdump`. Each back-test run took about 10 minutes on one CPU for 5 hours.
 
-HYSPLIT itself is not in the repository (its licence restricts redistribution); get the
+HYSPLIT itself is not in the repository (its license restricts redistribution); get the
 Linux build from https://www.ready.noaa.gov/HYSPLIT_linux.php. NOAA's READY site refused
 connections from the cloud session that prepared this folder, so HYSPLIT has to be
 installed where READY is reachable.

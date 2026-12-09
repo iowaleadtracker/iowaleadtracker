@@ -5,7 +5,7 @@ The case is 5 t of material with a specific energy of 1.4-1.64 MJ/kg.
 
 Checks
   1. Source term: energy, TNT equivalent, Church cloud-top height, for both
-     ends of the energy range (and 5 short tons as well as 5 tonnes).
+     ends of the energy range (and 5 short tons as well as 5 metric tons).
   2. Numerics vs analytic: the 5-layer explosion cloud in a steady wind with a
      non-settling tracer. The model's time-integrated ground concentration
      (sum of its hourly maps) is compared with the closed-form Gaussian puff
@@ -14,8 +14,8 @@ Checks
      mass, and the deposition map integrates to the deposited mass.
   4. Sensitivity of the outputs to the 1.4 vs 1.64 MJ/kg range, in a daytime
      (unstable) and a night-time (stable) case.
-  5. Visualisation range: whether the values of interest fall inside the
-     encoded and displayed colour range.
+  5. Visualization range: whether the values of interest fall inside the
+     encoded and displayed color range.
   6. Near-field resolution: the default whole-plume map vs a 5 km window
      (--extent-km), to show how much grid cells smooth the peak near the source.
   7. Threat-zone metric and HYSPLIT export: the running 60-min mean must lie
@@ -90,7 +90,7 @@ def check_source() -> bool:
     print("1. SOURCE TERM (Church: H_top = 76 W^0.25, W = lb TNT by energy)")
     print(f"   {'material':>14} {'MJ/kg':>6} {'energy GJ':>10} {'TNT kg':>8} {'cloud top m':>12}")
     rows = []
-    for label, mass in (("5 t (tonnes)", 5000.0), ("5 short tons", 5 * 907.18474)):
+    for label, mass in (("5 metric tons", 5000.0), ("5 short tons", 5 * 907.18474)):
         for e in (1.4, 1.64):
             s = explosion_source(mass, e)
             rows.append(s)
@@ -190,7 +190,7 @@ def check_analytic() -> list[float]:
     return ratios
 
 
-def summarise(
+def summarize(
     label: str, a: argparse.Namespace, out: dict[str, Any], secs: float
 ) -> dict[str, Any]:
     """Print a real-weather run's mass budget and zone sizes; return its key numbers."""
@@ -302,7 +302,7 @@ def check_weather(lat: float, lon: float, html_dir: str | None) -> dict[tuple[st
                 "24",
             ]
             a, out, secs = run(argv)
-            results[(cname, e)] = summarise(
+            results[(cname, e)] = summarize(
                 f"{cname} release {t}, {e} MJ/kg (cloud top {a.explosion['cloudTop']:.0f} m)",
                 a,
                 out,
@@ -326,8 +326,8 @@ def check_weather(lat: float, lon: float, html_dir: str | None) -> dict[tuple[st
 
 
 def check_display(results: dict[tuple[str, str], Any]) -> bool:
-    """Check 5: the levels of interest fall inside the encoded colour range."""
-    print("\n5. VISUALISATION RANGE")
+    """Check 5: the levels of interest fall inside the encoded color range."""
+    print("\n5. VISUALIZATION RANGE")
     ok = True
     for (cname, e), r in results.items():
         for key, levels in (("conc", LEVELS), ("peak", LEVELS), ("dep", DEP_LEVELS)):

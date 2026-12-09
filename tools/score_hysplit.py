@@ -6,7 +6,7 @@
 Each RUN_DIR holds a run's ``CONTROL`` and its ``cdump``; MAP.html is one of the model's
 maps of the same case (``tools/four_day_hysplit.py`` writes them), whose grid HYSPLIT is
 sampled on. HYSPLIT's concentrations are summed over the particle sizes and taken at each
-map cell's centre from the HYSPLIT cell it falls in. Air is HYSPLIT's 0-10 m layer.
+map cell's center from the HYSPLIT cell it falls in. Air is HYSPLIT's 0-10 m layer.
 
 Prints a JSON object, or adds it to ``--into``'s, of each run's numbers by the name of its
 folder, in the order of ``four_day_hysplit.METRICS``: the highest hourly mean on the map in
@@ -76,7 +76,7 @@ def hourly(run: Path) -> tuple[cdump.Header, dict[int, FloatArray], dict[int, Fl
 
 
 def on_map(d: dict[str, Any], h: cdump.Header, field: FloatArray) -> FloatArray:
-    """Return a HYSPLIT field at the centre of each map cell (ny, nx; north first)."""
+    """Return a HYSPLIT field at the center of each map cell (ny, nx; north first)."""
     g = d["grid"]
     lat = g["north"] - (np.arange(g["ny"]) + 0.5) / g["ny"] * (g["north"] - g["south"])
     lon = g["west"] + (np.arange(g["nx"]) + 0.5) / g["nx"] * (g["east"] - g["west"])

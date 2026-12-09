@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from .types import Json
 
 
-# Church (1969) stabilised cloud-top height of a chemical detonation, as used in LLNL
+# Church (1969) stabilized cloud-top height of a chemical detonation, as used in LLNL
 # HotSpot (Homann and Aluzzi 2014): H_top [m] = 76 * W^(1/4), W in pounds of TNT. Checked
 # against both: Church recommends K = 76 and P = 1/4 (p. 14), fitted to 22 shots of 118 to
 # 2,800 lb (the two 500-ton shots fall within 10% of it), and expects heights within about
@@ -174,7 +174,7 @@ def explosion_source(
     shots: int = 1,
     confinement: str = "open",
 ) -> Json:
-    """Energy, TNT equivalent and stabilised cloud-top height of a detonation.
+    """Energy, TNT equivalent and stabilized cloud-top height of a detonation.
 
     The cloud top follows Church (1969), as used by LLNL HotSpot for chemical
     explosives: ``H_top [m] = 76 * W**0.25`` with ``W`` the TNT equivalent in pounds,

@@ -598,7 +598,7 @@ deploys. Until that file exists, the build makes no staged maps. Locally,
 ## Release point: sensitivity check
 
 `LAT, LON` (40.825518, -91.266502) is a point for the plant as a whole, about 400 m from
-Middletown's centre; it is not the magazines. Their location is not in any public source
+Middletown's center; it is not the magazines. Their location is not in any public source
 (the EPA permit redacts it), and the site does not try to find it. The Army also said on
 Nov. 24 that a vent in the barriers will direct the blast "into three miles of uninhabited
 area" of the plant, so the effective start of the cloud may be offset from the magazines.
@@ -753,7 +753,7 @@ the 100% of the EPA permit case is a regulatory bound, not an expected outcome.
   test would call for roughly 85 ft of foam; the plan is a foam-filled coffer dam plus at least
   2 ft on the magazine tops, over earth cover. Water drops also catch particles of about
   0.1-1 µm least well (standard aerosol physics), which is the size lead fume condensed from
-  vapour tends to be. The published record supports the foam reducing airborne lead but gives
+  vapor tends to be. The published record supports the foam reducing airborne lead but gives
   no number, so the site does not adjust the Army's 0.26 for it.
 
 ### Amount and setup: sources
@@ -951,5 +951,5 @@ off-site health reviews cover explosives (RDX, HMX) and nitrate in water.
 - **Army and EPA, Proposed Plan for Operable Unit 11, April 2026**,
   https://iaaaprestoration.com/wp-content/uploads/11005-PP-OU11_Proposed_Plan_Final-APR2026.pdf.
   No further action for 27 sites in 22 areas; 19,011 acres. Building 600-86, a laboratory from
-  1941 to 1986, analysed "primer mixes containing lead azide"; Line 6 made primers and
+  1941 to 1986, analyzed "primer mixes containing lead azide"; Line 6 made primers and
   detonators until 1992; Line 7 was the "primer line" until about 1970.

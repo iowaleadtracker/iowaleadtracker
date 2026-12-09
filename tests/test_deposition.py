@@ -51,7 +51,7 @@ def test_deposition_never_below_settling() -> None:
         assert np.all(vd >= vg), land_use
 
 
-def test_deposition_minimum_near_one_micrometre() -> None:
+def test_deposition_minimum_near_one_micrometer() -> None:
     fine = np.array([0.01, 0.03, 0.1, 0.3, 0.5, 1.0, 2.0, 3.0, 10.0, 30.0])
     vd, _ = deposition(fine, 5.0)
     low = int(np.argmin(vd))

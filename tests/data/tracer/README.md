@@ -29,7 +29,7 @@ of the rows have weather in `prairie_grass_sigma_y.csv`; the check uses those.
 - `run`, `start_yymmddhhmm`, `minutes`, `x_m`, `q_g_s` (release rate, g/s): columns `Exp`,
   `YYMMDDHHMM`, `DUR`, `Dist`, `Q`.
 - `omax_g_m3`: the highest sampler on the arc (`OMAX`), g/m³.
-- `cmax_q_s_m3`: the centreline maximum of the Gaussian fitted across the arc, divided by
+- `cmax_q_s_m3`: the centerline maximum of the Gaussian fitted across the arc, divided by
   Q (`CMAX/Q`), s/m³.
 - `cy_q_s_m2`: the crosswind-integrated concentration divided by Q (`CY/Q`), s/m².
 - `sigma_y_m`: `Sy`, the same values as in `prairie_grass_sigma_y.csv`.

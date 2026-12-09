@@ -33,7 +33,7 @@ def test_tnt_energy_equivalence() -> None:
 
 @pytest.mark.parametrize(("tnt_lb", "published_m"), [(113, 248), (40, 191)])
 def test_church_height_matches_hotspot_examples(tnt_lb: float, published_m: float) -> None:
-    """HotSpot's worked examples, which report whole metres."""
+    """HotSpot's worked examples, which report whole meters."""
     src = explosion_source(tnt_lb * LB, TNT_MJ_PER_KG)
     assert src["cloudTop"] == pytest.approx(published_m, abs=validate_explosion.HOTSPOT_TOL_M)
 

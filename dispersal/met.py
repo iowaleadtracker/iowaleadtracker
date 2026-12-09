@@ -977,7 +977,7 @@ class WindColumn:
         The profile is integrated piece by piece (the log-height blend, the linear pieces
         between pressure levels, the power law), as CALPUFF averages its winds over a
         puff's depth, layer by layer (Scire et al. 2000, sec. 2.2.4). A layer under a
-        millimetre deep gets the wind at its bottom.
+        millimeter deep gets the wind at its bottom.
 
         References
         ----------

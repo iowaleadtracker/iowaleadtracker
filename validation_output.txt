@@ -1,7 +1,7 @@
 1. SOURCE TERM (Church: H_top = 76 W^0.25, W = lb TNT by energy)
          material  MJ/kg  energy GJ   TNT kg  cloud top m
-     5 t (tonnes)   1.40       7.00     1673          592
-     5 t (tonnes)   1.64       8.20     1960          616
+    5 metric tons   1.40       7.00     1673          592
+    5 metric tons   1.64       8.20     1960          616
      5 short tons   1.40       6.35     1518          578
      5 short tons   1.64       7.44     1778          601
    check vs HotSpot example: 113 lb TNT -> 248 m (published 248 m)
@@ -105,7 +105,7 @@
        day: max hourly mean 0.804, max 2-min peak 0.714, max deposition 0.804, area >=150 µg/m³ 1.045, area >=1 mg/m² 1.002
      night: max hourly mean 0.963, max 2-min peak 0.957, max deposition 1.024, area >=150 µg/m³ 0.759, area >=1 mg/m² 1.015
 
-5. VISUALISATION RANGE
+5. VISUALIZATION RANGE
      day  1.4 conc: encoded 1.6e-15..1.6e-06 kg/m³; levels encoded 3/4, on default 5-decade scale 3/4 (levels above the maximum never occur)
      day  1.4 peak: encoded 2.5e-14..2.5e-05 kg/m³; levels encoded 4/4, on default 5-decade scale 4/4 (levels above the maximum never occur)
      day  1.4  dep: encoded 8.7e-14..8.7e-05 kg/m²; levels encoded 1/3, on default 5-decade scale 1/3 (levels above the maximum never occur)

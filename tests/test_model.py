@@ -310,17 +310,17 @@ def test_held_lead_settling_under_a_steady_lid_keeps_its_profile(
     assert max(profile[hour3]) < 1e-15
 
 
-def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_falling_lid_passes_a_puff_center_without_a_jump(monkeypatch: pytest.MonkeyPatch) -> None:
     """The lid falls from 800 m to 300 m over an hour, past a puff released at 450 m.
 
     The puff's share above the top keeps going to the residual layer after the lid passes
-    its centre, and its air at the ground carries on as before: the step-to-step change
+    its center, and its air at the ground carries on as before: the step-to-step change
     there is the same as in the steps before. Against a direct solution of the same
     spread on a 1 m grid (:func:`tests.conftest.column_under_a_falling_lid`), the share
     held aloft is at most 0.027 too high, and the air at the ground (once it is over 1e-3
     of the well-mixed air) between 5.1% too low and 0.05% too high. Once the lid holds, the
     top of the part kept sinks with the particles. Before the fixes of December 2026 the
-    puff counted as in the free air once the lid passed its centre, and nothing more of
+    puff counted as in the free air once the lid passed its center, and nothing more of
     it moved; then each later cut took one of two profiles near its own, and the share
     held was up to 0.050 too low and the air up to 11.6% too high.
     """
@@ -348,7 +348,7 @@ def test_a_falling_lid_passes_a_puff_centre_without_a_jump(monkeypatch: pytest.M
     argv = [*STEADY, "--hours", "2", "--release-duration", "0", "--release-height", "450"]
     run_puff([*argv, "--particle-diameter", "1um"])
     lid, z, sz, top, held, air = (np.array(v) for v in zip(*rows, strict=True))
-    k = int(np.argmax(z > lid))  # the lid passes the centre
+    k = int(np.argmax(z > lid))  # the lid passes the center
     assert 30 < k < 55
     assert air[k] / air[k - 1] == pytest.approx(air[k - 1] / air[k - 2], abs=0.05)
     direct = column_under_a_falling_lid(float(z[0]), list(zip(lid, sz, strict=True)))

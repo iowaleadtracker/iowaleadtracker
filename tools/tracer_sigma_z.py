@@ -5,7 +5,7 @@
 
 Prairie Grass (Barad 1958) measured each 10-minute plume across arcs at 50 to 800 m,
 1.5 m above the ground, from a release at 0.46 m. J. S. Irwin's analysis gives, for each
-run and arc, the crosswind-integrated concentration CY and the Gaussian centreline
+run and arc, the crosswind-integrated concentration CY and the Gaussian centerline
 maximum CMAX, each divided by the release rate Q (``tests/data/tracer/``, see its
 README). CY/Q doesn't depend on the crosswind spread: for a plume carried at speed u it
 is the vertical profile's density at the samplers' height divided by u, so it checks
@@ -54,7 +54,7 @@ class Run(NamedTuple):
 
     case: tracer.Case
     cy_q: float  # s/m2, crosswind-integrated concentration / release rate
-    cmax_q: float  # s/m3, Gaussian centreline maximum / release rate
+    cmax_q: float  # s/m3, Gaussian centerline maximum / release rate
     u_1m: float  # m/s, the measured wind moved to 1 m
 
 
@@ -75,7 +75,7 @@ def load() -> list[Run]:
 
 
 def density_at(z: float, h: float, sz: np.ndarray, lid: np.ndarray) -> np.ndarray:
-    """Vertical Gaussian density (1/m) at height ``z`` of a plume centred at ``h``.
+    """Vertical Gaussian density (1/m) at height ``z`` of a plume centered at ``h``.
 
     Reflected at the ground and under the lid, ``IMAGES`` times on each side; evenly
     mixed (1/lid) once sigma_z > 1.6 lid, as in the model.

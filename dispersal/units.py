@@ -98,7 +98,7 @@ def _normalized(bins: SizeDist, text: str, what: str) -> SizeDist:
 def parse_diam_dist(text: str) -> SizeDist:
     """Parse ``'3um'`` or ``'1um:0.25,10um:0.75'`` into [(diameter m, mass fraction)].
 
-    A bare number is in micrometres; fractions are normalized to sum to 1.
+    A bare number is in micrometers; fractions are normalized to sum to 1.
     """
     bins = []
     for part in str(text).split(","):

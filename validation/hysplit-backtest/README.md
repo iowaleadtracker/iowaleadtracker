@@ -356,7 +356,7 @@ noted.
 56 runs, 280 arc values). σy from Irwin's analysis (`PGrassOBSAnalysis.txt`) and u\*, w\*,
 L, mixing heights and wind from the AERMOD files in the ASTM D6589 archive
 (`PGRSURF.MET`), both from https://harmo.org/jsirwin/. Classes for Briggs come from L and
-z0 (class-centre 1/L = a + b log10 z0, after Golder 1972, as given by Hosseini and
+z0 (class-center 1/L = a + b log10 z0, after Golder 1972, as given by Hosseini and
 Stockie 2016, Table 2, who took it from Seinfeld and Pandis 1997); Prairie Grass classes
 were not recorded.
 
@@ -435,9 +435,9 @@ still overlapped only about 56% at 5 µg/ft²). The site's ±5° direction sprea
 - For past dates our model reads Open-Meteo's HRRR at 25 points, HYSPLIT reads NOAA's
   full HRRR grid; part of any difference is the weather input.
 
-## HYSPLIT licence
+## HYSPLIT license
 
-HYSPLIT's end-user licence (`document/EULA.txt` in the distribution) restricts
+HYSPLIT's end-user license (`document/EULA.txt` in the distribution) restricts
 redistributing the software, and redistributing results based on NOAA ARL **forecast**
 weather without NOAA's permission. These runs used archived weather. HYSPLIT itself and
 NOAA's weather files are not in this repository; only our inputs and the numbers above.

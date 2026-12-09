@@ -111,7 +111,7 @@ PANELS = (
 )
 #: The figure's series, one per spread, and each one's legend label.
 SERIES = {"briggs": "Briggs curves", "turbulence": "Turbulence (the site's maps)"}
-#: Marker and colour of each series (categorical slots 1-2, checked for colour-blind
+#: Marker and color of each series (categorical slots 1-2, checked for color-blind
 #: separation; the shapes differ too).
 STYLE = {
     "briggs": ("o", "#257de0"),
@@ -233,10 +233,10 @@ def figure(scores: dict[str, Any], path: Path) -> None:
         for t in ticks:
             ax.axvline(t, color=MUTED if t == 1 else GRID, lw=1, ls="--" if t == 1 else "-")
         for j, (name, rows) in enumerate(ratios.items()):
-            marker, colour = STYLE[name]
+            marker, color = STYLE[name]
             for i, case in enumerate(CASES):
                 y = i + (j - (len(ratios) - 1) / 2) * 0.3
-                ax.plot(rows[case][k], y, marker, color=colour, ms=8, mec=PAPER, mew=1.5)
+                ax.plot(rows[case][k], y, marker, color=color, ms=8, mec=PAPER, mew=1.5)
         ax.set_xscale("log")
         ax.set_xlim(0.35, 7)
         ax.set_xticks(ticks, [f"{t:g}×" for t in ticks])  # noqa: RUF001 - a times sign

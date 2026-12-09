@@ -47,7 +47,7 @@ from dispersal.dispersion import (
 if TYPE_CHECKING:
     from dispersal.types import FloatArray
 
-# Briggs (1973), open-country (rural) conditions, x in metres:
+# Briggs (1973), open-country (rural) conditions, x in meters:
 #   sigma_y = a x (1 + 0.0001 x)^-1/2 for every class
 #   sigma_z: A 0.20x, B 0.12x, C 0.08x(1+0.0002x)^-1/2, D 0.06x(1+0.0015x)^-1/2,
 #            E 0.03x(1+0.0003x)^-1, F 0.016x(1+0.0003x)^-1
@@ -69,7 +69,7 @@ def test_briggs_coefficients_as_published(k: int) -> None:
     assert (SZ_C[k], SZ_K[k], SZ_E[k]) == BRIGGS_SIGMA_Z[cls]
 
 
-def test_briggs_neutral_one_kilometre() -> None:
+def test_briggs_neutral_one_kilometer() -> None:
     """Class D at 1 km: sigma_y = 80/sqrt(1.1) m, sigma_z = 60/sqrt(2.5) m."""
     d = 3
     assert briggs(SY_C[d], SY_K[d], SY_E[d], 1000.0) == pytest.approx(80 / math.sqrt(1.1))
@@ -209,7 +209,7 @@ def _cut(*args: float) -> float:
 @pytest.mark.parametrize(
     ("z", "sz", "sz_cut", "ref", "top", "lid"),
     [
-        (400.0, 120.0, 50.0, math.inf, 405.0, 405.0),  # cut at release just above the centre
+        (400.0, 120.0, 50.0, math.inf, 405.0, 405.0),  # cut at release just above the center
         (600.0, 150.0, 100.0, math.inf, 300.0, 300.0),  # ... and far below it
         (400.0, 200.0, 100.0, 800.0, 450.0, 450.0),  # cut by a falling lid
         (200.0, 350.0, 300.0, 800.0, 300.0, 500.0),  # and the lid has risen since
@@ -229,7 +229,7 @@ def test_a_cut_keeps_the_air_at_the_ground() -> None:
     """Right at the cut, a puff's ground factor is its profile's at the ground over the share kept.
 
     So the share kept times its ground factor is the whole profile's: the cut leaves the
-    air at the ground as it was, wherever the cut is, above or below the centre.
+    air at the ground as it was, wherever the cut is, above or below the center.
     """
     for z, sz, ref, top in itertools.product(
         (310.0, 350.0, 450.0, 600.0), (25.0, 100.0, 250.0), (math.inf, 800.0), (300.0, 400.0)
@@ -564,7 +564,7 @@ SETTLING_TIMES = (3600.0, 14400.0)
 def _tilted_puff_deposited(*, with_settling: bool, dt: float = 120.0) -> dict[float, FloatArray]:
     """Share deposited by the model's vertical step for every case in SETTLING_CASES.
 
-    The step in ``run_model``: grow sigma_z, sink the centre at v_s (stopping at the
+    The step in ``run_model``: grow sigma_z, sink the center at v_s (stopping at the
     ground), take the reflected ground factor, and remove ``1 - exp(-v_d g dt)`` of the
     mass. It starts one step after release from the exact solution's airborne share.
     """

@@ -233,11 +233,11 @@ def phi_between(lo: FloatArray, hi: FloatArray) -> FloatArray:
     return out
 
 
-def _image_centres(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArray]:
-    """Centres and weights of a ground-reflected puff's images under a lid ``ref``.
+def _image_centers(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Centers and weights of a ground-reflected puff's images under a lid ``ref``.
 
     A puff at height ``h`` reflected at the ground and, under a finite ``ref``, between the
-    ground and that lid (``LID_IMAGES`` each way): centres ``+-h + 2 m ref``. Without a lid
+    ground and that lid (``LID_IMAGES`` each way): centers ``+-h + 2 m ref``. Without a lid
     only ``+-h`` count (weight 0 for the rest). Shapes (..., 2 (2 LID_IMAGES + 1)).
     """
     m = np.arange(-LID_IMAGES, LID_IMAGES + 1)
@@ -246,9 +246,9 @@ def _image_centres(h: FloatArray, ref: FloatArray) -> tuple[FloatArray, FloatArr
     shift = np.where(finite, shift, 0.0)
     weight = np.where(finite | (m == 0), 1.0, 0.0)
     h = np.asarray(h)[..., None]
-    centres = np.concatenate([h + shift, -h + shift], axis=-1)
-    weights = np.concatenate([weight, weight], axis=-1) * np.ones_like(centres)
-    return centres, weights
+    centers = np.concatenate([h + shift, -h + shift], axis=-1)
+    weights = np.concatenate([weight, weight], axis=-1) * np.ones_like(centers)
+    return centers, weights
 
 
 def share_below(top: FloatArray, h: FloatArray, sz: FloatArray, ref: FloatArray) -> FloatArray:
@@ -258,7 +258,7 @@ def share_below(top: FloatArray, h: FloatArray, sz: FloatArray, ref: FloatArray)
     under a finite ``ref``, between the ground and that lid, as :func:`ground_factor` sums
     it (``top`` <= ``ref``); with ``ref`` infinite, the ground-reflected Gaussian.
     """
-    a, w = _image_centres(h, ref)
+    a, w = _image_centers(h, ref)
     s = np.asarray(sz)[..., None]
     t = np.asarray(top)[..., None]
     out: FloatArray = np.sum(w * phi_between(-a / s, (t - a) / s), axis=-1)
@@ -304,7 +304,7 @@ def ground_factor_cut(
     7e-6 of ``1/lid`` (:func:`ground_factor`). Switching on ``sz`` instead would jump by up
     to 15% for a puff cut just under the switch, whose part below the cut isn't even yet.
     """
-    a, wt = _image_centres(h, ref)  # (..., K): the start's images
+    a, wt = _image_centers(h, ref)  # (..., K): the start's images
     c, cw = _wall_images(lid)  # (..., N): the walls' images
     s = np.asarray(sz)[..., None, None]
     sc = np.asarray(sz_cut)[..., None, None]
@@ -364,7 +364,7 @@ def share_above_cut(
     mid, half = 0.5 * (cuts[..., 1:] + cuts[..., :-1]), 0.5 * (cuts[..., 1:] - cuts[..., :-1])
     x = (mid[..., None] + half[..., None] * _GL_NODES).reshape(*mid.shape[:-1], -1)
     weight = (half[..., None] * _GL_WEIGHTS).reshape(*mid.shape[:-1], -1)
-    a, wt = _image_centres(h, ref)
+    a, wt = _image_centers(h, ref)
     start = np.sum(
         wt[..., None, :]
         * np.exp(-0.5 * ((x[..., :, None] - a[..., None, :]) / sz_cut[..., None, None]) ** 2),
@@ -421,19 +421,19 @@ def matching_cut(
     the profile's further spread depends on where it is now, not on how it got there.
     Each leg is searched in 8 steps, then by regula falsi to 1e-13 of the ground factor
     (or to ``MATCH_STEPS`` steps); the cuts go down to as low as the profile reaches (25
-    sigma_z below its centre, or ``top_max`` if that is lower). A target off the path
+    sigma_z below its center, or ``top_max`` if that is lower). A target off the path
     takes the point searched that comes nearest. A target at or below 1e-300 (a puff far
     above the ground for its sigma_z) gives nothing to match: any cut leaves its air at
     the ground as it was, nil, and where on the path a ground factor falls through 1e-300
     says little about how the profile will spread. Such a puff is described as the
     Gaussian it is, reflected at the ground only, cut at ``top_max`` now, as a puff is at
     its release: a lid image there would fold back below the cut what the last lid has
-    already cut off, when that lid is below the puff's centre.
+    already cut off, when that lid is below the puff's center.
     Returns the height of the cut, its sigma_z and its lid (inf for no lid).
 
     In an earlier version, never on the site, two ground factors below 1e-300 counted as a
     match, at the first point searched, and the lowest cut searched was at most half
-    ``top_max``, which could be tens of sigma_z below the centre: a puff far above the
+    ``top_max``, which could be tens of sigma_z below the center: a puff far above the
     ground could be described as cut where it keeps nothing, and its air at the ground then
     stayed zero until it filled the layer.
 

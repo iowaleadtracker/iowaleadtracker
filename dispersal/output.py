@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 
 def pack(arr: FloatArray, decades: int = 9) -> Json:
-    """Encode a field for the page: log10-quantised to uint8, zlib-compressed, base64.
+    """Encode a field for the page: log10-quantized to uint8, zlib-compressed, base64.
 
     Level 0 means below ``max / 10**decades``; levels 1-255 span the ``decades``
     decades below the maximum. Returns ``hi`` and ``lo`` (log10 bounds), ``max`` and
@@ -153,7 +153,7 @@ def hysplit_files(a: argparse.Namespace, bins: Sequence[Json], grid: Json) -> di
     t = a.start
     if a.explosion:
         heights = [10.0, round(a.explosion["cloudTop"], 1)]
-        duration = 0.1  # h; ~cloud stabilisation time for a detonation
+        duration = 0.1  # h; ~cloud stabilization time for a detonation
     else:
         heights = [a.release_height]
         duration = max(a.release_duration, 0.1)

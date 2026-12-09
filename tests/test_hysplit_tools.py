@@ -91,7 +91,7 @@ def _cdump(path: Path, grid: tuple[int, int, float, float, float], hours: list[A
 
 
 def _map() -> dict[str, Any]:
-    """Return a 0.01 degree map grid, 101 cells a side, centred on the release point."""
+    """Return a 0.01 degree map grid, 101 cells a side, centered on the release point."""
     lat, lon, n, d = 40.8255, -91.2665, 101, 0.01
     return {
         "grid": {
@@ -112,7 +112,7 @@ def test_scores_a_synthetic_run(tmp_path: Path) -> None:
     control = (BACKTEST / "2026-11-23-noon-zhang.CONTROL").read_text()
     (tmp_path / "CONTROL").write_text(control)  # two release points: one line, scale 1
     lat, lon, d = 40.8255, -91.2665, 0.01
-    n = 201  # HYSPLIT's grid: 0.01 degrees, centred on the plant too
+    n = 201  # HYSPLIT's grid: 0.01 degrees, centered on the plant too
     grid = (n, n, d, lat - 100 * d, lon - 100 * d)
     c, east = 100, 100 + 30  # the plant's cell, and one 30 cells (about 25 km) east
     air = 40e-9  # kg/m3, above PAC-1

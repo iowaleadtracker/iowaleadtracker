@@ -303,7 +303,7 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         "--transport-height",
         choices=TRANSPORT_HEIGHTS,
         default=None,
-        help="the height whose wind moves a puff: 'centre' (default) its centre; 'lid' "
+        help="the height whose wind moves a puff: 'center' (default) its center; 'lid' "
         "no higher than the mixing height (a test of how much the height matters after "
         "sunset, not a fix or a bound); 'depth' the wind averaged over the depth the "
         "puff's mass fills, as CALPUFF moves a puff (the default with --puff-split)",
@@ -786,7 +786,7 @@ def _check_vertical(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
     """Check the vertical options, and set the transport height if it wasn't given."""
     split = a.puff_split != "none"
     if a.transport_height is None:
-        a.transport_height = "depth" if split else "centre"
+        a.transport_height = "depth" if split else "center"
     elif split and a.transport_height != "depth":
         p.error(
             "--puff-split moves each piece with the wind over its depth: leave out "
@@ -806,7 +806,7 @@ def _check_vertical(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
         )
     if particles and (
         split
-        or a.transport_height != "centre"
+        or a.transport_height != "center"
         or a.spray_flow
         or not a.residual_layer
         or a.residual_return != "height"

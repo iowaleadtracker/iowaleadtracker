@@ -14,7 +14,7 @@ self-contained HTML map with an hour-by-hour slider. The page shows:
 - with `--ensemble`, a wind-uncertainty view: the highest value of several runs with
   the wind turned a few degrees either way,
 
-with puff positions, wind vectors, the airborne centre's track, and a mass budget
+with puff positions, wind vectors, the airborne center's track, and a mass budget
 (airborne / dry deposited / wet deposited) for each hour. The page can also download
 equivalent NOAA HYSPLIT input files for a cross-check. The command under "Run it" makes an
 example map.
@@ -55,7 +55,7 @@ python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
 | `--deposition-spread` | off | also run every weather model with the other scheme, and include those runs in the uncertainty view |
 | `--vd-extra` | – | use settling plus this fixed speed (m/s) instead of the size-resolved scheme |
 | `--residual-return` | `height` | where lead held above the mixing height goes once it is under it: `height` mixes what the rising mixing height takes in and keeps what settles below it at its own height; `mixed` mixes all of it (an earlier version of this rule, never on the site); `held` keeps it from settling, an extreme, not an estimate (see Residual layer) |
-| `--transport-height` | `centre` | the height whose wind moves a puff: its centre; `lid`, no higher than the mixing height, a test of the sensitivity; or `depth`, the wind averaged over the depth each share of its lead fills, as CALPUFF moves a puff (see Puffs) |
+| `--transport-height` | `center` | the height whose wind moves a puff: its center; `lid`, no higher than the mixing height, a test of the sensitivity; or `depth`, the wind averaged over the depth each share of its lead fills, as CALPUFF moves a puff (see Puffs) |
 | `--puff-split` | `none` | `calpuff` cuts the lead a collapsing mixing height leaves aloft into puffs of their own, each moved by the wind over its own layer, as CALPUFF does (implies `--transport-height depth`; see Puffs) |
 | `--vertical` | `puff` | `particles` carries each puff up and down as HYSPLIT's particles, each a Gaussian puff across (HYSPLIT's puff–particle hybrid; see Particles in the vertical) |
 | `--particles-per-puff`, `--particle-layer`, `--particle-seed` | 1000, 10, 0 | with `--vertical particles`: particles per puff, the depth (m) of the bottom layer whose lead gives the air at the ground (at most 75, the surface layer that deposits), and the random seed |
@@ -80,7 +80,7 @@ How the source is built:
 - Energy is the material mass times its specific energy, then converted to a TNT
   equivalent at 4.184 MJ/kg.
 - The cloud-top height comes from the Church formula used by LLNL HotSpot,
-  H = 76·W^0.25 (H in metres, W in pounds of TNT).
+  H = 76·W^0.25 (H in meters, W in pounds of TNT).
 - The cloud starts as LLNL HotSpot starts it (Homann and Aluzzi 2014, pp. 7-27 to 7-28):
   4, 16, 25, 35 and 20% of the lofted mass at the ground and at 0.2, 0.4, 0.6 and 0.8 ×
   the cloud top, each layer with σz = 0.2 × the top and σy = 0.1 × the top. HotSpot says
@@ -228,10 +228,10 @@ sand covering a charge, which acts on the material before it is airborne; use
 | `--loc-labels` | generic dust references | `\|`-separated names shown beside each level |
 | `--dep-loc` | `1mg,10mg,100mg` per m² | three deposition levels for the threat-zone view, e.g. `5ug/ft2,40ug/ft2,100ug/ft2` |
 | `--dep-loc-labels` | – | `\|`-separated names for the deposition levels |
-| `--scale-max` | run maximum | fix the top of the air-concentration colour scale, e.g. `0.2ug/cm3` |
-| `--scale-min` | – | show only air concentrations at or above this value, e.g. `0.2ug/cm3`; the colour scale starts here and spans `--decades` above it, and the page says so when nothing qualifies |
+| `--scale-max` | run maximum | fix the top of the air-concentration color scale, e.g. `0.2ug/cm3` |
+| `--scale-min` | – | show only air concentrations at or above this value, e.g. `0.2ug/cm3`; the color scale starts here and spans `--decades` above it, and the page says so when nothing qualifies |
 | `--units` | `mass` | units the page opens in: `mass` (per m³, automatic prefix), `ugm3` (µg/m³), `ugft2` (air in µg/m³, deposition in µg/ft²), `cm3` (µg/cm³) or `count` |
-| `--decades` | 5 | initial colour-scale range in decades (adjustable in the page) |
+| `--decades` | 5 | initial color-scale range in decades (adjustable in the page) |
 | `--hysplit DIR` | – | also write `CONTROL`, `SETUP.CFG` and `README.txt` for HYSPLIT into DIR |
 
 The default levels are generic dust references:
@@ -257,7 +257,7 @@ saved weather forecasts, and a README on how to rerun all of it.
 |---|---|---|
 | **AERMOD** (EPA preferred, near field) | Poor | Not used. It assumes steady-state hourly plumes from continuous sources (stacks, roads), within about 50 km. It has no puff memory, so a burst lasting a few minutes breaks its assumptions. It also needs AERMET-processed surface and upper-air data. It is the right tool only for a permitting question about routine emissions. |
 | **CALPUFF** (EPA alternative since 2017) | Technically capable | Not integrated. It is a puff model, so it handles a single burst. Its strengths are CALMET's terrain-adjusted 3D winds, puff splitting and resistance-based deposition. The cost is a heavy set-up and case-by-case regulatory approval. This script is a lightweight model of the same family (Gaussian puffs, PG/Briggs σ curves, CALPUFF-style wet scavenging), without terrain or CALMET. |
-| **ALOHA** (EPA/NOAA, emergencies) | Partial | Its threat-zone presentation is reproduced in the page. ALOHA itself is a Windows GUI that models gases and vapours, not particulates, and has no API to drive. It suits the gaseous products (e.g. NOx) and flammable-vapour overpressure, not the dust cloud. |
+| **ALOHA** (EPA/NOAA, emergencies) | Partial | Its threat-zone presentation is reproduced in the page. ALOHA itself is a Windows GUI that models gases and vapors, not particulates, and has no API to drive. It suits the gaseous products (e.g. NOx) and flammable-vapor overpressure, not the dust cloud. |
 | **HYSPLIT** (NOAA) | Good, especially beyond about 10–50 km | Exported. It uses 3D gridded meteorology, supports vertical line sources and particle settling, and is used for volcanic-ash and radiological plumes. `--hysplit` (or the page buttons) writes an equivalent run: the same vertical line source, one pollutant per particle size, GDAS1 met file names. |
 | **HotSpot** (LLNL) | Designed for explosive releases | It is the source of the Church cloud-rise formula and of the starting cloud used here. It is a good independent near-field cross-check. |
 
@@ -318,8 +318,8 @@ assumed here, deep by day and shallow at night, not taken from a source.
   Mailler et al. (p. 1124) find makes little difference.
 - **Puffs**: released every time step during the release period. Each puff is
   advected by the interpolated wind, scaled to its transport height with a
-  stability-dependent power law: its centre, but at least half its σz below the mixing
-  height. With the residual layer, a puff whose centre is above the mixing height
+  stability-dependent power law: its center, but at least half its σz below the mixing
+  height. With the residual layer, a puff whose center is above the mixing height
   moves with the wind there, though the part of it under the mixing height, the part
   that gives the air at the ground, would move with the slower winds below.
   `--transport-height lid` caps the height at the mixing height instead. It changes
@@ -371,11 +371,11 @@ assumed here, deep by day and shallow at night, not taken from a source.
   correctly when stability changes from hour to hour. With `--spread
   turbulence`, growth from σv and σw at the puff instead (Draxler time functions, the
   same virtual-time stepping, linear beyond 550 m); see [`TURBULENCE.md`](TURBULENCE.md).
-- **Vertical**: tilted puff (the centre sinks at the settling velocity), with image
+- **Vertical**: tilted puff (the center sinks at the settling velocity), with image
   reflections at the ground and at the mixing height (six on each side, enough for double
   precision), becoming well mixed once σz > 1.6 × mixing height. Every puff is under the
   mixing height, and whatever of it is above is in the residual layer (below); without
-  the residual layer (`--no-residual-layer`), a puff whose centre is above the mixing
+  the residual layer (`--no-residual-layer`), a puff whose center is above the mixing
   height is in the free air, with the ground reflection only. Settling enters twice on
   purpose, and is counted once: the ground reflection would send particles that settle
   onto the ground back into the air, so the deposition velocity (below) includes settling
@@ -442,10 +442,10 @@ assumed here, deep by day and shallow at night, not taken from a source.
   h_new/h_old. The Gaussian share is cut by its profile: the Gaussian reflected at the
   ground and the lid (at release, at the ground only). What stays is that profile below
   the cut, so a cut leaves the air at the ground as it was, wherever it falls against the
-  puff's centre.
+  puff's center.
   From then on the part kept spreads between the ground and the lid, by the heat
   equation's exact solution for that start, sinks with its particles (its top as well as
-  its centre), and counts as mixed through the layer once it has spread by 1.6 × the
+  its center), and counts as mixed through the layer once it has spread by 1.6 × the
   mixing height since the cut. Cut again, a puff loses the share of that spread profile
   above the new lid (`share_above_cut` in `dispersal/dispersion.py`, worked out
   numerically to 1e-10 of the puff), even if the lid stays above the last cut. What stays
@@ -457,10 +457,10 @@ assumed here, deep by day and shallow at night, not taken from a source.
   the Gaussian it is, cut where the lid is now (or under the lid of its last cut, if that
   is lower) and reflected at the ground only, as at its release: a reflection under the
   last lid would fold back below the cut what that lid had cut off, when it was below the
-  puff's centre. If that cut keeps none of it, all of it is cut off and held, by its
+  puff's center. If that cut keeps none of it, all of it is cut off and held, by its
   profile above the lid, to come back when the lid rises or as it settles. (In an earlier
   version, never on the site, such a puff counted as matched by a cut tens of σz below its
-  centre, which keeps nothing, and it then had no air at the ground until it filled the
+  center, which keeps nothing, and it then had no air at the ground until it filled the
   layer. The site's regression run doesn't reach that case:
   its numbers didn't change.) One cut doesn't describe the
   profile's shape near its top, though, so each later cut takes a little too much.
@@ -473,19 +473,19 @@ assumed here, deep by day and shallow at night, not taken from a source.
   Without the residual layer (the old behavior, `--no-residual-layer`), a falling lid
   folds the whole puff into the shallow night layer and overstates ground-level air and
   deposition downwind after sunset. (Until December 2026 a puff released above the
-  mixing height stayed whole in the free air until the lid rose past its centre, which
+  mixing height stayed whole in the free air until the lid rose past its center, which
   then nearly doubled its air at the ground in one step; a cut left the part below the
   new top reflected under it, which took a third of that air when the lid fell 5 m above
-  a puff's centre and none 5 m below; and the residual mass was held evenly through one
+  a puff's center and none 5 m below; and the residual mass was held evenly through one
   slab per puff, from its lowest cut to its highest, so a rising lid brought the wrong
   share of it down, a lid wobbling under it pumped mass down, and it never settled. In
   earlier versions of this rule, never on the site, a puff cut again was taken as
   whichever of two profiles near its own had the air at the ground nearer its own, which
   could still change that air by up to 3 times in one step and cut nothing while the lid
   stayed above the last cut; and
-  the top of the part kept stayed where it was cut while its centre sank, so for 10 µm
+  the top of the part kept stayed where it was cut while its center sank, so for 10 µm
   particles 0.7 times the air at the ground after they had sunk 10 m.)
-  A change of less than a billionth of the lid (a micrometre at 1 km), down or up, doesn't
+  A change of less than a billionth of the lid (a micrometer at 1 km), down or up, doesn't
   count, and a share under a billionth of the puff stays in it: the mixing height is
   interpolated, so a steady one can come out a rounding error off the step before.
   Simplification: the residual mass moves with the puff's own transport wind, not the
@@ -504,14 +504,20 @@ assumed here, deep by day and shallow at night, not taken from a source.
   a lid to the turbulence but not to settling. Nothing is held in a residual layer: a
   particle the lid falls below is in the free air's weak turbulence until the lid rises
   past it again. The air at the ground is the lead in the bottom
-  `--particle-layer` metres (10) over that depth (Eq. 86), a layer mean, as in HYSPLIT's
+  `--particle-layer` meters (10) over that depth (Eq. 86), a layer mean, as in HYSPLIT's
   0–10 m layer of the comparison; dry deposition takes lead from the particles in the
   bottom 75 m at v_d over that depth (Eqs. 88 and 94); rain washes lead out at every
   height, as for puffs. Where the memo is silent or this mode differs from HYSPLIT, the
   choices are listed in `dispersal/hybrid.py`. The main one is the turbulence step:
   Eq. 55's, at most half of T_L and short against the gradient of σw, at least 0.1 s, so
-  the particles mix as σw²T_L. How HYSPLIT ties its vertical step to its 1–60 minute step
-  isn't documented, and in stable and neutral air it may mix faster than this mode does.
+  the particles mix as σw²T_L. HYSPLIT's advection step is 1–60 minutes (Eq. 20; NOAA
+  ARL 2025, S610, DELT); the memo sets its particles' step from the vertical grid spacing
+  (Eq. 55), and the User's Guide names a separate dispersion time step that it ties to
+  T_L only in the STILT scheme (S640, KRAND and TLFRAC). Neither says the default scheme
+  keeps that step short against T_L; where it doesn't, the memo's particles take "a
+  random walk (R≈0)", which mixes as σw²Δt/2, six times σw²T_L for a 60 s step and the
+  stable T_L of 5 s, so in stable and neutral air HYSPLIT may mix faster than this mode
+  does.
   Particles released evenly through a convective layer stay so, the bottom 10, 50 and
   100 m holding their share to within about 2% (a step longer than Eq. 55's where σw
   changes fast near the ground gathered 6–14% too many in the bottom 10 m); settling lead
@@ -541,7 +547,7 @@ assumed here, deep by day and shallow at night, not taken from a source.
   988 / 547 µg/m³ against the puffs' 856 / 367 / 627, and 820 / 323 / 530 when they are
   moved with their puff's wind instead of their own. Lead near the ground moves with the
   10 m wind (1.6 m/s, against 3.2 m/s at 100 m) and stays near the source, where a puff
-  carries all of its lead at its centre's speed (see Puffs and Limitations). It is much
+  carries all of its lead at its center's speed (see Puffs and Limitations). It is much
   slower: 2–5 minutes for each five-hour run of the four days against 3–9 seconds, and
   10 minutes for each 24-hour ERA5 check against 3 seconds to a minute.
 - **Deposition**: the dry flux is v_d·C at ground level. v_d comes from the
@@ -588,7 +594,7 @@ assumed here, deep by day and shallow at night, not taken from a source.
   puff's mass, so mass
   is conserved: airborne + deposited = released.
 - **Output**: puffs are integrated onto the grid exactly (cell-averaged Gaussians),
-  then log-quantised, zlib-compressed and embedded. The page decodes them in the
+  then log-quantized, zlib-compressed and embedded. The page decodes them in the
   browser.
 
 **Explosion validation.** `validate_explosion.py` runs the checks for 5 t at
@@ -606,7 +612,7 @@ assumed here, deep by day and shallow at night, not taken from a source.
 - the material preset, multi-charge cloud height, interpolation through upper-level
   winds, the plume turning with the wind, and the uncertainty view containing the
   central run with no gaps (no network needed);
-- the map's colour range;
+- the map's color range;
 - near-field resolution.
 
 **Continuous-release checks.** Gridded deposition sums to the model's deposited mass. For a
@@ -637,7 +643,7 @@ This is a screening tool, not a regulatory or emergency-response model:
   (the current model on the saved weather, Zhang's and Emerson's speeds). Measured spread
   in Project Sagebrush was about 2× the curves'. `--spread turbulence` addresses this
   ([`TURBULENCE.md`](TURBULENCE.md));
-- after sunset, the whole of a puff moves with the wind at its centre, though the part
+- after sunset, the whole of a puff moves with the wind at its center, though the part
   under the mixing height would move with the slower wind below; on the stable evening of
   the HYSPLIT comparison, capping that height at the mixing height raises peak air in
   hours 2–5 by 1.0–1.4× and moves the zones' ends by 0.8–1.2×; CALPUFF's depth wind
@@ -652,7 +658,7 @@ This is a screening tool, not a regulatory or emergency-response model:
   puff is wider than the stable curves reach (about 50 m in class F), so lead that settles
   in at night from a puff wider than that, from its start (an explosion's cloud starts at
   σz 0.2 times its top, 118 m on the ERA5 checks of `validate_explosion.py`) or after a
-  day's growth, stays a layer under a metre deep until the puff grows again by day. On
+  day's growth, stays a layer under a meter deep until the puff grows again by day. On
   the daytime ERA5 check the layer thinnest at the ground held 5–6% of its puff (0.7% with
   CALPUFF's scheme), on the night check 0.3%; such layers don't raise the highest hourly
   air, but on the night check they move the farthest point above 150 µg/m³ from 29.2 km,
@@ -684,7 +690,7 @@ This is a screening tool, not a regulatory or emergency-response model:
   near-field ground concentrations;
 - an instantaneous release uses few puffs, so far downwind (especially in stable,
   sheared night-time flow) the layers can separate into distinct blobs;
-- blast, fireball and gaseous combustion products (e.g. NOx) are not modelled. A gas
+- blast, fireball and gaseous combustion products (e.g. NOx) are not modeled. A gas
   can be approximated with a tiny particle mass, which gives zero settling.
 
 ## Viewing the HTML

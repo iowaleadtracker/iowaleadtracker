@@ -252,10 +252,10 @@ def test_a_puff_that_fills_the_layer_is_all_mixed() -> None:
 
 
 def test_a_fall_under_the_tolerance_moves_nothing_even_at_the_lid() -> None:
-    """The lid tolerance, not the mass floor, is what ignores a sub-micrometre fall.
+    """The lid tolerance, not the mass floor, is what ignores a sub-micrometer fall.
 
-    A narrow puff centred on the lid has enough mass at the top that even half the
-    tolerance, 0.4 micrometres, would move 6e-8 of it, well over the mass floor. A fall of
+    A narrow puff centered on the lid has enough mass at the top that even half the
+    tolerance, 0.4 micrometers, would move 6e-8 of it, well over the mass floor. A fall of
     twice the tolerance moves its share.
     """
     for rel, moves in ((0.5 * LID_RTOL, False), (2 * LID_RTOL, True)):
@@ -293,11 +293,11 @@ def test_a_negligible_transfer_stays_in_the_puff() -> None:
 
 @pytest.mark.parametrize("new_top", [395.0, 399.99, 400.01, 405.0, 450.0])
 def test_a_cut_leaves_the_air_at_the_ground_as_it_was(new_top: float) -> None:
-    """However close the lid falls to a puff's centre, the air at the ground stays what it was.
+    """However close the lid falls to a puff's center, the air at the ground stays what it was.
 
     The share above the new top goes to the residual layer, and what stays is the profile
     below it, so the same air is left at the ground. Until December 2026 a lid that fell
-    just above the centre left a puff reflected under the new lid instead: at 405 m it
+    just above the center left a puff reflected under the new lid instead: at 405 m it
     lost 0.65 of its air at the ground in that step, at 395 m none.
     """
     st = puff(400.0, 50.0)
@@ -335,7 +335,7 @@ def test_a_lid_falling_above_the_last_cut_still_cuts_the_spread_profile() -> Non
 
 
 def test_a_cut_top_sinks_with_its_particles() -> None:
-    """The top of a cut profile sinks as far as its centre, down to 1 m; never cut stays so.
+    """The top of a cut profile sinks as far as its center, down to 1 m; never cut stays so.
 
     The whole profile sinks with its particles, and the residual layer above with it. Kept
     where it was cut, the top would leave a smaller and smaller part of the profile: for a
@@ -361,7 +361,7 @@ def test_a_puff_released_above_the_lid_is_cut_at_release() -> None:
 
     Here 98% of a puff at 400 m (sigma_z 50 m) under a 300 m lid. The air at the ground
     is the whole puff's, as in the free air. Until December 2026 such a puff stayed whole
-    in the free air, and then a lid rising past its centre doubled that air in one step,
+    in the free air, and then a lid rising past its center doubled that air in one step,
     while a puff cut by a falling lid lost its top for good.
     """
     st = puff(400.0, 50.0, released=False)
@@ -386,7 +386,7 @@ def test_a_rising_lid_returns_the_mass_cut_off_a_little_at_a_time(
     Each step returns what was cut in that rise, so the air at the ground changes by under
     1% of the puff's well-mixed air a step; once it is over 5% of that, it grows at most
     5.7% a step, and half that in steps half as big: there is no jump. Until December 2026
-    the puff stayed whole in the free air until the lid passed its centre, and the air at
+    the puff stayed whole in the free air until the lid passed its center, and the air at
     the ground then jumped 1.8 times in one step, however small the step.
     """
     st = puff(400.0, 50.0, released=False)
@@ -627,7 +627,7 @@ def test_a_puff_with_no_air_at_the_ground_is_cut_again_as_it_is() -> None:
     puff is described as cut at 1,270 m now, keeping nearly all of its profile. Once it
     has spread to sigma_z 400 m under that lid, its air at the ground is within 2% of an
     uncut puff's. In a version never on the site two ground factors below 1e-300 counted as
-    a match, the cut was put at 635 m, 59 sigma_z below the centre, where it keeps nothing, and the
+    a match, the cut was put at 635 m, 59 sigma_z below the center, where it keeps nothing, and the
     puff had no air at the ground until it filled the layer.
     """
     st = _far_above_the_ground()
@@ -673,7 +673,7 @@ def test_what_a_virtual_cut_cannot_keep_is_cut_off_with_the_rest(
     """A virtual cut that keeps none of the puff it describes: all of it is cut off.
 
     That happens when a puff with no air at the ground to match is cut tens of sigma_z
-    below its centre (the cut at the lid now keeps nothing). Here the search is made to
+    below its center (the cut at the lid now keeps nothing). Here the search is made to
     answer a cut at 1 m. What the puff keeps under the lid, with no air at the ground, goes
     into the residual layer with what was cut off, by the profile above the lid, so every
     held bin has some depth; the mass stays whole, and once it settles back below the lid
@@ -732,7 +732,7 @@ def test_a_lid_falling_past_a_high_narrow_puff_keeps_what_a_direct_solution_keep
     Gaussian it is, cut at the lid now. The share it keeps is within 5% of a direct
     solution on a 0.25 m grid wherever that is over 1e-6 (5.2e-7 against 5.4e-7 after the
     80 steps). In a version never on the site such a cut was reflected under the last lid, though
-    that lid was below the puff's centre, which folded back what it had cut off: the puff
+    that lid was below the puff's center, which folded back what it had cut off: the puff
     kept 0.098, 180,000 times too much.
     """
     seq = [(1300.0 - 2.0 * i, 10.0 + 0.05 * i) for i in range(80)]

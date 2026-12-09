@@ -188,7 +188,7 @@ def grid_fields(
 def angular_smear(arr: FloatArray, xe: FloatArray, ye: FloatArray, half_deg: float) -> FloatArray:
     """Highest value of each field (hours, ny, nx) over rotations about the source.
 
-    Rotations span +/- ``half_deg``. Fills the gaps between neighbouring ensemble
+    Rotations span +/- ``half_deg``. Fills the gaps between neighboring ensemble
     members.
     """
     dx = xe[1] - xe[0]

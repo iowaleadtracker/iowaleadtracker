@@ -82,7 +82,7 @@ def test_the_layer_wind_is_the_profile_averaged_exactly(n_lev: int) -> None:
         )
         assert um[i] == pytest.approx(np.trapezoid(ui, s), abs=1e-6)
         assert vm[i] == pytest.approx(np.trapezoid(vi, s), abs=1e-6)
-    # a layer under a millimetre deep gets the wind at its bottom
+    # a layer under a millimeter deep gets the wind at its bottom
     assert col.mean(z, z, rows)[0] == pytest.approx(col.at(z, rows)[0], abs=0)
 
 
@@ -172,7 +172,7 @@ def test_with_shear_the_pieces_go_their_own_ways(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(dispersal_met, "_constant_wind_met", _evening(shear=True))
     _, whole = _fields([*EVENING, "--transport-height", "depth"])
     _, hours = _fields([*EVENING, "--puff-split", "calpuff"])
-    # the lead's centre runs ahead of the whole puffs' (east, with the wind from the west)
+    # the lead's center runs ahead of the whole puffs' (east, with the wind from the west)
     assert hours[3]["centroid"][1] > whole[3]["centroid"][1] + 1e-3
     for hour in hours:
         total = hour["airborne"] + hour["dry"] + hour["wet"]
@@ -256,7 +256,7 @@ def test_the_split_cuts_the_column_the_puff_fills() -> None:
     """H is the top of the column the puff fills, as CALPUFF's ZIMAX.
 
     A top-hat with the column's mass, mean height and highest density: for lead mixed
-    evenly, the top of the layer; for a Gaussian cut by the lid, its centre plus
+    evenly, the top of the layer; for a Gaussian cut by the lid, its center plus
     (pi/2)^(1/2) sigma_z, not the top of its far tail. ZISPLIT and ROLDMAX hold near
     their limits; settled lead counts where it is now.
 
@@ -468,8 +468,8 @@ def test_particles_keep_the_budget_and_track_the_puffs() -> None:
     assert fell == pytest.approx(fell_puffs, rel=0.2)
 
 
-def test_merged_particles_keep_their_amounts_centre_and_spread() -> None:
-    """Particles of a puff laid down as one keep their air, centre and second moment.
+def test_merged_particles_keep_their_amounts_center_and_spread() -> None:
+    """Particles of a puff laid down as one keep their air, center and second moment.
 
     Those that give air are merged apart from those that only lose mass, each weighted by
     what it gives, so the map of either is within about 1% of the one they make one by
@@ -525,7 +525,7 @@ def test_merged_particles_keep_their_amounts_centre_and_spread() -> None:
         ["--particles-per-puff", "200"],
         ["--particle-seed", "3"],
         ["--puff-split", "calpuff", "--transport-height", "lid"],
-        ["--puff-split", "calpuff", "--transport-height", "centre"],
+        ["--puff-split", "calpuff", "--transport-height", "center"],
         ["--puff-split", "calpuff", "--no-residual-layer"],
         ["--transport-height", "depth", "--no-residual-layer"],
     ],

@@ -42,7 +42,7 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   Against the air Prairie Grass measured at the ground, which depends on σz and not σy,
   the method gives 1.02× in unstable runs and 0.52× in stable ones. It spreads a release
   at the ground too deep for the first 200 m and, in unstable air, too shallow by 800 m.
-  With σy, the air on the plume's centreline is 1.01× measured overall, but 1.40× in
+  With σy, the air on the plume's centerline is 1.01× measured overall, but 1.40× in
   unstable runs and 0.64× in stable ones
   ([Vertical spread](#vertical-spread-at-prairie-grass)).
 - **Against NOAA's HYSPLIT on four past days**, the Briggs curves put the high-level zones
@@ -58,7 +58,7 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   0.9–1.9×, and the stable evening's peak air at hours 1–3 falls to 0.4–0.8× HYSPLIT's; with
   lead that settles out of the residual layer kept at its own height (Dec. 8), still within
   0.9–1.9×, and 0.4–0.7× ([Rerun](#rerun-after-the-dec-7-changes)). That evening result
-  depends on the wind that moves a puff whose centre is above the mixed layer: taken no
+  depends on the wind that moves a puff whose center is above the mixed layer: taken no
   higher than the layer's top, as a test, it is 0.5–1.0×.
 - **Its zone distances lean high on purpose; its peak air reads low in stable air and on
   the windy day.** The scheme's turbulence values are 1-hour values; the default scales the
@@ -77,7 +77,7 @@ Contents: [Summary](#summary) · [Using it](#using-it) · [Why change](#why-chan
   deposition speeds it was given, for the smaller sizes many times faster than ours, and
   with this model's particles standing in for HYSPLIT's that raises the evening's peak air
   in hours 2–5 by 1.2–1.5× (1.5–2.2× with Emerson's speeds; [HYSPLIT's
-  settling](#hysplits-settling-in-these-runs)). At Prairie Grass the air on the centreline is 1.40× measured in unstable air but
+  settling](#hysplits-settling-in-these-runs)). At Prairie Grass the air on the centerline is 1.40× measured in unstable air but
   0.64× in stable air.
 - **On Wednesday's forecast it changes the map's shape.** For the EPA permit case at
   noon, the high levels pull in (air above DOE PAC-1 from 19 to 10 miles; ground above
@@ -121,7 +121,7 @@ Grass (Nebraska, 1956): 10-minute releases sampled on arcs out to 800 m.
 
 Three problems for a map that runs 8 hours and 100 miles:
 
-1. **Range.** The curves are fits to data within about a kilometre; at tens of miles they
+1. **Range.** The curves are fits to data within about a kilometer; at tens of miles they
    are extrapolations.
 2. **Spread over hours.** Real clouds keep widening over hours as the wind direction wanders
    and varies with height. The curves slow that growth (σy ∝ x^0.5 far out), so a cloud
@@ -329,7 +329,7 @@ Reading these:
 - **The turbulence method is the most consistent across both**: 0.77× Prairie Grass and
   0.78× Sagebrush with the default 10-minute basis (87% and 93% within a factor of 2);
   1.07× and 1.13× with the 1-hour basis. Sagebrush found averaging time mattered little
-  (10–60 min), which favours the 1-hour basis there; the default leans narrow on purpose.
+  (10–60 min), which favors the 1-hour basis there; the default leans narrow on purpose.
 - At Prairie Grass the turbulence method is about as close in stable air (0.81×) as in
   unstable air (0.73×), where the Briggs curves swing from 1.01× to 0.65×.
 
@@ -338,7 +338,7 @@ Reading these:
 The tables above check σy only. Prairie Grass also measured how much tracer reached its
 samplers, 1.5 m above the ground, and that checks σz. J. S. Irwin's analysis of the same
 runs (https://harmo.org/jsirwin/Model_Evaluation-March2013.html) gives, at each arc, the
-crosswind-integrated concentration CY and the centreline maximum CMAX of a Gaussian fitted
+crosswind-integrated concentration CY and the centerline maximum CMAX of a Gaussian fitted
 across the arc, each divided by the release rate Q. Tables from
 `python3 tools/tracer_sigma_z.py`; data in
 [`tests/data/tracer/`](tests/data/tracer/README.md).
@@ -347,7 +347,7 @@ across the arc, each divided by the release rate Q. Tables from
   profile's density at 1.5 m divided by u, so it checks σz alone. While the plume is
   shallow it is about 0.8 / (σz u).
 - **CMAX/Q = CY/Q / (√(2π) σy)** checks the two together. It is the air at the ground on
-  the plume's centreline, what the map's air shows.
+  the plume's centerline, what the map's air shows.
 - **How σz is predicted.** It grows as the model grows it (`grow`), from a point, over
   the travel time x/u with the wind at 10 m. σw comes from the run's u\*, L and w\* at
   1 m (the scheme raises lower heights to 1 m). The profile is reflected at the ground
@@ -443,7 +443,7 @@ Reading these:
   a longer travel time and a smaller f_z, and the stable f_z falls much faster with time
   than the unstable one. The model moves puffs with the wind at 10 m or higher, so the
   default column is what it does.
-- **CMAX/Q, the air on the centreline, is 1.01× measured** with the default 10-minute σy,
+- **CMAX/Q, the air on the centerline, is 1.01× measured** with the default 10-minute σy,
   because σy at 0.77× and CY/Q at 0.78× cancel. By stability they don't: 1.40× in
   unstable air, 0.64× in stable air. The 60-minute basis gives 0.73× overall.
 - **What it means for the maps.** The site's cloud isn't a release at 0.46 m. Each of its
@@ -663,7 +663,7 @@ the top, where before the lead was spread evenly over five layers with a spread 
 the top. And whatever of the cloud is above the top of the mixed layer is now held in the
 residual layer from the release on, and settles there (MODEL.md, Vertical and Residual
 layer); before, a puff that started above the mixed layer stayed whole in the free air
-until the layer grew past its centre. The mean free path of air also went from 0.068 to
+until the layer grew past its center. The mean free path of air also went from 0.068 to
 0.065 µm (settling speeds change by under 2%). The turbulence method did not change. Both
 versions were run on Dec. 8 on the same saved Open-Meteo HRRR (fetched Dec. 7, now in
 [`validation/hysplit-backtest/weather/`](validation/hysplit-backtest/weather/README.md)), so only
@@ -728,7 +728,7 @@ instead of 1,143 with Zhang's speeds (1,180 instead of 1,270 with Emerson's); pe
 (1,304 / 373 / 242 / 123 µg/m³ with Zhang's) and the other zones move by under 2%. The
 daytime days move by under 0.3%, and no ratio in the table by a rounding step.
 
-**The evening result depends on the wind that moves the puffs.** A puff whose centre is
+**The evening result depends on the wind that moves the puffs.** A puff whose center is
 above the top of the mixed layer moves as a whole with the wind there, the part of it
 under the top included (MODEL.md, Puffs). Taking the height whose wind moves a puff no
 higher than the top of the mixed layer (`--transport-height lid`) is a test of the
@@ -795,7 +795,7 @@ with any of the three, so that column is left out of the summaries below.
   to 34 mi (29 with Emerson's) instead of 52 (HYSPLIT: 45 and 39 mi) and the ground above
   40 µg/ft² to 26 mi (33) instead of 39 (HYSPLIT: 38 and 40 mi). Lead near the ground
   moves with the 10 m wind and stays near the source, where a puff carries all of its
-  lead at its centre's speed: on the night ERA5 check of `validate_explosion.py`, the
+  lead at its center's speed: on the night ERA5 check of `validate_explosion.py`, the
   particles' air in the first two hours is 2.5–2.7 times the puffs', and 0.9–1.0 times
   theirs when the particles move with their puff's wind instead (MODEL.md).
 - **Overall**, over the 70 ratios (every zone, peak air in hours 1, 2, 3 and 5, and the

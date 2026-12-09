@@ -11,19 +11,24 @@ ground and the model top, and the mixed layer's top as a lid to the turbulence (
 to settling). There is no residual-layer bookkeeping: particles the lid falls below are
 simply above it, in the weak turbulence of the free air, until it rises past them again.
 The air at the ground is the mass of the particles in the bottom ``--particle-layer``
-metres over that depth (Eq. 86), a layer mean, not the air at the ground itself; dry
+meters over that depth (Eq. 86), a layer mean, not the air at the ground itself; dry
 deposition takes mass from the particles in the surface layer at v_d over its depth
 (Eqs. 88 and 94).
 
 Where HYSPLIT's documents are silent or this mode differs from HYSPLIT, the choices are:
 
 - The turbulence is integrated in steps short against both T_L and the variance's
-  gradient, so it mixes as sigma_w^2 T_L (:func:`turbulence_step_length`). How HYSPLIT
-  ties its vertical step to its 1 to 60 minute advection step (Eq. 20) isn't documented;
-  the memo says its time scales give "a random walk (R~0) vertical dispersion for most of
-  the longer time steps", and a random walk in steps of length dt mixes as
-  sigma_w^2 dt / 2. With T_L 5 s and 60 s steps that is six times faster, so in stable
-  and neutral air HYSPLIT may mix the layer faster than this mode does.
+  gradient, so it mixes as sigma_w^2 T_L (:func:`turbulence_step_length`). HYSPLIT's
+  advection step is 1 to 60 minutes, set each hour from the fastest transport speed and
+  the grid spacing (Eq. 20; User's Guide S610, DELT and TRATIO). The memo sets its
+  particles' step from the vertical grid spacing (Eqs. 54 and 55), and the User's Guide
+  names a separate "dispersion time step" (S640, KRAND) that it ties to T_L only in the
+  STILT scheme (TLFRAC, 0.1). Neither says whether the default scheme keeps that step
+  short against T_L. The memo says its time scales give "a random walk (R~0) vertical
+  dispersion for most of the longer time steps", and a random walk in steps of length dt
+  mixes as sigma_w^2 dt / 2: with T_L 5 s, a 60 s step mixes six times faster than
+  sigma_w^2 T_L, so in stable and neutral air HYSPLIT may mix the layer faster than this
+  mode does.
 - A boundary layer with L >= 0 (stable or neutral) takes the stable time scale, 5 s.
 - sigma_w has a floor, and above the lid is that floor with the stable time scale: the
   floor is the puff model's least sigma_w for the class
@@ -44,9 +49,9 @@ Where HYSPLIT's documents are silent or this mode differs from HYSPLIT, the choi
 References
 ----------
 Draxler and Hess (1997), Description of the HYSPLIT_4 modeling system, NOAA Tech. Memo.
-ERL ARL-224, rev. 2014; NOAA ARL (2025), HYSPLIT User's Guide, version 5.4, S625;
-Kantha and Clayson (2000), as given by Draxler and Hess (1997); Wilson, Legg and Thomson
-(1983), as given by Draxler and Hess (1997).
+ERL ARL-224, rev. 2014; NOAA ARL (2025), HYSPLIT User's Guide, version 5.4, S610,
+S625 and S640; Kantha and Clayson (2000), as given by Draxler and Hess (1997); Wilson,
+Legg and Thomson (1983), as given by Draxler and Hess (1997).
 """
 
 from __future__ import annotations
@@ -113,7 +118,7 @@ STEP_TL_SHARE = 0.5
 STEP_GRADIENT = 0.05
 # The shortest turbulence step, s: a guard on the run time. Eq. 55 asks for less near the
 # ground of a shallow convective layer (0.035 s at the bottom of a 150 m one, sigma_w
-# 0.5 m/s), the gradient limit where sigma_w changes by more than 0.5 m/s a metre; the
+# 0.5 m/s), the gradient limit where sigma_w changes by more than 0.5 m/s a meter; the
 # well-mixed tests pass with it.
 DT_MIN = 0.1
 # Transport heights stop here, m, as in ``model.TRANSPORT_TOP``.
@@ -298,13 +303,13 @@ def merge_records(
     Each puff's particles are put in square cells ``share`` times their smallest sigma_y
     across, those that give air at the ground (``air`` > 0) apart from those that only
     lose mass (``lost``, to the ground or the rain). A cell's particles of each kind become
-    one record at their centre weighted by what they give (the air, or else the mass
+    one record at their center weighted by what they give (the air, or else the mass
     lost), with the air and the mass lost summed and a sigma_y whose square is their
-    weighted mean square plus half their centres' weighted variance about the centre, so
-    the merged Gaussian keeps their amount, centre and spread (second moment). Particles
+    weighted mean square plus half their centers' weighted variance about the center, so
+    the merged Gaussian keeps their amount, center and spread (second moment). Particles
     of one puff that give air are all in the surface layer (``--particle-layer`` is at most
     ``DEPOSITION_LAYER``), and in one cell they lose about the same share of their mass, so
-    the mass a record of that kind lost lies where its air does. With ``share`` 0.25 the centres lie
+    the mass a record of that kind lost lies where its air does. With ``share`` 0.25 the centers lie
     within a third of sigma_y of each other and the merged shape is within about 1% of
     theirs. ``share`` 0 merges nothing.
 
@@ -349,7 +354,7 @@ def run_particles(  # noqa: PLR0915 - one time step, kept in one place on purpos
     sigma_y grown as the puff's would be; settling, then turbulence
     (:func:`move_vertically`); dry deposition at v_d / (surface-layer depth) for the
     particles in the surface layer and washout for all; record the air at the ground
-    (the particles in the bottom ``--particle-layer`` metres) and what fell; advect each
+    (the particles in the bottom ``--particle-layer`` meters) and what fell; advect each
     particle with the wind at its height.
 
     References
@@ -504,7 +509,7 @@ def _hour_summary(
     origin: tuple[float, float, float],
     budget: object,
 ) -> Json:
-    """Summarise the hour as :func:`model._hour_summary` does, each puff from its particles.
+    """Summarize the hour as :func:`model._hour_summary` does, each puff from its particles.
 
     A puff's position and height are its particles' mass-weighted means, its sigma_y theirs.
     """
