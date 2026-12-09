@@ -218,6 +218,16 @@ done
 (cd "$P/scripts" && python3 short_peaks.py "$FINE" ../data/epa) > "$P/data/short_peaks.json"
 (cd "$P/scripts" && python3 start_width.py "$FINE" ../data/epa) > "$P/data/start_width.json"
 (cd "$P/scripts" && python3 fine_fields.py "$FINE" ../monitor-placement-brief/data)
+# The brief's Table 19: the published case on two other analyses of the day's weather (RAP
+# and ERA5), and on the HRRR's with the cloud top at Church's height, not halved (502 m)
+[[ -f $FINE/rap_251.npz ]] || python3 "$P/scripts/step_run.py" rap "$FINE/rap_251.html" \
+  "$FINE/rap_251.npz" --grid 600 --extent-km 50
+[[ -f $FINE/era5_251.npz ]] || python3 "$P/scripts/step_run.py" era5 "$FINE/era5_251.html" \
+  "$FINE/era5_251.npz" --grid 600 --extent-km 50
+[[ -f $FINE/an_502.npz ]] || python3 "$P/scripts/step_run.py" analysis "$FINE/an_502.html" \
+  "$FINE/an_502.npz" --grid 600 --extent-km 50 --church-factor 1.0
+(cd "$P/scripts" && python3 other_weather.py "$FINE" ../data/epa ../monitor-placement-brief/data) \
+  > "$P/data/other_weather.json"
 # ... and, once brief.py has run on those fields, the twelve pictures for its page's viewer
 # (set DRAWN in brief_runs.py first if the fields changed):
 #   python3 "$P/monitor-placement-brief/brief_runs.py"

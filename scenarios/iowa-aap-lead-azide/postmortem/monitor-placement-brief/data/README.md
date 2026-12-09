@@ -61,6 +61,11 @@
   This folder has no copy of HYSPLIT's runs for that section. The brief reads them from
   `../../data/fields/hy_an_*.npz` (see that folder's README). Those files hold each run's
   hourly, 5-, 10- and 15-minute fields.
+- `other_weather_fields.npz`: the tracker's fields for the section "Two other analyses,
+  and a higher cloud" (Table 19), cut as `sensitivity_fields.npz` is. The runs are
+  `rap_251` (NOAA's RAP analysis), `era5_251` (ECMWF's ERA5) and `an_502` (the HRRR's,
+  with the top at 502 m). The arrays are `NAME_lat`, `NAME_lon` and `NAME_air`.
+  `../../scripts/other_weather.py` writes the file.
 - `turbulence_by_height.json`: the same shares by height for HYSPLIT with KBLT 1 and with
   KBLT 3, for Table 14. Each has a run with the published top (`kblt1`, `kblt3`) and a run
   with the top at 115 m (`kblt1_top115`, `kblt3_top115`). `../../scripts/by_height.py`
@@ -112,7 +117,7 @@
 
 ## Results read from the wider analysis
 
-`brief.py` also reads eight files from the folder beside the brief's, `../../data`, which
+`brief.py` also reads nine files from the folder beside the brief's, `../../data`, which
 the wider analysis's scripts (`../../scripts`) wrote. It recomputes the figures that the
 brief quotes from them (`numbers.json`, under `wider`):
 
@@ -135,6 +140,11 @@ brief quotes from them (`numbers.json`, under `wider`):
   wide, as news video suggests, beside the same runs with the tracker's own width.
 - `compare.json` (`compare.py`): the brief reads only the lead that HYSPLIT's map run
   released to the air, for Table 18's shares.
+- `other_weather.json` (`other_weather.py`, from runs that `step_run.py` made): three
+  tracker runs of the 7% case on the fine cells, for Table 19. Two use other analyses of
+  the day's weather, NOAA's RAP and ECMWF's ERA5. The third uses the HRRR's with the cloud
+  top at 502 m. The file has their short means at EPA's sites, and each analysis' 10 m
+  wind at the plant at 9 and 10 a.m.
 
 ## Fields for other maps
 

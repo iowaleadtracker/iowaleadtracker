@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 9, 2026, 1:15 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 9, 2026, 5:00 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -21,16 +21,25 @@ and the text changed after those dates. See the line below.
 The forecasts, the Army's among them, pointed the plume toward about 230°. EPA's four
 continuous lead monitors (Xact, AS01–AS04) stood in a line along that path.
 
-Models rerun on NOAA's after-the-fact weather analysis put the plume along about 215°. On
-that path three monitors were outside the modeled cloud. The nearest was on its edge in
-HYSPLIT and just outside it in the tracker. The tracker's value there fell from 0.064 to
-0.0002 µg/m³ on Dec. 7, when its starting cloud changed. So the monitors' near-zero
-readings can't tell two accounts apart: little lead got out, or a cloud passed just south
-of them.
+Models rerun on one after-the-fact analysis of the weather, that of NOAA's HRRR model, put
+the plume along about 215°. On that path three monitors were outside the modeled cloud.
+The nearest was on its edge in HYSPLIT and just outside it in the tracker. The tracker's
+value there fell from 0.064 to 0.0002 µg/m³ on Dec. 7, when its starting cloud changed. So
+the monitors' near-zero readings can't tell two accounts apart: little lead got out, or a
+cloud passed just south of them.
+
+Two other analyses of that morning's weather put the plume nearer the monitors. On NOAA's
+RAP and on ECMWF's ERA5, the tracker puts it along about 227° and 222°. In both, the
+nearest monitor is inside the modeled cloud, at about 21,000 and 870 times the
+instrument's 5-minute limit. On those runs the readings fit only much less lead in the air
+than the 7% case. The stations near the plant agree best with the HRRR's wind, but they
+disagree with each other by up to 61°.
 
 Both models assume a cloud top of about 820 feet. In tests with the cloud top at 377 and
 at 200 feet, both put its edge south of the nearest monitor too. In one of the two models,
-the edge is south of that monitor by about a single model cell.
+the edge is south of that monitor by about a single model cell. With the top twice as
+high, about 1,650 feet, the tracker puts the plume along about 226° and that monitor well
+inside it.
 
 At the one place that a University of Iowa team sampled inside the rerun path, its wipes
 of a plate found no lead above 0.233 µg/ft². That is far below what the 7% case puts on
@@ -48,13 +57,19 @@ Placed on the Army's own advisory map, three of them fall inside the zone that t
 shaded for lead on the ground. The fourth, the nearest, is under the plant marker on that
 map.
 
-Weather analyzed after the fact points farther south. Two dispersion models, rerun on
-NOAA's analysis of that morning's weather, both put the modeled cloud along 210° to 217°.
-That is about 15° south of the forecast and about 20° south of the line of monitors. On
-that path three of the four monitors are outside the modeled cloud in both models. The
-nearest is on its edge in one (HYSPLIT) and just outside it in the other (the tracker).
-The analysis is itself a model product, so this is the likely size and direction of the
-forecast error, not a measured one.
+One analysis of the weather made after the fact points farther south. Two dispersion
+models, rerun on the analysis of NOAA's HRRR model, both put the modeled cloud along 210°
+to 217°. That is about 15° south of the forecast and about 20° south of the line of
+monitors. On that path three of the four monitors are outside the modeled cloud in both
+models. The nearest is on its edge in one (HYSPLIT) and just outside it in the other (the
+tracker).
+
+Two other analyses, also model products, don't agree with it. Rerun on NOAA's RAP and on
+ECMWF's ERA5 reanalysis, the tracker puts the cloud along about 227° and 222° at 10 miles.
+In both, the nearest monitor, AS01, is inside the modeled cloud. The tracker's highest
+5-minute mean there is about 21,000 and 870 times the maker's 5-minute limit, for the 7%
+case. The surface stations near the plant agree best with the HRRR's wind. But they
+disagree with each other by 55° to 61°, so they can't pick one analysis.
 
 How high the cloud rose matters at that edge. Both models assume that it topped out at
 about 820 feet. The one check against the blast is a reading from a news video. It shows
@@ -70,7 +85,9 @@ limit for the instrument. In the same case, the tracker leaves essentially nothi
 with any of the three tops.
 
 The two models differ in how they carry a low cloud. The tracker's cloud also starts
-narrower when its top is lower. Neither run says how high the cloud was.
+narrower when its top is lower. Rerun with the top twice as high, about 1,650 feet, the
+tracker's cloud on the HRRR's analysis goes toward about 226° and covers AS01. None of
+these runs says how high the cloud was.
 
 The monitors posted almost nothing. Of 263 readings from the detonation through 6:36 a.m.
 the next day, 246 were zero. The highest was 0.010 µg/m³, about the size of readings that
@@ -89,7 +106,8 @@ So no one can yet turn a non-detect into "less than this much lead."
 If those two filters ran while the cloud passed, the reruns put roughly half a microgram
 to seven micrograms of lead on them. These amounts are for the 7% case, and they depend on
 the flow. Whether a lab reports that much lead depends on the limit and the flow, which
-EPA did not give.
+EPA did not give. On the RAP analysis, the tracker's cloud passes north of both sites
+(Table 19).
 
 Under two conditions, the non-detects at AS06 and AS12 would point to less lead in the air
 than the 7% case. Or they would point to a cloud that was not where either model puts it.
@@ -391,10 +409,11 @@ run. They would read that much over 26° for a release of 1% (from 218°–219°
 The analyzed path is at the southern edge of the first range and outside the second
 (`../data/monitor_coverage.json`).
 
-What the readings do say is narrower. At AS01 HYSPLIT gives 0.44 µg/m³ for the 7% case
-(Table 2), about 70 times the maker's 5-minute limit. AS01's highest posted reading was
-0.002 µg/m³. If the monitor performed as its datasheet says, lead in that amount did not
-pass AS01.
+What the readings do say is narrower. At AS01 HYSPLIT's highest hourly mean is 0.44
+µg/m³ for the 7% case (Table 2). Its highest 5-minute mean there is 3.5 µg/m³, about 540
+times the maker's 5-minute limit (Table 12). AS01's highest posted reading was 0.002
+µg/m³. If the monitor performed as its datasheet says, lead in that amount did not pass
+AS01.
 
 Either the cloud's edge was south of where HYSPLIT puts it, or much less lead was in the
 air than the 7% case assumes. The first means a shift of the edge by the small margin that
@@ -403,6 +422,11 @@ edge south of AS01: its highest 5-minute mean there, 0.0026 µg/m³, is below th
 5-minute limit (Table 5). In tests with the cloud top at 377 and at 200 feet, both models
 put the edge south of AS01. In HYSPLIT, the margin is about one model cell (see "What a
 lower cloud would change").
+
+Table 19 adds two other analyses of the weather and a higher top ("Two other analyses, and
+a higher cloud"). In each of those runs, the tracker puts AS01 inside the cloud, at 870 to
+21,000 times the maker's 5-minute limit. Only on the HRRR's analysis, with the published
+or a lower top, is AS01 at or beyond the cloud's edge.
 
 ## How it was made
 
@@ -416,13 +440,14 @@ lower cloud would change").
    ran then. So they show what the site published, but on finer cells than the site's
    maps (Table 7).
 3. **Reruns.** One rerun is the tracker, run again on NOAA's hourly HRRR analyses with the
-   model as of Dec. 8, 2026. The other is NOAA's HYSPLIT model (Stein et al. 2015), run on
-   NOAA ARL's archive of HRRR. The HYSPLIT runs start from the two magazines. The analysis
-   moves the tracker's fields to them, because it can't pull the tracker's saved weather
-   again for a new point. The tracker's fields here are on map cells of about 0.17 km, in
-   a square that reaches 50 km from the plant (`../scripts/fine_fields.py`; "Two more
-   checks" says why). The site's maps cover the whole cloud on larger cells, about 0.66
-   km, and this brief did not redraw them.
+   model as of Dec. 8, 2026. The other is NOAA's HYSPLIT model (Stein et al. 2015), on
+   NOAA ARL's archive of HRRR, which holds one-hour forecasts, not analyses (NOAA ARL
+   2025b). The HYSPLIT runs start from the two magazines. The analysis moves the tracker's
+   fields to them, because it can't pull the tracker's saved weather again for a new
+   point. The tracker's fields here are on map cells of about 0.17 km, in a square that
+   reaches 50 km from the plant (`../scripts/fine_fields.py`; "Two more checks" says why).
+   The site's maps cover the whole cloud on larger cells, about 0.66 km, and this brief
+   did not redraw them.
 4. **Changes to the tracker.** The tracker changed between its forecast and its reruns.
    Since Dec. 7 it starts a blast's cloud as LLNL's HotSpot model does (Homann and Aluzzi
    2014). The cloud starts at five heights, from the ground to four fifths of the top,
@@ -450,6 +475,13 @@ lower cloud would change").
    NOAA's HRRR. This cycle is from NOAA's public archive of the raw forecast on pressure
    levels, and the site's 9 a.m. forecast matches it (`../scripts/forecast_cycle.py`,
    `../scripts/hysplit_forecast.py`).
+9. **Other analyses and a higher top.** Table 19's runs are the tracker's 7% case on two
+   other analyses of the weather. One is NOAA's RAP, hour 0 of
+   each hourly run, from NOAA's archive on Amazon's open data service (NOAA 2026). The
+   other is ERA5, from Open-Meteo's archive (Zippenfenig 2023). Its pressure levels come
+   from ERA5 itself, in Google's ARCO-ERA5 copy (Google Research 2026). A third run has
+   the top at 502 m on the HRRR's analysis. `../scripts/step_run.py` made the three runs,
+   and `../scripts/other_weather.py` measured them.
 
 You can check everything that the brief states from this repository: the brief's folder,
 and the `data` and `scripts` folders beside it (`../data`, `../scripts`). Those folders
@@ -520,12 +552,14 @@ agency reviewed it, and the note at the top still applies.
   release. None says where lead went, or how much.
 - **The source is from a tip.** If the detonation was somewhere else, the directions to
   the monitors change.
-- **Analyzed weather is a model product.** It blends observations into a forecast. There
-  is no wind measurement at the plant. The five surface stations within 16 miles averaged
-  28° and 31° at 9 and 10 a.m. That is nearer the analysis at the plant (24° and 29°) than
-  the forecast (42° and 44°). But they disagree with each other by 55° to 61°. The nearest
-  airport, Burlington, read 50° at both hours, nearer the forecast
-  (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`).
+- **Analyzed weather is a model product.** It blends observations into a forecast, and no
+  wind was measured at the plant. The five surface stations within 16 miles averaged 28°
+  and 31° at 9 and 10 a.m. That is nearest the HRRR's analysis at the plant (24° and 29°,
+  or 26° and 29° in the tracker's copy). ERA5 gives 33° and 41°, the RAP 39° at both hours
+  (Table 19), and the forecast (42° and 44°). But the stations disagree with each other by
+  55° to 61°. The nearest airport, Burlington, read 50° at both hours, nearer the forecast
+  (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`,
+  `../data/other_weather.json`).
 - **The 7% case is an assumption.** No one published how much lead became airborne. The
   lines show where a cloud would be detectable, not that there was one.
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
@@ -534,8 +568,9 @@ agency reviewed it, and the note at the top still applies.
   ground. That is an assumption, and the only check of it is one news video (the end of
   the next section). One HYSPLIT test released a cloud above the modeled top, between 251
   and 502 m. That cloud went less far south: toward 222° in its first hour, against 215°
-  (`../data/monitor_coverage.json`). A lower cloud changes what AS01's readings can show.
-  The next section tests one.
+  (`../data/monitor_coverage.json`). The tracker with the top at 502 m does the same, and
+  puts AS01 inside its cloud (Table 19). The next section tests a lower cloud, which
+  changes what AS01's readings can show.
 - **Hourly means, and single cells.** The tables give hourly means in the cell nearest
   each site. A monitor that reports every five minutes sees several times more as the
   cloud passes. At a cloud's edge the value changes many times over within a kilometer, so
@@ -552,7 +587,8 @@ agency reviewed it, and the note at the top still applies.
 - **The filter amounts rest on three unknowns.** The first is whether a filter ran while
   the cloud passed, roughly 9:15 to 10 a.m. at AS06 and AS12. The second is whether the
   result that EPA labels "during event" is that filter's. The third is the pump's flow.
-  EPA published none of them.
+  EPA published none of them. The amounts also rest on the HRRR's analysis: on the RAP's,
+  the cloud passes north of both sites (Table 19).
 - **One sampled point in the rerun path.** The University of Iowa team's plates test the
   reruns at one site, placed here from a map that the team says is approximate. A narrow
   cloud a kilometer or two to one side, like the slower-mixing run's, would not show
@@ -1423,7 +1459,7 @@ lab work are its own.
 Every HYSPLIT run above gives each particle size a fixed speed: the tracker's deposition
 speed for that size at its 5 m/s reference wind. The tracker's own speeds change with
 each hour's wind, so the two models deposit the lead at similar speeds, not the same
-ones. HYSPLIT also uses that speed as the size's settling speed (NOAA ARL 2025, S314). So
+ones. HYSPLIT also uses that speed as the size's settling speed (NOAA ARL 2025a, S314). So
 its finest lead falls many times faster than the tracker's.
 
 A test of this with the tracker's own particles used three past days. By day, the faster
@@ -1518,6 +1554,80 @@ The team's plate points the other way: it found less lead than either mode puts 
 smooth plate catches fine particles less well than the ground, which can explain part of
 that gap.
 
+## Two other analyses, and a higher cloud
+
+The reruns in Tables 1 and 2 use one analysis of that morning's weather, the HRRR's. Two
+other analyses cover the plant, and both are model products too. NOAA's Rapid Refresh
+(RAP) is an hourly analysis and forecast cycle on a 13 km grid (Benjamin et al. 2016). The
+HRRR's grid is 3 km. ERA5 is ECMWF's global reanalysis, on a 0.25° grid (Hersbach et
+al. 2020). The tracker ran the 7% case on each, with the top at 251 m, on the same fine
+cells.
+
+A third run kept the HRRR's analysis and raised the top to 502 m. That is the formula's
+height for a blast in the open air, not halved ("What a lower cloud would change").
+
+*Table 19. The tracker's published rerun on the HRRR's analysis beside three more of its
+runs, 7% case, on cells of about 0.17 km. The first row gives the 10 m wind at the plant,
+from the direction it blew. Next come the path, as in Table 1, and the cloud's north edge
+(its 0.18 µg/m³ line) at AS01's distance. Then come each monitor's highest 5-minute mean,
+with the range over the 3 x 3 cells around it, and the highest hourly means. Values in
+µg/m³ below 0.001 show as 0, and all are model estimates, not measurements.*
+
+<!-- table:other_weather -->
+| | HRRR analysis, top 251 m (published) | RAP analysis, top 251 m | ERA5 reanalysis, top 251 m | HRRR analysis, top 502 m |
+|---|---|---|---|---|
+| Wind at the plant at 9 and 10 a.m., from | 26° and 29° | 39° and 39° | 33° and 41° | 26° and 29° |
+| Path at 5 miles | 210° | 225.5° | 219.5° | 228.5° |
+| Path at 10 miles | 214° | 227° | 222° | 226.5° |
+| Path at 20 miles | 215.5° | 227° | 227° | 223° |
+| North edge at AS01's distance | 227.5° | 239° | 232° | 236° |
+| AS01, highest 5-minute mean, µg/m³ | 0.0026 | 137 (95 to 175) | 5.6 (0.24 to 39) | 62 (18 to 109) |
+| AS02, highest 5-minute mean, µg/m³ | 0 | 5.6 (2.2 to 12) | 0 (0 to 0) | 0.53 (0.066 to 2.7) |
+| AS03, highest 5-minute mean, µg/m³ | 0 | 1.6 (1.1 to 2.1) | 0.3 (0.19 to 0.47) | 0 (0 to 0) |
+| AS04, highest 5-minute mean, µg/m³ | 0 | 0.34 (0.28 to 0.42) | 0.57 (0.45 to 0.72) | 0 (0 to 0) |
+| AS01, highest hourly mean, µg/m³ | 0 | 12 | 0.46 | 5.2 |
+| AS06, highest hourly mean, µg/m³ | 12 | 0.065 | 2.9 | 0.94 |
+| AS12, highest hourly mean, µg/m³ | 11 | 0.0043 | 0.049 | 2.8 |
+| AS13, highest hourly mean, µg/m³ | 0.0084 | 2.8 | 6.2 | 2.3 |
+<!-- /table:other_weather -->
+
+On both other analyses the path lies nearer the monitors than on the HRRR's. At 10 miles
+it is 227° on the RAP and 222° on ERA5, against 214° on the HRRR's and 228° on the
+forecast (Table 1). In both, AS01 is inside the modeled cloud. On the RAP, the tracker's
+highest 5-minute mean there is 137 µg/m³, about 21,000 times the maker's 5-minute limit.
+On ERA5, AS01 is near the cloud's north edge, and the value is 5.6 µg/m³, about 870 times
+the limit. The farther monitors are above the limit too: AS02 to AS04 on the RAP, and AS03
+and AS04 on ERA5.
+
+With the top at 502 m on the HRRR's analysis, the path turns too: 228.5° at 5 miles and
+226.5° at 10. AS01 gets 62 µg/m³ in its highest 5 minutes, about 9,700 times the limit. In
+each of the three runs, even the lowest of the 3 x 3 cells around AS01 is 37 times the
+limit or more. One HYSPLIT test released a cloud between 251 and 502 m on HRRR weather
+(Limits). It went toward 222° in its first hour, against 215°. This brief did not run
+HYSPLIT with the top at 502 m.
+
+The filter sites change too. On the RAP, the cloud passes north of AS06 and AS12, and
+covers AS13, another site whose filter EPA reported as non-detect. On ERA5 it covers AS06
+and AS13 but not AS12, and with the 502 m top it covers all three. So Table 15's filter
+amounts are for the HRRR's analysis only.
+
+No wind was measured at the plant. At 9 and 10 a.m. the five surface stations within 16
+miles averaged 28° and 31°. The HRRR's wind at the plant, 26° and 29° as the tracker read
+it, is nearest those means. ERA5 gives 33° and 41°, and the RAP 39° at both hours. But the
+stations disagree with each other by 55° to 61°, and Burlington, the nearest airport, read
+50°. So the stations can't pick one analysis, and a wind at 10 m does not show the winds
+higher up that carry the cloud.
+
+**What this means for the readings.** Of the four runs in Table 19, only the published one
+leaves AS01 below the maker's 5-minute limit. On the same analysis, the tracker's runs
+with a lower top do too (Table 5). On the RAP, on ERA5, or with a higher top, the 7% case
+puts far more lead at AS01 than the limit. On those runs the readings fit only much less
+lead in the air than the 7% case assumes.
+
+Nothing public shows which analysis, or which top, is nearest what happened. So the
+readings still can't tell the two accounts apart. But a cloud that passed south of the
+monitors needs the HRRR's path, with a top no higher than the models assume.
+
 ## Reproduce it
 
 Run these commands from the repository root, with Python 3.10 or later:
@@ -1527,8 +1637,8 @@ pip install numpy scipy matplotlib pillow
 python3 scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.py
 ```
 
-The script redraws `monitor_placement_map.png` and the smaller `.jpg` that the site's
-page shows. It also rewrites `numbers.json` and the twenty tables above from the files in
+The script redraws `monitor_placement_map.png` and the smaller `.jpg` that the site's page
+shows. It also rewrites `numbers.json` and the twenty-one tables above from the files in
 [`data/`](data/README.md) and `../hysplit-resistance/`. It needs the network only for the
 aerial imagery. The `--no-map` option skips the map. The run takes under a minute.
 
@@ -1549,6 +1659,7 @@ does not include it (last four rows below).
 | The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4.2, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 | The 115 m fields, and HYSPLIT's on the forecast weather | the same `reproduce.sh`, with `TOP115_FIELDS` and `HYSPLIT_FORECAST_FIELDS` set to file names | the same, and NOAA's raw HRRR forecast files for the 12Z and 13Z cycles |
+| Table 19's runs and `../data/other_weather.json` | `../scripts/step_run.py` and `../scripts/other_weather.py`, as `reproduce.sh` runs them | Python and the saved weather in `../data`; no network, no HYSPLIT |
 | Everything in `../hysplit-resistance/` but its Table A field (Tables 17 and 18) | each `reproduce.sh` run above again, with `HYSPLIT_DEPOSITION=resistance`; then copy each file to the same path under `../hysplit-resistance/` | the same |
 
 The code is in six short files:
@@ -1590,7 +1701,8 @@ readings at these four places can and can't rule out.
 After the fact, NOAA's HRRR system produces an hourly analysis that blends weather
 observations into its model. It is usually closer to what happened than a forecast made
 hours earlier, but it is still a model product. Here it moves the modeled cloud's path
-about 15° from the forecast's.
+about 15° from the forecast's. Other analyses differ. On NOAA's RAP and on ECMWF's ERA5,
+the tracker's path at 10 miles is only 1° and 6° south of the forecast's (Table 19).
 
 **Why are there two dashed lines?**
 They show the results of two different models on the analyzed weather: the tracker's own
@@ -1661,6 +1773,11 @@ HYSPLIT changes little beyond the first few miles. The tracker's cloud narrows m
 partly because of how that model carries a low cloud. On the forecast, AS01 stays inside
 the cloud. See "What a lower cloud would change."
 
+**What if the cloud rose higher?** With a 502 m (1,650 ft) top, the tracker's path on the
+HRRR's analysis turns to about 226°. AS01 is then
+well inside the cloud, at about 9,700 times the maker's 5-minute limit (Table 19). One
+HYSPLIT test with the lead between 251 and 502 m also went less far south (Limits).
+
 **What would settle it?**
 Lab results from the ground and from the instruments in the analyzed-weather path would
 settle it (see "What is needed now"). The most important are these:
@@ -1688,8 +1805,9 @@ credit to Iowa Lead Tracker (iowaleadtracker.com). The code is under the MIT lic
 
 The map's background is Esri World Imagery, which keeps Esri's terms and needs its credit
 line (Esri, Maxar, Earthstar Geographics). The weather data are from Open-Meteo, CC BY
-4.0. Please keep the "model estimates, not measurements" line and the unofficial notice
-with the map.
+4.0, and from NOAA. The ERA5 data contain modified Copernicus Climate Change Service
+information, 2026. Please keep the "model estimates, not measurements" line and the
+unofficial notice with the map.
 
 **Who made this?**
 Iowa Lead Tracker, an unofficial public project by a private citizen
@@ -1702,6 +1820,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   https://www.kcrg.com/video/2026/11/25/drone-footage-shows-detonation-lead-azide-iowa/
   (watched Nov. 29, 2026). Source of the cloud heights read from video; KCRG's live
   coverage and a viewer's video are credited in `data/video_sources.md`.
+- Benjamin, S. G., and Coauthors, 2016: A North American hourly assimilation and model
+  forecast cycle: The Rapid Refresh. *Mon. Wea. Rev.*, **144**, 1669–1694,
+  doi:10.1175/MWR-D-15-0242.1 (as given by OpenAlex).
 - Church, H. W., 1969: Cloud rise from high-explosives detonations. Sandia Laboratories
   Rep. SC-RR-68-903, https://www.osti.gov/biblio/4798257.
 - DOE, 1994: Airborne release fractions/rates and respirable fractions for nonreactor
@@ -1842,6 +1963,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   `scenarios/iowa-aap-lead-azide/epa_sites.json`.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
+- Google Research, 2026: ARCO-ERA5, the analysis-ready copy of ERA5 on Google Cloud, Zarr
+  store
+  https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3
+  (its metadata: updated Dec. 9, 2026; ERA5T to Dec. 3, 2026; read Dec. 9, 2026).
+- Hersbach, H., and Coauthors, 2020: The ERA5 global reanalysis. *Quart. J. Roy. Meteor.
+  Soc.*, **146**, 1999–2049, doi:10.1002/qj.3803 (as given by OpenAlex).
 - Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User's
   guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, Aug. 27, 2014,
   https://narac.llnl.gov/sites/narac/files/2024-02/HotSpot-UserGuide-3-0.pdf.
@@ -1858,8 +1985,16 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   U.S. EPA, https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf.
 - NOAA: High-Resolution Rapid Refresh (HRRR) forecasts and analyses, and NOAA Air
   Resources Laboratory's archive of HRRR for HYSPLIT.
-- NOAA ARL, 2025: HYSPLIT User's Guide, version 5.4, last revised April 2025,
+- NOAA, 2026: Rapid Refresh (RAP), files `rap.tHHz.awp130pgrbf00.grib2` and
+  `rap.tHHz.awp130bgrbf00.grib2` for Nov. 25 and 26, 2026. NOAA's archive on Amazon's open
+  data service, https://noaa-rap-pds.s3.amazonaws.com (retrieved Dec. 9, 2026).
+- NOAA ARL, 2025a: HYSPLIT User's Guide, version 5.4, last revised April 2025,
   https://www.ready.noaa.gov/hysplitusersguide/S000.htm (section S314).
+- NOAA ARL, 2025b: HRRR 3 km Forecast Data Archive (sigma-level). README of NOAA Air
+  Resources Laboratory's HRRR archive, revised Nov. 10, 2025,
+  https://www.ready.noaa.gov/data/archives/hrrr/README.TXT (retrieved Dec. 9, 2026). Source
+  of "As of October 26, 2020, this archive was changed to contain the one-hour forecast
+  instead of zero-hour forecasts per the HRRR developers."
 - SCI, 2024: Xact 625i Ambient Multi-Metals Monitoring System. Datasheet, Sailbri Cooper
   Inc. (Cooper Environmental), posted February 2024,
   https://sci-monitoring.com/wp-content/uploads/2024/02/Xact-625i-Datasheet.pdf (retrieved
@@ -1907,10 +2042,25 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 - Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry
   deposition scheme for an atmospheric aerosol module. *Atmos. Environ.*, **35**, 549–560,
   doi:10.1016/S1352-2310(00)00326-5.
+- Zippenfenig, P., 2023: Open-Meteo.com Weather API. Zenodo, software,
+  doi:10.5281/zenodo.7970649.
 
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 9, 2026, 5:00 p.m. CST: a new section, "Two other analyses, and a higher
+cloud," has the new Table 19. It reruns the tracker's published case on two other analyses
+of the day's weather, NOAA's RAP and ECMWF's ERA5. A third run uses the HRRR's, with the
+cloud top at 502 m. In each of the three runs, AS01 is inside the modeled cloud, at 870 to
+21,000 times the maker's 5-minute limit. The abstract, summary, point 3, the limits and
+the answers now say so, and six sources are added.*
+
+*The summary no longer calls the HRRR's path the likely size and direction of the forecast
+error. Point 3 now sets HYSPLIT's 5-minute mean at AS01, 3.5 µg/m³, against the 5-minute
+limit: about 540 times, where the hourly mean gave about 70. "How it was made" says that
+ARL's HRRR archive holds one-hour forecasts, not analyses. No other published number
+changed.*
 
 *Updated Dec. 9, 2026, 1:15 p.m. CST: after a second review, "Why these methods" says
 EPA's ISC3, CALPUFF and AERMOD models have schemes for particles. It says why the maps use

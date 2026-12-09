@@ -37,6 +37,21 @@ Nov. 25.
 `run_tracker.sh OUT_DIR` alone reruns the tracker on the saved analyzed weather
 (`../data/met_hrrr_asof_20261126_0051Z.json`) with no network and no HYSPLIT.
 
+`step_run.py rap` and `step_run.py era5` run the same case on two other analyses of the
+day's weather, saved in `../data`. They too need no network and no HYSPLIT:
+
+- `met_rap_hour0.json`: NOAA's RAP analysis, hour 0 of each hourly run, from NOAA's
+  archive on Amazon's open data service. Its hourly rain is MRMS's (pass 2). The file
+  answers the tracker's requests for the HRRR.
+- `met_era5.json`: ECMWF's ERA5 reanalysis, from Open-Meteo's archive. Its winds on
+  pressure levels are from ERA5 itself, read from the ARCO-ERA5 copy on Google Cloud.
+
+Each file says what it holds in its `__made_from__` or `__levels_from__` key. The
+plume-direction report's scripts (`../plume-direction/analyses.py` and `era5_levels.py`)
+made both. These are copies, so the brief needs nothing from that folder.
+`other_weather.py` measures these two runs and one with the cloud top at 502 m for the
+brief's Table 19.
+
 `run_tracker.sh`, which `reproduce.sh` also calls, runs the tracker from this checkout,
 not from a pinned commit. So later changes to the model (the site's change log lists
 them) change what it gives. For example, since Dec. 7, 2026, the tracker starts each

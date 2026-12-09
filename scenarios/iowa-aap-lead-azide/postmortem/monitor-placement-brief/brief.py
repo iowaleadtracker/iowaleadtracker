@@ -796,6 +796,49 @@ def fine_grid() -> dict[str, Any]:
     return {"runs": runs}
 
 
+#: Table 19's runs, all the tracker's on its fine cells, 7% case: the weather and the top
+OTHER_RUNS = {
+    "rap_251": "RAP analysis, top 251 m",
+    "era5_251": "ERA5 reanalysis, top 251 m",
+    "an_502": "HRRR analysis, top 502 m",
+}
+OTHER_HOURS = ("15", "16")  # 9 and 10 a.m. CST, as UTC hours
+
+
+def other_weather(site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Return the tracker on two other analyses of the day's weather and with a higher top.
+
+    ``../data/other_weather.json`` (``../scripts/other_weather.py``) gives each run's short
+    means at the continuous monitors, and each analysis' 10 m wind at the plant.
+    ``data/other_weather_fields.npz`` gives each run's highest hourly mean at the ground,
+    which :func:`measure` reads as it reads the published fields.
+    """
+    saved = json.loads((WIDER / "other_weather.json").read_text())
+    z = np.load(HERE / "data" / "other_weather_fields.npz")
+    limit = XACT_LIMIT[5]
+    runs: dict[str, Any] = {}
+    for run in OTHER_RUNS:
+        about = saved["runs"][run]
+        grid = (z[f"{run}_lon"], z[f"{run}_lat"], z[f"{run}_air"])
+        runs[run] = {"weather": about["weather"], "top_m": about["top_m"]}
+        runs[run] |= measure(grid, site_list)
+        runs[run]["min5"] = {}
+        for name in XACT:
+            v = about["sites"][name]
+            runs[run]["min5"][name] = {
+                "ugm3": v["running_max_ugm3"]["5"],
+                "around_ugm3": v["five_min_around_ugm3"],
+                "over_limit": v["running_max_ugm3"]["5"] / limit,
+                "first_over_min": v["first_over_min_after_blast"],
+                "minutes_over": v["minutes_over_5min_limit"],
+            }
+    winds = {
+        wx: {h: saved["wind_at_plant"][wx][h]["from"] for h in OTHER_HOURS}
+        for wx in saved["wind_at_plant"]
+    }
+    return {"step_s": saved["step_s"], "runs": runs, "wind_at_plant": winds}
+
+
 # The University of Iowa team's sites (data/iowa_team_sites.json), against the saved fields
 # of lead on the ground eight hours after the blast, 7% case (the fields' README).
 IOWA_RUNS = {
@@ -1094,6 +1137,7 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["start_width"] = start_width()
     out["filters"] = filters(out["in_rerun_path"], out["cassettes"])
     out["fine_grid"] = fine_grid()
+    out["other_weather"] = other_weather(out["sites"])
     out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
     out["iowa_team"] = iowa_team()
     out["hysplit_modes"] = hysplit_modes(out["sites"], out["in_rerun_path"], out["iowa_team"])
@@ -1293,6 +1337,49 @@ def fine_grid_table(fine: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def other_weather_table(n: dict[str, Any]) -> str:
+    """Build Table 19: the published rerun beside the tracker on other weather and a higher top.
+
+    The first column is the tracker's published rerun on the HRRR's analysis, as in Tables 1,
+    2 and 5.
+    """
+    other = n["other_weather"]
+    name = XACT[0]
+    short = n["short_peaks"]["runs"]["analysis"]["251"]
+    published = {
+        "weather": "hrrr",
+        "path": n["paths"]["analysis"],
+        "north_edge_at_as01": n["low_top"]["runs"]["analysis"]["251"]["north_edge_at_as01"],
+        "air_ugm3": {k: s["air_ugm3"]["analysis"] for k, s in n["sites"].items()},
+        "min5": {k: {"ugm3": short[k]["min5"], "around_ugm3": None} for k in XACT},
+    }
+    runs = [published, *(other["runs"][r] for r in OTHER_RUNS)]
+    heads = ["HRRR analysis, top 251 m (published)", *OTHER_RUNS.values()]
+    rows = ["| | " + " | ".join(heads) + " |", "|---" * (len(runs) + 1) + "|"]
+    winds = other["wind_at_plant"]
+    cells = [" and ".join(f"{winds[r['weather']][h]:.0f}°" for h in OTHER_HOURS) for r in runs]
+    rows.append("| Wind at the plant at 9 and 10 a.m., from | " + " | ".join(cells) + " |")
+    for m in RINGS_MI:
+        cells = [degrees(r["path"][str(m)]) for r in runs]
+        rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " |")
+    cells = [degrees(r["north_edge_at_as01"]) for r in runs]
+    rows.append(f"| North edge at {name}'s distance | " + " | ".join(cells) + " |")
+    for k in XACT:
+        cells = []
+        for r in runs:
+            v = r["min5"][k]
+            text = num(v["ugm3"])
+            if v["around_ugm3"] is not None:
+                low, high = v["around_ugm3"]
+                text += f" ({num(low)} to {num(high)})"
+            cells.append(text)
+        rows.append(f"| {k}, highest 5-minute mean, µg/m³ | " + " | ".join(cells) + " |")
+    for k in (name, *FILTER):
+        cells = [num(r["air_ugm3"][k]) for r in runs]
+        rows.append(f"| {k}, highest hourly mean, µg/m³ | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
 def filters_table(got: dict[str, Any]) -> str:
     """Build Table 8: what a filter in the analyzed path would collect, beside EPA's result."""
     low, high = (f"{f:g}" for f in got["flows_lpm"])
@@ -1428,6 +1515,7 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         "short_peaks": short_peaks_table(n["short_peaks"]),
         "start_width": start_width_table(n["start_width"]),
         "fine_grid": fine_grid_table(n["fine_grid"]),
+        "other_weather": other_weather_table(n),
         "filters": filters_table(n["filters"]),
         "iowa_team": iowa_team_table(n["iowa_team"]),
         **modes_tables(n["hysplit_modes"], n["sites"][XACT[0]]["bearing"]),

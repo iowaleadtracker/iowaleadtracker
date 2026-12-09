@@ -6,17 +6,30 @@ Usage (from the repository root)::
         STEPS.npz [puff_dispersal options]
     python scenarios/iowa-aap-lead-azide/postmortem/scripts/step_run.py forecast OUT.html \
         STEPS.npz FORECAST_WORKTREE [puff_dispersal options]
+    python scenarios/iowa-aap-lead-azide/postmortem/scripts/step_run.py rap OUT.html \
+        STEPS.npz [puff_dispersal options]
+    python scenarios/iowa-aap-lead-azide/postmortem/scripts/step_run.py era5 OUT.html \
+        STEPS.npz [puff_dispersal options]
 
 The tracker's map pages hold hourly means. A monitor that reports every few minutes sees
 the cloud pass in less than an hour. Thus a like-for-like comparison needs the model's
 shorter averages (``short_peaks.py``).
 
 This script runs the lowest case exactly as ``run_tracker.sh`` (``analysis``) or
-``run_forecast_case.py`` (``forecast``) does, with any extra options added. It writes the
-page as they do. It also catches each model step's field of air at the ground as the
-model grids it. It saves these fields in STEPS.npz: ``air`` (steps, rows north first,
-columns) in the model's own units, and ``dt`` in seconds. The script changes nothing in
-the model, and it does not use the network.
+``run_forecast_case.py`` (``forecast``) does, with any extra options added. ``rap`` and
+``era5`` run the same case on two other analyses of the day's weather, saved in
+``../data`` (its README.md):
+
+- ``rap``: NOAA's RAP analysis, hour 0 of each hourly run (``met_rap_hour0.json``). The
+  file answers the requests that the tracker makes for the HRRR.
+- ``era5``: ECMWF's ERA5 reanalysis, from Open-Meteo's archive, with its pressure levels
+  from ERA5 itself (``met_era5.json``). The tracker asks the archive for its default
+  answer, so this kind names ERA5 in each archive request, as the file's addresses do.
+
+The script writes the page as those scripts do. It also catches each model step's field of
+air at the ground as the model grids it. It saves these fields in STEPS.npz: ``air``
+(steps, rows north first, columns) in the model's own units, and ``dt`` in seconds. The
+script changes nothing in the model, and it does not use the network.
 """
 
 from __future__ import annotations
@@ -70,13 +83,52 @@ ANALYSIS = [
     "ap42-floor",
 ]
 MET = HERE.parent / "data" / "met_hrrr_asof_20261126_0051Z.json"
+#: The other analyses' weather (see the module's text)
+OTHER_MET = {
+    "rap": HERE.parent / "data" / "met_rap_hour0.json",
+    "era5": HERE.parent / "data" / "met_era5.json",
+}
+#: The options that name the HRRR and the time it was served; ERA5's runs leave them out.
+HRRR_ONLY = ("--weather-model", "--as-of")
 
 
-def run(repo: Path, args: list[str], steps: Path) -> None:
-    """Run ``repo``'s tracker with ``args``; save every step's ground-level air field."""
+def without_hrrr(args: list[str]) -> list[str]:
+    """Return the options without the weather model and the time it was served."""
+    out: list[str] = []
+    skip = False
+    for a in args:
+        if skip:
+            skip = False
+        elif a in HRRR_ONLY:
+            skip = True
+        else:
+            out.append(a)
+    return out
+
+
+def name_era5() -> None:
+    """Make the loaded model name ERA5 in each request to Open-Meteo's archive."""
+    met: Any = importlib.import_module("dispersal.met")
+    url = met._open_meteo_url  # noqa: SLF001 - the one place that builds a request
+
+    def era5_url(base: str, base_params: dict[str, str], *args: Any, **kw: Any) -> str:  # noqa: ANN401
+        if "archive" in base:
+            base_params = {**base_params, "models": "era5"}
+        return str(url(base, base_params, *args, **kw))
+
+    met._open_meteo_url = era5_url  # noqa: SLF001
+
+
+def run(repo: Path, args: list[str], steps: Path, *, era5: bool = False) -> None:
+    """Run ``repo``'s tracker with ``args``; save every step's ground-level air field.
+
+    With ``era5``, the model names ERA5 in its archive requests (:func:`name_era5`).
+    """
     os.environ["PUFF_MET_CACHE_ONLY"] = "1"
     os.chdir(repo)
     sys.path.insert(0, str(repo))
+    if era5:
+        name_era5()
     grid: Any = importlib.import_module("dispersal.grid")
     model: Any = importlib.import_module("puff_dispersal")
     calls: list[list[np.ndarray]] = []
@@ -109,12 +161,16 @@ def main(argv: list[str]) -> None:
     if kind == "analysis":
         repo = HERE.parents[3]
         args = [*ANALYSIS, "--met-cache", str(MET), *argv[3:], "-o", str(out)]
+    elif kind in OTHER_MET:
+        repo = HERE.parents[3]
+        base = without_hrrr(ANALYSIS) if kind == "era5" else ANALYSIS
+        args = [*base, "--met-cache", str(OTHER_MET[kind]), *argv[3:], "-o", str(out)]
     else:
         repo = Path(argv[3]).resolve()
         sys.path.insert(0, str(HERE))
         forecast: Any = importlib.import_module("run_forecast_case")
         args = forecast.command(repo, "low", out, argv[4:])[2:]
-    run(repo, args, steps)
+    run(repo, args, steps, era5=kind == "era5")
 
 
 if __name__ == "__main__":

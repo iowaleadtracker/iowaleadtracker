@@ -1074,6 +1074,17 @@ CHANGES = [
     (
         "Dec. 9",
         (
+            "The monitor-placement brief now reruns its published case on two other analyses "
+            "of the blast morning&rsquo;s weather, NOAA&rsquo;s RAP and ECMWF&rsquo;s ERA5. It "
+            "also reruns it with the cloud top at 502 m. These runs put the cloud nearer "
+            "EPA&rsquo;s continuous lead monitors than NOAA&rsquo;s HRRR analysis does, with "
+            "the nearest monitor inside it. The brief&rsquo;s summary, and this site&rsquo;s "
+            "text about the brief, now say so. The maps don&rsquo;t change."
+        ),
+    ),
+    (
+        "Dec. 9",
+        (
             "The monitor-placement brief now says that EPA&rsquo;s ISC3, CALPUFF and AERMOD "
             "models have schemes for how fast particles land. The maps use Zhang&rsquo;s and "
             "Emerson&rsquo;s schemes, which are conventional and research-backed. They give a "
