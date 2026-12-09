@@ -1,6 +1,6 @@
 """The public page of the monitor-placement brief (scenarios/.../brief_page.py).
 
-The page is built from the brief's README. These tests check that it keeps the site's
+brief_page.py builds the page from the brief's README. These tests check that it keeps the site's
 warnings, loads nothing from another site, shows all of the README, and is written into
 the site and its mirror.
 """
@@ -527,7 +527,7 @@ def test_page_shows_the_runs_side_by_side(page: str, tmp_path: Path) -> None:
 
 
 def test_brief_cites_the_statement_as_a_citation_not_a_check() -> None:
-    """The Nov. 28 statement is in the sources and the limits, and not called verification."""
+    """The page cites the Nov. 28 statement in the sources and the limits, not as verification."""
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     assert "- Smith, Kroutil and Thomas, 2026:" in brief_page.README.read_text(encoding="utf-8")
     assert "(Smith, Kroutil and Thomas 2026)" in readme
@@ -938,7 +938,7 @@ def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
 
 
 def test_the_brief_stands_on_files_in_this_repository() -> None:
-    """Figures once taken from an unpublished paper are recomputed from saved results here."""
+    """Saved results here give the figures that once came from an unpublished paper."""
     folder = brief_page.README.parent
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     wider = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["wider"]

@@ -1,8 +1,8 @@
 """The browser tests' map data (tests/frontend/fixtures) still matches what the model writes.
 
-The fixtures are saved model output, so they can fall behind when the model starts writing
-a new key the page reads. Then the browser tests would pass without ever exercising it.
-Remake them with ``python3 tools/refresh_map_fixtures.py``.
+The fixtures are saved model output, so they can fall behind when the model starts to
+write a new key that the page reads. Then the browser tests can pass, but they never test
+that key. Remake them with ``python3 tools/refresh_map_fixtures.py``.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ def plain_run() -> dict[str, Any]:
 def test_fixtures_have_every_key_the_model_writes(plain_run: dict[str, Any]) -> None:
     """Every key of a plain run is in one of the fixtures: top level, meta, grid, hours.
 
-    Between them, since the archived map is made without the sky layer.
+    The check uses both fixtures, because the archived map has no sky layer.
     """
     fxs = [_load("forecast"), _load("archived")]
     assert set(plain_run) <= {k for fx in fxs for k in fx}, REFRESH

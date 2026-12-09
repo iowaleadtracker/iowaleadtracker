@@ -1,11 +1,11 @@
 """References and key assumptions for the iowaleadtracker.com page.
 
-Written in American Meteorological Society (AMS) author-date style: one alphabetical
-list, AMS journal abbreviations, bold volume numbers, "and Coauthors" past eight authors,
-and in-text citations of the form ``Church (1969)`` or ``(MACTEC 2008)``.
+The references follow the American Meteorological Society (AMS) author-date style: one
+alphabetical list, AMS journal abbreviations, bold volume numbers, "and Coauthors" past
+eight authors, and in-text citations of the form ``Church (1969)`` or ``(MACTEC 2008)``.
 
 Every entry was checked against the publisher, a library index, or the issuing agency on
-20 November 2026. Used by make_map_picker.py.
+20 November 2026. make_map_picker.py uses this module.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ CONTACT_EMAIL = "contact@iowaleadtracker.com"
 #: The site's Instagram account, for updates.
 INSTAGRAM_HANDLE = "iowaleadtracker"
 INSTAGRAM_URL = f"https://www.instagram.com/{INSTAGRAM_HANDLE}/"
-#: Said wherever these appear, so neither is read as a safety hotline.
+#: The site says this wherever these appear, so that no one reads either as a safety hotline.
 CONTACT_LIMIT = "Neither can tell you whether you\u2019re safe; follow official instructions."
 CONTACT_HTML = (
     f'Questions or corrections: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. '
@@ -57,7 +57,7 @@ CONTACT_TEXT = (
     f"Questions or corrections: {CONTACT_EMAIL}. Updates: Instagram @{INSTAGRAM_HANDLE}, "
     f"{INSTAGRAM_URL}. {CONTACT_LIMIT}"
 )
-#: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, the
+#: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, and the
 #: code is MIT. The weather data (Open-Meteo) and basemap tiles (Esri) keep their own terms.
 CONTENT_LICENSE = "CC BY 4.0"
 CONTENT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
@@ -77,7 +77,7 @@ LICENSE_TEXT = (
 #: Stories, newsletters and posts that mention the Iowa Lead Tracker, oldest first:
 #: (outlet, date, URL).
 #: Link the original publisher, not a syndicated copy (the Free Press story also ran on
-#: Yahoo News). Add one only after reading what it says about the map.
+#: Yahoo News). Add one only after you read what it says about the map.
 MENTIONS_HEAD = "Mentions of the Iowa Lead Tracker."
 MENTIONS = [
     # J. Williams, "Army's munition explosion plans delayed. How it could change the risks,"
@@ -762,9 +762,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "About 9,700 lb (4,400 kg) of lead azide, Pb(N<sub>3</sub>)<sub>2</sub>, in 68 drums",
             (
                 "Army Sustainment Command spokesperson (Deliso and Volack 2026); 68 drums "
-                "(EPA 2026b, where the weight is redacted). The Army has also been quoted at 9,500 "
-                "lb "
-                "(Billingham and Barton 2026)"
+                "(EPA 2026b, where the weight is redacted). A news report also quotes the Army at "
+                "9,500 lb (Billingham and Barton 2026)"
             ),
         ),
         (
@@ -777,14 +776,14 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "1.64 MJ/kg; TNT equivalent at 4.184 MJ/kg",
             (
                 "Explosion heat of lead azide, 391 kcal/kg = 1,638 kJ/kg (Meyer et al. 2007, "
-                "p. 195); the model was checked from 1.4 to 1.64 MJ/kg"
+                "p. 195); this site checked the model from 1.4 to 1.64 MJ/kg"
             ),
         ),
         (
             "Charges",
             (
                 "Two equal blasts inside earth-covered magazines at about 9 a.m. Wednesday "
-                "(McFate 2026b; FEMA 2026); 8:30 and 9:30 a.m. were also modeled until Nov. 26"
+                "(McFate 2026b; FEMA 2026); this site also modeled 8:30 and 9:30 a.m. until Nov. 26"
             ),
             (
                 "Two detonations at about noon on the earlier Monday date (Iowa HHS 2026); drums "
@@ -846,7 +845,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Weather",
             (
                 "Archived weather (the map opens on it): NOAA&rsquo;s HRRR model as served at "
-                "6:51 p.m. CST on Nov. 25, after the eight hours modeled had passed; one "
+                "6:51 p.m. CST on Nov. 25, after the eight modeled hours passed; one "
                 "weather source, two deposition schemes. Forecast "
                 "(before the blast): "
                 f"{ctx['n_models']} forecast models pulled "
@@ -862,12 +861,13 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Cloud spread",
             (
-                "Grows with the turbulence at each puff, worked out from the forecast wind, "
-                "sunshine, cloud, temperature and mixing height (the turbulence near the ground "
-                "as in EPA&rsquo;s AERMOD model, the growth as in the turbulence option of the "
-                "CALPUFF model). Crosswind growth is set to a 10-minute basis, which keeps the "
-                "cloud somewhat narrower and the levels along its path higher than a 1-hour "
-                "basis would. Until Nov. 24: stability-class curves (Briggs rural)"
+                "The cloud grows with the turbulence at each puff. The model works out the "
+                "turbulence from the forecast wind, sunshine, cloud, temperature and mixing "
+                "height. The turbulence near the ground is as in EPA&rsquo;s AERMOD model, and "
+                "the growth is as in the turbulence option of the CALPUFF model. The model sets "
+                "crosswind growth to a 10-minute basis. This keeps the cloud somewhat narrower, "
+                "and the levels along its path higher, than with a 1-hour basis. Until Nov. 24: "
+                "stability-class curves (Briggs rural)"
             ),
             (
                 "EPA (2026a); Scire et al. (2000), with Draxler (1976) and Heffter (1965) as "
@@ -879,29 +879,29 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Spread cross-check",
             (
-                "Checked against measured spread in two tracer experiments and against "
-                "NOAA&rsquo;s HYSPLIT model on four past days. It gives about 0.8 times the "
-                "measured crosswind spread, on purpose, and puts the edges of the levels at "
-                "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances; the earlier curves gave about half "
-                "the spread measured in the more recent test and up to 5 times HYSPLIT&rsquo;s "
-                "distances. Its highest levels in the air in the first three hours were lower than "
-                "HYSPLIT&rsquo;s on the windy day and the evening with stable air, and in the "
-                "first hour of the overcast day (0.4&ndash;0.8 times). Real levels can still be "
-                "higher or lower than shown. Right next to the plant, including "
-                "Middletown, a few degrees of wind decide the levels, which can be several "
-                "times higher or lower than shown. In calm evening and night air, plumes can "
-                "swing across a far wider arc than the map&rsquo;s &plusmn;5&deg; direction "
-                "view. Details: " + _a(TURBULENCE_URL, "TURBULENCE.md")
+                "This site checked the model&rsquo;s spread against the spread measured in two "
+                "tracer experiments, and against NOAA&rsquo;s HYSPLIT model on four past days. It "
+                "gives about 0.8 times the measured crosswind spread, on purpose. It puts the "
+                "edges of the levels at 0.9&ndash;1.9 times HYSPLIT&rsquo;s distances. The "
+                "earlier curves gave about half the spread measured in the more recent test, and "
+                "up to 5 times HYSPLIT&rsquo;s distances. Its highest levels in the air in the "
+                "first three hours were lower than HYSPLIT&rsquo;s on the windy day and the "
+                "evening with stable air, and in the first hour of the overcast day "
+                "(0.4&ndash;0.8 times). Real levels can still be higher or lower than shown. "
+                "Right next to the plant, including Middletown, a few degrees of wind decide the "
+                "levels, which can be several times higher or lower than shown. In calm evening "
+                "and night air, plumes can swing across a far wider arc than the map&rsquo;s "
+                "&plusmn;5&deg; direction view. Details: " + _a(TURBULENCE_URL, "TURBULENCE.md")
             ),
             "Barad (1958); Stein et al. (2015); Finn et al. (2016)",
         ),
         (
             "Evening mixing layer",
             (
-                "The part of the cloud above the top of the mixed layer, from the start or when "
-                "the forecast mixing height falls around sunset, stays aloft as a residual "
-                "layer: it travels on, and reaches the ground only as its particles settle out "
-                "of it or when the layer grows back into it"
+                "The part of the cloud above the top of the mixed layer stays aloft as a residual "
+                "layer. This applies from the start, and also when the forecast mixing height "
+                "falls around sunset. The residual layer travels on. It reaches the ground only "
+                "as its particles settle out of it, or when the layer grows back into it"
             ),
             "Stull (2017)",
         ),
@@ -916,10 +916,10 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Deposition",
             (
-                "Size-resolved dry deposition over harvested cropland (late autumn); the "
-                "weather-model spread also runs each forecast with a revised scheme, which "
-                "over cropland deposits particles under about 0.5 &micro;m more slowly and "
-                "larger ones faster; rain washout "
+                "Size-resolved dry deposition over harvested cropland (late autumn). The "
+                "weather-model spread also runs each forecast with a revised scheme. Over "
+                "cropland, this scheme deposits particles under about 0.5 &micro;m more slowly, "
+                "and larger ones faster. Rain washout: "
                 "10<sup>&minus;4</sup> "
                 "s<sup>&minus;1</sup> per mm/h"
             ),
@@ -943,7 +943,7 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             ),
             (
                 "Model limits. The Army&rsquo;s 0.26 estimate covers its sand barriers, water "
-                "wall, gel blocks, foam and misters (U.S. Army 2026c); here, runs of "
+                "wall, gel blocks, foam and misters (U.S. Army 2026c). Here, runs of "
                 "the model&rsquo;s "
                 "spray option with guessed setups (528&ndash;26,000 gal/min) caught 0.1&ndash;19% "
                 "of the "
@@ -959,7 +959,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             (
                 "EPA (2008, 2024); DOE (2025). The permit uses the same 5 and 100 "
                 "&micro;g/ft&sup2; as its "
-                "map lines (EPA 2026b). Compared with modeled outdoor values only as a rough guide"
+                "map lines (EPA 2026b). This site compares them with modeled outdoor values only "
+                "as a rough guide"
             ),
         ),
     ]
@@ -973,63 +974,69 @@ METHOD_HEAD = "How the map works."
 
 
 def method_intro(pct: dict[str, str]) -> str:
-    """Return the methodology note, with the release cases' shares from the build."""
+    """Return the methodology note, with the release cases' shares from the build.
+
+    The note is HTML for the inside of one ``<p>`` (see :func:`render`). It closes and opens
+    paragraphs between its topics.
+    """
     return (
         "The map uses a Gaussian puff model, the same kind of model behind emergency-response "
         f"software such as {_a('https://narac.llnl.gov/hotspot', 'HotSpot')} (Homann and "
-        "Aluzzi 2014). A puff fits a one-time explosion "
-        "better than a model of a steady plume from a smokestack. The model tracks only the "
-        "lead: lead azide "
-        "is 71.1% lead by weight, so about 9,700 lb of it holds about 6,900 lb of lead. How "
-        "high the cloud starts comes from Church (1969). No one has measured how much of the "
-        "lead gets airborne in a blast like this, so the map runs four cases instead of picking "
-        f"one most likely number: {pct['permit']}, which EPA\u2019s permit requires the Army to "
-        "assume for its official plume maps and which the map shows first as the worst case, "
-        f"and {pct['high']} (high), {pct['mid']} (U.S. Army mitigated) and {pct['low']} (low). "
-        "The high and low cases come from Department of Energy and Army\u2013EPA research; the "
-        "U.S. Army mitigated case is the "
-        "emission factor of 0.26 in the Army\u2019s Nov. 24 \u201cmitigated\u201d plume maps. "
-        "That share is the most important number to check. The cloud "
-        "spreads at a rate set "
-        "by the forecast\u2019s turbulence, worked out with the formulas of EPA\u2019s AERMOD "
-        "model (EPA 2026a) and the CALPUFF model (Scire et al. 2000); since Nov. 24 this "
-        "replaces older curves that kept the cloud too narrow over "
-        "hours (see the change log below). Every setting and its source is in the "
-        "key-assumptions table."
+        "Aluzzi 2014). A puff fits a one-time explosion better than a model of a steady plume "
+        "from a smokestack. The model tracks only the lead: lead azide is 71.1% lead by weight, "
+        "so about 9,700 lb of it holds about 6,900 lb of lead. How high the cloud starts comes "
+        "from Church (1969).</p>\n  <p>There is no measurement of how much of the lead gets "
+        "airborne in a blast like this. So the map runs four cases instead of one most likely "
+        f"number. One is {pct['permit']}, which EPA\u2019s permit requires the Army to assume "
+        "for its official plume maps. The map shows it first, as the worst case. The other "
+        f"three are {pct['high']} (high), {pct['mid']} (U.S. Army mitigated) and {pct['low']} "
+        "(low).</p>\n  <p>The high and low cases come from Department of Energy and Army\u2013EPA "
+        "research. The U.S. Army mitigated case is the emission factor of 0.26 in the "
+        "Army\u2019s Nov. 24 \u201cmitigated\u201d plume maps. That share is the most important "
+        "number to check.</p>\n  <p>The forecast\u2019s turbulence sets the rate at which the "
+        "cloud spreads. The model works out this turbulence with the formulas of EPA\u2019s "
+        "AERMOD model (EPA 2026a) and the CALPUFF model (Scire et al. 2000). Since Nov. 24, "
+        "this method replaces older curves that kept the cloud too narrow over hours (see the "
+        "change log below). Every setting and its source is in the key-assumptions table."
     )
 
 
-#: How the analysis after the blast was made, shown under the method note.
+#: How the project made the analysis after the blast, shown under the method note. HTML
+#: for the inside of one <p>, like the notes below: it closes and opens paragraphs between
+#: its topics.
 ANALYSIS_HEAD = "The analysis after the blast."
 ANALYSIS_METHOD = (
     f'The <a href="{ANALYSIS_PATH}">preliminary analysis</a> of where EPA&rsquo;s four '
-    "continuous lead monitors (Xact, stations AS01&ndash;AS04) sat runs this model twice: "
-    "on the forecast the map showed at 9 a.m. on "
-    "Nov. 25, with the code it ran then, and on NOAA&rsquo;s hourly analyses of that "
+    "continuous lead monitors (Xact, stations AS01&ndash;AS04) sat runs this model twice. "
+    "The first run uses the forecast that the map showed at 9 a.m. on Nov. 25, with the code "
+    "that the map ran then. The second run uses NOAA&rsquo;s hourly analyses of that "
     "morning&rsquo;s weather from the HRRR system (Dowell et al. 2022), with the model as of "
-    "Dec. 8. It also runs NOAA&rsquo;s HYSPLIT model (Stein et al. "
-    "2015) on NOAA&rsquo;s archive of HRRR. It models the release from two magazines that a "
-    "reader pointed to and that match published imagery; no official source confirms that "
-    "location. It places the Army&rsquo;s map by the county lines printed on it. The "
-    "results are model estimates, not measurements, and no one outside the project has "
-    f"reviewed them. The text, the code, and the data are on {_a(ANALYSIS_FOLDER_URL, 'GitHub')}."
+    "Dec. 8. The analysis also runs NOAA&rsquo;s HYSPLIT model (Stein et al. 2015) on "
+    "NOAA&rsquo;s archive of HRRR.</p>\n  <p>The analysis models the release from two "
+    "magazines that a reader pointed to and that match published imagery. However, no "
+    "official source confirms that location. The analysis places the Army&rsquo;s map by the "
+    "county lines printed on it. The results are model estimates, not measurements. No one "
+    "outside the project reviewed them. The text, the code, and the data are on "
+    f"{_a(ANALYSIS_FOLDER_URL, 'GitHub')}."
 )
 
 #: The HYSPLIT view of the archived-weather maps, shown under the method note.
 HYSPLIT_HEAD = "The HYSPLIT view."
 HYSPLIT_METHOD = (
     "The archived-weather maps open on the result of NOAA&rsquo;s HYSPLIT model (Stein et al. "
-    "2015) for the same blast in place of this site&rsquo;s (the &ldquo;NOAA HYSPLIT&rdquo; and "
-    "&ldquo;Iowa Lead Tracker&rdquo; buttons under the map switch between them): the same amount "
-    "of lead in the same four particle sizes, released at 9 a.m. from the two magazines, on NOAA "
-    "Air Resources Laboratory&rsquo;s archive of the HRRR weather model. It shows HYSPLIT&rsquo;s "
-    "hourly mean near the ground, or its lead on the ground, scaled to the case chosen. The colors "
-    "are the four of HYSPLIT&rsquo;s own plots (cyan, green, blue, and yellow, lowest to highest), "
-    "between the same lowest and highest levels as this site&rsquo;s map, so switching back and "
-    "forth compares the two. The saved file holds hourly means and lead on the ground, so the "
-    "peak, end-of-hour, and levels-of-concern views are off while it shows. This site ran HYSPLIT "
-    "once, ahead of time, and reads its saved output. It is a second model&rsquo;s estimate, not a "
-    "measurement, and not a forecast from NOAA. The inputs and the output are on "
+    "2015) for the same blast, in place of this site&rsquo;s result. The &ldquo;NOAA "
+    "HYSPLIT&rdquo; and &ldquo;Iowa Lead Tracker&rdquo; buttons under the map switch between "
+    "them. The HYSPLIT run uses the same amount of lead in the same four particle sizes, "
+    "released at 9 a.m. from the two magazines. It runs on NOAA Air Resources "
+    "Laboratory&rsquo;s archive of the HRRR weather model. The map shows HYSPLIT&rsquo;s hourly "
+    "mean near the ground, or its lead on the ground, scaled to the case chosen.</p>\n  <p>The "
+    "colors are the four of HYSPLIT&rsquo;s own plots (cyan, green, blue, and yellow, lowest to "
+    "highest). They go between the same lowest and highest levels as this site&rsquo;s map, so "
+    "that a switch back and forth compares the two. The saved file holds hourly means and lead "
+    "on the ground, so the peak, end-of-hour, and levels-of-concern views are off while it "
+    "shows. This site ran HYSPLIT once, ahead of time, and reads its saved output. It is a "
+    "second model&rsquo;s estimate, not a measurement, and not a forecast from NOAA. The inputs "
+    "and the output are on "
     f"{_a(SOURCE_URL + '/tree/main/scenarios/iowa-aap-lead-azide/hysplit-archived', 'GitHub')}."
 )
 
@@ -1038,17 +1045,17 @@ ARMY_BOX_HEAD = "The Army&rsquo;s final forecast on the map."
 ARMY_BOX_METHOD = (
     "On the maps for the 9 a.m. blast, the &ldquo;Army&rsquo;s final forecast&rdquo; box draws "
     "the zones of the U.S. Army&rsquo;s final &ldquo;Mitigated 0.26&rdquo; maps (stamped a/o "
-    "250700NOV26; McFate 2026e,f): on the air views, the path it shaded for lead in air of 0.18 "
-    "&micro;g/m&sup3; or more and the times it marked along it; on the deposition view, its "
-    "zones for lead on the ground of 5 and 100 &micro;g/ft&sup2; or more. Each map is a small "
-    "picture, about 0.6 mile (1 km) per pixel, and the copies traced match the ones the Army "
-    "posted on DVIDS. This site picked the zones out by color and placed "
-    "each picture by fitting public county boundaries to the county lines drawn on it, good "
-    "to about a pixel. The Army&rsquo;s plant marker covers about the first 8 miles (13 km) "
-    "of every zone, "
-    "so the lines stop there. The Army&rsquo;s maps are its forecast for 26% of the lead "
-    "airborne and stay the same whichever case the map shows. The tracing and placing are "
-    "this site&rsquo;s, not the Army&rsquo;s. The pictures, the lines, and the code are on "
+    "250700NOV26; McFate 2026e,f). On the air views, it draws the path that the Army shaded "
+    "for lead in air of 0.18 &micro;g/m&sup3; or more, and the times that the Army marked "
+    "along it. On the deposition view, it draws the Army&rsquo;s zones for lead on the ground "
+    "of 5 and 100 &micro;g/ft&sup2; or more. The Army&rsquo;s maps are its forecast for 26% of "
+    "the lead airborne, and they stay the same whichever case the map shows.</p>\n  <p>Each "
+    "map is a small picture, about 0.6 mile (1 km) per pixel. The copies that this site traced "
+    "match the ones that the Army posted on DVIDS. This site picked out the zones by color. It "
+    "placed each picture to within about a pixel: it fitted public county boundaries to the "
+    "county lines drawn on the picture.</p>\n  <p>The Army&rsquo;s plant marker covers about "
+    "the first 8 miles (13 km) of every zone, so the lines stop there. This site, not the Army, "
+    "traced the zones and placed the pictures. The pictures, the lines, and the code are on "
     f"{_a(SOURCE_URL + '/tree/main/scenarios/iowa-aap-lead-azide/army-final-maps', 'GitHub')}."
 )
 

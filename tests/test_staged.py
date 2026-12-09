@@ -96,14 +96,12 @@ def test_picker_page(built: Path) -> None:
     assert "November 21, 2026, at 9:08 p.m. CST" in page  # forecast pull time
     # When: the Nov. 22 court filing, then the Army's Wednesday announcement, both linked.
     assert "the government said the Army postponed it to Tuesday, Nov. 24" in page
-    assert "it was now scheduled for Wednesday, Nov. 25. On Monday, Nov. 23," in page
+    assert "that the new date was Wednesday, Nov. 25. On Monday, Nov. 23," in page
     assert "The Army carried out the detonation on Wednesday morning, Nov. 25" in page
-    assert "Thursday and\n    Friday runs are kept for reference only" in page or (
-        "Thursday and Friday runs are kept for reference only" in page.replace("\n    ", " ")
-    )
+    assert "This page keeps the Thursday and Friday runs for reference only" in page
     assert f'<a href="{forecast_summary.TRUMP_URL}">President Trump said</a>' in page
     assert "until the Eighth Circuit agrees and Governor-elect Rob Sand agrees" in page
-    assert "the detonation would be Wednesday morning" in page
+    assert "the detonation was still on schedule for Wednesday morning" in page
     assert "a FEMA emergency alert set it for 9 a.m. Wednesday" in page.replace("\n", " ")
     assert "haven&rsquo;t been announced" not in page  # the blast was Wednesday
     assert f'<a href="{html.escape(forecast_summary.ARMY_WED_URL)}">the Army said</a>' in page
@@ -135,7 +133,7 @@ def test_no_maps_no_folder(built: Path) -> None:
 
 
 def test_kept_off_public_files_and_on_mirror(tmp_path: Path) -> None:
-    """Nothing public points to the folder; the mirror carries it, noindex; it's noindex."""
+    """Nothing public points to the folder. The mirror carries it with noindex."""
     assert f"/{staged.DIR_NAME}/*\n  X-Robots-Tag: noindex, nofollow" in site.HEADERS
     for text in (
         site.PAGE_TEMPLATE.read_text(encoding="utf-8"),

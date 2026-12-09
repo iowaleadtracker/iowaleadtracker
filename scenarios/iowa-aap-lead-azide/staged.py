@@ -1,23 +1,23 @@
 """Staged Wednesday to Friday maps: same model, other days, GFS and ECMWF only.
 
-A set of maps at a hard-to-guess address on the main site, for people who have the link:
-blasts on Wednesday, Nov. 25, Thursday, Nov. 26 and Friday, Nov. 27, 2026, at 8:30,
-9:00 and 9:30 a.m. (Wednesday also at 10 and 11 a.m. and noon), for all four release
-cases, with only the GFS and ECMWF forecasts (GFS shown, ECMWF in the weather-model spread).
+This module makes a set of maps at a hard-to-guess address on the main site, for people
+who have the link. The maps model blasts on Wednesday, Nov. 25, Thursday, Nov. 26 and
+Friday, Nov. 27, 2026, at 8:30, 9:00 and 9:30 a.m. (Wednesday also at 10 and 11 a.m. and
+noon). They cover all four release cases, with only the GFS and ECMWF forecasts (GFS
+shown, ECMWF in the weather-model spread).
 
 These maps are not private. Nothing on the site links here, the pages are noindex, and the
-folder is left out of the sitemap, robots.txt and llms.txt. The GitHub Pages mirror
-carries it at the same address. This repository is public, so anyone reading it can find
-the address.
+build leaves the folder out of the sitemap, robots.txt and llms.txt. The GitHub Pages
+mirror carries it at the same address. This repository is public, so anyone who reads it
+can find the address.
 
-The forecasts are saved in their own file (``met_cache/staged_forecasts.json``), so the
-hourly refresh of the public maps never touches them. They are downloaded only by the
-hand-started "Refresh staged forecast" workflow (``tools/refresh_forecast.py
---staged``), which proposes them as a pull request. Until that file exists, the build
-makes no staged maps.
+The forecasts go in their own file (``met_cache/staged_forecasts.json``), so the hourly
+refresh of the public maps never touches them. Only the hand-started "Refresh staged
+forecast" workflow (``tools/refresh_forecast.py --staged``) downloads them, and it proposes
+them as a pull request. Until that file exists, the build makes no staged maps.
 
-Run ``python staged.py --build`` to build only these maps (downloading the forecasts if
-the file is missing), or let ``make_map_picker.py --build`` build them with the rest.
+Run ``python staged.py --build`` to build only these maps (it downloads the forecasts if
+the file is missing). Or let ``make_map_picker.py --build`` build them with the rest.
 """
 
 from __future__ import annotations
@@ -43,10 +43,10 @@ TZ = ZoneInfo("America/Chicago")
 DAYS = ["2026-11-25", "2026-11-26", "2026-11-27"]
 TIMES = ["08:30", "09:00", "09:30"]  # every day has these (the main site kept 9:00 only)
 #: The case this page opens on: the most conservative, as before the blast. The main site
-#: opens on the low case since Nov. 26; these forecasts from before the blast don't.
+#: opens on the low case since Nov. 26, but these forecasts from before the blast don't.
 DEFAULT_CASE = "permit"
-#: Later blast times for some days only. Wednesday's in case the blast is pushed back from
-#: 9 a.m. (maintainer's choice, Nov. 25). Each start hour costs its own forecast download.
+#: Later blast times for some days only: Wednesday's, in case the Army moves the blast later
+#: than 9 a.m. (maintainer's choice, Nov. 25). Each start hour costs its own forecast download.
 EXTRA_TIMES = {"2026-11-25": ["10:00", "11:00", "12:00"]}
 NOON_HM = 12
 DEFAULT_DAY = DAYS[0]
@@ -60,17 +60,17 @@ NOT_SAFE = "Don't use it to decide if you're safe."
 #: When the blasts could happen: the government's Nov. 22 court filing ({url}), then the
 #: Army's announcement later that day ({army}).
 WHEN_HTML = (
-    "The Army carried out the detonation on Wednesday morning, Nov. 25; the Thursday and "
-    "Friday runs are kept for reference only. The Army had planned it for Monday, Nov. 23. In a "
-    '<a href="{url}">court filing on Nov. 22</a>, the government said the Army postponed it '
-    'to Tuesday, Nov. 24; later that day, <a href="{army}">the Army said</a> it was now '
-    "scheduled for Wednesday, Nov. 25. On Monday, Nov. 23, "
-    '<a href="{trump}">President Trump said</a> he has ordered the military not to proceed '
-    "until the Eighth Circuit agrees and Governor-elect Rob Sand agrees to the operation. "
-    'Later that day, <a href="{ruling}">the 8th Circuit cleared the way</a> for the '
-    'detonation. That evening, <a href="{secarmy}">the Acting Secretary of the Army said</a> '
-    "the detonation would be Wednesday morning, as previously scheduled. On Nov. 24, a FEMA "
-    "emergency alert set it for 9 a.m. Wednesday."
+    "The Army carried out the detonation on Wednesday morning, Nov. 25. This page keeps the "
+    "Thursday and Friday runs for reference only. The Army first planned the detonation for "
+    'Monday, Nov. 23. In a <a href="{url}">court filing on Nov. 22</a>, the government said '
+    "the Army postponed it to Tuesday, Nov. 24. Later that day, "
+    '<a href="{army}">the Army said</a> that the new date was Wednesday, Nov. 25. On Monday, '
+    'Nov. 23, <a href="{trump}">President Trump said</a> he ordered the military not to '
+    "proceed until the Eighth Circuit agrees and Governor-elect Rob Sand agrees to the "
+    'operation. Later that day, <a href="{ruling}">the 8th Circuit cleared the way</a> for '
+    'the detonation. That evening, <a href="{secarmy}">the Acting Secretary of the Army '
+    "said</a> that the detonation was still on schedule for Wednesday morning. On Nov. 24, a "
+    "FEMA emergency alert set it for 9 a.m. Wednesday."
 )
 
 
@@ -122,9 +122,9 @@ def model_args() -> list[str]:
 def build() -> None:
     """Run the model for every day, case and time (downloads only if CACHE is missing).
 
-    With CACHE saved, the runs go in parallel and skip times it lacks
-    (make_map_picker.run_maps). Without it, the first run downloads alone, then
-    run_maps downloads one run per start hour and runs the rest in parallel.
+    With CACHE saved, the runs go in parallel and skip times that it lacks
+    (make_map_picker.run_maps). Without it, the first run downloads alone. Then run_maps
+    downloads one run per start hour and runs the rest in parallel.
     """
     import make_map_picker as site  # noqa: PLC0415
 
@@ -188,8 +188,8 @@ def times_for(day: str) -> list[str]:
 def times_words(days: dict[str, list[str]]) -> str:
     """Say when the built maps' blasts are: 'at 8:30, 9:00 and 9:30 a.m. (Wednesday also ...)'.
 
-    ``days`` maps each shown day to its built times, so a later time whose maps weren't
-    built (no saved forecast for that hour yet) isn't promised.
+    ``days`` maps each shown day to its built times, so that the text doesn't promise a
+    later time without built maps (no saved forecast for that hour yet).
     """
     import forecast_summary as fs  # noqa: PLC0415
 
@@ -280,8 +280,8 @@ def page_html(built_txt: str, got_txt: str, days: dict[str, list[str]]) -> str:
   <h1>{site.SITE_NAME}: Wednesday to Friday runs</h1>
   <p class="warn" role="note"><b>{UNOFFICIAL} {NOT_SAFE}</b> Follow official instructions.</p>
   <p class="about">These maps model blasts on {day_list}, {times_words(days)}, with
-    {MODELS_TEXT}. {when} Forecasts this far ahead change more and are less certain than
-    the main site&rsquo;s. Weather forecast from {html.escape(got_txt)}. Last updated
+    {MODELS_TEXT}. {when} Forecasts this far ahead change more, and they are less certain
+    than the main site&rsquo;s. Weather forecast from {html.escape(got_txt)}. Last updated
     {html.escape(built_txt)}. Main site, summary and sources:
     <a href="{site.SITE_URL}">{site.SITE_URL.removeprefix("https://").rstrip("/")}</a>.</p>
   <div class="controls">
@@ -292,7 +292,7 @@ def page_html(built_txt: str, got_txt: str, days: dict[str, list[str]]) -> str:
     <label>Lead in the air <select id="c">{case_opts}</select></label>
   </div>
 </header>
-<iframe id="map" title="Map of where lead from the blast could have traveled and settled"></iframe>
+<iframe id="map" title="Map of where lead from the blast possibly traveled and settled"></iframe>
 <script>
 const FILES = {json.dumps(files)};
 const TIMES_BY_DAY = {json.dumps(times_by_day)};
@@ -309,8 +309,8 @@ function fillTimes() {{
   s.selectedIndex = pick;
 }}
 // One map at a time: Safari can drop a src set while the frame still loads the last one.
-// While a map loads, keep the latest choice and load it when the frame is done (or after
-// 10 s if it never reports back); the same URL is a no-op.
+// While a map loads, keep the latest choice, and load it when the frame is done (or after
+// 10 s if it never reports back). The same URL does nothing.
 let frameBusy = 0, frameNext = "";
 function setFrame(url) {{
   const frame = $("map");
@@ -354,7 +354,7 @@ def write_pages() -> int:
         if OUT.exists():
             shutil.rmtree(OUT)
         return 0
-    for mp in MAPS.glob("*.html"):  # maps opened on their own stay out of search results
+    for mp in MAPS.glob("*.html"):  # maps that open on their own stay out of search results
         txt = mp.read_text(encoding="utf-8")
         if 'name="robots"' not in txt:
             mp.write_text(
