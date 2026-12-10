@@ -844,11 +844,12 @@ ANALYSIS = (
     "such as AS-06 and AS-12, whose lead results need lab analysis. "
     "The forecasts, the Army\u2019s among them, pointed the cloud to the southwest (toward "
     "about 230\u00b0). The four monitors lined up along that path. Models rerun on "
-    "NOAA\u2019s HRRR analysis of that morning\u2019s weather put the cloud farther south "
+    "the weather of NOAA\u2019s HRRR model for that morning put the cloud farther south "
     "(toward about 215\u00b0). On that path, three of the monitors were outside the modeled "
-    "cloud. The nearest was on its edge or just beyond it. Two other analyses put the cloud "
-    "nearer the monitors, with the nearest one inside it. So the near-zero readings can\u2019t "
-    "show, by themselves, whether little lead got out or a cloud passed just south of the "
+    "cloud. The nearest was on its edge or just beyond it. Two other models\u2019 analyses "
+    "put the cloud nearer the monitors, with the nearest one inside it. So the near-zero "
+    "readings can\u2019t show, by themselves, whether little lead got out or a cloud passed "
+    "just south of the "
     "monitors. Lab results from EPA\u2019s air-sample cassettes on the more southerly path, "
     "and from wipes of surfaces along it, can show this. A University of Iowa team\u2019s "
     "wipes at one site on that path found no lead above their limit. But wipes at more "
@@ -937,11 +938,12 @@ BLAST_STATUS_HTML = f"{OFFICIAL_HTML} <b>Follow official instructions.</b>"
 # The page header's line. Keep it short. ANALYSIS, the reports list and the brief tell which
 # monitors these are, EPA's cassette results, and whose wipes (a University of Iowa team's).
 EARLY_AIR_HTML = (
-    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s four continuous lead monitors read "
-    "below detection, but models rerun on NOAA&rsquo;s HRRR analysis put the cloud south of "
-    f'them (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). These are model estimates, '
-    "not measurements. Wipes at one site on that path found no lead above their limit. But "
-    "<b>more points along it are still needed</b> before anyone knows where lead settled."
+    "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s continuous lead monitors posted "
+    "almost no lead. Models on NOAA&rsquo;s HRRR put the cloud south of them; two other "
+    f'analyses don&rsquo;t (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). These are '
+    "model estimates, not measurements. One site&rsquo;s wipes on that path found no lead "
+    "above their limit. But <b>more points along it are still needed</b> before anyone knows "
+    "where lead settled."
 )
 # FEMA and the Army's advice, for the page header (Army public safety advisory, Nov. 24).
 FEMA_HEADER_HTML = (
@@ -1438,9 +1440,9 @@ ANALYSIS_SHORT = (
     "four continuous lead monitors. These are Xact analyzers at stations AS01\u2013AS04, "
     "which measure lead directly as air passes through. They are not the air-sample "
     "cassettes at EPA\u2019s other stations, such as AS-06 and AS-12, whose lead results "
-    "need lab analysis. Models rerun on NOAA\u2019s HRRR analysis of that morning\u2019s "
-    "weather put the cloud farther south, where three of the monitors were outside the "
-    "modeled cloud. Two other analyses put it nearer the monitors. "
+    "need lab analysis. Models rerun on the weather of NOAA\u2019s HRRR model for that "
+    "morning put the cloud farther south, where three of the monitors were outside the "
+    "modeled cloud. Two other models\u2019 analyses put it nearer the monitors. "
     "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
     "EPA says its air-sample cassettes were all non-detect for lead, but it did not "
     "publish their detection limit. A University of Iowa team\u2019s wipes at one site on "
@@ -2473,8 +2475,8 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
             ),
             (
                 f"- [Plume-direction report]({PLUME_URL}): 284 model runs of the cloud\u2019s "
-                "path on analyses of the blast morning\u2019s weather, compared with station "
-                "winds and EPA\u2019s readings"
+                "path, most on analyses of the blast morning\u2019s weather, compared with "
+                "station winds and EPA\u2019s readings"
             ),
             f"- [Source code]({SOURCE_URL}): the model, saved forecasts, assumptions and tests",
             f"- [Instagram @{INSTAGRAM_HANDLE}]({INSTAGRAM_URL}): updates",

@@ -37,9 +37,9 @@ PREVIEW = "figures/paths_10mi.png"
 PNG_START = b"\x89PNG\r\n\x1a\n"
 DESCRIPTION = (
     "This is a preliminary, unofficial analysis. It compares 284 model runs of the cloud from "
-    "the Nov. 25, 2026 detonation at the Iowa Army Ammunition Plant. On analyses of that "
-    "morning's weather, the runs send the cloud toward 213° to 227°. These are model "
-    "estimates, not measurements."
+    "the Nov. 25, 2026 detonation at the Iowa Army Ammunition Plant. With the published "
+    "settings, its runs on analyses of that morning's weather send the cloud toward 213° to "
+    "227°. These are model estimates, not measurements."
 )
 
 

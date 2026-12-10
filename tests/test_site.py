@@ -315,7 +315,7 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
         assert "safe" not in text.lower()
     # the header says the same in fewer words (kept short, Dec. 2): under 60 words
     header = re.sub(r"<[^>]+>", "", fs.EARLY_AIR_HTML)
-    assert "Wipes at one site on that path found no lead above their limit" in header
+    assert "One site&rsquo;s wipes on that path found no lead above their limit" in header
     assert "still pending" not in header
     assert len(header.split()) < 60
     assert any(

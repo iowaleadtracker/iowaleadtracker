@@ -941,8 +941,12 @@ def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
     saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
     for key in ("low_top", "filters", "cassettes", "readings_latest", "short_peaks"):
         assert fresh[key] == saved[key], key
-    for key in ("start_width", "fine_grid", "video", "hysplit_modes"):
+    for key in ("start_width", "fine_grid", "video", "hysplit_modes", "other_weather"):
         assert fresh[key] == saved[key], key
+    # every table of the README, Table 19 among them, is what brief.py writes from them
+    readme = brief_page.README.read_text(encoding="utf-8")
+    for name, body in brief.tables(saved).items():
+        assert f"<!-- table:{name} -->\n{body}\n<!-- /table:{name} -->" in readme, name
 
 
 def test_the_brief_stands_on_files_in_this_repository() -> None:
@@ -988,7 +992,7 @@ def test_the_brief_stands_on_files_in_this_repository() -> None:
     assert f"averaged {w15['mean']:.0f}° and {w16['mean']:.0f}° at 9 and 10 a.m." in readme
     assert f"(24° and {w16['analysis']:.0f}°, or 26° and 29° in the tracker's copy)" in readme
     assert round(w15["analysis"]) == 24
-    assert f"forecast ({w15['forecast']}° and {w16['forecast']}°)" in readme
+    assert f"the forecast gives {w15['forecast']}° and {w16['forecast']}°" in readme
     assert f"by {w15['spread']:.0f}° to {w16['spread']:.0f}°" in readme
     for w in (w15, w16):
         assert abs(w["mean"] - w["analysis"]) < abs(w["mean"] - w["forecast"])
@@ -1455,8 +1459,11 @@ def test_brief_says_what_the_plume_direction_report_adds() -> None:
             "The runs at 222° or less put the most at AS06",
         ),
         ("223° or more at AS01 or AS13", "223° or more put it at AS01, or at AS13"),
-        ("smallest mean error near the plant", "smallest mean error near the plant"),
         ("puts the path at 213° to 216°", "puts the path at 213° to 216°"),
+        (
+            "only the tracker's 213° path leaves AS01 at the cloud's edge",
+            "only the tracker's 213° path leaves AS01 at the cloud's edge",
+        ),
         ("put it at 223° to 227°", "put it at 223° to 227°"),
     )
     for said, source in pairs:

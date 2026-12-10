@@ -109,8 +109,9 @@ SOURCES: tuple[Source, ...] = (
     Source("tracker|obsall_rap0_turn", "Tracker, RAP", ALL_STATIONS),
     Source("tracker|obsall_era5_turn", "Tracker, ERA5", ALL_STATIONS),
 )
-#: Runs that the pooled numbers and the option shifts leave out: ``fine`` is the run with
-#: the published settings again, on cells of about 0.17 km, for the values at EPA's sites.
+#: Runs that the pooled numbers, the source ranges and the figures leave out: ``fine`` is
+#: the run with the published settings again, on cells of about 0.17 km, for the values at
+#: EPA's sites. The option shifts (Table 4) keep it, as the shift that the finer cells give.
 NOT_OPTIONS = ("fine",)
 #: Each model's run with the published settings, by model and by saved-field weather.
 BASE_OPTION = {"tracker": "base", "hysplit": "251", "army": "ground5_26pct"}

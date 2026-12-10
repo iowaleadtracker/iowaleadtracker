@@ -1080,16 +1080,25 @@ CHANGES = [
     (
         "Dec. 10",
         (
+            "The notice at the top of this page now gives all three analyses of the blast "
+            "morning&rsquo;s weather. Before, it gave only the result on NOAA&rsquo;s HRRR, "
+            "which puts the modeled cloud south of EPA&rsquo;s four continuous lead monitors. "
+            "The other two put the nearest monitor inside it. The notice also says that the "
+            "monitors posted almost no lead, as both reports say. The maps don&rsquo;t change."
+        ),
+    ),
+    (
+        "Dec. 10",
+        (
             f'The site has a new page, the <a href="{PLUME_PATH}">plume-direction report</a>, '
             "and this page links to it beside the preliminary analysis. It compares 284 model "
-            "runs of the cloud&rsquo;s path from the Nov. 25 blast. On analyses of that "
-            "morning&rsquo;s weather, the runs send the cloud toward 213&deg; to 227&deg;, "
-            "against 229&deg; on this site&rsquo;s 9 a.m. map. The "
+            "runs of the cloud&rsquo;s path from the Nov. 25 blast. With the published settings, "
+            "its runs on analyses of that morning&rsquo;s weather send the cloud toward "
+            "213&deg; to 227&deg;. This site&rsquo;s 9 a.m. map sent it toward 229&deg;. The "
             f'<a href="{ANALYSIS_PATH}">monitor-placement brief</a> now opens with a section, '
             "&ldquo;In plain English,&rdquo; and a new section gives the report&rsquo;s "
             "findings that refine it. Both reports now call their author a private citizen and "
-            "independent researcher, and each of their figures gives the day it was drawn. "
-            "The maps don&rsquo;t change."
+            "independent researcher, and each of their figures gives the day it was drawn."
         ),
     ),
     (

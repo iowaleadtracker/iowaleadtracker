@@ -135,6 +135,8 @@ def blosc_blocks(url: str, spans: list[tuple[int, int]]) -> tuple[int, dict[int,
     nbytes, blocksize, cbytes = struct.unpack("<iii", head[4:16])
     if flags & 0x2 or flags >> 5 != 1:
         raise ValueError(f"{url}: not an LZ4 chunk (flags {flags:#x})")
+    if flags & 0x4:  # bit shuffle: this reader undoes only the byte shuffle
+        raise ValueError(f"{url}: bit-shuffled chunk (flags {flags:#x})")
     nblocks = math.ceil(nbytes / blocksize)
     starts = struct.unpack(f"<{nblocks}i", fetch(url, 16, 16 + 4 * nblocks - 1))
     wanted = sorted({k for a, b in spans for k in range(a // blocksize, (b - 1) // blocksize + 1)})
