@@ -1079,7 +1079,10 @@ CHANGES = [
             "also reruns it with the cloud top at 502 m. These runs put the cloud nearer "
             "EPA&rsquo;s continuous lead monitors than NOAA&rsquo;s HRRR analysis does, with "
             "the nearest monitor inside it. The brief&rsquo;s summary, and this site&rsquo;s "
-            "text about the brief, now say so. The maps don&rsquo;t change."
+            "text about the brief, now say so. The brief also reruns the case on each analysis "
+            "turned to the winds of nearby stations. In all of these runs, the nearest "
+            "monitor&rsquo;s highest 5-minute mean is above the instrument&rsquo;s 5-minute "
+            "limit. The maps don&rsquo;t change."
         ),
     ),
     (

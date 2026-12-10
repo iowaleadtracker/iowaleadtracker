@@ -226,6 +226,18 @@ done
   "$FINE/era5_251.npz" --grid 600 --extent-km 50
 [[ -f $FINE/an_502.npz ]] || python3 "$P/scripts/step_run.py" analysis "$FINE/an_502.html" \
   "$FINE/an_502.npz" --grid 600 --extent-km 50 --church-factor 1.0
+# ... and on each of the three analyses turned to the winds of stations near the plant: the
+# three airports, and the airports with two road stations
+(cd "$P/scripts" && python3 turn_weather.py "$FINE/turned") > "$P/data/turned_weather.json"
+for wx in hrrr rap era5; do
+  kind=$wx
+  [[ $wx == hrrr ]] && kind=analysis
+  for set in airports five; do
+    [[ -f $FINE/${set}_${wx}_251.npz ]] || python3 "$P/scripts/step_run.py" "$kind" \
+      "$FINE/${set}_${wx}_251.html" "$FINE/${set}_${wx}_251.npz" --grid 600 --extent-km 50 \
+      --met-cache "$FINE/turned/${set}_${wx}.json"
+  done
+done
 (cd "$P/scripts" && python3 other_weather.py "$FINE" ../data/epa ../monitor-placement-brief/data) \
   > "$P/data/other_weather.json"
 # ... and, once brief.py has run on those fields, the twelve pictures for its page's viewer

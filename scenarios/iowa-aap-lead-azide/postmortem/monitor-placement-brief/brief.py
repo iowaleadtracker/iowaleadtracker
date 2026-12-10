@@ -801,15 +801,23 @@ OTHER_RUNS = {
     "rap_251": "RAP analysis, top 251 m",
     "era5_251": "ERA5 reanalysis, top 251 m",
     "an_502": "HRRR analysis, top 502 m",
+    "airports_hrrr_251": "HRRR analysis turned to three airports",
+    "airports_rap_251": "RAP analysis turned to three airports",
+    "airports_era5_251": "ERA5 reanalysis turned to three airports",
+    "five_hrrr_251": "HRRR analysis turned to five stations",
+    "five_rap_251": "RAP analysis turned to five stations",
+    "five_era5_251": "ERA5 reanalysis turned to five stations",
 }
 OTHER_HOURS = ("15", "16")  # 9 and 10 a.m. CST, as UTC hours
 
 
 def other_weather(site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Return the tracker on two other analyses of the day's weather and with a higher top.
+    """Return the tracker on other weather of the day and with a higher top.
 
-    ``../data/other_weather.json`` (``../scripts/other_weather.py``) gives each run's short
-    means at the continuous monitors, and each analysis' 10 m wind at the plant.
+    The other weather is two other analyses, and the three analyses turned to the winds of
+    stations near the plant (``../scripts/turn_weather.py``). ``../data/other_weather.json``
+    (``../scripts/other_weather.py``) gives each run's short means at the continuous
+    monitors, and the 10 m wind at the plant in each weather file.
     ``data/other_weather_fields.npz`` gives each run's highest hourly mean at the ground,
     which :func:`measure` reads as it reads the published fields.
     """
@@ -820,7 +828,11 @@ def other_weather(site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
     for run in OTHER_RUNS:
         about = saved["runs"][run]
         grid = (z[f"{run}_lon"], z[f"{run}_lat"], z[f"{run}_air"])
-        runs[run] = {"weather": about["weather"], "top_m": about["top_m"]}
+        runs[run] = {
+            "weather": about["weather"],
+            "turned_to": about.get("turned_to"),
+            "top_m": about["top_m"],
+        }
         runs[run] |= measure(grid, site_list)
         runs[run]["min5"] = {}
         for name in XACT:
@@ -1340,8 +1352,8 @@ def fine_grid_table(fine: dict[str, Any]) -> str:
 def other_weather_table(n: dict[str, Any]) -> str:
     """Build Table 19: the published rerun beside the tracker on other weather and a higher top.
 
-    The first column is the tracker's published rerun on the HRRR's analysis, as in Tables 1,
-    2 and 5.
+    The first row is the tracker's published rerun on the HRRR's analysis, as in Tables 1, 2
+    and 5. Each other row is one run of ``OTHER_RUNS``.
     """
     other = n["other_weather"]
     name = XACT[0]
@@ -1354,29 +1366,33 @@ def other_weather_table(n: dict[str, Any]) -> str:
         "min5": {k: {"ugm3": short[k]["min5"], "around_ugm3": None} for k in XACT},
     }
     runs = [published, *(other["runs"][r] for r in OTHER_RUNS)]
-    heads = ["HRRR analysis, top 251 m (published)", *OTHER_RUNS.values()]
-    rows = ["| | " + " | ".join(heads) + " |", "|---" * (len(runs) + 1) + "|"]
+    labels = ["HRRR analysis, top 251 m (published)", *OTHER_RUNS.values()]
+    heads = [
+        "Weather",
+        "Wind at the plant at 9 and 10 a.m., from",
+        "Path at 5, 10 and 20 miles",
+        f"North edge at {name}'s distance",
+        *(f"{k}, 5 min" for k in XACT),
+        *(f"{k}, 1 h" for k in (name, *FILTER)),
+    ]
+    rows = ["| " + " | ".join(heads) + " |", "|---" * len(heads) + "|"]
     winds = other["wind_at_plant"]
-    cells = [" and ".join(f"{winds[r['weather']][h]:.0f}°" for h in OTHER_HOURS) for r in runs]
-    rows.append("| Wind at the plant at 9 and 10 a.m., from | " + " | ".join(cells) + " |")
-    for m in RINGS_MI:
-        cells = [degrees(r["path"][str(m)]) for r in runs]
-        rows.append(f"| Path at {m} miles | " + " | ".join(cells) + " |")
-    cells = [degrees(r["north_edge_at_as01"]) for r in runs]
-    rows.append(f"| North edge at {name}'s distance | " + " | ".join(cells) + " |")
-    for k in XACT:
-        cells = []
-        for r in runs:
+    for label, r in zip(labels, runs, strict=True):
+        cells = [
+            label,
+            " and ".join(f"{winds[r['weather']][h]:.0f}°" for h in OTHER_HOURS),
+            ", ".join(degrees(r["path"][str(m)]) for m in RINGS_MI),
+            degrees(r["north_edge_at_as01"]),
+        ]
+        for k in XACT:
             v = r["min5"][k]
             text = num(v["ugm3"])
             if v["around_ugm3"] is not None:
                 low, high = v["around_ugm3"]
                 text += f" ({num(low)} to {num(high)})"
             cells.append(text)
-        rows.append(f"| {k}, highest 5-minute mean, µg/m³ | " + " | ".join(cells) + " |")
-    for k in (name, *FILTER):
-        cells = [num(r["air_ugm3"][k]) for r in runs]
-        rows.append(f"| {k}, highest hourly mean, µg/m³ | " + " | ".join(cells) + " |")
+        cells += [num(r["air_ugm3"][k]) for k in (name, *FILTER)]
+        rows.append("| " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
 

@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 9, 2026, 5:00 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 9, 2026, 8:00 p.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -31,9 +31,12 @@ cloud passed just south of them.
 Two other analyses of that morning's weather put the plume nearer the monitors. On NOAA's
 RAP and on ECMWF's ERA5, the tracker puts it along about 227° and 222°. In both, the
 nearest monitor is inside the modeled cloud, at about 21,000 and 870 times the
-instrument's 5-minute limit. On those runs the readings fit only much less lead in the air
-than the 7% case. The stations near the plant agree best with the HRRR's wind, but they
-disagree with each other by up to 61°.
+instrument's 5-minute limit.
+
+No wind was measured at the plant, and the stations nearby disagree with each other by up
+to 61°. Turned to their winds, the three analyses put the plume along 219° to 226°. In
+each case the nearest monitor's highest 5-minute mean is 29 to 17,000 times that limit. On
+all these runs the readings fit only much less lead in the air than the 7% case.
 
 Both models assume a cloud top of about 820 feet. In tests with the cloud top at 377 and
 at 200 feet, both put its edge south of the nearest monitor too. In one of the two models,
@@ -68,8 +71,14 @@ Two other analyses, also model products, don't agree with it. Rerun on NOAA's RA
 ECMWF's ERA5 reanalysis, the tracker puts the cloud along about 227° and 222° at 10 miles.
 In both, the nearest monitor, AS01, is inside the modeled cloud. The tracker's highest
 5-minute mean there is about 21,000 and 870 times the maker's 5-minute limit, for the 7%
-case. The surface stations near the plant agree best with the HRRR's wind. But they
-disagree with each other by 55° to 61°, so they can't pick one analysis.
+case.
+
+No wind was measured at the plant, and the surface stations near it disagree with each
+other by 55° to 61°. Their plain mean is nearest the HRRR's wind, but weighted by distance
+to the plant it is nearer ERA5's. So the stations can't pick one analysis. Turned to the
+stations' winds, each of the three analyses puts the cloud along 219° to 226° at 10 miles
+(Table 19). The tracker's highest 5-minute mean at AS01 is then 29 to 17,000 times the
+limit.
 
 How high the cloud rose matters at that edge. Both models assume that it topped out at
 about 820 feet. The one check against the blast is a reading from a news video. It shows
@@ -107,7 +116,7 @@ If those two filters ran while the cloud passed, the reruns put roughly half a m
 to seven micrograms of lead on them. These amounts are for the 7% case, and they depend on
 the flow. Whether a lab reports that much lead depends on the limit and the flow, which
 EPA did not give. On the RAP analysis, the tracker's cloud passes north of both sites
-(Table 19).
+(Table 19). On the analyses turned to the three airports' winds, it misses AS12.
 
 Under two conditions, the non-detects at AS06 and AS12 would point to less lead in the air
 than the 7% case. Or they would point to a cloud that was not where either model puts it.
@@ -423,10 +432,12 @@ edge south of AS01: its highest 5-minute mean there, 0.0026 µg/m³, is below th
 put the edge south of AS01. In HYSPLIT, the margin is about one model cell (see "What a
 lower cloud would change").
 
-Table 19 adds two other analyses of the weather and a higher top ("Two other analyses, and
-a higher cloud"). In each of those runs, the tracker puts AS01 inside the cloud, at 870 to
-21,000 times the maker's 5-minute limit. Only on the HRRR's analysis, with the published
-or a lower top, is AS01 at or beyond the cloud's edge.
+Table 19 adds two other analyses, the three analyses turned to nearby stations' winds, and
+a higher top ("Other weather, and a higher cloud"). On the other analyses and with the
+higher top, the tracker puts AS01 inside the cloud, at 870 to 21,000 times the maker's
+5-minute limit. Turned to the stations' winds, its highest 5-minute mean at AS01 is 29 to
+17,000 times the limit. Only on the HRRR's own analysis, with the published or a lower
+top, does the tracker leave AS01 below the limit.
 
 ## How it was made
 
@@ -475,13 +486,15 @@ or a lower top, is AS01 at or beyond the cloud's edge.
    NOAA's HRRR. This cycle is from NOAA's public archive of the raw forecast on pressure
    levels, and the site's 9 a.m. forecast matches it (`../scripts/forecast_cycle.py`,
    `../scripts/hysplit_forecast.py`).
-9. **Other analyses and a higher top.** Table 19's runs are the tracker's 7% case on two
-   other analyses of the weather. One is NOAA's RAP, hour 0 of
-   each hourly run, from NOAA's archive on Amazon's open data service (NOAA 2026). The
-   other is ERA5, from Open-Meteo's archive (Zippenfenig 2023). Its pressure levels come
-   from ERA5 itself, in Google's ARCO-ERA5 copy (Google Research 2026). A third run has
-   the top at 502 m on the HRRR's analysis. `../scripts/step_run.py` made the three runs,
-   and `../scripts/other_weather.py` measured them.
+9. **Other weather and a higher top.** Table 19's runs are the tracker's 7% case on two
+   other analyses of the weather. One is NOAA's RAP, hour 0 of each hourly run, from
+   NOAA's archive on Amazon's open data service (NOAA 2026). The other is ERA5, from
+   Open-Meteo's archive (Zippenfenig 2023). Its pressure levels come from ERA5 itself, in
+   Google's ARCO-ERA5 copy (Google Research 2026). Six more runs turn the three analyses'
+   winds to the winds of nearby stations (Iowa Environmental Mesonet 2026a, 2026b;
+   `../scripts/turn_weather.py`). `../scripts/step_run.py` made these runs and one with
+   the top at 502 m on the HRRR's analysis, and `../scripts/other_weather.py` measured
+   them.
 
 You can check everything that the brief states from this repository: the brief's folder,
 and the `data` and `scripts` folders beside it (`../data`, `../scripts`). Those folders
@@ -554,12 +567,15 @@ agency reviewed it, and the note at the top still applies.
   the monitors change.
 - **Analyzed weather is a model product.** It blends observations into a forecast, and no
   wind was measured at the plant. The five surface stations within 16 miles averaged 28°
-  and 31° at 9 and 10 a.m. That is nearest the HRRR's analysis at the plant (24° and 29°,
-  or 26° and 29° in the tracker's copy). ERA5 gives 33° and 41°, the RAP 39° at both hours
-  (Table 19), and the forecast (42° and 44°). But the stations disagree with each other by
-  55° to 61°. The nearest airport, Burlington, read 50° at both hours, nearer the forecast
-  (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`,
-  `../data/other_weather.json`).
+  and 31° at 9 and 10 a.m. That plain mean is nearest the HRRR's analysis at the plant
+  (24° and 29°, or 26° and 29° in the tracker's copy). ERA5 gives 33° and 41°, the RAP 39°
+  at both hours (Table 19), and the forecast (42° and 44°). Weighted by distance to the
+  plant, the stations give 31° and 36°, nearer ERA5's.
+- **The stations near the plant disagree.** At 9 and 10 a.m. they differ from each other
+  by 55° to 61°. The nearest airport, Burlington, read 50° at both hours, nearer the
+  forecast (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`,
+  `../data/other_weather.json`). Table 19's turned runs give two paths at 10 miles: 224°
+  to 226° on the airports' winds, and 219° to 221° on all five.
 - **The 7% case is an assumption.** No one published how much lead became airborne. The
   lines show where a cloud would be detectable, not that there was one.
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
@@ -586,9 +602,10 @@ agency reviewed it, and the note at the top still applies.
   published speeds.
 - **The filter amounts rest on three unknowns.** The first is whether a filter ran while
   the cloud passed, roughly 9:15 to 10 a.m. at AS06 and AS12. The second is whether the
-  result that EPA labels "during event" is that filter's. The third is the pump's flow.
-  EPA published none of them. The amounts also rest on the HRRR's analysis: on the RAP's,
-  the cloud passes north of both sites (Table 19).
+  result that EPA labels "during event" is that filter's. The third is the pump's flow,
+  and EPA published none of them. The amounts also rest on the HRRR's analysis (Table 19).
+  On the RAP's, the cloud passes north of both sites, and on the airports' winds it misses
+  AS12.
 - **One sampled point in the rerun path.** The University of Iowa team's plates test the
   reruns at one site, placed here from a map that the team says is approximate. A narrow
   cloud a kilometer or two to one side, like the slower-mixing run's, would not show
@@ -1554,7 +1571,7 @@ The team's plate points the other way: it found less lead than either mode puts 
 smooth plate catches fine particles less well than the ground, which can explain part of
 that gap.
 
-## Two other analyses, and a higher cloud
+## Other weather, and a higher cloud
 
 The reruns in Tables 1 and 2 use one analysis of that morning's weather, the HRRR's. Two
 other analyses cover the plant, and both are model products too. NOAA's Rapid Refresh
@@ -1563,32 +1580,42 @@ HRRR's grid is 3 km. ERA5 is ECMWF's global reanalysis, on a 0.25° grid (Hersba
 al. 2020). The tracker ran the 7% case on each, with the top at 251 m, on the same fine
 cells.
 
-A third run kept the HRRR's analysis and raised the top to 502 m. That is the formula's
+Another run kept the HRRR's analysis and raised the top to 502 m. That is the formula's
 height for a blast in the open air, not halved ("What a lower cloud would change").
 
-*Table 19. The tracker's published rerun on the HRRR's analysis beside three more of its
-runs, 7% case, on cells of about 0.17 km. The first row gives the 10 m wind at the plant,
-from the direction it blew. Next come the path, as in Table 1, and the cloud's north edge
-(its 0.18 µg/m³ line) at AS01's distance. Then come each monitor's highest 5-minute mean,
-with the range over the 3 x 3 cells around it, and the highest hourly means. Values in
-µg/m³ below 0.001 show as 0, and all are model estimates, not measurements.*
+No wind was measured at the plant. So six more runs keep each of the three analyses, but
+turn its winds to the winds that stations near the plant reported. At each hour, every
+wind of the analysis turns by one angle, at every height and grid point. That angle takes
+the analysis' 10 m wind at the plant to the stations' wind there. The speeds, and the turn
+of the wind with height, stay as analyzed.
+
+The stations' wind at the plant is a mean of their hourly winds, each weighted by 1 /
+distance². One set is the three airports around the plant: Burlington (weight 0.55), Fort
+Madison (0.31) and Mount Pleasant (0.14). The other set adds two Iowa DOT road stations,
+on US 34 at Burlington and on US 218 at Mount Pleasant. Then the weights are 0.35, 0.19
+and 0.09 for the airports, and 0.28 and 0.09 for the road stations
+(`../data/turned_weather.json`).
+
+*Table 19. The tracker's published rerun on the HRRR's analysis beside nine more of its
+runs, 7% case, on cells of about 0.17 km. All have the top at 251 m, except the HRRR run
+at 502 m, and the wind is the 10 m wind. The north edge is the cloud's 0.18 µg/m³ line at
+AS01's distance. Then come each monitor's highest 5-minute (5 min) and hourly (1 h) means,
+with the 5-minute range over the 3 x 3 cells around it. All are model estimates in µg/m³,
+and values below 0.001 show as 0.*
 
 <!-- table:other_weather -->
-| | HRRR analysis, top 251 m (published) | RAP analysis, top 251 m | ERA5 reanalysis, top 251 m | HRRR analysis, top 502 m |
-|---|---|---|---|---|
-| Wind at the plant at 9 and 10 a.m., from | 26° and 29° | 39° and 39° | 33° and 41° | 26° and 29° |
-| Path at 5 miles | 210° | 225.5° | 219.5° | 228.5° |
-| Path at 10 miles | 214° | 227° | 222° | 226.5° |
-| Path at 20 miles | 215.5° | 227° | 227° | 223° |
-| North edge at AS01's distance | 227.5° | 239° | 232° | 236° |
-| AS01, highest 5-minute mean, µg/m³ | 0.0026 | 137 (95 to 175) | 5.6 (0.24 to 39) | 62 (18 to 109) |
-| AS02, highest 5-minute mean, µg/m³ | 0 | 5.6 (2.2 to 12) | 0 (0 to 0) | 0.53 (0.066 to 2.7) |
-| AS03, highest 5-minute mean, µg/m³ | 0 | 1.6 (1.1 to 2.1) | 0.3 (0.19 to 0.47) | 0 (0 to 0) |
-| AS04, highest 5-minute mean, µg/m³ | 0 | 0.34 (0.28 to 0.42) | 0.57 (0.45 to 0.72) | 0 (0 to 0) |
-| AS01, highest hourly mean, µg/m³ | 0 | 12 | 0.46 | 5.2 |
-| AS06, highest hourly mean, µg/m³ | 12 | 0.065 | 2.9 | 0.94 |
-| AS12, highest hourly mean, µg/m³ | 11 | 0.0043 | 0.049 | 2.8 |
-| AS13, highest hourly mean, µg/m³ | 0.0084 | 2.8 | 6.2 | 2.3 |
+| Weather | Wind at the plant at 9 and 10 a.m., from | Path at 5, 10 and 20 miles | North edge at AS01's distance | AS01, 5 min | AS02, 5 min | AS03, 5 min | AS04, 5 min | AS01, 1 h | AS06, 1 h | AS12, 1 h | AS13, 1 h |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HRRR analysis, top 251 m (published) | 26° and 29° | 210°, 214°, 215.5° | 227.5° | 0.0026 | 0 | 0 | 0 | 0 | 12 | 11 | 0.0084 |
+| RAP analysis, top 251 m | 39° and 39° | 225.5°, 227°, 227° | 239° | 137 (95 to 175) | 5.6 (2.2 to 12) | 1.6 (1.1 to 2.1) | 0.34 (0.28 to 0.42) | 12 | 0.065 | 0.0043 | 2.8 |
+| ERA5 reanalysis, top 251 m | 33° and 41° | 219.5°, 222°, 227° | 232° | 5.6 (0.24 to 39) | 0 (0 to 0) | 0.3 (0.19 to 0.47) | 0.57 (0.45 to 0.72) | 0.46 | 2.9 | 0.049 | 6.2 |
+| HRRR analysis, top 502 m | 26° and 29° | 228.5°, 226.5°, 223° | 236° | 62 (18 to 109) | 0.53 (0.066 to 2.7) | 0 (0 to 0) | 0 (0 to 0) | 5.2 | 0.94 | 2.8 | 2.3 |
+| HRRR analysis turned to three airports | 36° and 40° | 220°, 224°, 226° | 238° | 109 (86 to 115) | 1.5 (0.4 to 4.4) | 0.52 (0.34 to 0.8) | 0.32 (0.26 to 0.4) | 9.1 | 1.1 | 0.0081 | 4.6 |
+| RAP analysis turned to three airports | 36° and 40° | 223.5°, 226°, 226.5° | 236.5° | 92 (32 to 138) | 0.49 (0.13 to 1.6) | 0.93 (0.65 to 1.3) | 0.38 (0.31 to 0.46) | 8.0 | 0.35 | 0.018 | 4.5 |
+| ERA5 reanalysis turned to three airports | 36° and 40° | 222°, 224°, 228° | 235° | 49 (8.7 to 91) | 0.015 (0.002 to 0.087) | 0.51 (0.32 to 0.79) | 0.62 (0.49 to 0.78) | 4.1 | 0.5 | 0.0075 | 4.7 |
+| HRRR analysis turned to five stations | 31° and 36° | 216°, 219.5°, 222° | 233° | 13 (0.6 to 72) | 0 (0 to 0) | 0.0034 (0.0021 to 0.0055) | 0.0066 (0.005 to 0.0088) | 1.0 | 13 | 1.2 | 3.8 |
+| RAP analysis turned to five stations | 31° and 36° | 218.5°, 221°, 222° | 231° | 2.3 (0.09 to 22) | 0 (0 to 0.0022) | 0.015 (0.0099 to 0.024) | 0.011 (0.0087 to 0.015) | 0.19 | 7.5 | 0.47 | 6.1 |
+| ERA5 reanalysis turned to five stations | 31° and 36° | 217°, 219°, 223° | 229.5° | 0.18 (0.0022 to 4.8) | 0 (0 to 0) | 0.0023 (0.0013 to 0.0042) | 0.0089 (0.0063 to 0.012) | 0.015 | 11 | 0.88 | 2.5 |
 <!-- /table:other_weather -->
 
 On both other analyses the path lies nearer the monitors than on the HRRR's. At 10 miles
@@ -1601,32 +1628,50 @@ and AS04 on ERA5.
 
 With the top at 502 m on the HRRR's analysis, the path turns too: 228.5° at 5 miles and
 226.5° at 10. AS01 gets 62 µg/m³ in its highest 5 minutes, about 9,700 times the limit. In
-each of the three runs, even the lowest of the 3 x 3 cells around AS01 is 37 times the
+each of these three runs, even the lowest of the 3 x 3 cells around AS01 is 37 times the
 limit or more. One HYSPLIT test released a cloud between 251 and 502 m on HRRR weather
 (Limits). It went toward 222° in its first hour, against 215°. This brief did not run
 HYSPLIT with the top at 502 m.
 
+Turned to the three airports' winds, the three analyses put the path at 224° to 226° at 10
+miles. AS01 is inside the cloud in each, at 7,600 to 17,000 times the limit in its highest
+5 minutes. Even the lowest of the 3 x 3 cells around it is more than 1,300 times the
+limit.
+
+Turned to all five stations' winds, the paths lie at 219° to 221°, and AS01 is near the
+cloud's north edge. Its highest 5-minute mean is about 2,000 times the limit on the HRRR's
+analysis, 360 times on the RAP and 29 times on ERA5. On ERA5, AS01 is just outside the
+cloud's 0.18 µg/m³ line, and one of the cells next to it is below the limit. Both road
+stations reported winds more from the north than the airports' weighted mean. US 34 read
+22° and 33°, and US 218 read 355° and 349°.
+
 The filter sites change too. On the RAP, the cloud passes north of AS06 and AS12, and
 covers AS13, another site whose filter EPA reported as non-detect. On ERA5 it covers AS06
-and AS13 but not AS12, and with the 502 m top it covers all three. So Table 15's filter
-amounts are for the HRRR's analysis only.
+and AS13 but not AS12, and with the 502 m top it covers all three. Turned to the three
+airports, the analyses cover AS06 and AS13 but not AS12. Turned to all five stations, they
+cover all three. So Table 15's filter amounts are for the HRRR's analysis only.
 
-No wind was measured at the plant. At 9 and 10 a.m. the five surface stations within 16
-miles averaged 28° and 31°. The HRRR's wind at the plant, 26° and 29° as the tracker read
-it, is nearest those means. ERA5 gives 33° and 41°, and the RAP 39° at both hours. But the
-stations disagree with each other by 55° to 61°, and Burlington, the nearest airport, read
-50°. So the stations can't pick one analysis, and a wind at 10 m does not show the winds
-higher up that carry the cloud.
+At 9 and 10 a.m. the five surface stations within 16 miles averaged 28° and 31°. The
+HRRR's wind at the plant, 26° and 29° as the tracker read it, is nearest those plain
+means. ERA5 gives 33° and 41°, and the RAP 39° at both hours. Weighted by distance, as the
+turned runs weight them, all five stations give 31° and 36°, and the three airports 36°
+and 40°. Both are nearer ERA5's wind than the HRRR's.
 
-**What this means for the readings.** Of the four runs in Table 19, only the published one
+But the stations disagree with each other by 55° to 61°, and Burlington, the nearest
+airport, read 50°. So the stations can't pick one analysis. A wind at 10 m also does not
+show the winds higher up that carry the cloud. The turned runs keep each analysis' turn of
+the wind with height, and that turn is a model product too.
+
+**What this means for the readings.** Of the ten runs in Table 19, only the published one
 leaves AS01 below the maker's 5-minute limit. On the same analysis, the tracker's runs
-with a lower top do too (Table 5). On the RAP, on ERA5, or with a higher top, the 7% case
-puts far more lead at AS01 than the limit. On those runs the readings fit only much less
-lead in the air than the 7% case assumes.
+with a lower top do too (Table 5). On the other runs, the 7% case puts 29 to 21,000 times
+the limit at AS01. On those runs the readings fit only much less lead in the air than the
+7% case assumes.
 
 Nothing public shows which analysis, or which top, is nearest what happened. So the
-readings still can't tell the two accounts apart. But a cloud that passed south of the
-monitors needs the HRRR's path, with a top no higher than the models assume.
+readings still can't tell the two accounts apart. But a cloud south of the monitors needs
+the HRRR's own wind at the plant, with a top no higher than the models assume. Turned to
+the stations' winds, even the HRRR's analysis puts AS01 above the limit.
 
 ## Reproduce it
 
@@ -1659,7 +1704,7 @@ does not include it (last four rows below).
 | The model fields themselves, and those saved results | `../scripts/reproduce.sh` | HYSPLIT 5.4.2, NOAA ARL's HRRR archive files, about an hour |
 | The lower-cloud fields and `data/low_top.json` | the same `reproduce.sh`, with `LOW_TOP_FIELDS` set to a file name | the same |
 | The 115 m fields, and HYSPLIT's on the forecast weather | the same `reproduce.sh`, with `TOP115_FIELDS` and `HYSPLIT_FORECAST_FIELDS` set to file names | the same, and NOAA's raw HRRR forecast files for the 12Z and 13Z cycles |
-| Table 19's runs and `../data/other_weather.json` | `../scripts/step_run.py` and `../scripts/other_weather.py`, as `reproduce.sh` runs them | Python and the saved weather in `../data`; no network, no HYSPLIT |
+| Table 19's runs and `../data/other_weather.json` | `../scripts/turn_weather.py`, `../scripts/step_run.py` and `../scripts/other_weather.py`, as `reproduce.sh` runs them | Python and the saved weather in `../data`; no network, no HYSPLIT |
 | Everything in `../hysplit-resistance/` but its Table A field (Tables 17 and 18) | each `reproduce.sh` run above again, with `HYSPLIT_DEPOSITION=resistance`; then copy each file to the same path under `../hysplit-resistance/` | the same |
 
 The code is in six short files:
@@ -1703,6 +1748,8 @@ observations into its model. It is usually closer to what happened than a foreca
 hours earlier, but it is still a model product. Here it moves the modeled cloud's path
 about 15° from the forecast's. Other analyses differ. On NOAA's RAP and on ECMWF's ERA5,
 the tracker's path at 10 miles is only 1° and 6° south of the forecast's (Table 19).
+Turned to the winds of nearby stations, the three analyses put it 2° to 9° south of the
+forecast's.
 
 **Why are there two dashed lines?**
 They show the results of two different models on the analyzed weather: the tracker's own
@@ -1972,6 +2019,17 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 - Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User's
   guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, Aug. 27, 2014,
   https://narac.llnl.gov/sites/narac/files/2024-02/HotSpot-UserGuide-3-0.pdf.
+- Iowa Environmental Mesonet, 2026a: ASOS observations for Burlington (BRL), Fort Madison
+  (FSW) and Mount Pleasant (MPZ), Iowa, 6 a.m. Nov. 25 to 8 p.m. CST, 2026. Iowa State
+  University, retrieved Dec. 9, 2026,
+  https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS. The brief's
+  copy is `../data/obs/asos_BRL_FSW_MPZ_day_20261125.csv`.
+- Iowa Environmental Mesonet, 2026b: Iowa DOT road weather (RWIS) observations for
+  stations RBUI4, RMPI4 and RARI4, 6 a.m. Nov. 25 to 8 p.m. CST, 2026. Iowa State
+  University, retrieved Dec. 9, 2026, from its service
+  https://mesonet.agron.iastate.edu/cgi-bin/request/rwis.py. The brief's copy is
+  `../data/obs/rwis_RBUI4_RMPI4_RARI4_day_20261125.csv`, and the brief uses RBUI4 and
+  RMPI4.
 - Iowa's News Now, 2026: Understanding the lead plume: What the Army's projected
   dispersion maps show. Nov. 24, 2026, with a satellite image credited to Airbus. News
   article.
@@ -2048,6 +2106,20 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 9, 2026, 8:00 p.m. CST: Table 19 adds six runs. Each turns the winds of one of
+the three analyses to the winds of stations near the plant: the three airports, or all
+five stations. Turned to the airports, the paths lie at 224° to 226° at 10 miles, and AS01
+is inside the cloud. Turned to all five, they lie at 219° to 221°, and AS01 is near the
+cloud's north edge. In all six, AS01's highest 5-minute mean is 29 to 17,000 times the
+maker's 5-minute limit. The section is now "Other weather, and a higher cloud," and its
+table has one row for each run.*
+
+*The text no longer says only that the stations agree best with the HRRR's wind. That
+holds for their plain mean. Weighted by distance, as the turned runs weight them, they are
+nearer ERA5's wind. Point 3 now says that only the HRRR's own analysis, with the published
+or a lower top, leaves AS01 below the limit. Two sources are added. No other published
+number changed.*
 
 *Updated Dec. 9, 2026, 5:00 p.m. CST: a new section, "Two other analyses, and a higher
 cloud," has the new Table 19. It reruns the tracker's published case on two other analyses

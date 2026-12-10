@@ -1216,37 +1216,50 @@ def test_the_resistance_runs_sit_beside_the_published_files() -> None:
     assert "`0.0 1.0 0.0 0.0 0.0`" in about
 
 
+def _table_19() -> tuple[str, str, dict]:
+    """Read the brief's text, that text on one line, and its numbers, for Table 19."""
+    text = brief_page.README.read_text(encoding="utf-8")
+    numbers = json.loads((brief_page.README.parent / "numbers.json").read_text(encoding="utf-8"))
+    return text, " ".join(text.split()), numbers
+
+
+TABLE_19_FIRST = ["rap_251", "era5_251", "an_502"]
+TABLE_19_AIRPORTS = [f"airports_{wx}_251" for wx in ("hrrr", "rap", "era5")]
+TABLE_19_FIVE = [f"five_{wx}_251" for wx in ("hrrr", "rap", "era5")]
+
+
 def test_brief_reports_other_analyses_and_a_higher_top() -> None:
     """Table 19: the tracker on the RAP and ERA5 analyses and with a 502 m top, in the text."""
-    text = brief_page.README.read_text(encoding="utf-8")
-    readme = " ".join(text.split())
-    numbers = json.loads((brief_page.README.parent / "numbers.json").read_text(encoding="utf-8"))
+    text, readme, numbers = _table_19()
     other = numbers["other_weather"]
     runs = other["runs"]
-    assert list(runs) == ["rap_251", "era5_251", "an_502"]
-    assert [runs[r]["top_m"] for r in runs] == [250.9, 250.9, 501.8]
+    first = TABLE_19_FIRST
+    assert list(runs) == [*first, *TABLE_19_AIRPORTS, *TABLE_19_FIVE]
+    assert [runs[r]["top_m"] for r in runs] == [250.9, 250.9, 501.8, *[250.9] * 6]
     limit = numbers["monitor"]["lead_limit_ugm3"]["5"]
     line = 0.18  # the map's line, µg/m³
     # the path at 10 miles, as the text gives it, against the HRRR's and the forecast's
-    assert [round(2 * runs[r]["path"]["10"]) / 2 for r in runs] == [227.0, 222.0, 226.5]
+    assert [round(2 * runs[r]["path"]["10"]) / 2 for r in first] == [227.0, 222.0, 226.5]
     assert numbers["paths"]["analysis"]["10"] == 214.0
     assert numbers["paths"]["forecast"]["10"] == 228.0
     assert "it is 227° on the RAP and 222° on ERA5, against 214° on the HRRR's and 228°" in readme
     assert "the tracker puts it along about 227° and 222°" in readme
     assert "along about 226°" in readme
-    # AS01 is inside the cloud in each run, far above the limit, even in the cells around it
-    for run in runs.values():
-        assert run["air_ugm3"]["AS01"] >= line
-        assert run["north_edge_at_as01"] > numbers["sites"]["AS01"]["bearing"]
-    times = [runs[r]["min5"]["AS01"]["over_limit"] for r in runs]
+    # AS01 is inside the cloud in each of these runs, far above the limit, even in the cells
+    # around it
+    for r in first:
+        assert runs[r]["air_ugm3"]["AS01"] >= line
+        assert runs[r]["north_edge_at_as01"] > numbers["sites"]["AS01"]["bearing"]
+    times = [runs[r]["min5"]["AS01"]["over_limit"] for r in first]
     assert [round(times[0], -3), round(times[1], -1), round(times[2], -2)] == [21000, 870, 9700]
     assert "at about 21,000 and 870 times the instrument's 5-minute limit" in readme
     assert "about 9,700 times the limit" in readme
-    lowest = min(runs[r]["min5"]["AS01"]["around_ugm3"][0] for r in runs) / limit
+    lowest = min(runs[r]["min5"]["AS01"]["around_ugm3"][0] for r in first) / limit
     assert int(lowest) == 37
     assert "even the lowest of the 3 x 3 cells around AS01 is 37 times the limit or more" in readme
-    # only the published run leaves AS01 below the limit
+    # only the published run of Table 19 leaves AS01 below the limit
     assert numbers["short_peaks"]["runs"]["analysis"]["251"]["AS01"]["min5"] < limit
+    assert min(run["min5"]["AS01"]["over_limit"] for run in runs.values()) > 1
     assert "only the published one leaves AS01 below the maker's 5-minute limit" in readme
     # the filter sites: the RAP misses AS06 and AS12, ERA5 misses AS12, the 502 m top none
     air = {r: runs[r]["air_ugm3"] for r in runs}
@@ -1254,21 +1267,23 @@ def test_brief_reports_other_analyses_and_a_higher_top() -> None:
     assert air["era5_251"]["AS12"] < line <= min(air["era5_251"]["AS06"], air["era5_251"]["AS13"])
     assert min(air["an_502"][k] for k in ("AS06", "AS12", "AS13")) >= line
     assert "On the RAP analysis, the tracker's cloud passes north of both sites" in readme
-    # the wind at the plant: the HRRR's is nearest the stations' mean
+    # the wind at the plant: the HRRR's is nearest the stations' plain mean
     wind = other["wind_at_plant"]
-    assert wind == {
+    assert {k: wind[k] for k in ("hrrr", "rap", "era5")} == {
         "hrrr": {"15": 26.0, "16": 29.0},
         "rap": {"15": 38.9, "16": 39.1},
         "era5": {"15": 33.0, "16": 41.0},
     }
     mean = numbers["wider"]["winds_within_16_miles"]
     for hour in ("15", "16"):
-        gaps = {wx: abs(wind[wx][hour] - mean[hour]["mean"]) for wx in wind}
+        gaps = {wx: abs(wind[wx][hour] - mean[hour]["mean"]) for wx in ("hrrr", "rap", "era5")}
         assert min(gaps, key=gaps.__getitem__) == "hrrr"
     assert "ERA5 gives 33° and 41°, and the RAP 39° at both hours" in readme
     # the table, the sources and the change log; the brief stands on its own folders
-    assert "<!-- table:other_weather -->\n| | HRRR analysis, top 251 m (published) |" in text
+    assert "<!-- table:other_weather -->\n| Weather | Wind at the plant" in text
+    assert "| HRRR analysis, top 251 m (published) |" in text
     assert "*Table 19. The tracker's published rerun" in text
+    assert "## Other weather, and a higher cloud" in text
     for source in (
         "- Benjamin, S. G., and Coauthors, 2016:",
         "- Google Research, 2026: ARCO-ERA5",
@@ -1283,3 +1298,65 @@ def test_brief_reports_other_analyses_and_a_higher_top() -> None:
     assert "plume-direction" not in text
     (entry,) = [w for _, w in works_cited.CHANGES if "RAP and ECMWF&rsquo;s ERA5" in w]
     assert "The maps don&rsquo;t change." in entry
+    assert "turned to the winds of nearby stations" in entry
+
+
+def test_brief_reports_runs_turned_to_station_winds() -> None:
+    """Table 19: each analysis turned to the winds of nearby stations, in the text."""
+    text, readme, numbers = _table_19()
+    other = numbers["other_weather"]
+    runs = other["runs"]
+    airports, five = TABLE_19_AIRPORTS, TABLE_19_FIVE
+    assert [runs[r]["turned_to"] for r in airports + five] == ["airports"] * 3 + ["five"] * 3
+    limit = numbers["monitor"]["lead_limit_ugm3"]["5"]
+    line = 0.18  # the map's line, µg/m³
+    bearing = numbers["sites"]["AS01"]["bearing"]
+    path = {r: round(2 * runs[r]["path"]["10"]) / 2 for r in airports + five}
+    times = {r: runs[r]["min5"]["AS01"]["over_limit"] for r in airports + five}
+    lowest = {r: runs[r]["min5"]["AS01"]["around_ugm3"][0] / limit for r in airports + five}
+    air = {r: runs[r]["air_ugm3"] for r in airports + five}
+    # the three airports: AS01 inside the cloud, even the lowest cell far above the limit
+    assert [path[r] for r in airports] == [224.0, 226.0, 224.0]
+    assert "the three analyses put the path at 224° to 226° at 10 miles" in readme
+    for r in airports:
+        assert air[r]["AS01"] >= line
+        assert runs[r]["north_edge_at_as01"] > bearing
+        assert lowest[r] > 1300
+        assert air[r]["AS12"] < line <= min(air[r]["AS06"], air[r]["AS13"])
+    over = [round(times[r], d) for r, d in zip(airports, (-3, -3, -2), strict=True)]
+    assert over == [17000, 14000, 7600]
+    assert "at 7,600 to 17,000 times the limit in its highest 5 minutes" in readme
+    assert "more than 1,300 times the limit" in readme
+    assert "Turned to the three airports, the analyses cover AS06 and AS13 but not AS12" in readme
+    # all five stations: AS01 near the north edge, outside its line on ERA5
+    assert [path[r] for r in five] == [219.5, 221.0, 219.0]
+    assert "the paths lie at 219° to 221°" in readme
+    assert [round(times[r], d) for r, d in zip(five, (-2, -1, 0), strict=True)] == [2000, 360, 29]
+    assert "about 2,000 times the limit on the HRRR's analysis, 360 times on the RAP" in readme
+    assert air[five[2]]["AS01"] < line
+    assert runs[five[2]]["north_edge_at_as01"] < bearing
+    assert lowest[five[2]] < 1
+    assert "On ERA5, AS01 is just outside the cloud's 0.18 µg/m³ line" in readme
+    for r in five:
+        assert min(air[r][k] for k in ("AS06", "AS12", "AS13")) >= line
+    assert "Turned to their winds, the three analyses put the plume along 219° to 226°" in readme
+    assert "29 to 17,000 times the limit" in readme
+    # the stations' means weighted by distance are nearer ERA5's wind than the HRRR's
+    wind = other["wind_at_plant"]
+    assert list(wind) == ["hrrr", "rap", "era5", *(r.removesuffix("_251") for r in airports + five)]
+    shown = {"airports": {"15": 36, "16": 40}, "five": {"15": 31, "16": 36}}
+    for hour in ("15", "16"):
+        for set_key, rounded in shown.items():
+            (station,) = {wind[f"{set_key}_{wx}"][hour] for wx in ("hrrr", "rap", "era5")}
+            assert round(station) == rounded[hour]
+            assert abs(station - wind["era5"][hour]) < abs(station - wind["hrrr"][hour])
+    assert "all five stations give 31° and 36°, and the three airports 36° and 40°" in readme
+    assert "Both are nearer ERA5's wind than the HRRR's" in readme
+    # but the stations disagree, and the road stations read more from the north
+    mean = numbers["wider"]["winds_within_16_miles"]
+    assert [round(mean[h]["spread"]) for h in ("15", "16")] == [55, 61]
+    assert "the stations disagree with each other by 55° to 61°" in readme
+    roads = {k: [round(mean[h]["stations"][k]) for h in ("15", "16")] for k in ("RBUI4", "RMPI4")}
+    assert roads == {"RBUI4": [22, 33], "RMPI4": [355, 349]}
+    assert "US 34 read 22° and 33°, and US 218 read 355° and 349°" in readme
+    assert all(f"- Iowa Environmental Mesonet, 2026{x}:" in text for x in "ab")

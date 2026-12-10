@@ -49,8 +49,21 @@ day's weather, saved in `../data`. They too need no network and no HYSPLIT:
 Each file says what it holds in its `__made_from__` or `__levels_from__` key. The
 plume-direction report's scripts (`../plume-direction/analyses.py` and `era5_levels.py`)
 made both. These are copies, so the brief needs nothing from that folder.
-`other_weather.py` measures these two runs and one with the cloud top at 502 m for the
-brief's Table 19.
+
+No station measured the wind at the plant. `turn_weather.py OUT_DIR` turns the winds of
+each of the three analyses to the winds that stations near the plant reported. It keeps
+everything else of the analysis, and the speeds. One set of stations is the three
+airports around the plant (Burlington, Fort Madison and Mount Pleasant). The other set adds
+two Iowa DOT road stations, on US 34 and US 218.
+
+The reports are in `../data/obs`: `asos_BRL_FSW_MPZ_day_20261125.csv` and
+`rwis_RBUI4_RMPI4_RARI4_day_20261125.csv`, from the Iowa Environmental Mesonet. They are
+also copies of the plume-direction report's files. The script writes six weather files,
+and `../data/turned_weather.json` gives the turn at each hour. `step_run.py` reads a
+turned file with `--met-cache FILE`.
+
+`other_weather.py` measures the runs for the brief's Table 19. These are the runs on the
+RAP and ERA5, the six runs on the turned weather, and one with the cloud top at 502 m.
 
 `run_tracker.sh`, which `reproduce.sh` also calls, runs the tracker from this checkout,
 not from a pinned commit. So later changes to the model (the site's change log lists

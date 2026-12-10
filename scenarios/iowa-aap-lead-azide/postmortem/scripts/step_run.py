@@ -26,6 +26,10 @@ This script runs the lowest case exactly as ``run_tracker.sh`` (``analysis``) or
   from ERA5 itself (``met_era5.json``). The tracker asks the archive for its default
   answer, so this kind names ERA5 in each archive request, as the file's addresses do.
 
+A ``--met-cache FILE`` among the options replaces the kind's saved weather with FILE. The
+kind still sets the requests that the model makes. ``turn_weather.py`` writes such files:
+each analysis turned to the winds of stations near the plant.
+
 The script writes the page as those scripts do. It also catches each model step's field of
 air at the ground as the model grids it. It saves these fields in STEPS.npz: ``air``
 (steps, rows north first, columns) in the model's own units, and ``dt`` in seconds. The
@@ -106,6 +110,17 @@ def without_hrrr(args: list[str]) -> list[str]:
     return out
 
 
+def weather_of(default: Path, extra: list[str]) -> tuple[Path, list[str]]:
+    """Return the weather file that ``--met-cache`` names in ``extra``, or ``default``.
+
+    Also return ``extra`` without that option.
+    """
+    if "--met-cache" not in extra:
+        return default, extra
+    i = extra.index("--met-cache")
+    return Path(extra[i + 1]).resolve(), [*extra[:i], *extra[i + 2 :]]
+
+
 def name_era5() -> None:
     """Make the loaded model name ERA5 in each request to Open-Meteo's archive."""
     met: Any = importlib.import_module("dispersal.met")
@@ -160,11 +175,13 @@ def main(argv: list[str]) -> None:
     kind, out, steps = argv[0], Path(argv[1]).resolve(), Path(argv[2]).resolve()
     if kind == "analysis":
         repo = HERE.parents[3]
-        args = [*ANALYSIS, "--met-cache", str(MET), *argv[3:], "-o", str(out)]
+        met, extra = weather_of(MET, argv[3:])
+        args = [*ANALYSIS, "--met-cache", str(met), *extra, "-o", str(out)]
     elif kind in OTHER_MET:
         repo = HERE.parents[3]
         base = without_hrrr(ANALYSIS) if kind == "era5" else ANALYSIS
-        args = [*base, "--met-cache", str(OTHER_MET[kind]), *argv[3:], "-o", str(out)]
+        met, extra = weather_of(OTHER_MET[kind], argv[3:])
+        args = [*base, "--met-cache", str(met), *extra, "-o", str(out)]
     else:
         repo = Path(argv[3]).resolve()
         sys.path.insert(0, str(HERE))

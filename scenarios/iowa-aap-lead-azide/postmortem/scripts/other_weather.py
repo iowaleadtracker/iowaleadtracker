@@ -1,4 +1,4 @@
-"""Measure the tracker's runs on two other analyses and with a higher cloud top, for the brief.
+"""Measure the tracker's runs on other weather and with a higher cloud top, for the brief.
 
 Usage (from this folder)::
 
@@ -11,17 +11,24 @@ brief's lower-cloud tests also have a counterpart above the published top: Churc
 (1969) height with no cut for the earth that covers the magazines, 501.8 m
 (``--church-factor 1.0``; the published top is half of it).
 
-OTHER_DIR holds three runs of the lowest case (7% airborne) that ``step_run.py`` made on
+No station measured the wind at the plant. So the brief also turns each analysis to the
+winds that stations near the plant reported (``turn_weather.py``). One set of stations is
+the three airports around the plant, and the other adds two road stations.
+
+OTHER_DIR holds nine runs of the lowest case (7% airborne) that ``step_run.py`` made on
 the brief's fine cells (``--grid 600 --extent-km 50``; ``reproduce.sh``):
 
 - ``rap_251``: the RAP analysis (``step_run.py rap``);
 - ``era5_251``: ERA5 (``step_run.py era5``);
-- ``an_502``: the HRRR analysis with the top at 501.8 m (``step_run.py analysis``).
+- ``an_502``: the HRRR analysis with the top at 501.8 m (``step_run.py analysis``);
+- ``SET_KEY_251``: the HRRR analysis, the RAP or ERA5 (KEY ``hrrr``, ``rap`` or ``era5``),
+  turned to the set of stations SET (``airports`` or ``five``). The weather is
+  ``OTHER_DIR/turned/SET_KEY.json``.
 
 For each run, the script prints the measures of ``short_peaks.at_site`` at EPA's sites. At
 the continuous monitors it also prints the lowest and highest 5-minute mean over the 3 x 3
-cells around each one. It also prints each analysis' 10 m wind at the plant at 9 and 10
-a.m. CST (15 and 16 UTC), from the saved weather.
+cells around each one. It also prints the 10 m wind at the plant at 9 and 10 a.m. CST (15
+and 16 UTC) in each weather file, analyzed or turned.
 
 It writes each run's highest hourly mean air at the ground, cut to the brief's map as
 ``sensitivity.py`` cuts its fields, to ``other_weather_fields.npz`` in the brief's data
@@ -51,10 +58,15 @@ if TYPE_CHECKING:
 
 HERE = Path(__file__).resolve().parent
 #: The runs in OTHER_DIR: the weather they ran on and the cloud top (m).
-RUNS = {
+RUNS: dict[str, dict[str, Any]] = {
     "rap_251": {"weather": "rap", "top_m": 250.9},
     "era5_251": {"weather": "era5", "top_m": 250.9},
     "an_502": {"weather": "hrrr", "top_m": 501.8},
+    **{
+        f"{s}_{k}_251": {"weather": f"{s}_{k}", "turned_to": s, "top_m": 250.9}
+        for s in ("airports", "five")
+        for k in ("hrrr", "rap", "era5")
+    },
 }
 #: The saved weather of each analysis (the HRRR's is the brief's own)
 WEATHER = {
@@ -120,7 +132,12 @@ def main(args: list[str]) -> None:
         out["runs"][name] = {**about, "sites": at}
         c = sensitivity.window(f, low_top.worst_hour(f))
         fields |= {f"{name}_lat": c["lat"], f"{name}_lon": c["lon"], f"{name}_air": c["field"]}
-    out["wind_at_plant"] = {k: wind_at_plant(p) for k, p in WEATHER.items()}
+    files = WEATHER | {
+        r["weather"]: folder / "turned" / f"{r['weather']}.json"
+        for r in RUNS.values()
+        if "turned_to" in r
+    }
+    out["wind_at_plant"] = {k: wind_at_plant(p) for k, p in files.items()}
     np.savez_compressed(brief_data / "other_weather_fields.npz", **fields)  # type: ignore[arg-type]
     json.dump(out, sys.stdout, indent=1)
     sys.stdout.write("\n")
