@@ -1,5 +1,5 @@
 // The built site in a real browser: the landing page, the staged page, the monitor-placement
-// brief, the 404 page, and a map page on its own. Run after a build (`make_map_picker.py
+// brief, the plume-direction report, the 404 page, and a map page on its own. Run after a build (`make_map_picker.py
 // --build`, or CI's build job), with `pnpm test:site`; without a build, these tests skip.
 //
 // A small server serves outputs/site with the headers from its _headers file, as Cloudflare
@@ -380,6 +380,18 @@ test("the monitor-placement brief shows its map image", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the plume-direction report shows its four figures", async ({ page }) => {
+  const errors = await open(page, "/plume-direction/");
+  const imgs = page.locator("main figure img");
+  await expect(imgs).toHaveCount(4);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();  // the figures load when they come into view
+    await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+  expect(await noSideScroll(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("a missing address gets the 404 page, which links home", async ({ page }) => {
   const errors = await open(page, "/no-such-page");
   const res = await page.request.get(`${origin}/no-such-page`);
@@ -453,7 +465,8 @@ test("the Content-Security-Policy is in force in these tests", async ({ page }) 
 
 test.describe("accessibility (axe, WCAG 2.1 A and AA)", () => {
   const PAGES = [["landing, About open", "/", true], ["landing", "/", false], ["staged", () => `/${STAGED}/`],
-    ["monitor-placement brief", "/monitor-placement/"], ["404", "/no-such-page"]];
+    ["monitor-placement brief", "/monitor-placement/"], ["plume-direction report", "/plume-direction/"],
+    ["404", "/no-such-page"]];
   for (const [name, path, keepAbout] of PAGES) {
     test(name, async ({ page }) => {
       await open(page, typeof path === "function" ? path() : path);

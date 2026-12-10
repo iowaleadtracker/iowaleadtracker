@@ -1,9 +1,9 @@
 """The plume-direction report (scenarios/.../postmortem/plume-direction).
 
-The report is a draft for review. It is not part of the site. These tests check that the
-site's build leaves it out, and that its page keeps the site's warnings and loads nothing
-from another site. They also check its wind arithmetic and its measure of a path. Last,
-they check that its tables, numbers and page are what its code makes from its saved data.
+These tests check the report's wind arithmetic and its measure of a path. They also check
+that its tables and numbers are what its code makes from its saved data, and that its
+README states those numbers. The site's page of the report has its own tests
+(test_plume_page.py).
 
 The report's code reads the monitor-placement brief's library, which needs matplotlib and
 Pillow. Where they are not installed, the tests of the code are skipped.
@@ -11,18 +11,16 @@ Pillow. Where they are not installed, the tests of the code are skipped.
 
 from __future__ import annotations
 
-import html
 import json
 import math
 import os
-import re
 import sys
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pytest
 
-from . import ROOT, SCENARIO
+from . import SCENARIO
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -31,16 +29,7 @@ if TYPE_CHECKING:
 FOLDER = SCENARIO / "postmortem" / "plume-direction"
 #: The pressure levels (hPa) that the tracker asks for.
 LEVELS = (1000, 975, 950, 925, 900, 850, 800, 700)
-PAGE = FOLDER / "plume_direction.html"
 README = FOLDER / "README.md"
-#: The files that build and publish the site.
-SITE_BUILD = (
-    SCENARIO / "make_map_picker.py",
-    SCENARIO / "brief_page.py",
-    SCENARIO / "mirror.py",
-    SCENARIO / "staged.py",
-    ROOT / ".github" / "workflows" / "deploy.yml",
-)
 SCRIPTS = ("steer.py", "run_members.py", "measure.py", "station_skill.py", "report.py")
 
 
@@ -50,45 +39,6 @@ def flat(text: str) -> str:
 
 
 # ---------------------------------------------------------------- with no extra packages
-
-
-def test_the_site_build_leaves_the_report_out() -> None:
-    for path in SITE_BUILD:
-        text = path.read_text(encoding="utf-8")
-        assert "plume-direction" not in text, path
-        assert "plume_direction" not in text, path
-
-
-def test_the_page_is_a_draft_with_the_sites_warnings() -> None:
-    page = PAGE.read_text(encoding="utf-8")
-    text = flat(page)
-    assert "This is an unofficial estimate, not from the Army or any government agency." in text
-    assert "<b>Draft for review.</b> This page is not on the site yet." in text
-    assert text.index("unofficial estimate") < text.index("<h1>")
-    assert text.index("Draft for review") < text.index("<h1>")
-    assert "<b>Official Updates:</b>" in text.split("</header>")[0]
-    assert '<meta name="robots" content="noindex, nofollow">' in page
-    csp = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
-    assert f'content="{csp}"' in page
-    assert "<script" not in page
-    # no build time, so a rebuild with the same data gives the same page
-    assert not re.search(r"\b20\d\d-\d\d-\d\dT\d\d:\d\d", page)
-
-
-def test_the_page_loads_only_its_own_figures() -> None:
-    page = PAGE.read_text(encoding="utf-8")
-    sources = re.findall(r'\bsrc="([^"]+)"', page)
-    assert len(sources) == 4
-    for src in sources:
-        assert src.startswith("figures/"), src
-        assert (FOLDER / src).is_file(), src
-    assert not re.search(r"<link\b|@import|url\(", page)
-
-
-def test_every_figure_in_the_folder_is_on_the_page() -> None:
-    page = PAGE.read_text(encoding="utf-8")
-    for path in sorted((FOLDER / "figures").glob("*")):
-        assert f'src="figures/{path.name}"' in page, path.name
 
 
 def test_reproduce_sh_runs_the_scripts_in_order() -> None:
@@ -105,8 +55,8 @@ def test_reproduce_sh_runs_the_scripts_in_order() -> None:
 def test_the_readme_names_every_code_file() -> None:
     text = README.read_text(encoding="utf-8")
     names = sorted(p.name for p in FOLDER.glob("*.py"))
-    assert len(names) == 12
-    assert "The code is in twelve short files:" in text
+    assert len(names) == 11
+    assert "The code is in eleven short files:" in text
     for name in names:
         assert f"\n- `{name}`: " in text, name
 
@@ -131,7 +81,6 @@ def code() -> dict[str, ModuleType]:
         import measure  # noqa: PLC0415
         import plume_lib  # noqa: PLC0415
         import report  # noqa: PLC0415
-        import report_page  # noqa: PLC0415
         import run_members  # noqa: PLC0415
         import station_skill  # noqa: PLC0415
         import steer  # noqa: PLC0415
@@ -143,7 +92,6 @@ def code() -> dict[str, ModuleType]:
         "measure": measure,
         "skill": station_skill,
         "report": report,
-        "page": report_page,
         "runs": run_members,
     }
 
@@ -623,14 +571,6 @@ def test_the_readme_tables_are_what_the_code_makes(
     report = code["report"]
     text = README.read_text(encoding="utf-8")
     assert report.fill(text, report.tables(numbers)) == text
-
-
-def test_the_page_is_what_the_code_makes(code: dict[str, ModuleType]) -> None:
-    page = code["page"]
-    assert page.render() == PAGE.read_text(encoding="utf-8")
-    text = html.unescape(re.sub(r"<[^>]+>", " ", page.render())).replace("\u2019", "'")
-    for heading in re.findall(r"^#{1,3} (.+)$", README.read_text(encoding="utf-8"), re.MULTILINE):
-        assert flat(heading.replace("**", "").replace("*", "")) in flat(text), heading
 
 
 def test_the_readme_states_the_numbers(

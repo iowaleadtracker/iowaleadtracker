@@ -1,4 +1,4 @@
-"""Rebuild the plume-direction report's numbers, tables, figures and page.
+"""Rebuild the plume-direction report's numbers, tables and figures.
 
 Usage (from anywhere; needs no network)::
 
@@ -17,9 +17,9 @@ The script reads the saved results in ``data/`` (see ``data/README.md``):
 It also reads EPA's real-time readings and posted filter results from the
 monitor-placement brief's ``data/epa`` (``brief.cassettes()`` for the filters).
 It writes ``numbers.json`` and the tables between the ``<!-- table:NAME -->`` markers in
-``README.md``. Then it draws the figures in ``figures/`` (``report_figures.py``) and
-writes the page ``plume_direction.html`` (``report_page.py``). ``--no-figures`` skips the
-figures.
+``README.md``. Then it draws the figures in ``figures/`` (``report_figures.py``).
+``--no-figures`` skips the figures. The site's build makes the report's page from the
+README (``plume_page.py`` in the scenario folder).
 """
 
 from __future__ import annotations
@@ -31,7 +31,6 @@ from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
 import plume_lib as pl
-import report_page
 import run_members as rm
 
 if TYPE_CHECKING:
@@ -932,7 +931,7 @@ def fill(text: str, bodies: dict[str, str]) -> str:
 
 
 def main(args: list[str]) -> None:
-    """Recompute the numbers, rewrite the README's tables, the figures and the page."""
+    """Recompute the numbers, rewrite the README's tables and redraw the figures."""
     n = numbers()
     NUMBERS.write_text(json.dumps(n, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     README.write_text(fill(README.read_text(encoding="utf-8"), tables(n)), encoding="utf-8")
@@ -940,7 +939,6 @@ def main(args: list[str]) -> None:
         import report_figures  # noqa: PLC0415 - matplotlib only when the figures are drawn
 
         report_figures.draw_all(n, runs_by_source())
-    report_page.write()
 
 
 if __name__ == "__main__":

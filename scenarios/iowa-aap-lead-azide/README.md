@@ -34,6 +34,7 @@ screening model, not official guidance.
 | `make_map_picker.py` | builds the iowaleadtracker.com site: every map, the picker page, publish and deploy |
 | `mirror.py` | turns the built site into the GitHub Pages mirror |
 | `brief_page.py` | builds the page at `/monitor-placement/` from the README of `postmortem/monitor-placement-brief/` |
+| `plume_page.py` | builds the page at `/plume-direction/` from the README of `postmortem/plume-direction/`, with that report's figures |
 | `index_template.html` | the landing page's HTML, CSS and script, filled in by `make_map_picker.py` |
 | `met_cache/map_met_all.json` | saved Open-Meteo forecasts for Monday at the new site (download times in `__fetched__`; the page shows when) |
 | `met_cache/archived_hrrr.json` | archived weather for the 9 a.m. blast: NOAA's HRRR as Open-Meteo served it at 6:51 p.m. CST on Nov. 25, after the eight modeled hours had passed. The map opens on the maps built from it (see "What the page opens on") |
@@ -194,6 +195,7 @@ What `outputs/site/` holds:
 | `_headers` | response headers (read by Cloudflare, not served): CSP, frame-ancestors, HSTS, nosniff, referrer and permissions policies, `noindex` on maps, long caching on `m/`, and a UTF-8 charset for `llms.txt` |
 | `robots.txt`, `sitemap.xml`, `llms.txt`, `og.png` | crawler, AI-reader and link-preview files |
 | `monitor-placement/` | the preliminary analysis of where EPA's real-time monitors sat: `index.html` and its map. The text is the brief's README; to change the page, edit that README (`brief_page.py` stops the build on Markdown it can't show) |
+| `plume-direction/` | the plume-direction report, which compares 284 model runs of the cloud's path: `index.html` and the report's four figures in `figures/`. The text is the report's README; to change the page, edit that README (`plume_page.py` stops the build on Markdown it can't show) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | site icons from `make_icons.py`: "Pb" (lead's chemical symbol) in amber on the header slate; the 180 px home-screen icon adds the atomic number 82 so it reads as a periodic-table cell. Rerun the script only to change the design |
 | `brand/profile.svg`, `brand/profile-{400,1024,2048}.png` | profile images for social media and GitHub, also from `make_icons.py`; the mark is shrunk to fit a circular crop |
 
@@ -344,7 +346,8 @@ labels, `llms.txt`) follows these rules. The text is in these files:
   `llms.txt`);
 - `works_cited.py` (References);
 - `../../template.html` (map UI);
-- `postmortem/monitor-placement-brief/README.md` (the page at `/monitor-placement/`).
+- `postmortem/monitor-placement-brief/README.md` (the page at `/monitor-placement/`);
+- `postmortem/plume-direction/README.md` (the page at `/plume-direction/`).
 
 **Language**
 - Use American English spelling and usage: center, color, labeled, traveled. Write "a.m."

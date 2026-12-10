@@ -12,9 +12,9 @@ The script pads each script and style with blank lines, so that a reported line 
 the line in the page (for template.html, the line in the source file).
 
 The script does not need a model run. It reads the map template as it is. It renders the
-404, brief and staged pages with sample data. The landing page is the built one when there
-is a build (CI lints the build job's page). Otherwise, it is the template with stand-ins
-for its $placeholders.
+404, brief, plume-direction and staged pages with sample data. The landing page is the
+built one when there is a build (CI lints the build job's page). Otherwise, it is the
+template with stand-ins for its $placeholders.
 
 Run with ``pnpm lint`` (package.json), or by hand: ``python3 tools/lint_pages.py [OUT]``.
 """
@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 
 import brief_page  # noqa: E402 - the scenario's modules, found through the path above
 import make_map_picker as site  # noqa: E402
+import plume_page  # noqa: E402
 import site_style  # noqa: E402
 import staged  # noqa: E402
 
@@ -85,6 +86,7 @@ def pages() -> dict[str, str]:
         "landing": landing,
         "404": site.not_found_page(),
         "brief": brief_page.render(site.SITE_NAME, site.SITE_URL, SAMPLE_TIME),
+        "plume": plume_page.render(site.SITE_NAME, site.SITE_URL, SAMPLE_TIME),
         "staged": staged.page_html(SAMPLE_TIME, SAMPLE_TIME, days),
     }
 

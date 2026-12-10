@@ -27,7 +27,8 @@ pytest                 # all tests, with the full model runs (about 5 minutes)
 | `test_four_day_hysplit.py` | `tools/four_day_hysplit.py`: HYSPLIT's numbers and the scores, from saved files |
 | `test_hysplit_tools.py` | the HYSPLIT rerun tools: the switch of a `CONTROL` file to HYSPLIT's own deposition, and the scorer |
 | `test_plume_grib2.py` | the plume report's GRIB2 reader, on messages made in the test: each packing, the bit map, the two grids, the turn of grid winds, and the `.idx` lookup |
-| `test_plume_report.py` | the plume report (a draft, not on the site): the build leaves it out; its page keeps the warnings and loads nothing from outside; its wind arithmetic and path measure; it pools only analyzed weather, with each weather model once; its readings at the nearest cell and the cells around a site; its reader of ERA5's compressed blocks; its tables, numbers and page are what its code makes from its saved data |
+| `test_plume_report.py` | the plume report: its wind arithmetic and path measure; it pools only analyzed weather, with each weather model once; its readings at the nearest cell and the cells around a site; its reader of ERA5's compressed blocks; its tables and numbers are what its code makes from its saved data, and its README states them |
+| `test_plume_page.py` | the plume report's page on the site: warnings, not a draft, no outside files, all of the README and its four figures shown, links from the site, written into the site and the mirror |
 
 ## Browser tests of the map page
 

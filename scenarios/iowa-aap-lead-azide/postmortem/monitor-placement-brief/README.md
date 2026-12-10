@@ -8,13 +8,68 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 9, 2026, 8:00 p.m. CST. Every change since the first version is in the
+*Last updated Dec. 10, 2026, 12:40 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
 > any government agency. Don't use it to decide if you're safe; follow official
 > instructions. The map shows model estimates for an assumed release. It is not a
 > measurement, and nothing here says how much lead reached any place.
+
+## In plain English
+
+**The question.** On Nov. 25 the Army set off a blast of lead azide at the Iowa Army
+Ammunition Plant. The blast sent a cloud of dust into the air, and the wind carried it
+away. EPA put four monitors that measure lead every 5 minutes in a line to the southwest,
+from 3.6 to 27 miles out. These monitors measured almost no lead. This brief asks if the
+monitors were on the cloud's path.
+
+**Why the answer isn't simple.** A direction here is a compass bearing: 180° is due south,
+and 225° is southwest. The forecasts, the Army's among them, sent the cloud toward about
+230°, and EPA set out the monitors along that line. But no one measured the wind at the
+plant. Records of the weather made after the blast don't agree on the wind's direction. A
+few degrees decide whether the cloud passed over the monitors or just south of them.
+
+**How the brief checks.** Each weather record is a weather model's best fit to the
+measurements of each hour. Two come from NOAA (the HRRR and the RAP), and one from ECMWF in
+Europe (ERA5). The brief reruns two computer models of the cloud on the HRRR's weather:
+this site's tracker and NOAA's HYSPLIT. It also runs the tracker on the RAP and ERA5, and
+on each record turned to the winds that nearby stations reported. All of these runs assume
+that 7% of the lead got into the air (the 7% case).
+
+**What the reruns show.** On the HRRR's weather, both models send the cloud toward about
+215°, south of the monitors. Three monitors are outside the modeled cloud, and the nearest,
+AS01, is at its edge or just outside it. On the RAP and ERA5, the tracker sends the cloud
+toward 227° and 222°, and AS01 is inside it. Turned to the nearby stations' winds, all
+three records put the path at 219° to 226°. Then AS01 gets 29 to 17,000 times the smallest
+amount it can detect in 5 minutes. With a cloud top twice as high as the models assume, the
+tracker's cloud on the HRRR's weather goes toward about 226°, over AS01.
+
+**What the measurements show.** The monitors posted almost no lead. On the HRRR's weather,
+that fits two accounts: little lead got out, or the cloud passed just south of the
+monitors. On the other runs above, it fits only much less lead in the air than the 7% case.
+EPA's air filters at 39 sites all read "non-detect" for lead. But EPA has not said how much
+air each filter took in, or the smallest amount its lab can detect. A University of Iowa
+team's plate at one place inside the rerun path held far less lead than the 7% case puts
+there.
+
+**Which way did the wind blow?** The nearby stations disagree with each other by up to 61°,
+so they can't decide. A separate report, the [plume-direction
+report](../plume-direction/README.md), studies this question in more depth. It compares 284
+model runs of the cloud's path. At 18 airports of the region, the three weather records fit
+the reported winds about equally well. Near the plant, all three turn the wind clockwise of
+the stations, the HRRR's the least. On these records, the report's runs send the cloud
+toward 213° to 227°.
+
+**What is needed.** Two kinds of measurement can settle this. EPA can publish how much air
+each filter took in, and the smallest amount its lab can detect. Then the filter results
+can test how much lead got into the air. More samples of what settled on surfaces, along
+205° to 225° and beyond 10 miles, can test where the cloud went. All tests, whoever makes
+them, need published methods.
+
+**What this means.** No measurement yet shows which way the cloud went, or how much lead
+got into the air. These are model estimates, not measurements. Nothing here says how much
+lead reached any place, or if any place is safe. Follow official instructions.
 
 ## Abstract
 
@@ -75,10 +130,11 @@ case.
 
 No wind was measured at the plant, and the surface stations near it disagree with each
 other by 55° to 61°. Their plain mean is nearest the HRRR's wind, but weighted by distance
-to the plant it is nearer ERA5's. So the stations can't pick one analysis. Turned to the
-stations' winds, each of the three analyses puts the cloud along 219° to 226° at 10 miles
-(Table 19). The tracker's highest 5-minute mean at AS01 is then 29 to 17,000 times the
-limit.
+to the plant it is nearer ERA5's. So the stations can't pick one analysis. At 18 airports
+of the region, the three analyses fit the reported winds about equally well ("What the
+plume-direction report adds"). Turned to the stations' winds, each of the three analyses
+puts the cloud along 219° to 226° at 10 miles (Table 19). The tracker's highest 5-minute
+mean at AS01 is then 29 to 17,000 times the limit.
 
 How high the cloud rose matters at that edge. Both models assume that it topped out at
 about 820 feet. The one check against the blast is a reading from a news video. It shows
@@ -571,11 +627,12 @@ agency reviewed it, and the note at the top still applies.
   (24° and 29°, or 26° and 29° in the tracker's copy). ERA5 gives 33° and 41°, the RAP 39°
   at both hours (Table 19), and the forecast (42° and 44°). Weighted by distance to the
   plant, the stations give 31° and 36°, nearer ERA5's.
-- **The stations near the plant disagree.** At 9 and 10 a.m. they differ from each other
-  by 55° to 61°. The nearest airport, Burlington, read 50° at both hours, nearer the
-  forecast (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`,
-  `../data/other_weather.json`). Table 19's turned runs give two paths at 10 miles: 224°
-  to 226° on the airports' winds, and 219° to 221° on all five.
+- **The stations near the plant disagree.** At 9 and 10 a.m. they differ from each other by
+  55° to 61°. The nearest airport, Burlington, read 50° at both hours, nearer the forecast
+  (`../data/station_vs_hrrr.json`, `../data/forecast_vs_analysis.json`,
+  `../data/other_weather.json`). Table 19's turned runs give two paths at 10 miles: 224° to
+  226° on the airports' winds, and 219° to 221° on all five. The weights given to the
+  stations alone can move a turned path by 6° ("What the plume-direction report adds").
 - **The 7% case is an assumption.** No one published how much lead became airborne. The
   lines show where a cloud would be detectable, not that there was one.
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
@@ -1673,6 +1730,53 @@ readings still can't tell the two accounts apart. But a cloud south of the monit
 the HRRR's own wind at the plant, with a top no higher than the models assume. Turned to
 the stations' winds, even the HRRR's analysis puts AS01 above the limit.
 
+## What the plume-direction report adds
+
+The [plume-direction report](../plume-direction/README.md) studies the cloud's path in more
+depth. It compares 284 model runs of the cloud. Most are the tracker on 14 weather sources,
+with 17 model options on each. On the analyses of that morning's weather, its runs send the
+cloud toward 213° to 227° at 10 miles. Its numbers come from its own runs and files, and
+this brief's numbers stay as published. Six of its findings refine this brief.
+
+- **This brief's HRRR is the HRRR analysis, except for its sunshine.** The tracker's runs
+  here use Open-Meteo's copy of the HRRR, whose past hours are hour 0 of each run: the
+  analysis. Up to 4 p.m., its 10 m wind at the plant is within 0.8° of the analysis in
+  NOAA's archive. Its mixing height is within 1.4 m. From 10 a.m. to noon its sunshine is
+  higher, but the tracker's paths on the two differ by only 0.3° at 10 miles. So the label
+  "analysis" in this brief holds for the wind.
+- **The weather and the cloud top set the path.** Over 14 weather sources, the report's
+  other model options move the median path at 10 miles by 2.6° or less. Map cells of about
+  0.17 km, as in this brief, move it by 0.5° or less. A cloud top of 502 m, not 251 m,
+  moves it clockwise by 1.8° to 14°. On the HRRR analysis that top moves the path to
+  226.5°, as in Table 19.
+- **At the region's airports, the three analyses fit about equally well.** The report
+  scores each analysis against the winds that 18 airports of the region reported at 9 and
+  10 a.m. The three analyses are within 2.8° of the reports on average, with mean absolute
+  errors of 8.1° to 9.3°. At the five stations within 16 miles, all three turn the wind
+  clockwise of the reports. The HRRR does so by 6° on average, ERA5 by 12° and the RAP by
+  14°. But two of those stations are 4.1 miles apart, and differ by 50° to 70°.
+- **The turned paths depend on the stations' weights.** This brief weights each station by
+  1 / distance². The report also gives the three airports the linear weights of their
+  triangle around the plant. In the report's runs, these weights alone move the HRRR's path
+  turned to the airports by 6°, to 229°. Turned to the two road stations alone, the HRRR's
+  path goes toward 209°. So Table 19's turned runs show how far the stations' winds can
+  move the path, not which path is right.
+- **AS02 to AS04 can't test the tracker's paths at 213° to 221°.** On HYSPLIT's path and
+  the tracker's paths at 222° or more, one of them gets at least 26 times the maker's
+  5-minute limit. On the tracker's paths at 213° to 221°, the cloud passes south of them,
+  and none gets more than 3.2 times the limit. On those paths, only AS01 tests the release.
+- **Every path puts lead on a filter that read non-detect.** Each of the report's 10 main
+  runs puts lead on at least one filter that EPA reported as non-detect. It puts 0.27 to
+  0.73 µg there for each liter a minute of pump flow. The runs at 222° or less put the most
+  at AS06, and the runs at 223° or more at AS01 or AS13. So the filters can't choose
+  between the paths. Once EPA publishes the flows and the lab's limits, they can test the
+  release on any of them.
+
+Like this brief, the report can't say which path the cloud took. The HRRR analysis, with
+the smallest mean error near the plant, puts the path at 213° to 216°. The RAP and the
+airports' winds put it at 223° to 227°. AS01 decides between them only if the release point
+and the cloud top hold. No official source confirms the release point.
+
 ## Reproduce it
 
 Run these commands from the repository root, with Python 3.10 or later:
@@ -2106,6 +2210,12 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 10, 2026, 12:40 a.m. CST: a new section at the top, "In plain English," says
+what the brief asks and finds. A new section, "What the plume-direction report adds," gives
+findings of that report that refine this brief. The report is now on this site, and both
+sections link to it. The Summary and the Limits point to the new section. No published
+number changed.*
 
 *Updated Dec. 9, 2026, 8:00 p.m. CST: Table 19 adds six runs. Each turns the winds of one of
 the three analyses to the winds of stations near the plant: the three airports, or all

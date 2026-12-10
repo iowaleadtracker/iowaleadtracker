@@ -16,8 +16,10 @@ from __future__ import annotations
 
 import html
 import json
+import posixpath
 import re
 import shutil
+from contextvars import ContextVar
 from pathlib import Path
 from string import Template
 
@@ -28,6 +30,8 @@ from works_cited import (
     ANALYSIS_FOLDER_URL,
     ANALYSIS_PATH,
     CONTACT_EMAIL,
+    PLUME_FOLDER,
+    PLUME_PATH,
     SOURCE_URL,
 )
 
@@ -59,6 +63,11 @@ RUNS_CSS = (
 )
 REPO_FOLDER = ANALYSIS_FOLDER
 SOURCE_FOLDER_URL = ANALYSIS_FOLDER_URL
+#: The repository folder that a page's relative links start from. The plume-direction page
+#: (plume_page.py) reads its README with this module, from its own folder.
+LINK_FOLDER: ContextVar[str] = ContextVar("LINK_FOLDER", default=REPO_FOLDER)
+#: The READMEs that the site shows as pages. A link to one of them goes to its page.
+PAGES = {f"{ANALYSIS_FOLDER}/README.md": ANALYSIS_PATH, f"{PLUME_FOLDER}/README.md": PLUME_PATH}
 DESCRIPTION = (
     "This is a preliminary, unofficial analysis. EPA's four continuous lead monitors "
     "(AS01-AS04) for the Nov. 25, 2026 detonation at the Iowa Army Ammunition Plant sat along "
@@ -182,11 +191,19 @@ def _typeset(text: str) -> str:
 
 
 def _href(target: str) -> str:
-    """Return a link target as the page needs it: repository paths go to GitHub."""
+    """Return a link target as the page needs it.
+
+    A README that the site shows as a page (``PAGES``) goes to that page. Any other path in
+    the repository goes to GitHub. Paths start from ``LINK_FOLDER``.
+    """
     if re.match(r"(https?:|mailto:|#|/)", target):
         return target
-    kind = "tree" if target.endswith("/") else "blob"
-    return f"{SOURCE_URL}/{kind}/main/{REPO_FOLDER}/{target}"
+    path, mark, anchor = target.partition("#")
+    full = posixpath.normpath(f"{LINK_FOLDER.get()}/{path}")
+    if full in PAGES:
+        return PAGES[full] + mark + anchor
+    kind = "tree" if path.endswith("/") else "blob"
+    return f"{SOURCE_URL}/{kind}/main/{full}{mark}{anchor}"
 
 
 def inline(text: str) -> str:

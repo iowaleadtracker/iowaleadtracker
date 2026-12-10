@@ -18,6 +18,7 @@ import brief_page
 import forecast_summary as fs
 import make_map_picker as site
 import mirror
+import plume_page
 import pytest
 import staged
 import works_cited
@@ -1295,7 +1296,10 @@ def test_brief_reports_other_analyses_and_a_higher_top() -> None:
         assert source in text
     assert "which holds one-hour forecasts, not analyses (NOAA ARL 2025b)" in readme
     assert "likely size and direction of the forecast error, not a measured one" not in readme
-    assert "plume-direction" not in text
+    # the brief's numbers stand on its own folders; it only links to the plume-direction
+    # report, in the section on what that report adds
+    assert "plume-direction/data" not in text
+    assert "plume-direction/numbers" not in text
     (entry,) = [w for _, w in works_cited.CHANGES if "RAP and ECMWF&rsquo;s ERA5" in w]
     assert "The maps don&rsquo;t change." in entry
     assert "turned to the winds of nearby stations" in entry
@@ -1360,3 +1364,111 @@ def test_brief_reports_runs_turned_to_station_winds() -> None:
     assert roads == {"RBUI4": [22, 33], "RMPI4": [355, 349]}
     assert "US 34 read 22° and 33°, and US 218 read 355° and 349°" in readme
     assert all(f"- Iowa Environmental Mesonet, 2026{x}:" in text for x in "ab")
+
+
+def test_brief_has_a_plain_english_section() -> None:
+    """A short account in plain words comes first; its numbers are the brief's own."""
+    text = brief_page.README.read_text(encoding="utf-8")
+    assert re.findall(r"^## (.+)$", text, flags=re.MULTILINE)[:2] == [
+        "In plain English",
+        "Abstract",
+    ]
+    readme = " ".join(text.split())
+    plain = readme.split("## In plain English")[1].split("## Abstract")[0]
+    leads = (
+        "The question.",
+        "Why the answer isn't simple.",
+        "How the brief checks.",
+        "What the reruns show.",
+        "What the measurements show.",
+        "Which way did the wind blow?",
+        "What is needed.",
+        "What this means.",
+    )
+    assert re.findall(r"\*\*(.+?)\*\*", plain) == list(leads)
+    body = readme.split("## Abstract")[1].split("## Revision history")[0]
+    for fact in (
+        "from 3.6 to 27 miles out",
+        "about 230°",
+        "about 215°",
+        "227° and 222°",
+        "219° to 226°",
+        "29 to 17,000 times",
+        "up to 61°",
+        "about 226°",
+        "along 205° to 225°",
+        "beyond 10 miles",
+    ):
+        assert fact in plain, fact
+        assert fact in body, fact  # the same number, where the brief works it out
+    assert "These are model estimates, not measurements." in plain
+    assert plain.rstrip().endswith("or if any place is safe. Follow official instructions.")
+
+
+def test_brief_says_what_the_plume_direction_report_adds() -> None:
+    """The brief quotes the report's findings as the report states them, and links to it.
+
+    The report's own tests check its README against its saved numbers.
+    """
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    report = " ".join(plume_page.README.read_text(encoding="utf-8").split())
+    numbers = json.loads((plume_page.REPORT / "numbers.json").read_text(encoding="utf-8"))
+    heading = "## What the plume-direction report adds"
+    assert text.index(heading) < text.index("## Reproduce it")
+    section = readme.split(heading)[1].split(" ## ")[0]
+    link = "](../plume-direction/README.md)"
+    assert text.count(link) == 2  # in plain English and in this section
+    assert link in section
+    assert readme.count('("What the plume-direction report adds")') == 2  # Summary and Limits
+    pairs = (  # (as the brief says it, as the report says it)
+        ("284 model runs", f"{numbers['runs']['all']} computer model runs"),
+        ("14 weather sources, with 17 model options", "14 weather sources with 17 model options"),
+        ("toward 213° to 227° at 10 miles", "send the cloud toward 213° to 227°"),
+        ("hour 0 of each run", "hour 0 of each run"),
+        ("within 0.8° of the analysis", "agree within 0.8° in 10 m wind direction"),
+        ("height is within 1.4 m", "1.4 m in mixing height"),
+        ("differ by only 0.3° at 10 miles", "differ by only 0.3° at 10 miles"),
+        ("by 2.6° or less", "by 2.6° or less"),
+        ("by 0.5° or less", "by 0.5° or less"),
+        ("clockwise by 1.8° to 14°", "clockwise by 1.8° to 14°"),
+        ("path to 226.5°", "path to 226.5°"),
+        (
+            "within 2.8° of the reports on average, with mean absolute errors of 8.1° to 9.3°",
+            "within 2.8° of the reports on average, with mean absolute errors of 8.1° to 9.3°",
+        ),
+        ("4.1 miles apart, and differ by 50° to 70°", "4.1 miles apart, and differ by 50° to 70°"),
+        ("weights of their triangle", "weights of their triangle"),
+        ("by 6°, to 229°", "triangle weights † | 230° | 229°"),
+        ("by 6°, to 229°", "The airports' weights alone move the HRRR's path by 6°"),
+        ("goes toward 209°", "road stations only † | 206° | 209°"),
+        ("at least 26 times", "at least 26 times the limit"),
+        ("none gets more than 3.2 times the limit", "none gets more than 3.2 times the limit"),
+        (
+            "0.27 to 0.73 µg there for each liter a minute",
+            "0.27 to 0.73 µg there for each liter a minute",
+        ),
+        (
+            "The runs at 222° or less put the most at AS06",
+            "The runs at 222° or less put the most at AS06",
+        ),
+        ("223° or more at AS01 or AS13", "223° or more put it at AS01, or at AS13"),
+        ("smallest mean error near the plant", "smallest mean error near the plant"),
+        ("puts the path at 213° to 216°", "puts the path at 213° to 216°"),
+        ("put it at 223° to 227°", "put it at 223° to 227°"),
+    )
+    for said, source in pairs:
+        assert said in section, said
+        assert source in report, source
+    # near the plant the analyses turn the wind clockwise of the stations, the HRRR's the least
+    near = {m: numbers["skill"]["models"][m]["near"]["mean"] for m in ("hrrr0", "era5", "rap0")}
+    assert sorted(near, key=near.__getitem__) == list(near)
+    assert (
+        "The HRRR does so by {:.0f}° on average, ERA5 by {:.0f}° and the RAP by {:.0f}°".format(
+            *near.values()
+        )
+        in section
+    )
+    assert "safe" not in section.lower()
+    (entry,) = [w for d, w in works_cited.CHANGES if "plume-direction report" in w]
+    assert "In plain English" in entry

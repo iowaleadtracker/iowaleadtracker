@@ -73,8 +73,6 @@ scenarios/*/outputs/site/*
 *.html
 !template.html
 !scenarios/*/index_template.html
-# the plume-direction report's draft page, for review (not part of the site)
-!scenarios/iowa-aap-lead-azide/postmortem/plume-direction/plume_direction.html
 
 # older forecast pulls, kept locally when refreshing (README "Refreshing on the day")
 scenarios/*/met_cache_retrieved_*/

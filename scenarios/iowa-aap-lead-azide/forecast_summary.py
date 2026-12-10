@@ -28,6 +28,7 @@ from works_cited import (
     INSTAGRAM_HANDLE,
     INSTAGRAM_URL,
     LICENSE_TEXT,
+    PLUME_URL,
     SOURCE_URL,
 )
 
@@ -2460,6 +2461,11 @@ def _llms(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) -> str:
                 f"- [Preliminary analysis]({ANALYSIS_URL}): where EPA\u2019s four continuous "
                 "lead monitors (Xact, AS01\u2013AS04) sat, compared with the forecast and "
                 "analyzed-weather paths"
+            ),
+            (
+                f"- [Plume-direction report]({PLUME_URL}): 284 model runs of the cloud\u2019s "
+                "path on analyses of the blast morning\u2019s weather, compared with station "
+                "winds and EPA\u2019s readings"
             ),
             f"- [Source code]({SOURCE_URL}): the model, saved forecasts, assumptions and tests",
             f"- [Instagram @{INSTAGRAM_HANDLE}]({INSTAGRAM_URL}): updates",

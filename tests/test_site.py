@@ -143,6 +143,7 @@ def test_analysis_after_the_blast_is_reported_with_its_caveat(
     assert answer.endswith(fs.CAVEAT)
     assert f"(preliminary analysis): {fs.ANALYSIS}" in llms
     assert f"- [Preliminary analysis]({works_cited.ANALYSIS_URL})" in llms
+    assert f"- [Plume-direction report]({works_cited.PLUME_URL})" in llms
 
 
 @pytest.mark.slow

@@ -94,8 +94,8 @@ The scripts write these files. `../reproduce.sh WORK` makes all of them again.
   in 10 m wind direction at the stations. It gives them for the 18 airports, all 21
   stations and the 5 stations within 16 miles.
 
-`../report.py` reads these files and writes `../numbers.json`, the report's tables, its
-figures and `../plume_direction.html`.
+`../report.py` reads these files and writes `../numbers.json`, the report's tables and
+its figures.
 
 The tracker's 252 runs are not saved here, because they are large (about 73 MB).
 `../run_members.py WORK` makes them again in `WORK/members`. The runs with the published

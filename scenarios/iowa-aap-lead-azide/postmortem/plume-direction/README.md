@@ -7,8 +7,8 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 12:17 a.m. CST. This is a draft for review. It is not on the
-site.*
+*Last updated Dec. 10, 2026, 12:27 a.m. CST. Every change since the first draft is in the
+[revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
 > any government agency. Don't use it to decide if you're safe; follow official
@@ -308,8 +308,8 @@ median and by up to 25.5°. They differ from the RAP's by 6.6° in the median an
 18.3°. The levels' heights differ by 8.1 m or less.
 
 Without these levels, ERA5's wind kept its 100 m direction all the way up. The analyses'
-winds veer with height, so that moved ERA5's path counterclockwise. In the third draft it
-lay at 219° at 10 miles, and now it lies at 222° (Table 5).
+winds veer with height, so that moved ERA5's path counterclockwise. In the third draft
+(Revision history) it lay at 219° at 10 miles, and now it lies at 222° (Table 5).
 
 ### EPA's readings
 
@@ -807,8 +807,9 @@ python3 scenarios/iowa-aap-lead-azide/postmortem/plume-direction/report.py
 ```
 
 The script rewrites `numbers.json` and the ten tables above from the files in
-[`data/`](data/README.md). It redraws the four figures in `figures/` and writes this page
-as `plume_direction.html`. It needs no network, and it takes under a minute.
+[`data/`](data/README.md). It redraws the four figures in `figures/`. It needs no network,
+and it takes under a minute. The site's build makes this page from this README, with
+`plume_page.py` in the scenario folder.
 
 To make the 252 tracker runs and their measures again, run `reproduce.sh` with a work
 folder. It turns the analyses to the stations, runs the tracker, measures every run and
@@ -822,7 +823,7 @@ scenarios/iowa-aap-lead-azide/postmortem/plume-direction/reproduce.sh /tmp/plume
 
 | To check | Run | Needs |
 |---|---|---|
-| The tables, numbers, figures and page, from the saved results | `report.py` | Python |
+| The tables, numbers and figures, from the saved results | `report.py` | Python |
 | The station winds and the turned weather | `steer.py WORK` | Python |
 | The 252 tracker runs | `run_members.py WORK` | Python; about 18 minutes with 4 at a time |
 | Each run's path, footprint and values at EPA's sites | `measure.py WORK` | the runs |
@@ -836,7 +837,7 @@ The HYSPLIT runs are saved fields in `../data/fields`. To make them again, you n
 HYSPLIT, which is NOAA's and which this repository does not include (the brief, "Reproduce
 it").
 
-The code is in twelve short files:
+The code is in eleven short files:
 
 - `plume_lib.py`: the sources, the wind arithmetic and the measure of a path
 - `steer.py`: the stations' winds and the turned weather
@@ -845,7 +846,6 @@ The code is in twelve short files:
 - `station_skill.py`: the analyses' errors at the stations
 - `report.py`: the numbers and the tables
 - `report_figures.py`: the figures
-- `report_page.py`: this page as HTML
 - `fetch.py`: a new pull of the station reports and ERA5
 - `analyses.py`: the HRRR and RAP analyses from NOAA's archive, as tracker weather
 - `grib2.py`: a small reader of the GRIB2 files of NOAA's archive
@@ -1033,3 +1033,9 @@ names AS01. It also says that AS02 to AS04 test only HYSPLIT's path and the path
 or more. A new paragraph after Figure 4 gives their readings, and the Discussion says the
 same. `numbers.json` adds the lowest and highest reading at AS02 to AS04 for each run. No
 number changed.
+
+*Dec. 10, 2026, 12:27 a.m. CST: the first version for the site, at /plume-direction/.* The
+site's build now makes this page from this README, as it makes the brief's page. The
+draft notices are gone, and so are the draft page in this folder and its code,
+`report_page.py`. A link to the brief's README now opens the brief's page. No number
+changed.

@@ -41,6 +41,12 @@ ANALYSIS_PATH = "/monitor-placement/"
 ANALYSIS_URL = "https://iowaleadtracker.com" + ANALYSIS_PATH
 ANALYSIS_FOLDER = "scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief"
 ANALYSIS_FOLDER_URL = f"{SOURCE_URL}/tree/main/{ANALYSIS_FOLDER}"
+# The plume-direction report, which compares 284 model runs of the cloud's path: its page on
+# the site (built by plume_page.py from the report's README) and its folder.
+PLUME_PATH = "/plume-direction/"
+PLUME_URL = "https://iowaleadtracker.com" + PLUME_PATH
+PLUME_FOLDER = "scenarios/iowa-aap-lead-azide/postmortem/plume-direction"
+PLUME_FOLDER_URL = f"{SOURCE_URL}/tree/main/{PLUME_FOLDER}"
 #: The site's role inbox (no personal name; see the README's writing rules).
 CONTACT_EMAIL = "contact@iowaleadtracker.com"
 #: The site's Instagram account, for updates.
@@ -1071,6 +1077,18 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 10",
+        (
+            f'The site has a new page, the <a href="{PLUME_PATH}">plume-direction report</a>. '
+            "It compares 284 model runs of the cloud&rsquo;s path from the Nov. 25 blast. On "
+            "analyses of that morning&rsquo;s weather, the runs send the cloud toward 213&deg; "
+            "to 227&deg;, against 229&deg; on this site&rsquo;s 9 a.m. map. The "
+            f'<a href="{ANALYSIS_PATH}">monitor-placement brief</a> now opens with a section, '
+            "&ldquo;In plain English.&rdquo; A new section of the brief gives the "
+            "report&rsquo;s findings that refine it. The maps don&rsquo;t change."
+        ),
+    ),
     (
         "Dec. 9",
         (
