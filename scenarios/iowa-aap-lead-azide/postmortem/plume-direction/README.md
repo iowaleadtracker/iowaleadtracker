@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 1:20 a.m. CST. Every change since the first draft is in the
+*Last updated Dec. 10, 2026, 1:40 a.m. CST. Every change since the first draft is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -564,8 +564,9 @@ ARL's archived HRRR count as one weather source.*
 
 *Figure 3. Agreement maps: the share of each set's runs whose air is at or above 0.18
 µg/m³ (7% case). Each weather source has the same weight. The orange outline is the
-Army's 5 µg/ft² ground zone (26% case). This is model agreement, not probability. Where
-the share changes, the map cells of about 0.66 km set where the line falls.*
+Army's 5 µg/ft² ground zone (26% case), as the site's map outlines it. This is model
+agreement, not probability. Where the share changes, the map cells of about 0.66 km set
+where the line falls.*
 
 The analyses' published runs lie at 213° to 227°, and all their runs at 205° to 235°. The
 analyses turned to the airports lie at 223° to 226°, near the line of the continuous
@@ -1048,3 +1049,8 @@ number changed.
 the blast and the case, and they name this site and the day the figure was drawn. In Figure
 3, the darkest blue is darker, so that each class is as distinct from the next as the
 others are. Its scale now reads in percent. No number changed.
+
+*Dec. 10, 2026, 1:40 a.m. CST.* In Figure 3, the orange outline now closes the gaps that
+county names leave in the Army's zone. Before, a gap at about 15 miles showed as a hole
+and a notch on the zone's lower edge. The outline now follows the site's outline of the
+zone. No number changed.

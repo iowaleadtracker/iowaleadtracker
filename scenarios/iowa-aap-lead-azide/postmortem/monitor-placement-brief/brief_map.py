@@ -94,7 +94,7 @@ def army_zones() -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     lon, lat = np.arange(west, east, 0.002), np.arange(south, north, 0.002)
     x, y = brief_lib.to_pixel(brief_lib.army_placement(), *np.meshgrid(lon, lat))
     zones = {}
-    for key, bridge in (("dep5", 4), ("dep100", 1)):  # county names are printed over the zones
+    for key, bridge in brief_lib.ZONE_BRIDGE_PX.items():  # county names are printed over the zones
         grown = np.pad(traced[key], bridge)
         closed = binary_closing(grown, iterations=bridge)[bridge:-bridge, bridge:-bridge]
         solid = binary_fill_holes(closed).astype(float)

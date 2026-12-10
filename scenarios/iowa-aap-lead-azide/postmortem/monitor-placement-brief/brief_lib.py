@@ -44,6 +44,8 @@ MAP_WINDOW = (slice(0, 560), slice(230, 950))  # the map itself, without legend 
 MIN_BLOB_PX = 15
 PLUME_TIP = (761.5, 69.5)  # pixel where the plume comes out from under the plant marker
 MARKER_HUE, MARKER_SAT = (285, 340), 0.35  # the magenta plant marker
+# The widest gap (pixels) that the county names printed over each ground zone leave
+ZONE_BRIDGE_PX = {"dep5": 4, "dep100": 1}
 
 
 def source_coordinates() -> list[tuple[float, float]]:
@@ -180,6 +182,23 @@ def army_zones() -> dict[str, np.ndarray]:
     magenta = (hue > MARKER_HUE[0]) & (hue < MARKER_HUE[1]) & (sat > MARKER_SAT)
     marker = binary_fill_holes(binary_dilation(magenta))
     return {"dep5": dep5, "dep100": wedge, "marker": marker}
+
+
+def solid(mask: np.ndarray, bridge: int) -> np.ndarray:
+    """Close the gaps that county names and lines leave in a zone, and keep its largest piece.
+
+    The function closes gaps up to ``bridge`` pixels wide and fills the holes. The site's
+    outlines of the Army's maps and the plume-direction report use it, so they show the same
+    zones.
+    """
+    grown = np.pad(mask, bridge)
+    closed = binary_closing(grown, iterations=bridge)[bridge:-bridge, bridge:-bridge]
+    lab, n = label(binary_fill_holes(closed))
+    sizes = [(int((lab == k).sum()), k) for k in range(1, n + 1)]
+    size, best = max(sizes)
+    if size < MIN_BLOB_PX:
+        raise SystemExit("no shaded zone found")
+    return np.asarray(lab == best)
 
 
 def mercator(lat: np.ndarray | float) -> np.ndarray:

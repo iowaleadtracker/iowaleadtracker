@@ -128,11 +128,14 @@ def saved_runs() -> Iterator[Run]:
 def army_run() -> Run:
     """Return the Army's final ground map: its 5 µg/ft² zone as a 0/1 field on lat/lon.
 
-    The plant marker on the Army's map hides what lies under it, so the marker is left out.
+    The county names printed over the zone leave gaps in it. The function closes them as the
+    site's outline of the zone does (``brief_lib.solid``). The plant marker on the Army's map
+    hides what lies under it, so the marker is left out.
     """
     ref = pl.bl.army_placement()
     zones = pl.bl.army_zones()
-    mask = zones["dep5"] & ~zones["marker"]
+    zone = pl.bl.solid(zones["dep5"], pl.bl.ZONE_BRIDGE_PX["dep5"])
+    mask = zone & ~zones["marker"]
     glon, glat = np.meshgrid(ARMY_LON, ARMY_LAT)
     x, y = pl.bl.to_pixel(ref, glon, glat)
     xi, yi = np.rint(x).astype(int), np.rint(y).astype(int)

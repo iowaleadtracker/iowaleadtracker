@@ -35,11 +35,9 @@ from contourpy import contour_generator
 from matplotlib.colors import rgb_to_hsv
 from PIL import Image
 from scipy.ndimage import (
-    binary_closing,
     binary_dilation,
     binary_fill_holes,
     gaussian_filter,
-    label,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -57,7 +55,6 @@ NOTE = (
     "lead airborne), to about 0.6 mile (1 km). The Army\u2019s plant marker hides about the "
     "first {miles} miles."
 )
-MIN_PIECE_PX = 15
 MIN_LINE_POINTS = 4
 HIDDEN_PX = 2  # how far around the plant marker an edge counts as hidden
 # The lines labeled T+0.5 to T+5 hours on the air map: two points on each, in pixels, read
@@ -95,18 +92,6 @@ def air_zone() -> dict[str, Mask]:
     magenta = (hue > brief_lib.MARKER_HUE[0]) & (hue < brief_lib.MARKER_HUE[1])
     marker = binary_fill_holes(binary_dilation(magenta & (sat > brief_lib.MARKER_SAT) & keep))
     return {"air": cyan, "marker": marker}
-
-
-def solid(mask: Mask, bridge: int) -> Mask:
-    """Close the gaps that county names and lines leave in a zone, and keep its largest piece."""
-    grown = np.pad(mask, bridge)
-    closed = binary_closing(grown, iterations=bridge)[bridge:-bridge, bridge:-bridge]
-    lab, n = label(binary_fill_holes(closed))
-    sizes = [(int((lab == k).sum()), k) for k in range(1, n + 1)]
-    size, best = max(sizes)
-    if size < MIN_PIECE_PX:
-        raise SystemExit("no shaded zone found")
-    return np.asarray(lab == best)
 
 
 def to_ground(ref: dict[str, float], x: np.ndarray, y: np.ndarray) -> Line:
@@ -171,13 +156,15 @@ def main(args: list[str]) -> None:
     air_ref = json.loads(georef.read_text())["air"]
     ground_ref = brief_lib.army_placement()
     air = air_zone()
-    path = solid(air["air"], 4)
+    path = brief_lib.solid(air["air"], 4)
     ground = brief_lib.army_zones()
     px_mi = brief_lib.KM_PER_MI / (
         brief_lib.KM_PER_DEG * math.cos(math.radians(air_ref["ref_lat"])) / air_ref["k"]
     )
-    dep5 = edges(solid(ground["dep5"], 4), ground["marker"], ground_ref)
-    dep100 = edges(solid(ground["dep100"], 1), ground["marker"], ground_ref)
+    dep5, dep100 = (
+        edges(brief_lib.solid(ground[k], brief_lib.ZONE_BRIDGE_PX[k]), ground["marker"], ground_ref)
+        for k in ("dep5", "dep100")
+    )
     # how far from the modeled source the nearest traced point is: what the marker hides
     starts = [
         min(brief_lib.dist_brg(la, lo)[0] for line in lines for la, lo in line)

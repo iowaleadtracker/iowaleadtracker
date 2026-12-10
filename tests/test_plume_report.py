@@ -439,6 +439,24 @@ def test_measure_json_has_the_saved_runs(code: dict[str, ModuleType]) -> None:
         assert sorted(prints.files) == sorted(["lat", "lon", *kept])
 
 
+def test_the_army_zone_follows_the_site_outline(code: dict[str, ModuleType]) -> None:
+    # The county names printed over the Army's map leave gaps in the zone. The site's outline
+    # closes them, and so must Figure 3's. Before, a gap made a notch 2.5 miles deep.
+    contourpy = pytest.importorskip("contourpy")
+    pl = code["pl"]
+    outlines = json.loads((SCENARIO / "army-final-maps" / "outlines.json").read_text())
+    site = np.concatenate([np.array(line) for line in outlines["dep"]["zones"][0]["lines"]])
+    with np.load(pl.DATA / "footprints.npz") as prints:
+        drawn = prints["army|army_fc|ground5_26pct"].astype(float)
+    (edge,) = contourpy.contour_generator(pl.GRID_LON, pl.GRID_LAT, drawn).lines(0.5)
+    east = math.cos(math.radians(pl.bl.LAT0))
+    for lon, lat in edge:
+        if pl.bl.dist_brg(lat, lon)[0] < 10:  # the Army's plant marker hides the first miles
+            continue
+        km = np.hypot((site[:, 1] - lon) * east, site[:, 0] - lat).min() * pl.bl.KM_PER_DEG
+        assert km / pl.bl.KM_PER_MI < 0.5, (lat, lon)
+
+
 def test_skill_json_comes_from_the_saved_winds(code: dict[str, ModuleType]) -> None:
     pl, skill = code["pl"], code["skill"]
     saved = json.loads((pl.DATA / "skill.json").read_text(encoding="utf-8"))
