@@ -1,4 +1,4 @@
-"""The plume-direction report's three figures, drawn from its saved results.
+"""The plume-direction report's four figures, drawn from its saved results.
 
 ``report.py`` calls ``draw_all``. The figures use one color for each group of weather
 sources, in a fixed order. Orange is the references (the forecast at 9 a.m. and the HRRR
@@ -6,10 +6,15 @@ as Open-Meteo served it), and blue is the analyses. Aqua is the analyses turned 
 airports, and violet the analyses turned to the airports and the road stations. These four
 pass the color-vision checks of the palette tool used for them. Their contrast against white
 is low for two of them, so every mark also has a text label or a table.
+
+Along the bottom of each figure, a note gives the blast and the case. Under it, a line
+names the site and gives the day the figure was drawn, as on the brief's run pictures
+(``monitor-placement-brief/brief_runs.py``).
 """
 
 from __future__ import annotations
 
+import io
 import json
 import math
 from typing import TYPE_CHECKING, Any
@@ -23,9 +28,13 @@ import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from matplotlib.lines import Line2D
+from matplotlib.offsetbox import AnchoredOffsetbox, HPacker, TextArea
+from matplotlib.ticker import PercentFormatter
+from PIL import Image
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
     from numpy.lib.npyio import NpzFile
 
 FIGURES = pl.HERE / "figures"
@@ -33,9 +42,21 @@ ORANGE, BLUE, AQUA, VIOLET = "#f47230", "#257de0", "#00b894", "#6a4ce2"
 TEXT, MUTED, GRID, GRAY = "#191919", "#666666", "#e5e5e5", "#999999"
 COLORS = {pl.REFERENCE: ORANGE, pl.ANALYZED: BLUE, pl.AIRPORTS: AQUA, pl.ALL_STATIONS: VIOLET}
 DPI = 200
-CASE = "Nov. 25, 2026, 9 a.m. CST blast, 7% airborne case. Model estimates, not measurements."
-#: The agreement maps' classes: one blue, light to dark.
-SHARES = ("#b6d5f8", "#6aabf1", "#257de0", "#1757ac", "#0e3d7e")
+#: The note along the bottom of a figure of model results, as on the brief's run pictures.
+NOTE = (
+    "Blast Nov. 25, 2026, 9 a.m. CST. Model estimates, not measurements. "
+    "7% of the lead airborne. Unofficial."
+)
+CREDIT = "Iowa Lead Tracker · iowaleadtracker.com"
+#: The day when the script last drew the figures from changed results or a changed design.
+#: Set it by hand, not from the clock, so that a redraw without a change gives the same
+#: files.
+DRAWN = "Dec. 10, 2026"
+FOOTER_IN = 0.36  # height of the note and the credit line, inches
+#: The agreement maps' classes: one blue, light to dark. In OKLab, each step darkens the
+#: blue by 12 to 14 points of lightness (86, 73, 59, 47, 34), so each class is as distinct
+#: from the next as the others are.
+SHARES = ("#b6d5f8", "#6aabf1", "#257de0", "#1757ac", "#073470")
 SHARE_LEVELS = (0.05, 0.2, 0.4, 0.6, 0.8, 1.0001)
 MAP_LON, MAP_LAT = (-91.95, -91.03), (40.35, 40.98)
 COSLAT = math.cos(math.radians(pl.LAT0))
@@ -185,10 +206,9 @@ def paths(by: dict[str, list[dict[str, Any]]]) -> None:
         fontsize=7,
         frameon=False,
     )
-    fig.text(0.01, 0.006, CASE + " Each small dot is one model option.", fontsize=6.5, color=MUTED)
+    fig.text(0.01, 0.006, "Each small dot is one model option.", fontsize=6.5, color=MUTED)
     fig.subplots_adjust(left=0.4, right=0.98, top=0.91, bottom=0.08)
-    fig.savefig(FIGURES / "paths_10mi.png")
-    plt.close(fig)
+    _save(fig, "paths_10mi.png")
 
 
 def _point(lat: float, lon: float, miles: float, bearing: float) -> tuple[float, float]:
@@ -314,22 +334,22 @@ def agreement(steering: dict[str, Any]) -> None:
         ax.tick_params(labelsize=6.5, colors=MUTED)
     bar = fig.colorbar(filled, ax=axes, shrink=0.6, pad=0.01, ticks=[0.05, 0.2, 0.4, 0.6, 0.8, 1])
     bar.set_label(
-        "Share of runs with lead in air at or above 0.18 µg/m³ (7% case); each "
-        "weather source has the same weight",
+        "Share of runs with lead in air at or above 0.18 µg/m³; each weather source has "
+        "the same weight",
         fontsize=7,
     )
+    bar.ax.yaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
     bar.ax.tick_params(labelsize=6.5)
     fig.supxlabel(
         "★ modeled source   □ EPA's continuous monitors   △ EPA filter sites   ✚ airports   "
         "◆ road stations   Orange outline: the Army's 5 µg/ft² ground zone (forecast, 26% "
-        "case).\nModel agreement, not probability. " + CASE,
+        "case).\nModel agreement, not probability.",
         fontsize=6.5,
         color=MUTED,
         x=0.01,
         ha="left",
     )
-    fig.savefig(FIGURES / "agreement_map.png")
-    plt.close(fig)
+    _save(fig, "agreement_map.png")
 
 
 def _arrow(
@@ -407,8 +427,12 @@ def winds(n: dict[str, Any], steering: dict[str, Any]) -> None:
         x=0.01,
         ha="left",
     )
-    fig.savefig(FIGURES / "station_winds.png")
-    plt.close(fig)
+    _save(
+        fig,
+        "station_winds.png",
+        "Blast Nov. 25, 2026, 9 a.m. CST. Station winds are reports; winds at the source are "
+        "model estimates. Unofficial.",
+    )
 
 
 def monitors(n: dict[str, Any]) -> None:
@@ -526,15 +550,56 @@ def monitors(n: dict[str, Any]) -> None:
     )
     fig.legend(handles=handles, loc="outside lower center", ncol=5, fontsize=6.5, frameon=False)
     fig.suptitle(
-        f"Runs with the published settings. Values under {floor} µg/m³ are drawn at "
-        f"{floor}. " + CASE,
+        f"Runs with the published settings. Values under {floor} µg/m³ are drawn at {floor}.",
         fontsize=6.5,
         color=MUTED,
         x=0.01,
         ha="left",
     )
-    fig.savefig(FIGURES / "monitors.png")
+    _save(fig, "monitors.png")
+
+
+def _save(fig: Figure, name: str, note: str = NOTE) -> None:
+    """Save a figure into ``figures/`` with the note and the credit line below it.
+
+    The two lines are drawn as a strip of the figure's width and joined below it. Thus they
+    take no room from the plot, whatever layout the figure uses.
+    """
+    width = fig.get_figwidth()
+    plot = io.BytesIO()
+    fig.savefig(plot, dpi=DPI)
     plt.close(fig)
+    foot = plt.figure(figsize=(width, FOOTER_IN), dpi=DPI)
+    foot.text(0.5, 0.58, note, ha="center", va="bottom", fontsize=6.5, color=MUTED)
+    line = HPacker(
+        children=[
+            TextArea(CREDIT, textprops={"fontsize": 7, "fontweight": "bold", "color": TEXT}),
+            TextArea(f" · drawn {DRAWN}", textprops={"fontsize": 7, "color": TEXT}),
+        ],
+        align="baseline",
+        pad=0,
+        sep=0,
+    )
+    foot.add_artist(
+        AnchoredOffsetbox(
+            loc="lower center",
+            child=line,
+            pad=0,
+            borderpad=0,
+            frameon=False,
+            bbox_to_anchor=(0.5, 0.14),
+            bbox_transform=foot.transFigure,
+        )
+    )
+    strip = io.BytesIO()
+    foot.savefig(strip, dpi=DPI)
+    plt.close(foot)
+    top = Image.open(plot).convert("RGB")
+    bottom = Image.open(strip).convert("RGB")
+    joined = Image.new("RGB", (top.width, top.height + bottom.height), "white")
+    joined.paste(top, (0, 0))
+    joined.paste(bottom, (0, top.height))
+    joined.save(FIGURES / name, optimize=True)
 
 
 def n_hour(utc: str) -> str:
@@ -546,7 +611,7 @@ def n_hour(utc: str) -> str:
 
 
 def draw_all(n: dict[str, Any], by: dict[str, list[dict[str, Any]]]) -> None:
-    """Draw the three figures into ``figures/``."""
+    """Draw the four figures into ``figures/``."""
     FIGURES.mkdir(exist_ok=True)
     steering = json.loads((pl.DATA / "steering.json").read_text(encoding="utf-8"))
     paths(by)

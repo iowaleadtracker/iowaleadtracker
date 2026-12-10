@@ -1088,7 +1088,8 @@ CHANGES = [
             f'<a href="{ANALYSIS_PATH}">monitor-placement brief</a> now opens with a section, '
             "&ldquo;In plain English,&rdquo; and a new section gives the report&rsquo;s "
             "findings that refine it. Both reports now call their author a private citizen and "
-            "independent researcher. The maps don&rsquo;t change."
+            "independent researcher, and each of their figures gives the day it was drawn. "
+            "The maps don&rsquo;t change."
         ),
     ),
     (

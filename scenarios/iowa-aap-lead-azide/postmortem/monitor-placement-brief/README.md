@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 10, 2026, 1:00 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 10, 2026, 1:20 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -2210,6 +2210,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 10, 2026, 1:20 a.m. CST: the map's credit line now gives the day it was drawn.
+Nothing else on the map changed.*
 
 *Updated Dec. 10, 2026, 1:00 a.m. CST: the notice at the top now calls the author "a private
 citizen and independent researcher." No number changed.*

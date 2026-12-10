@@ -11,9 +11,11 @@ Pillow. Where they are not installed, the tests of the code are skipped.
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import os
+import re
 import sys
 from typing import TYPE_CHECKING, Any
 
@@ -81,6 +83,7 @@ def code() -> dict[str, ModuleType]:
         import measure  # noqa: PLC0415
         import plume_lib  # noqa: PLC0415
         import report  # noqa: PLC0415
+        import report_figures  # noqa: PLC0415
         import run_members  # noqa: PLC0415
         import station_skill  # noqa: PLC0415
         import steer  # noqa: PLC0415
@@ -93,7 +96,59 @@ def code() -> dict[str, ModuleType]:
         "skill": station_skill,
         "report": report,
         "runs": run_members,
+        "figures": report_figures,
     }
+
+
+def _oklab_lightness(color: str) -> float:
+    """Return the OKLab lightness, 0 to 100, of an sRGB color such as "#257de0".
+
+    The matrices are those of the definition of OKLab (Ottosson 2020).
+
+    References
+    ----------
+    Ottosson, B. (2020). A perceptual color space for image processing.
+    https://bottosson.github.io/posts/oklab/
+    """
+    linear = []
+    for i in (1, 3, 5):
+        c = int(color[i : i + 2], 16) / 255
+        linear.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    r, g, b = linear
+    lms = (
+        0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
+        0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
+        0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
+    )
+    l_, m_, s_ = (float(x ** (1 / 3)) for x in lms)
+    return float(100 * (0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_))
+
+
+def test_the_agreement_classes_darken_in_even_steps(code: dict[str, ModuleType]) -> None:
+    """Each blue of Figure 3 is about as distinct from the next as the others are (Dec. 10).
+
+    Before, the top two classes differed by 9.7 points of lightness, and the others by 12
+    to 14. So the 60% to 80% class and the 80% to 100% class were hard to tell apart.
+    """
+    lightness = [_oklab_lightness(c) for c in code["figures"].SHARES]
+    steps = [a - b for a, b in itertools.pairwise(lightness)]
+    assert all(12 <= step <= 14 for step in steps), steps
+
+
+def test_every_figure_names_the_site_and_the_day_drawn(code: dict[str, ModuleType]) -> None:
+    """The report's figures carry the note and credit line of the brief's (Dec. 10)."""
+    figures = code["figures"]
+    import brief_map  # noqa: PLC0415 - in the brief's folder, which plume_lib puts on the path
+    import brief_runs  # noqa: PLC0415
+
+    assert figures.NOTE == brief_runs.NOTE
+    assert figures.CREDIT == brief_runs.CREDIT
+    for drawn in (figures.DRAWN, brief_map.DRAWN, brief_runs.DRAWN):
+        assert re.fullmatch(r"[A-Z][a-z]{2}\.? \d{1,2}, 2026", drawn), drawn
+    # every figure goes through _save, which adds the two lines
+    text = (FOLDER / "report_figures.py").read_text(encoding="utf-8")
+    assert ".savefig(FIGURES" not in text
+    assert text.count("    _save(fig, ") + text.count("    _save(\n        fig,") == 4
 
 
 def test_wind_arithmetic(code: dict[str, ModuleType]) -> None:

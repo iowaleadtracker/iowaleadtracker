@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 1:00 a.m. CST. Every change since the first draft is in the
+*Last updated Dec. 10, 2026, 1:20 a.m. CST. Every change since the first draft is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -1043,3 +1043,8 @@ changed.
 *Dec. 10, 2026, 1:00 a.m. CST.* The notice at the top now calls the author "a private
 citizen and independent researcher." The site's landing page now links to this page. No
 number changed.
+
+*Dec. 10, 2026, 1:20 a.m. CST.* Each figure now has two lines along its bottom. They give
+the blast and the case, and they name this site and the day the figure was drawn. In Figure
+3, the darkest blue is darker, so that each class is as distinct from the next as the
+others are. Its scale now reads in percent. No number changed.
