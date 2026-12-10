@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 9, 2026, 1:54 p.m. CST. This is a draft for review. It is not on the
+*Last updated Dec. 9, 2026, 11:57 p.m. CST. This is a draft for review. It is not on the
 site.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -15,9 +15,57 @@ site.*
 > instructions. Every path here is a model estimate for an assumed release. It is not a
 > measurement, and nothing here says how much lead reached any place.
 
+## In plain English
+
+**The question.** On Nov. 25 the Army set off a blast of lead azide at the Iowa Army
+Ammunition Plant. The blast sent a cloud of dust into the air, and the wind carried it
+away. This report asks which way the wind took that cloud.
+
+**Why the direction matters.** The forecasts sent the cloud toward the southwest. EPA put
+four monitors that measure lead every 5 minutes in a line along that path, from 3.6 to 27
+miles out. These monitors measured almost no lead. If the cloud passed over them, then
+little lead got into the air. If it passed a few miles to the south, the monitors could
+miss it.
+
+**How this report checks.** No one measured the wind at the plant itself. So this report
+compares 284 computer model runs of the cloud. Most use a different record of that
+morning's weather, or a different model setting. Each weather record is a weather model's
+best fit to the measurements of each hour. Two come from NOAA (the HRRR and the RAP), and
+one from ECMWF in Europe (ERA5). The report also turns each record to the winds that
+nearby airports and road weather stations reported.
+
+**What the models show.** A direction here is a compass bearing: 180° is due south, and
+225° is southwest. The weather records send the cloud toward 213° to 227°, roughly
+south-southwest to southwest. The site's own map that morning showed 229°. At 10 miles
+out, the paths at 213° and 227° are about 2.4 miles apart. The weather record changes the
+path the most, and the height of the cloud changes it too.
+
+**Can the nearby stations decide?** Not on their own, because they disagree with each
+other. Two of them, 4 miles apart, differ by 50° to 70°. On average, all three records
+turn the wind clockwise of these stations, the HRRR's the least: by 6°, against 12° and
+14°. But a cloud twice as high as the site's settings assume would turn the HRRR's path to
+226.5°, toward the monitors.
+
+**What the nearest monitor says.** The report has 10 main runs, with the published model
+settings on each weather record. They assume the site's smallest release, with 7% of the
+lead in the air. On 9 of the 10, the nearest monitor, AS01, gets at least 13 times the
+smallest amount it can detect in 5 minutes. Only one run leaves AS01 at the cloud's edge:
+the site's model on the HRRR's record. So either the cloud went that way, or much less lead
+got into the air.
+
+**The air filters.** EPA reported no lead that its lab could detect on the air filters at
+39 sites. But EPA has not said how much air each filter took in, or the smallest amount
+the lab can detect. Until it does, the filters can't show which way the cloud went.
+
+**What this means.** The weather records disagree, and the nearby stations can't settle
+it. The monitors' readings fit a cloud that passed just south of them, or much less lead
+in the air. The release point and the height of the cloud are also not known. So this
+report can't say which of these paths the cloud took. It also doesn't say how much lead
+reached any place, or if any place is safe. Follow official instructions.
+
 ## Abstract
 
-At 9 a.m. the site's map sent the cloud toward a bearing of 229°, a little south of
+At 9 a.m. the site's map sent the cloud toward a bearing of 229°, a little west of
 southwest. Analyses of that morning's weather send it toward 213° to 227°. At 10 miles, 10°
 is about 1.7 miles. That difference decides whether EPA's continuous lead monitors were in
 the cloud. This report runs the tracker on 14 weather sources with 17 model options each.
@@ -964,3 +1012,8 @@ answers a second review.
   Limits now give the release point, the stations' reports and the measurements aloft.
 - A new section gives the data's licenses. The Methods now say why the site uses two
   research schemes of deposition.
+
+*Fifth draft, Dec. 9, 2026, 11:57 p.m. CST, for review. Not on the site.* A new section,
+"In plain English," gives the question, the method and the results without technical
+terms. The Abstract now says that 229° is a little west of southwest, not south of it. No
+number changed.

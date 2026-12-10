@@ -886,3 +886,53 @@ def test_the_readme_states_the_filter_check(
         "They can't choose between the paths, but they can test the release on either one.",
     ):
         assert words in text, words
+
+
+def test_the_plain_english_section_states_the_numbers(
+    numbers: dict[str, Any], code: dict[str, ModuleType]
+) -> None:
+    deg = code["report"].deg
+    text = flat(README.read_text(encoding="utf-8"))
+    start, end = text.index("## In plain English"), text.index("## Abstract")
+    assert start < end
+    plain = text[start:end]
+    published = numbers["pooled"]["analyzed"]["published"].values()
+    low, high = min(published), max(published)
+    # two straight paths from the source, 10 miles out
+    apart = 2 * 10 * math.sin(math.radians(high - low) / 2)
+    site = numbers["sources"]["tracker|saved_fc_site"]["base"]["10"]
+    near = {m: numbers["skill"]["models"][m]["near"]["mean"] for m in ("hrrr0", "rap0", "era5")}
+    assert min(near.values()) > 0
+    order = sorted(near, key=lambda m: near[m])
+    assert order[0] == "hrrr0"
+    hrrr, *others = (round(near[m]) for m in order)
+    paths = {
+        (r["weather"], r["option"]): r["rings"]["10"]["path"]
+        for r in json.loads((FOLDER / "data" / "measure.json").read_text(encoding="utf-8"))
+        if r["model"] == "tracker"
+    }
+    sees = numbers["monitors"]["pooled"]["sees"]
+    assert numbers["monitors"]["pooled"]["runs"] == 1 + len(sees["yes"]) == 10
+    assert sees["edge"] == ["tracker|now_hrrr0"]
+    least = min(numbers["monitors"]["runs"][k]["ratio"][0] for k in sees["yes"])
+    for words in (
+        f"So this report compares {numbers['runs']['all']} computer model runs of the cloud.",
+        f"The weather records send the cloud toward {deg(low)} to {deg(high)},",
+        f"The site's own map that morning showed {deg(site)}.",
+        f"the paths at {deg(low)} and {deg(high)} are about {apart:.1f} miles apart.",
+        f"the HRRR's the least: by {hrrr}°, against {others[0]}° and {others[1]}°.",
+        f"would turn the HRRR's path to {paths['now_hrrr0', 'top502']}°, toward the monitors.",
+        f"On 9 of the 10, the nearest monitor, AS01, gets at least {least:.0f} times",
+        f"on the air filters at {numbers['filters']['posted']['sites']} sites.",
+        "Two of them, 4 miles apart, differ by 50° to 70°.",
+        "from 3.6 to 27 miles out.",
+        "Follow official instructions.",
+    ):
+        assert words in plain, words
+    # the plain words round the report's own
+    for words in (
+        "are 4.1 miles apart, and differ by 50° to 70°",
+        "AS01 to AS04, on a line from 3.6 to 27.3",
+        "Cloud top 502 m, not 251 m",
+    ):
+        assert words in text, words
