@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 10, 2026, 1:20 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 10, 2026, 2:45 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -36,6 +36,13 @@ Europe (ERA5). The brief reruns two computer models of the cloud on the HRRR's w
 this site's tracker and NOAA's HYSPLIT. It also runs the tracker on the RAP and ERA5, and
 on each record turned to the winds that nearby stations reported. All of these runs assume
 that 7% of the lead got into the air (the 7% case).
+
+**Why 7%?** No one has measured how much of the lead got into the air. Since Nov. 20, five
+days before the blast, the site's lowest case has been 7%. In EPA and Army tests of
+blasting caps, which also hold lead azide, about 7% or more of the lead got into the air.
+The blast was not like those tests, so the real share could be lower or higher. So 7% is a
+low bar to test against, not a measurement. A monitor that would detect the 7% case would
+detect every larger case, and the cloud's direction does not depend on the share.
 
 **What the reruns show.** On the HRRR's weather, both models send the cloud toward about
 215°, south of the monitors. Three monitors are outside the modeled cloud, and the nearest,
@@ -615,6 +622,50 @@ charge inside an earth-covered magazine. Until Dec. 7 the starting cloud was the
 tracker's own assumption, and the forecast runs here keep it (point 4 above). The use of these methods doesn't make the tracker an approved model: no
 agency reviewed it, and the note at the top still applies.
 
+## Why the 7% case
+
+The brief's runs use the site's lowest release case, with 7% of the lead airborne
+(`--release-case ap42-floor`). The site has shown this case since its first version on
+Nov. 20, five days before the blast. "Why these methods" says that AP-42's section on these
+tests is still a draft. The scenario's [research
+notes](../../README.md#release-cases-research-notes) give the basis in full.
+
+The basis is a set of Army and EPA tests of military blasting caps, which also hold lead
+azide (MACTEC 2008). The testers set off small batches of caps in a sealed chamber at
+Aberdeen Proving Ground, and measured the lead in its air. For three plain caps, the M6, M7
+and M11, that lead was 0.048 to 0.095 lb for each pound of explosive. Pure lead azide is
+71.1% lead by weight. So at least 6.7% to 13% of the caps' lead got airborne: 6.7% for the
+M11, 7.2% for the M6 and 13% for the M7.
+
+The caps also hold other explosives, so less of each pound is lead, and their true shares
+were higher. The reports don't say how much higher. The low case takes the lowest share,
+about 7%: for the blast's 9,700 lb of lead azide, 219 kg of about 3,100 kg of lead. The
+rest of the lead stays at the site. In the tests, almost all of the dust was fine enough to
+breathe in. So the case puts all of the airborne lead in fine sizes, 0.3 to 10 µm, as the
+site's other cases do.
+
+**A benchmark, not a measurement.** No one has published how much of the lead got airborne
+on Nov. 25. The tests point to 7% or more, but the blast was not like the tests. The caps
+went off in the open inside a chamber, and earth over the magazines should trap more lead.
+Some of the measured lead may come from parts other than lead azide. Batches of up to 30
+small caps may not act like 9,700 lb of lead azide. So the real share could be below 7% or
+above it.
+
+**Why it is a useful low bar.** The site set the share before the blast, from published
+tests, so the readings did not shape it. The Army's mitigated maps, which allow for the
+magazines and the Army's countermeasures, assume 26%, 3.7 times as much. The tracker's
+amounts of lead are in direct proportion to the share (`tests/test_model.py`). HYSPLIT's
+runs here are for the same share, and its amounts are in proportion to the release too. So
+one factor converts any amount here to another case: 3.7 for the Army's, or about 14 for
+the 100% of EPA's permit.
+
+So the case is a clear test for the monitors. Where a monitor would detect the 7% case, it
+would detect each larger case too. So a path across a monitor that measured almost no lead
+points to less lead in the air than any of the site's cases. It does not show that no lead
+got out. The share does not change the direction of a modeled cloud, but the lines on the
+map mark a fixed level, 0.18 µg/m³. A larger share would move them out, and a smaller one
+would move them in.
+
 ## Limits
 
 - **Model estimates, not measurements.** Every line is a model result for an assumed
@@ -634,7 +685,8 @@ agency reviewed it, and the note at the top still applies.
   226° on the airports' winds, and 219° to 221° on all five. The weights given to the
   stations alone can move a turned path by 6° ("What the plume-direction report adds").
 - **The 7% case is an assumption.** No one published how much lead became airborne. The
-  lines show where a cloud would be detectable, not that there was one.
+  lines show where a cloud would be detectable, not that there was one. [Why the 7%
+  case](#why-the-7-case) says where the case comes from.
 - **The Army's zones are a different quantity and case.** They are lead on the ground for
   its 26% case. They are on the map to show where the Army's forecast ran.
 - **Cloud height.** Both models spread the release up to about 820 feet (251 m) above the
@@ -1887,6 +1939,7 @@ quantity.
 It is the lowest of the tracker's four published cases. In this case, 7% of the lead
 becomes airborne as fine dust. The Army's mitigated maps assume 26%. There is no published
 figure for what the detonation actually released. It is possible that it was much less.
+[Why the 7% case](#why-the-7-case) gives the tests that the case comes from.
 
 **What can the monitors detect?**
 EPA says that they are Xact monitors, which measure metals on a filter tape by X-ray
@@ -2210,6 +2263,10 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 10, 2026, 2:45 a.m. CST: a new section, "Why the 7% case," says where the
+site's 7% case comes from. It also says why the brief uses it as a low bar to test against,
+and not as a measurement. The plain-English section says this in short. No number changed.*
 
 *Updated Dec. 10, 2026, 1:20 a.m. CST: the map's credit line now gives the day it was drawn.
 Nothing else on the map changed.*

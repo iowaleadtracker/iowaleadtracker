@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 1:40 a.m. CST. Every change since the first draft is in the
+*Last updated Dec. 10, 2026, 2:45 a.m. CST. Every change since the first draft is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -52,6 +52,13 @@ lead in the air. On 9 of the 10, the nearest monitor, AS01, gets at least 13 tim
 smallest amount it can detect in 5 minutes. Only one run leaves AS01 at the cloud's edge:
 the site's model on the HRRR's record. So either the cloud went that way, or much less lead
 got into the air.
+
+**Why 7%?** No one has measured how much of the lead got into the air. Since Nov. 20, five
+days before the blast, the site's lowest case has been 7%. In EPA and Army tests of
+blasting caps, which also hold lead azide, about 7% or more of the lead got into the air.
+The blast was not like those tests, so the real share could be lower or higher. So 7% is a
+low bar to test against, not a measurement. A monitor that would detect the 7% case would
+detect every larger case, and the path's direction does not depend on the share.
 
 **The air filters.** EPA reported no lead that its lab could detect on the air filters at
 39 sites. But EPA has not said how much air each filter took in, or the smallest amount
@@ -455,6 +462,49 @@ is at or above 0.18 µg/m³ (Figure 3). Each weather source has the same weight,
 each of its runs. The map shows where the models agree. It is not a probability: the runs
 are not a random sample of what could have happened.
 
+### Why the 7% case
+
+The runs use the site's lowest release case, with 7% of the lead airborne
+(`--release-case ap42-floor`). The site has shown this case since its first version on
+Nov. 20, five days before the blast. The scenario's [research
+notes](../../README.md#release-cases-research-notes) give its basis in full.
+
+The basis is a set of Army and EPA tests of military blasting caps, which also hold lead
+azide (MACTEC 2008). The testers set off small batches of caps in a sealed chamber at
+Aberdeen Proving Ground, and measured the lead in its air. For three plain caps, the M6, M7
+and M11, that lead was 0.048 to 0.095 lb for each pound of explosive. Pure lead azide is
+71.1% lead by weight. So at least 6.7% to 13% of the caps' lead got airborne: 6.7% for the
+M11, 7.2% for the M6 and 13% for the M7.
+
+The caps also hold other explosives, so less of each pound is lead, and their true shares
+were higher. The reports don't say how much higher. The low case takes the lowest share,
+about 7%: for the blast's 9,700 lb of lead azide, 219 kg of about 3,100 kg of lead. The
+rest of the lead stays at the site. In the tests, almost all of the dust was fine enough to
+breathe in. So the case puts all of the airborne lead in fine sizes, 0.3 to 10 µm, as the
+site's other cases do.
+
+**A benchmark, not a measurement.** No one has published how much of the lead got airborne
+on Nov. 25. The tests point to 7% or more, but the blast was not like the tests. The caps
+went off in the open inside a chamber, and earth over the magazines should trap more lead.
+Some of the measured lead may come from parts other than lead azide. Batches of up to 30
+small caps may not act like 9,700 lb of lead azide. So the real share could be below 7% or
+above it.
+
+**Why it is a useful low bar.** The site set the share before the blast, from published
+tests, so the readings did not shape it. The Army's mitigated maps, which allow for the
+magazines and the Army's countermeasures, assume 26%, 3.7 times as much. The tracker's
+amounts of lead are in direct proportion to the share (`tests/test_model.py`). HYSPLIT's
+runs here are for the same share, and its amounts are in proportion to the release too. So
+one factor converts any amount here to another case: 3.7 for the Army's, or about 14 for
+the 100% of EPA's permit.
+
+So the case is a clear test for the monitors. Where a monitor would detect the 7% case, it
+would detect each larger case too. So a path across a monitor that measured almost no lead
+points to less lead in the air than any of the site's cases. It does not show that no lead
+got out. Where a run reaches the 0.18 µg/m³ line at a distance, the share does not
+change its path's bearing there. The arcs and agreement maps do change with the share,
+because they use that fixed line.
+
 ## Results
 
 ### The cloud top moves the path more than the other options
@@ -792,8 +842,8 @@ point, and a top of 502 m moves the HRRR's path to 226.5°.
 - **The detection limit.** The maker's limit is a one-sigma limit. At three sigma, every
   ratio to the limit is three times smaller.
 - **The assumed release.** The amount, the particle sizes and the cloud's height are
-  assumptions (see the brief). Cloud tops of 61 m to 502 m move the path by −2.8° to +14.0° at
-  10 miles (Table 4).
+  assumptions (see [Why the 7% case](#why-the-7-case) and the brief). Cloud tops of 61 m
+  to 502 m move the path by −2.8° to +14.0° at 10 miles (Table 4).
 - **The filters.** The filter values hold only if each filter ran while the cloud
   passed. EPA's filter results can't test a path or the release until EPA publishes each
   filter's flow and detection limit.
@@ -933,6 +983,10 @@ non-detects until EPA publishes the filters' flows and detection limits.
   University, retrieved Dec. 9, 2026, from its service
   https://mesonet.agron.iastate.edu/cgi-bin/request/rwis.py (the full request is in
   `fetch.py`). The report uses RBUI4 and RMPI4.
+- MACTEC Federal Programs, 2008: Emission factors developed based on Exploding Ordnance
+  Emission Study Phase II Series 7 testing conducted at Aberdeen Proving Ground, Maryland.
+  Draft background report, AP-42 5th ed., Chapter 15, U.S. Army Environmental Command and
+  U.S. EPA, https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf.
 - NOAA ARL, 2025: HRRR 3 km Forecast Data Archive (sigma-level). README of NOAA Air
   Resources Laboratory's HRRR archive, revised Nov. 10, 2025,
   https://www.ready.noaa.gov/data/archives/hrrr/README.TXT (retrieved Dec. 9, 2026). Source
@@ -1054,3 +1108,8 @@ others are. Its scale now reads in percent. No number changed.
 county names leave in the Army's zone. Before, a gap at about 15 miles showed as a hole
 and a notch on the zone's lower edge. The outline now follows the site's outline of the
 zone. No number changed.
+
+*Dec. 10, 2026, 2:45 a.m. CST.* A new part of Methods, "Why the 7% case," says where the
+site's 7% case comes from. It also says why the report uses it as a low bar to test
+against, and not as a measurement. The plain-English section says this in short, and the
+sources add MACTEC (2008). No number changed.

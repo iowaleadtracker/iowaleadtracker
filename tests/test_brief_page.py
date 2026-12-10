@@ -1380,6 +1380,7 @@ def test_brief_has_a_plain_english_section() -> None:
         "The question.",
         "Why the answer isn't simple.",
         "How the brief checks.",
+        "Why 7%?",
         "What the reruns show.",
         "What the measurements show.",
         "Which way did the wind blow?",
