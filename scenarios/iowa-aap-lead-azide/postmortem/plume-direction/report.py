@@ -309,7 +309,8 @@ def monitor_check(found: dict[str, Any], readings: dict[str, Any]) -> dict[str, 
     """Compare each published run at AS01 with the monitor's detection limit.
 
     For each run with 5-minute values, ``runs`` gives its paths, its readings at AS01
-    (``plume_lib.readings_at``) and the most at AS02 to AS04. ``ratio`` is the reading at AS01 over
+    (``plume_lib.readings_at``) and the most at AS02 to AS04. ``far`` gives the lowest and the
+    highest of the four readings at each of AS02 to AS04. ``ratio`` is the reading at AS01 over
     the maker's 5-minute detection limit, from ``low`` to ``high``. The model's air is in
     proportion to the release, so the ratio is the factor by which the release must be
     smaller for AS01 to see nothing. The limit is one sigma (SCI 2024): at three sigma,
@@ -330,13 +331,14 @@ def monitor_check(found: dict[str, Any], readings: dict[str, Any]) -> dict[str, 
         if v is None or not v["five_min"]:
             continue
         a = pl.readings_at(v, "AS01")
-        others = [pl.readings_at(v, x)["high"] for x in pl.XACT[1:]]
+        far = {x: pl.readings_at(v, x) for x in pl.XACT[1:]}
         rows[s.key] = {
             "path": v["path"],
             "path3": v["path3"],
             "as01": a,
             "ratio": [a["low"] / limit, a["high"] / limit],
-            "as02_04": max(others),
+            "as02_04": max(r["high"] for r in far.values()),
+            "far": {x: [r["low"], r["high"]] for x, r in far.items()},
             "sees": "yes" if a["low"] >= SURE * limit else "no" if a["high"] < limit else "edge",
         }
     pooled = [s.key for s in pl.SOURCES if s.pooled and s.key in rows]

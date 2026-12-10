@@ -936,3 +936,58 @@ def test_the_plain_english_section_states_the_numbers(
         "Cloud top 502 m, not 251 m",
     ):
         assert words in text, words
+
+
+def test_the_readme_states_what_as02_to_as04_test(
+    numbers: dict[str, Any], code: dict[str, ModuleType]
+) -> None:
+    deg, ugm3, pl = code["report"].deg, code["report"].ugm3, code["pl"]
+    text = flat(README.read_text(encoding="utf-8"))
+    m, epa = numbers["monitors"], numbers["epa"]
+    limit, runs = m["limit_5min"], m["runs"]
+    pooled = [*m["pooled"]["sees"]["yes"], *m["pooled"]["sees"]["edge"]]
+    assert len(pooled) == m["pooled"]["runs"] == 10
+    # the lowest and the highest reading at the best placed of AS02 to AS04
+    low = {k: max(r[0] for r in runs[k]["far"].values()) / limit for k in pooled}
+    high = {k: max(r[1] for r in runs[k]["far"].values()) / limit for k in pooled}
+    assert all(runs[k]["as02_04"] == max(r[1] for r in runs[k]["far"].values()) for k in pooled)
+    tested = sorted(k for k in pooled if low[k] >= m["sure"])
+    assert tested == sorted(["hysplit|hy_an", *(k for k in pooled if runs[k]["path"] >= 222)])
+    south = [k for k in pooled if k not in tested]
+    assert all(k.startswith("tracker|") for k in south)
+    paths = sorted(runs[k]["path"] for k in south)
+    assert (deg(paths[0]), deg(paths[-1])) == ("213°", "221°")
+    assert math.floor(min(low[k] for k in tested)) == 26
+    assert f"{max(high[k] for k in south):.1f}" == "3.2"
+    assert high["tracker|now_hrrr0"] < 0.001
+    sites = pl.epa_sites()
+    miles = [f"{float(pl.bl.dist_brg(*sites[x])[0]):.1f}" for x in pl.XACT[1:]]
+    assert miles == ["11.8", "19.1", "27.3"]
+    posted = [epa[x]["highest"] for x in pl.XACT[1:]]
+    assert [ugm3(x) for x in posted] == ["0.0043", "0.0043", "0.010"]
+    assert (f"{min(posted) / limit:.1f}", f"{max(posted) / limit:.1f}") == ("0.7", "1.6")
+    assert ugm3(epa["AS04"]["highest_before"]) == "0.0063"
+    for words in (
+        "6. **AS01 tests the paths, if the release point holds.**",
+        (
+            "AS02 to AS04, 11.8 to 27.3 miles out, test only HYSPLIT's path and the paths at "
+            "222° or more (Table 7). The tracker's other paths, at 213° to 221°, pass south of "
+            "them, so only AS01 tests those."
+        ),
+        (
+            "AS02 to AS04 lie 11.8, 19.1 and 27.3 miles out. On HYSPLIT's path and the paths at "
+            "222° or more, one of them gets at least 26 times the limit in its lowest reading."
+        ),
+        (
+            "On the tracker's paths at 213° to 221°, the cloud passes south of them, and none "
+            "gets more than 3.2 times the limit."
+        ),
+        (
+            "EPA's highest posted readings at AS02 to AS04 were 0.0043, 0.0043 and 0.010 µg/m³, "
+            "0.7 to 1.6 times the limit. AS04 had read 0.0063 µg/m³ before the blast."
+        ),
+        "AS01 gives a separate test, if the release point holds.",
+        "AS02 to AS04 test only HYSPLIT's path and the paths at 222° or more. EPA's air filters",
+    ):
+        assert words in text, words
+    assert "EPA's continuous monitors test the paths" not in text

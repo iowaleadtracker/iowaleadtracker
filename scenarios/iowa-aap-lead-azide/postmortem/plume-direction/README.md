@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 9, 2026, 11:57 p.m. CST. This is a draft for review. It is not on the
+*Last updated Dec. 10, 2026, 12:17 a.m. CST. This is a draft for review. It is not on the
 site.*
 
 > **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
@@ -113,10 +113,12 @@ release point, and a top of 502 m moves the HRRR's path to 226.5°.
 5. **So the analyses turned to the stations give two answers.** Turned to the three
    airports, they give 223° to 226°. Turned to the airports and the two road stations, they
    give 219° to 221°. The airports' weights alone move the HRRR's path by 6°.
-6. **EPA's continuous monitors test the paths, if the release point holds.** On cells of
-   0.17 km, the tracker on the HRRR analysis puts nothing at AS01. Every other pooled run
-   puts at least 13 times the detection limit there, as a 5-minute mean (Table 8, Figure
-   4). The RAP and the airport turns put at least 2,200 times the limit.
+6. **AS01 tests the paths, if the release point holds.** On cells of 0.17 km, the tracker
+   on the HRRR analysis puts nothing at AS01. Every other pooled run puts at least 13 times
+   the detection limit there, as a 5-minute mean (Table 8, Figure 4). The RAP and the
+   airport turns put at least 2,200 times the limit. AS02 to AS04, 11.8 to 27.3 miles out,
+   test only HYSPLIT's path and the paths at 222° or more (Table 7). The tracker's other
+   paths, at 213° to 221°, pass south of them, so only AS01 tests those.
 7. **EPA's air filters can't yet tell the paths apart.** Each pooled run puts lead on at
    least one filter that EPA reported as non-detect. It puts 0.27 to 0.73 µg there for
    each liter a minute of flow (Table 9). EPA has not published the filters' flows or
@@ -656,6 +658,13 @@ of 7 or more. On cells of 0.17 km, the tracker on the HRRR analysis puts nothing
 HYSPLIT on ARL's archived HRRR puts 3.3 µg/m³ there, 510 to 540 times the limit. Every other
 pooled run puts at least 13 times the limit at AS01, even in its lowest reading.
 
+AS02 to AS04 lie 11.8, 19.1 and 27.3 miles out. On HYSPLIT's path and the paths at 222° or
+more, one of them gets at least 26 times the limit in its lowest reading. That is much
+less than at AS01, because the cloud spreads and thins with distance. On the tracker's
+paths at 213° to 221°, the cloud passes south of them, and none gets more than 3.2 times
+the limit. EPA's highest posted readings at AS02 to AS04 were 0.0043, 0.0043 and 0.010
+µg/m³, 0.7 to 1.6 times the limit. AS04 had read 0.0063 µg/m³ before the blast.
+
 The model's air is in proportion to the release. So each ratio is how much smaller the
 release must be for AS01 to see nothing. On the paths at 223° to 227°, it must be at least
 2,200 to 13,000 times smaller than the 7% case. On the paths at 216° to 222°, it must be
@@ -730,11 +739,11 @@ reports move the path by 6°. Two stations a few miles apart differ by 50° to 7
 wind at the plant is not known within that range. The data here don't say which stations
 represent the plant best.
 
-EPA's continuous monitors give a separate test, if the release point holds. With the 7%
-release, only the HRRR's path leaves AS01 near zero. The paths at 223° to 227° need a
-release at least 2,200 times smaller. The paths at 216° to 222° need one at least 13 times
-smaller. EPA's air filters don't yet add to this: every pooled run puts lead on a filter
-that EPA reported as non-detect.
+AS01 gives a separate test, if the release point holds. With the 7% release, only the
+HRRR's path leaves AS01 near zero. The paths at 223° to 227° need a release at least 2,200
+times smaller. The paths at 216° to 222° need one at least 13 times smaller. AS02 to AS04
+test only HYSPLIT's path and the paths at 222° or more. EPA's air filters don't yet add to
+this: every pooled run puts lead on a filter that EPA reported as non-detect.
 
 So the HRRR, the analysis with the smallest mean error near the plant, puts the path at
 213° to 216°. The RAP and the airports' winds put it at 223° to 227°. ERA5 and the turns
@@ -1016,4 +1025,11 @@ answers a second review.
 *Fifth draft, Dec. 9, 2026, 11:57 p.m. CST, for review. Not on the site.* A new section,
 "In plain English," gives the question, the method and the results without technical
 terms. The Abstract now says that 229° is a little west of southwest, not south of it. No
+number changed.
+
+*Sixth draft, Dec. 10, 2026, 12:17 a.m. CST, for review. Not on the site.* Point 6 of the
+Summary named "EPA's continuous monitors," but its numbers were all at AS01, so it now
+names AS01. It also says that AS02 to AS04 test only HYSPLIT's path and the paths at 222°
+or more. A new paragraph after Figure 4 gives their readings, and the Discussion says the
+same. `numbers.json` adds the lowest and highest reading at AS02 to AS04 for each run. No
 number changed.
