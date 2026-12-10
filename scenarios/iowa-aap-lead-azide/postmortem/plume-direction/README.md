@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 7:35 a.m. CST. Every change since the first draft is in the
+*Last updated Dec. 10, 2026, 8:23 a.m. CST. Every change since the first draft is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -126,7 +126,7 @@ of 502 m moves the HRRR's path to 226.5°.
    HRRR 216°, ERA5 222° and the RAP analysis 227° (Table 5). At the 18 airports of the
    region, all three analyses are within 2.8° on average (Table 2). Near the plant, the HRRR
    has the smallest mean error, but all three have mean absolute errors of 19° to 20°. All
-   four paths lie south of EPA's continuous monitors, at 232° to 235°.
+   four paths pass south of EPA's continuous monitors, which lie at 232° to 235°.
 4. **The stations near the plant disagree.** Burlington airport and the road station on
    US 34 are 3.1 miles apart, and their winds differ by 14° to 28°. Mount Pleasant
    airport and the road station on US 218 are 4.1 miles apart, and differ by 50° to 70°
@@ -1139,7 +1139,7 @@ analysis with the smallest error near the plant. By mean absolute error, the thr
 differ there by 0.5° or less. The plain-English section also compares AS01 with a limit
 three times as high, and smaller edits make other sentences more exact. No number changed.
 
-*Dec. 10, 2026, 7:35 a.m. CST.* With the published settings, each record puts the path south
+*Dec. 10, 2026, 8:23 a.m. CST.* With the published settings, each record puts the path south
 of EPA's monitors, and the report now says so. Of the 178 pooled runs, only four reach 230°
 at 10 miles, and all four have a cloud top of 502 m. The report also says that a wide cloud
 can still cover a monitor north of its path. It now says that news reports and video support

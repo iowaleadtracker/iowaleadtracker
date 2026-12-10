@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 10, 2026, 7:35 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 10, 2026, 8:23 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -1932,8 +1932,8 @@ few degrees.
 News reports and video support the place, though the permit application that EPA posted
 redacts the location. A reader pointed to two barricaded magazines in a satellite image that
 a news station published. The image matches public aerial imagery at that place. Video from
-a plane and drone footage (Associated Press 2026) both show two separate clouds. The
-coordinates are in "How it was made."
+a plane (WVLT 2026) and drone footage (Associated Press 2026) both show two separate clouds.
+The coordinates are in "How it was made."
 
 **How much does the location matter?** It matters a lot on analyzed weather and little on
 the forecast. A test moved the source half a kilometer in each of 24 directions. On the
@@ -2281,7 +2281,7 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 
 Newest first. Times are Central.
 
-*Updated Dec. 10, 2026, 7:35 a.m. CST: the brief now states that every rerun on the records
+*Updated Dec. 10, 2026, 8:23 a.m. CST: the brief now states that every rerun on the records
 puts the path south of the monitors. It also says that a wide cloud can still cover a
 monitor north of its path. The Abstract, the Summary and the section on the plume-direction
 report say the same. It now says that no publicly released wind data from the plant is

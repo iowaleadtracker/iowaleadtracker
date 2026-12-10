@@ -1006,7 +1006,7 @@ def test_the_readme_says_every_record_passes_south_of_the_monitors(
             "227°, and south of EPA's continuous lead monitors at 232° to 235°."
         ),
         "Of the 178 pooled runs, only four reach 230° at 10 miles, and all four have that top.",
-        "All four paths lie south of EPA's continuous monitors, at 232° to 235°.",
+        "All four paths pass south of EPA's continuous monitors, which lie at 232° to 235°.",
         "All three put the path south of the site's map and of the monitors,",
         (
             "So every line of evidence in Table 10 puts the path south of the monitors, at "
