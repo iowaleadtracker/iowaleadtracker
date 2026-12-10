@@ -7,13 +7,13 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 12:27 a.m. CST. Every change since the first draft is in the
+*Last updated Dec. 10, 2026, 1:00 a.m. CST. Every change since the first draft is in the
 [revision history](#revision-history) at the end.*
 
-> **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
-> any government agency. Don't use it to decide if you're safe; follow official
-> instructions. Every path here is a model estimate for an assumed release. It is not a
-> measurement, and nothing here says how much lead reached any place.
+> **Unofficial.** This is a screening analysis by a private citizen and independent
+> researcher, not from the Army or any government agency. Don't use it to decide if you're
+> safe; follow official instructions. Every path here is a model estimate for an assumed
+> release. It is not a measurement, and nothing here says how much lead reached any place.
 
 ## In plain English
 
@@ -1039,3 +1039,7 @@ site's build now makes this page from this README, as it makes the brief's page.
 draft notices are gone, and so are the draft page in this folder and its code,
 `report_page.py`. A link to the brief's README now opens the brief's page. No number
 changed.
+
+*Dec. 10, 2026, 1:00 a.m. CST.* The notice at the top now calls the author "a private
+citizen and independent researcher." The site's landing page now links to this page. No
+number changed.

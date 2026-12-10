@@ -8,13 +8,13 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 10, 2026, 12:40 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 10, 2026, 1:00 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
-> **Unofficial.** This is a screening analysis by a private citizen, not from the Army or
-> any government agency. Don't use it to decide if you're safe; follow official
-> instructions. The map shows model estimates for an assumed release. It is not a
-> measurement, and nothing here says how much lead reached any place.
+> **Unofficial.** This is a screening analysis by a private citizen and independent
+> researcher, not from the Army or any government agency. Don't use it to decide if you're
+> safe; follow official instructions. The map shows model estimates for an assumed release.
+> It is not a measurement, and nothing here says how much lead reached any place.
 
 ## In plain English
 
@@ -2210,6 +2210,9 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 10, 2026, 1:00 a.m. CST: the notice at the top now calls the author "a private
+citizen and independent researcher." No number changed.*
 
 *Updated Dec. 10, 2026, 12:40 a.m. CST: a new section at the top, "In plain English," says
 what the brief asks and finds. A new section, "What the plume-direction report adds," gives

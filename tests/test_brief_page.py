@@ -50,6 +50,7 @@ def test_page_carries_the_warnings(page: str) -> None:
     assert "This is an unofficial estimate, not from the Army or any government agency." in flat
     assert "Don't use it to decide if you're safe.</b> Follow official instructions." in flat
     # the brief's own notice, in the page's typography
+    assert "by a private citizen and independent researcher, not from the Army" in flat
     assert "Don\u2019t use it to decide if you\u2019re safe; follow official instructions." in flat
     assert "model estimates, not measurements" in flat.lower()
     assert flat.index("unofficial estimate") < flat.index("<h1>")  # the warning comes first

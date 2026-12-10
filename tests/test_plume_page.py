@@ -37,6 +37,7 @@ def test_page_carries_the_warnings(page: str) -> None:
     assert "This is an unofficial estimate, not from the Army or any government agency." in flat
     assert "Don't use it to decide if you're safe.</b> Follow official instructions." in flat
     # the report's own notice, in the page's typography
+    assert "by a private citizen and independent researcher, not from the Army" in flat
     assert "Don\u2019t use it to decide if you\u2019re safe; follow official instructions." in flat
     assert "model estimates, not measurements" in flat.lower()
     assert flat.index("unofficial estimate") < flat.index("<h1>")  # the warning comes first
@@ -119,6 +120,26 @@ def test_links_work_from_the_site(page: str) -> None:
             assert href[1:] in anchors, href
     assert "#revision-history" in hrefs
     assert f"Last updated {BUILT}." in page
+
+
+def test_landing_page_links_to_the_report() -> None:
+    """The landing page links the report after the preliminary analysis (Dec. 10)."""
+    link = f'<a href="{works_cited.PLUME_PATH}">plume-direction report</a>'
+    for shown in (fs.ANALYSIS_HTML, fs.analysis_short_html()):  # the summary and the About box
+        assert link in shown
+        assert shown.index(works_cited.ANALYSIS_PATH) < shown.index(link)
+    assert works_cited.PLUME_URL in fs.ANALYSIS_TEXT  # the questions and llms.txt
+    # the note says what the report says, and gives no verdicts about anyone's safety
+    assert "284 model runs" in fs.PLUME_NOTE
+    assert "284 model runs" in plume_page.DESCRIPTION
+    assert "safe" not in fs.PLUME_NOTE.lower()
+
+
+def test_both_reports_name_their_author_the_same_way() -> None:
+    notice = "This is a screening analysis by a private citizen and independent researcher,"
+    for readme in (plume_page.README, brief_page.README):
+        lines = readme.read_text(encoding="utf-8").splitlines()
+        assert notice in " ".join(x.removeprefix("> ") for x in lines)
 
 
 def test_relative_links_start_from_the_reports_folder() -> None:

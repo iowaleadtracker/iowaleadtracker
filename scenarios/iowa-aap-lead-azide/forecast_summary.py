@@ -28,6 +28,7 @@ from works_cited import (
     INSTAGRAM_HANDLE,
     INSTAGRAM_URL,
     LICENSE_TEXT,
+    PLUME_PATH,
     PLUME_URL,
     SOURCE_URL,
 )
@@ -856,10 +857,18 @@ ANALYSIS = (
     "This is a preliminary, unofficial analysis of model estimates, not measurements, and no "
     "one outside the project reviewed it."
 )
-ANALYSIS_TEXT = f"{ANALYSIS} The analysis: {ANALYSIS_URL}"
+# The plume-direction report, linked after the analysis wherever the page gives it in full.
+PLUME_NOTE = (
+    "The plume-direction report compares 284 model runs of the cloud\u2019s path with "
+    "station winds and EPA\u2019s readings."
+)
+PLUME_HTML = html.escape(PLUME_NOTE, quote=False).replace(
+    "plume-direction report", f'<a href="{PLUME_PATH}">plume-direction report</a>', 1
+)
+ANALYSIS_TEXT = f"{ANALYSIS} The analysis: {ANALYSIS_URL} {PLUME_NOTE} The report: {PLUME_URL}"
 ANALYSIS_HTML = (
     html.escape(ANALYSIS, quote=False)
-    + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
+    + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>. {PLUME_HTML}'
 )
 # Where readers find the agencies' own updates: a line in the header of the analysis page,
 # the first line of the landing page's About box, and the landing page's header
@@ -1450,7 +1459,7 @@ def analysis_short_html() -> str:
     """Return the About box's short form of the analysis, linked to the full one."""
     return (
         f"{html.escape(ANALYSIS_SHORT, quote=False)} "
-        f'<a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>.'
+        f'<a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>. {PLUME_HTML}'
     )
 
 

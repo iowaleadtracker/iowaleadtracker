@@ -136,10 +136,12 @@ def test_analysis_after_the_blast_is_reported_with_its_caveat(
     shown = html.escape(fs.ANALYSIS, quote=False)
     assert f"<h3>{fs.ANALYSIS_QUESTION}</h3>\n  <p>{shown}" in summary
     assert f'<a href="{works_cited.ANALYSIS_PATH}">Read the preliminary analysis</a>' in summary
+    assert f'<a href="{works_cited.PLUME_PATH}">plume-direction report</a>' in summary
     assert summary.index(fs.ANALYSIS_QUESTION) < summary.index("How sure is this?")
     answer = dict(faq)[fs.ANALYSIS_QUESTION]
     assert answer.startswith(fs.ANALYSIS)
     assert works_cited.ANALYSIS_URL in answer
+    assert works_cited.PLUME_URL in answer
     assert answer.endswith(fs.CAVEAT)
     assert f"(preliminary analysis): {fs.ANALYSIS}" in llms
     assert f"- [Preliminary analysis]({works_cited.ANALYSIS_URL})" in llms
@@ -299,6 +301,7 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
     assert "<b>Preliminary analysis (unofficial):</b>" in fs.EARLY_AIR_HTML
     assert "These are model estimates, not measurements." in fs.EARLY_AIR_HTML
     assert works_cited.ANALYSIS_PATH in fs.analysis_short_html()
+    assert works_cited.PLUME_PATH in fs.analysis_short_html()
     assert "preliminary, unofficial analysis of model estimates, not measurements" in (
         fs.ANALYSIS_SHORT
     )

@@ -1080,13 +1080,15 @@ CHANGES = [
     (
         "Dec. 10",
         (
-            f'The site has a new page, the <a href="{PLUME_PATH}">plume-direction report</a>. '
-            "It compares 284 model runs of the cloud&rsquo;s path from the Nov. 25 blast. On "
-            "analyses of that morning&rsquo;s weather, the runs send the cloud toward 213&deg; "
-            "to 227&deg;, against 229&deg; on this site&rsquo;s 9 a.m. map. The "
+            f'The site has a new page, the <a href="{PLUME_PATH}">plume-direction report</a>, '
+            "and this page links to it beside the preliminary analysis. It compares 284 model "
+            "runs of the cloud&rsquo;s path from the Nov. 25 blast. On analyses of that "
+            "morning&rsquo;s weather, the runs send the cloud toward 213&deg; to 227&deg;, "
+            "against 229&deg; on this site&rsquo;s 9 a.m. map. The "
             f'<a href="{ANALYSIS_PATH}">monitor-placement brief</a> now opens with a section, '
-            "&ldquo;In plain English.&rdquo; A new section of the brief gives the "
-            "report&rsquo;s findings that refine it. The maps don&rsquo;t change."
+            "&ldquo;In plain English,&rdquo; and a new section gives the report&rsquo;s "
+            "findings that refine it. Both reports now call their author a private citizen and "
+            "independent researcher. The maps don&rsquo;t change."
         ),
     ),
     (
