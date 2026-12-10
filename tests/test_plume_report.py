@@ -951,6 +951,96 @@ def test_the_plain_english_section_states_the_numbers(
         assert words in text, words
 
 
+def test_the_readme_says_every_record_passes_south_of_the_monitors(
+    numbers: dict[str, Any], code: dict[str, ModuleType]
+) -> None:
+    """With the published settings, each record's path lies south of the monitors and the map.
+
+    Only runs with the 502 m top reach 230°, so the README can say so plainly.
+    """
+    pl, report = code["pl"], code["report"]
+    deg = report.deg
+    text = flat(README.read_text(encoding="utf-8"))
+    sites = pl.epa_sites()
+    xact = [float(pl.bl.dist_brg(*sites[x])[1]) for x in pl.XACT]
+    assert (deg(min(xact)), deg(max(xact))) == ("232°", "235°")
+    runs = json.loads((FOLDER / "data" / "measure.json").read_text(encoding="utf-8"))
+    pooled = numbers["pooled"]
+    keys = {k for g in pooled.values() for k in g["published"]}
+    assert len(keys) == 10
+    site = numbers["sources"]["tracker|saved_fc_site"]["base"]
+    for key in keys:
+        base = numbers["sources"][key]["base"]
+        assert set(base) == set(site) == {"3", "5", "10", "20"}
+        for ring, path in base.items():
+            assert path < site[ring] < min(xact), (key, ring)
+            assert path < 228, (key, ring)
+    # each line of evidence of Table 10, at 10 miles
+    lines = [numbers["sources"][k]["base"]["10"] for _, ks, *_ in report.EVIDENCE for k in ks]
+    assert (deg(min(lines)), deg(max(lines))) == ("213°", "229°")
+    assert max(lines) < min(xact)
+    # all the pooled runs, and the four that reach 230° at 10 miles
+    pool = [
+        r
+        for r in runs
+        if f"{r['model']}|{r['weather']}" in keys and r["option"] not in pl.NOT_OPTIONS
+    ]
+    assert len(pool) == sum(g["runs"] for g in pooled.values()) == 178
+    high = [r for r in pool if r["rings"]["10"]["path"] >= 230]
+    assert len(high) == 4
+    assert {r["option"] for r in high} == {"top502"}
+    finer = [r for r in runs if f"{r['model']}|{r['weather']}" in keys and r not in pool]
+    assert finer
+    assert all(r["rings"]["10"]["path"] < 230 for r in finer)
+    for words in (
+        (
+            "With the published settings, every record and each turn to the stations puts the "
+            "cloud's path south of EPA's monitors. The monitors lie at 232° to 235°, and these "
+            "paths stay below 228° from 3 to 20 miles out. Of the 178 runs that the report "
+            "pools from these records, only four reach 230° at 10 miles. All four assume a "
+            "cloud twice as high. But a cloud is wide,"
+        ),
+        "The records all put the path south of the monitors, but they disagree on how far.",
+        (
+            "Analyses of that morning's weather all send it farther south, toward 213° to "
+            "227°, and south of EPA's continuous lead monitors at 232° to 235°."
+        ),
+        "Of the 178 pooled runs, only four reach 230° at 10 miles, and all four have that top.",
+        "All four paths pass south of EPA's continuous monitors, which lie at 232° to 235°.",
+        "All three put the path south of the site's map and of the monitors,",
+        (
+            "So every line of evidence in Table 10 puts the path south of the monitors, at "
+            "213° to 229°."
+        ),
+    ):
+        assert words in text, words
+
+
+def test_the_readme_says_no_wind_data_from_the_plant_is_public() -> None:
+    """The report says no wind data from the plant is public yet, not that no one measured it."""
+    body = flat(README.read_text(encoding="utf-8"))
+    body = body[: body.index("## Revision history")].lower()
+    said = "no publicly released wind data from the plant is available at this time"
+    assert body.count(said) == 2
+    for words in (
+        "no one measured",
+        "no station measured",
+        "no wind measurement",
+        "measured the wind",
+    ):
+        assert words not in body, words
+
+
+def test_the_readme_says_news_and_video_support_the_release_point() -> None:
+    """News reports and video support the release point; the permit EPA posted redacts it."""
+    body = flat(README.read_text(encoding="utf-8"))
+    body = body[: body.index("## Revision history")].lower()
+    assert "official source" not in body
+    assert body.count("news reports and video support the release point") == 3
+    assert "news reports and video that the brief cites support that place" in body
+    assert "the permit application that epa posted redacts it" in body
+
+
 def test_the_readme_states_what_as02_to_as04_test(
     numbers: dict[str, Any], code: dict[str, ModuleType]
 ) -> None:

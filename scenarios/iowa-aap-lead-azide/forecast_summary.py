@@ -547,8 +547,8 @@ PRECEDENT = (
 # README "Release point: sensitivity check" (tools/release_point_sensitivity.py).
 RELEASE_POINT = (
     "The archived-weather maps start the cloud midway between the two magazines the blasts "
-    "were in (40.8096, \u221291.2692). That place comes from a reader\u2019s tip that this "
-    "site checked against published imagery and video, but no official source confirms it. "
+    "were in (40.8096, \u221291.2692). That place comes from a reader\u2019s tip, and "
+    "news reports and video support it. "
     "The forecast maps start the cloud at one point for the plant, about 1.1 miles to the "
     "north, as they did before the blast. They do so because the Army didn\u2019t give the "
     "exact place of the blasts and planned to vent them across part of the plant. A shift of "
@@ -847,7 +847,8 @@ ANALYSIS = (
     "the weather of NOAA\u2019s HRRR model for that morning put the cloud farther south "
     "(toward about 215\u00b0). On that path, three of the monitors were outside the modeled "
     "cloud. The nearest was on its edge or just beyond it. Two other models\u2019 analyses "
-    "put the cloud nearer the monitors, with the nearest one inside it. So the near-zero "
+    "also put the cloud\u2019s path south of the monitors, but nearer them, with the nearest "
+    "one inside the cloud. So the near-zero "
     "readings can\u2019t show, by themselves, whether little lead got out or a cloud passed "
     "just south of the "
     "monitors. Lab results from EPA\u2019s air-sample cassettes on the more southerly path, "
@@ -939,8 +940,8 @@ BLAST_STATUS_HTML = f"{OFFICIAL_HTML} <b>Follow official instructions.</b>"
 # monitors these are, EPA's cassette results, and whose wipes (a University of Iowa team's).
 EARLY_AIR_HTML = (
     "<b>Preliminary analysis (unofficial):</b> EPA&rsquo;s continuous lead monitors posted "
-    "almost no lead. Models on NOAA&rsquo;s HRRR put the cloud south of them; two other "
-    f'analyses don&rsquo;t (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). These are '
+    "almost no lead. Three analyses put the cloud&rsquo;s path south of them; two still cover "
+    f'the nearest (<a href="{ANALYSIS_PATH}">preliminary analysis</a>). These are '
     "model estimates, not measurements. One site&rsquo;s wipes on that path found no lead "
     "above their limit. But <b>more points along it are still needed</b> before anyone knows "
     "where lead settled."
@@ -1442,7 +1443,8 @@ ANALYSIS_SHORT = (
     "cassettes at EPA\u2019s other stations, such as AS-06 and AS-12, whose lead results "
     "need lab analysis. Models rerun on the weather of NOAA\u2019s HRRR model for that "
     "morning put the cloud farther south, where three of the monitors were outside the "
-    "modeled cloud. Two other models\u2019 analyses put it nearer the monitors. "
+    "modeled cloud. Two other models\u2019 analyses also put the cloud\u2019s path south of "
+    "the monitors, but nearer them. "
     "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
     "EPA says its air-sample cassettes were all non-detect for lead, but it did not "
     "publish their detection limit. A University of Iowa team\u2019s wipes at one site on "

@@ -126,10 +126,10 @@ ARCHIVED_NOTE = "archived weather (NOAA HRRR, saved Nov. 25, 6:51 p.m. CST)"
 # How the archived maps name their weather (without it, the model says "Open-Meteo forecast").
 ARCHIVED_LABEL = "archived NOAA HRRR (ncep_hrrr_conus, served Nov. 25, 6:51 p.m. CST)"
 # Where the archived-weather maps start the cloud: midway between the two magazines the
-# blasts were in, from a reader's tip checked against published imagery and video (the
-# monitor-placement brief, postmortem/monitor-placement-brief/data/source.json). No official
-# source confirms it. The forecast maps keep LAT, LON, the point for the whole plant the
-# site used before the blast, about 1.1 miles north, so they stay as the site showed them.
+# blasts were in, from a reader's tip that news reports and video support (the
+# monitor-placement brief, postmortem/monitor-placement-brief/data/source.json). The
+# forecast maps keep LAT, LON, the point for the whole plant the site used before the
+# blast, about 1.1 miles north, so they stay as the site showed them.
 # The saved archived weather is for a grid centered on LAT, LON; --weather-at reuses it.
 ARCHIVED_LAT, ARCHIVED_LON = 40.8096, -91.2692
 # The zones on the Army's final maps for the 9 a.m. blast, traced and placed on the ground

@@ -316,6 +316,10 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
     # the header says the same in fewer words (kept short, Dec. 2): under 60 words
     header = re.sub(r"<[^>]+>", "", fs.EARLY_AIR_HTML)
     assert "One site&rsquo;s wipes on that path found no lead above their limit" in header
+    # every analysis puts the path south of the monitors, but the cloud is wide (Dec. 10)
+    assert "Three analyses put the cloud&rsquo;s path south of them; two still cover" in header
+    for text in (fs.ANALYSIS, fs.ANALYSIS_SHORT):
+        assert "also put the cloud\u2019s path south of the monitors, but nearer them" in text
     assert "still pending" not in header
     assert len(header.split()) < 60
     assert any(
@@ -332,7 +336,11 @@ def test_analysis_in_the_header_about_box_and_methodology() -> None:
     method = f"<p><b>{works_cited.ANALYSIS_HEAD}</b> {works_cited.ANALYSIS_METHOD}</p>"
     assert body.index(works_cited.METHOD_HEAD) < body.index(method)
     assert body.index(method) < body.index(f"<h3>{works_cited.CHANGES_HEAD}</h3>")
-    assert "no official source confirms that location" in works_cited.ANALYSIS_METHOD
+    assert "News reports and video support that location" in works_cited.ANALYSIS_METHOD
+    assert "permit application that EPA posted redacts" in works_cited.ANALYSIS_METHOD
+    assert "news reports and video support it" in fs.RELEASE_POINT
+    for text in (works_cited.ANALYSIS_METHOD, fs.RELEASE_POINT):
+        assert "official source" not in text
     assert works_cited.ANALYSIS_FOLDER_URL in works_cited.ANALYSIS_METHOD
     what = next(w for d, w in works_cited.CHANGES if d == "Nov. 26" and "analysis" in w)
     assert works_cited.ANALYSIS_PATH in what
