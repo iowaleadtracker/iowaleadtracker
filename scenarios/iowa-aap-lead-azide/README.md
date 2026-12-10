@@ -245,11 +245,10 @@ case, the most conservative one, and showed only the forecast.
   Their weather line reads "archived NOAA HRRR" (`--weather-label`).
 - **Release point.** The archived-weather maps start the cloud midway between the two
   magazines that the blasts were in (`ARCHIVED_LAT`, `ARCHIVED_LON`: 40.8096, −91.2692).
-  This point comes from a reader's tip checked against published imagery and video. No
-  official source confirms it. The forecast maps keep the point for the whole plant
-  (`LAT`, `LON`), about 1.1 miles north, so they stay as the site showed them. The site
-  saved the archived weather for a grid centered on the plant point. `--weather-at` lets
-  the run reuse it from the new point.
+  This point comes from a reader's tip, and news reports and video support it. The forecast
+  maps keep the point for the whole plant (`LAT`, `LON`), about 1.1 miles north, so they
+  stay as the site showed them. The site saved the archived weather for a grid centered on
+  the plant point. `--weather-at` lets the run reuse it from the new point.
 - **HYSPLIT view.** The archived-weather maps carry NOAA's HYSPLIT result for the same
   blast (`hysplit-archived/overlay_0900.npz`, `--hysplit-overlay`), and open on it (since
   Dec. 2, maintainer's choice). Under the map, a button switches between "NOAA HYSPLIT"

@@ -11,9 +11,10 @@ brief's lower-cloud tests also have a counterpart above the published top: Churc
 (1969) height with no cut for the earth that covers the magazines, 501.8 m
 (``--church-factor 1.0``; the published top is half of it).
 
-No station measured the wind at the plant. So the brief also turns each analysis to the
-winds that stations near the plant reported (``turn_weather.py``). One set of stations is
-the three airports around the plant, and the other adds two road stations.
+No publicly released wind data from the plant is available at this time. So the brief
+also turns each analysis to the winds that stations near the plant reported
+(``turn_weather.py``). One set of stations is the three airports around the plant, and
+the other adds two road stations.
 
 OTHER_DIR holds nine runs of the lowest case (7% airborne) that ``step_run.py`` made on
 the brief's fine cells (``--grid 600 --extent-km 50``; ``reproduce.sh``):

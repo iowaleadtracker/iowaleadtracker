@@ -13,6 +13,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import brief_page
 import forecast_summary as fs
@@ -22,6 +23,9 @@ import plume_page
 import pytest
 import staged
 import works_cited
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 BUILT = "November 26, 2026, at 7:00 a.m. CST"
 SOF_MARKERS = {0xC0, 0xC1, 0xC2}
@@ -1386,6 +1390,7 @@ def test_brief_has_a_plain_english_section() -> None:
         "How the brief checks.",
         "Why 7%?",
         "What the reruns show.",
+        "What the reruns agree on.",
         "What the measurements show.",
         "Which way did the wind blow?",
         "What is needed.",
@@ -1409,6 +1414,70 @@ def test_brief_has_a_plain_english_section() -> None:
         assert fact in body, fact  # the same number, where the brief works it out
     assert "These are model estimates, not measurements." in plain
     assert plain.rstrip().endswith("or if any place is safe. Follow official instructions.")
+
+
+def test_brief_puts_every_rerun_south_of_the_monitors() -> None:
+    """Every rerun on a weather record has its path south of the monitors' line, at each ring.
+
+    Only runs on the forecast reach the line, so the brief can say this plainly.
+    """
+    numbers = json.loads((brief_page.README.parent / "numbers.json").read_text(encoding="utf-8"))
+    xact = [numbers["sites"][x]["bearing"] for x in ("AS01", "AS02", "AS03", "AS04")]
+    assert (f"{min(xact):.0f}", f"{max(xact):.0f}") == ("232", "235")
+
+    def paths(node: Any, where: str = "") -> Iterator[tuple[str, float]]:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "path" and isinstance(value, dict):
+                    yield from ((f"{where}/{ring}", p) for ring, p in value.items())
+                else:
+                    yield from paths(value, f"{where}/{key}")
+
+    found = dict(paths(numbers))
+    reruns = {k: p for k, p in found.items() if "forecast" not in k and "hy_fc" not in k}
+    assert len(reruns) > 100
+    assert max(reruns.values()) < min(xact)
+    # the 502 m top on the HRRR comes nearest, 228.5° at 5 miles
+    assert max(reruns, key=reruns.__getitem__) == "/other_weather/runs/an_502/5"
+    # the forecast's own runs reach the line, so the claim is about the records only
+    assert max(p for k, p in found.items() if k not in reruns) > min(xact)
+    text = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    for words in (
+        (
+            "Every rerun on the three records puts the cloud's path south of the monitors, "
+            "which lie at 232° to 235°."
+        ),
+        (
+            "But a cloud is wide, so a path south of a monitor can still put that monitor "
+            "inside the cloud."
+        ),
+        "put the plume nearer the monitors, but still south of them.",
+        "put the cloud nearer the monitors, but still south of their line.",
+        "toward 213° to 227° at 10 miles, all south of the monitors.",
+    ):
+        assert words in text, words
+
+
+def test_brief_says_no_wind_data_from_the_plant_is_public() -> None:
+    """The brief says no wind data from the plant is public yet, not that no one measured it."""
+    text = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    body = text[: text.index("## Revision history")].lower()
+    said = "no publicly released wind data from the plant is available at this time"
+    assert body.count(said) == 4
+    assert "no wind data from the plant is public at this time" in body
+    for words in ("no one measured", "no wind was measured", "wind was measured at the plant"):
+        assert words not in body, words
+
+
+def test_brief_says_news_and_video_support_the_release_point() -> None:
+    """News reports and video support the modeled source; the permit EPA posted redacts it."""
+    text = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    body = text[: text.index("## Revision history")].lower()
+    assert "official source" not in body
+    assert "**the source is from a tip.**" not in body
+    assert body.count("news reports and video support") == 5
+    assert body.count("the permit application that epa posted redacts") == 5
+    assert body.count("(associated press 2026) both show two separate clouds") == 2
 
 
 def test_brief_says_what_the_plume_direction_report_adds() -> None:

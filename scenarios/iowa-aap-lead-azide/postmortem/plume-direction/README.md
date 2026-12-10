@@ -7,7 +7,7 @@ Plant. This report compares the paths of 284 model runs of the cloud. It asks wh
 the cloud went, and how sure that answer is. It builds on the [monitor-placement
 brief](../monitor-placement-brief/README.md), which studies two of these runs in detail.
 
-*Last updated Dec. 10, 2026, 3:20 a.m. CST. Every change since the first draft is in the
+*Last updated Dec. 10, 2026, 7:35 a.m. CST. Every change since the first draft is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -27,18 +27,26 @@ miles out. These monitors measured almost no lead. If the cloud passed over them
 little lead got into the air. If it passed a few miles to the south, the monitors could
 miss it.
 
-**How this report checks.** No one measured the wind at the plant itself. So this report
-compares 284 computer model runs of the cloud. Most use a different record of that
-morning's weather, or a different model setting. Each weather record is a weather model's
-best fit to the measurements of each hour. Two come from NOAA (the HRRR and the RAP), and
-one from ECMWF in Europe (ERA5). The report also turns each record to the winds that
-nearby airports and road weather stations reported.
+**How this report checks.** No publicly released wind data from the plant is available at
+this time. So this report compares 284 computer model runs of the cloud. Most use a
+different record of that morning's weather, or a different model setting. Each weather
+record is a weather model's best fit to the measurements of each hour. Two come from NOAA
+(the HRRR and the RAP), and one from ECMWF in Europe (ERA5). The report also turns each
+record to the winds that nearby airports and road weather stations reported.
 
 **What the models show.** A direction here is a compass bearing: 180° is due south, and
 225° is southwest. The weather records send the cloud toward 213° to 227°, roughly
 south-southwest to southwest. The site's own map that morning showed 229°. At 10 miles
 out, the paths at 213° and 227° are about 2.4 miles apart. The weather record changes the
 path the most, and the height of the cloud changes it too.
+
+**What the records agree on.** With the published settings, every record and each turn to
+the stations puts the cloud's path south of EPA's monitors. The monitors lie at 232° to
+235°, and these paths stay below 228° from 3 to 20 miles out. Of the 178 runs that the
+report pools from these records, only four reach 230° at 10 miles. All four assume a cloud
+twice as high. But a cloud is wide, so a path south of a monitor can still put that monitor
+inside the cloud. The records disagree on how far south the path went, and that decides
+whether the cloud reached the monitors.
 
 **Can the nearby stations decide?** Not on their own, because they disagree with each
 other. Two of them, 4 miles apart, differ by 50° to 70°. On average, all three records
@@ -65,18 +73,20 @@ detect every larger case, and the path's direction does not depend on the share.
 39 sites. But EPA has not said how much air each filter took in, or the smallest amount
 the lab can detect. Until it does, the filters can't show which way the cloud went.
 
-**What this means.** The weather records disagree, and the nearby stations can't settle
-it. The monitors' readings fit a cloud that passed just south of them, or much less lead
-in the air. The release point and the height of the cloud are also not known. So this
-report can't say which of these paths the cloud took. It also doesn't say how much lead
-reached any place, or if any place is safe. Follow official instructions.
+**What this means.** The records all put the path south of the monitors, but they disagree
+on how far. The monitors' readings fit a cloud that passed just south of them, or much less
+lead in the air. News reports and video support the release point, but the height of the
+cloud is not known. The nearby stations can't decide between the paths either, so this
+report can't say which one the cloud took. It also doesn't say how much lead reached any
+place, or if any place is safe. Follow official instructions.
 
 ## Abstract
 
 At 9 a.m. the site's map sent the cloud toward a bearing of 229°, a little west of
-southwest. Analyses of that morning's weather send it toward 213° to 227°. At 10 miles, 10°
-is about 1.7 miles. That difference decides whether EPA's continuous lead monitors were in
-the cloud. This report runs the tracker on 14 weather sources with 17 model options each.
+southwest. Analyses of that morning's weather all send it farther south, toward 213° to
+227°, and south of EPA's continuous lead monitors at 232° to 235°. At 10 miles, 10° is about
+1.7 miles, and a cloud is wide. So how far south it went decides whether the monitors were
+in the cloud. This report runs the tracker on 14 weather sources with 17 model options each.
 It adds 25 HYSPLIT runs, the brief's saved runs and the published maps of the site and the
 Army.
 
@@ -99,23 +109,24 @@ the filters' flows and detection limits, these results can't test a path.
 
 So the HRRR puts the path at 213° to 216°, and the RAP and the airports' winds put it at
 223° to 227°. With the 7% release, only the tracker's 213° path leaves AS01 at the cloud's
-edge. HYSPLIT's 216° path puts 510 to 540 times the limit there. Both results depend on
-the release point and the cloud top. No official source confirms the release point, and a
-top of 502 m moves the HRRR's path to 226.5°.
+edge. HYSPLIT's 216° path puts 510 to 540 times the limit there. Both results depend on the
+release point and the cloud top. News reports and video support the release point, but a top
+of 502 m moves the HRRR's path to 226.5°.
 
 ## Summary
 
 1. **The weather and the cloud top set the path.** Over 14 weather sources, the other
    options move the median path at 10 miles by 2.6° or less (Table 4). The deposition
    schemes and the residual-layer choices do not move it. A cloud top of 502 m, not 251 m,
-   moves it clockwise by 1.8° to 14°.
+   moves it clockwise by 1.8° to 14°. Of the 178 pooled runs, only four reach 230° at 10
+   miles, and all four have that top.
 2. **The published maps.** The site's 9 a.m. map lies along 229° at 10 miles, and the
    Army's final ground map along about 236°. The report shows both only as published.
-3. **The analyses differ by 14°.** The HRRR analysis gives 213°, HYSPLIT on NOAA's
-   archived HRRR 216°, ERA5 222° and the RAP analysis 227° (Table 5). At the 18 airports of
-   the region, all three analyses are within 2.8° on average (Table 2). Near the plant,
-   the HRRR has the smallest mean error, but all three have mean absolute errors of 19° to
-   20°.
+3. **The analyses differ by 14°.** The HRRR analysis gives 213°, HYSPLIT on NOAA's archived
+   HRRR 216°, ERA5 222° and the RAP analysis 227° (Table 5). At the 18 airports of the
+   region, all three analyses are within 2.8° on average (Table 2). Near the plant, the HRRR
+   has the smallest mean error, but all three have mean absolute errors of 19° to 20°. All
+   four paths lie south of EPA's continuous monitors, at 232° to 235°.
 4. **The stations near the plant disagree.** Burlington airport and the road station on
    US 34 are 3.1 miles apart, and their winds differ by 14° to 28°. Mount Pleasant
    airport and the road station on US 218 are 4.1 miles apart, and differ by 50° to 70°
@@ -209,13 +220,13 @@ mixing height up to 4 p.m., but not for its sunshine.
 
 ### Station reports
 
-No station measured the wind at the plant. Three airports surround it: Burlington (BRL),
-7.9 miles east-southeast; Fort Madison (FSW), 10.7 miles south-southwest; and Mount
-Pleasant (MPZ), 15.8 miles northwest. Their reports come from the Iowa Environmental
-Mesonet's ASOS service (Iowa Environmental Mesonet 2026a). Two Iowa DOT road stations are
-also near: on US 34 at Burlington (RBUI4) and on US 218 at Mount Pleasant (RMPI4). Their
-reports come from the same service's road-weather network (Iowa Environmental Mesonet
-2026b).
+No publicly released wind data from the plant is available at this time. Three airports
+surround the plant: Burlington (BRL), 7.9 miles east-southeast; Fort Madison (FSW), 10.7
+miles south-southwest; and Mount Pleasant (MPZ), 15.8 miles northwest. Their reports come
+from the Iowa Environmental Mesonet's ASOS service (Iowa Environmental Mesonet 2026a). Two
+Iowa DOT road stations are also near: on US 34 at Burlington (RBUI4) and on US 218 at Mount
+Pleasant (RMPI4). Their reports come from the same service's road-weather network (Iowa
+Environmental Mesonet 2026b).
 
 Table 1 gives each station's wind from 9 a.m. to noon, while the cloud crossed the area.
 Each value is the vector mean of the reports within 20 minutes of the hour. Figure 1 shows
@@ -765,10 +776,11 @@ case. EPA has not published the flows or the limits, so that test must wait (the
 ## Discussion
 
 The analyses are the best guide to the wind of that morning, because each fits its model to
-that hour's measurements. But they disagree with each other by 14° at 10 miles. At the
-region's airports all three are within 2.8° on average, so that test does not choose between
-them. Near the plant, the HRRR has the smallest mean error: +6°, against +12° and +14°
-(Table 2). By mean absolute error, the three differ by 0.5° or less, at 19° to 20°.
+that hour's measurements. All three put the path south of the site's map and of the
+monitors, but they disagree with each other by 14° at 10 miles. At the region's airports all
+three are within 2.8° on average, so that test does not choose between them. Near the plant,
+the HRRR has the smallest mean error: +6°, against +12° and +14° (Table 2). By mean absolute
+error, the three differ by 0.5° or less, at 19° to 20°.
 
 Table 10 lists the lines of evidence on the path, what each shares with the others and its
 error at the stations.
@@ -801,32 +813,34 @@ smaller. AS02 to AS04 test only HYSPLIT's path and the paths at 222° or more. E
 filters don't yet add to this: every pooled run puts lead on a filter that EPA reported as
 non-detect.
 
-So the HRRR puts the path at 213° to 216°. The RAP and the airports' winds put it at 223° to
-227°. ERA5 and the turns to all five stations lie between, at 219° to 222°. With the 7%
-release, AS01's result fits only the tracker's 213° path, and only if the release point and
-the cloud top hold. No official source confirms the release point, and a top of 502 m moves
-the HRRR's path to 226.5°.
+So every line of evidence in Table 10 puts the path south of the monitors, at 213° to 229°.
+The HRRR puts it at 213° to 216°. The RAP and the airports' winds put it at 223° to 227°.
+ERA5 and the turns to all five stations lie between, at 219° to 222°. With the 7% release,
+AS01's result fits only the tracker's 213° path, and only if the release point and the cloud
+top hold. News reports and video support the release point, but a top of 502 m moves the
+HRRR's path to 226.5°.
 
 ## Limits
 
 - **Model estimates, not measurements.** Every path is a model result for an assumed
   release. None says where lead went, or how much.
 - **The release point.** The runs release the lead at the two magazines that the brief
-  models. No official source confirms that place. From the magazines, AS01 lies 3.6 miles
-  away at 232°. From the plant's nominal point, 1.1 miles to the north, it lies 4.5 miles
-  away at 222°. So whether a path crosses AS01 depends on the release point.
-- **No wind measurement at the plant.** Every turned run depends on how well the nearby
-  stations represent the plant. They disagree by up to 70° over 4 miles.
+  models. News reports and video that the brief cites support that place, though the permit
+  application that EPA posted redacts it. From the magazines, AS01 lies 3.6 miles away at
+  232°. From the plant's nominal point, 1.1 miles to the north, it lies 4.5 miles away at
+  222°. So whether a path crosses AS01 depends on the release point.
+- **No publicly released wind data from the plant.** Every turned run depends on how well
+  the nearby stations represent the plant. They disagree by up to 70° over 4 miles.
 - **The stations' reports.** All five give the direction in steps of 10°. Burlington
   airport, which has the most weight, reports once an hour. The US 218 road station
   differs from Mount Pleasant airport all day. The airports' one-minute winds were not yet
   in the archive on Dec. 9.
-- **No measurement aloft near the plant.** The nearest weather balloon and radar are at
-  the Davenport office of the National Weather Service, 66 miles north-northeast. The
-  analyses take in measurements of this kind, so these are not an independent test.
+- **No public wind data aloft nearby.** The nearest weather balloon and radar are at the
+  Davenport office of the National Weather Service, 66 miles north-northeast. The analyses
+  take in measurements of this kind, so these are not an independent test.
 - **One angle for the whole column.** The turned runs turn every level by the surface
-  correction. No station near the plant measured the wind aloft, and the modeled cloud top
-  is 251 m.
+  correction. No publicly released data gives the wind aloft near the plant, and the modeled
+  cloud top is 251 m.
 - **Other ways to turn the analyses.** The report turns each analysis to the stations'
   interpolated wind. It did not try two other ways: a turn by each station's own error, or
   a turn to RTMA's wind at the source.
@@ -1124,3 +1138,10 @@ tracker's 213° path leaves AS01 at the cloud's edge. It no longer calls the HRR
 analysis with the smallest error near the plant. By mean absolute error, the three analyses
 differ there by 0.5° or less. The plain-English section also compares AS01 with a limit
 three times as high, and smaller edits make other sentences more exact. No number changed.
+
+*Dec. 10, 2026, 7:35 a.m. CST.* With the published settings, each record puts the path south
+of EPA's monitors, and the report now says so. Of the 178 pooled runs, only four reach 230°
+at 10 miles, and all four have a cloud top of 502 m. The report also says that a wide cloud
+can still cover a monitor north of its path. It now says that news reports and video support
+the release point and that no publicly released wind data from the plant is available. No
+number changed.

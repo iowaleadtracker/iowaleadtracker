@@ -71,9 +71,9 @@ PAGES = {f"{ANALYSIS_FOLDER}/README.md": ANALYSIS_PATH, f"{PLUME_FOLDER}/README.
 DESCRIPTION = (
     "This is a preliminary, unofficial analysis. EPA's four continuous lead monitors "
     "(AS01-AS04) for the Nov. 25, 2026 detonation at the Iowa Army Ammunition Plant sat along "
-    "the forecast path. Reruns on NOAA's HRRR weather put the modeled cloud south of them, but "
-    "two other analyses put the nearest monitor inside it. These are model estimates, not "
-    "measurements."
+    "the forecast path. Reruns on three analyses of the weather put the modeled cloud's path "
+    "south of them. On two, the nearest monitor is still inside the cloud. These are model "
+    "estimates, not measurements."
 )
 WARNING = (
     "<b>This is an unofficial estimate, not from the Army or any government agency. "

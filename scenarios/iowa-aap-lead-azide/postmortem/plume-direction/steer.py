@@ -4,11 +4,11 @@ Usage (from the repository root)::
 
     python3 scenarios/iowa-aap-lead-azide/postmortem/plume-direction/steer.py WORK
 
-No station measured the wind at the plant, and no station measured it aloft. The
-tracker also needs much more than a wind at one point. It needs winds at 10 m, near 100 m
-and on eight pressure levels, on a grid of 5 by 5 points. It also needs cloud, sunshine,
-rain, mixing height and temperature. So this script keeps an analysis for all of that,
-and changes only the direction of its winds:
+No publicly released data gives the wind at the plant, or aloft near it, at this time.
+The tracker also needs much more than a wind at one point. It needs winds at 10 m, near
+100 m and on eight pressure levels, on a grid of 5 by 5 points. It also needs cloud,
+sunshine, rain, mixing height and temperature. So this script keeps an analysis for all
+of that, and changes only the direction of its winds:
 
 1. For each station and each hour, it averages the wind vectors of the reports within
    20 minutes of the hour.

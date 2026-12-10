@@ -52,8 +52,7 @@ it: don't use it to decide if you're safe; follow official instructions.
 - **Where.** Two vertical lines from 10 m to 251 m, one at each of the two magazines
   (40.8106, −91.2686 and 40.8085, −91.2698), half of the lead from each. The site's
   archived-weather maps start their cloud midway between the two, about 130 m from each.
-  The location comes from a reader's tip checked against published imagery. No official
-  source confirms it.
+  The location comes from a reader's tip, and news reports and video support it.
 - **Starting heights.** HYSPLIT spreads the lead evenly along each line, much as the
   site's model did until Dec. 7, 2026 (five even layers up to the 251 m top). Since then,
   the site's model starts the cloud as LLNL's HotSpot does (Homann and Aluzzi 2014). It

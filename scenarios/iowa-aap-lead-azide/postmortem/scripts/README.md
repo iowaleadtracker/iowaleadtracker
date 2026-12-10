@@ -50,11 +50,11 @@ Each file says what it holds in its `__made_from__` or `__levels_from__` key. Th
 plume-direction report's scripts (`../plume-direction/analyses.py` and `era5_levels.py`)
 made both. These are copies, so the brief needs nothing from that folder.
 
-No station measured the wind at the plant. `turn_weather.py OUT_DIR` turns the winds of
-each of the three analyses to the winds that stations near the plant reported. It keeps
-everything else of the analysis, and the speeds. One set of stations is the three
-airports around the plant (Burlington, Fort Madison and Mount Pleasant). The other set adds
-two Iowa DOT road stations, on US 34 and US 218.
+No publicly released wind data from the plant is available at this time.
+`turn_weather.py OUT_DIR` turns the winds of each of the three analyses to the winds that
+stations near the plant reported. It keeps everything else of the analysis, and the speeds.
+One set of stations is the three airports around the plant (Burlington, Fort Madison and
+Mount Pleasant). The other set adds two Iowa DOT road stations, on US 34 and US 218.
 
 The reports are in `../data/obs`: `asos_BRL_FSW_MPZ_day_20261125.csv` and
 `rwis_RBUI4_RMPI4_RARI4_day_20261125.csv`, from the Iowa Environmental Mesonet. They are

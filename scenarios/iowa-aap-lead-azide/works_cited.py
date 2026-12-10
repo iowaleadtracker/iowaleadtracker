@@ -1023,8 +1023,9 @@ ANALYSIS_METHOD = (
     "morning&rsquo;s weather from the HRRR system (Dowell et al. 2022), with the model as of "
     "Dec. 8. The analysis also runs NOAA&rsquo;s HYSPLIT model (Stein et al. 2015) on "
     "NOAA&rsquo;s archive of HRRR.</p>\n  <p>The analysis models the release from two "
-    "magazines that a reader pointed to and that match published imagery. However, no "
-    "official source confirms that location. The analysis places the Army&rsquo;s map by the "
+    "magazines that a reader pointed to and that match published imagery. News reports and "
+    "video support that location, though the permit application that EPA posted redacts "
+    "it. The analysis places the Army&rsquo;s map by the "
     "county lines printed on it. The results are model estimates, not measurements. No one "
     "outside the project reviewed them. The text, the code, and the data are on "
     f"{_a(ANALYSIS_FOLDER_URL, 'GitHub')}."
@@ -1077,6 +1078,19 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 10",
+        (
+            "Both reports and the notice at the top of this page now say plainly what the three "
+            "analyses of the blast morning&rsquo;s weather agree on. Each puts the cloud&rsquo;s "
+            "path south of this site&rsquo;s 9 a.m. map and of EPA&rsquo;s continuous lead "
+            "monitors. They differ on how far south, and so on whether the nearest monitor was "
+            "inside the cloud. Both reports also say that no publicly released wind data from "
+            "the plant is available at this time, not that no one measured it. The site&rsquo;s "
+            "method notes and both reports now say that news reports and video support the "
+            "modeled place of the blasts. The maps don&rsquo;t change."
+        ),
+    ),
     (
         "Dec. 10",
         (
