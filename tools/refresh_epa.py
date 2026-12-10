@@ -6,32 +6,48 @@ Usage::
     python3 tools/refresh_epa.py --check    # prints what changed, writes nothing
 
 It reads nine public layers behind EPA's Iowa Army Ammunition Plant response data viewer
-(the brief's ``epa_fetch.py`` reads two of them): the air sampling sites and the
-instruments EPA lists at each, the real-time readings of the four continuous lead monitors
-(Xact, AS01 to AS04), the soil sampling locations, the water sampling locations and the
-lab's lead result for each water sample (two layers added Dec. 2, which replaced EPA's
-earlier water results layer on its map), and that earlier layer, for the spots the new
-ones leave out, the air cassette (filter) results (added Nov. 29), each shown at its air
-site, the soil results (added Nov. 30), each shown at its soil sampling spot, and the
-lab's lead result for each soil sample (a table added Dec. 1), listed at its location's
-spot. It also lists EPA's other IAAAP layers and warns about any it doesn't know, since
-EPA adds them without notice. It writes ``scenarios/iowa-aap-lead-azide/epa_sites.json``,
-which the site build hands to the map as ``--reference-sites``. Refreshing it is a
-deliberate step, like the saved forecasts: the file is the record of what EPA had posted
-when it was pulled, and a build with it makes the same maps on any machine.
+(the brief's ``epa_fetch.py`` reads two of them):
+
+- the air sampling sites and the instruments that EPA lists at each;
+- the real-time readings of the four continuous lead monitors (Xact, AS01 to AS04);
+- the soil sampling locations;
+- the water sampling locations and the lab's lead result for each water sample (two
+  layers added Dec. 2, which replaced EPA's earlier water results layer on its map);
+- that earlier layer, for the spots that the new ones leave out;
+- the air cassette (filter) results (added Nov. 29), each shown at its air site;
+- the soil results (added Nov. 30), each shown at its soil sampling spot;
+- the lab's lead result for each soil sample (a table added Dec. 1), listed at its
+  location's spot.
+
+It also lists EPA's other IAAAP layers. It warns about any layer that it doesn't know,
+because EPA adds them without notice. It writes
+``scenarios/iowa-aap-lead-azide/epa_sites.json``, which the site build gives to the map as
+``--reference-sites``. A refresh of this file is a deliberate step, as for the saved
+forecasts. The file is the record of what EPA posted at the time of the download. A build
+with it makes the same maps on any machine.
 
 The values are EPA's preliminary data as posted. The lead layer does not name the
-substance or give a detection limit; EPA calls the stations "Xact stations monitoring for
-lead" (the brief's EPA 2026b). The water table gives each sample's lead result in µg/L, a flag
-(none, U, UB or UJ, which EPA's map doesn't define), its date without a time, whether EPA
-counts it as before or after the blast, and whether the water was "Raw" or "Finished"; the
-water locations are given to two decimal places of latitude and longitude.
+substance or give a detection limit. EPA calls the stations "Xact stations monitoring for
+lead" (the brief's EPA 2026b).
+
+The water table gives each sample's lead result in µg/L and a flag (none, U, UB or UJ,
+which EPA's map doesn't define). Each sample also has its date without a time, and whether
+EPA counts it as before or after the blast. The table also tells whether the water was
+"Raw" or "Finished". EPA gives the water locations to two decimal places of latitude and
+longitude.
+
 The air cassette layer gives one result per location as text ("NON DETECT"), with no unit,
 time, method or detection limit. The soil results layer says only whether each location is
 below background ("Yes", which EPA's map shows as "Within or below background.") or
-pending, with no value, unit, time, background level, method or detection limit. The soil
-table gives each sample's lead result in mg/kg, a flag (D, U or UJ, which EPA's map doesn't
-define), its date without a time, and whether EPA counts it as before or after the blast.
+pending. It gives no value, unit, time, background level, method or detection limit. The
+soil table gives each sample's lead result in mg/kg and a flag (D, U or UJ, which EPA's map
+doesn't define). It also gives the sample's date without a time, and whether EPA counts it
+as before or after the blast.
+
+References
+----------
+EPA (2026b) in the monitor-placement brief's list: U.S. EPA Heartland Region, Facebook
+post on the equipment used for the detonation, Nov. 25, 2026.
 """
 
 from __future__ import annotations
@@ -58,22 +74,24 @@ LAT0, LON0 = 40.825518, -91.266502
 #: after it are "since the blast", earlier ones are the baseline.
 EVENT = dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC)
 #: EPA's earlier water results layer (EARLIER_WATER) marks its Date_Collected field as UTC,
-#: but its times are the clock time in Iowa (CST, UTC-6): read as UTC, 35 of its 64 results
-#: (6:00 a.m. to 8:50 a.m. CST Nov. 25) would come before the 9 a.m. blast, yet EPA says all
+#: but its times are the clock time in Iowa (CST, UTC-6). Read as UTC, 35 of its 64 results
+#: (6:00 a.m. to 8:50 a.m. CST Nov. 25) come before the 9 a.m. blast. But EPA says that all
 #: 64 are "post-detonation water samples" with results on this map (EPA Press Office 2026b
-#: in works_cited), and its pre-blast baseline found lead at four places (EPA Press Office
-#: 2026a) where this layer has no detection. Read as CST they run from noon to 7:37 p.m.,
-#: all after the blast. The Xact layer's times are UTC: its monitors stop near 21:00Z Nov.
-#: 26, the 3 p.m. CST switch-off EPA gives. water_sites() warns if a result still comes
-#: before the blast.
+#: in works_cited). And its pre-blast baseline found lead at four places (EPA Press Office
+#: 2026a) where this layer has no detection. Read as CST, they run from noon to 7:37 p.m.,
+#: all after the blast. water_sites() warns if a result still comes before the blast.
+#:
+#: The Xact layer's times are UTC: its monitors stop near 21:00Z Nov. 26, the 3 p.m. CST
+#: switch-off that EPA gives.
 WATER_CLOCK = dt.timedelta(hours=6)
 # EPA's original viewer (cited in works_cited.py) now only shows this newer app inside it,
-# "Iowa Army Ammunition Plant Response Sample Data Viewer", so links go to the newer one.
+# "Iowa Army Ammunition Plant Response Sample Data Viewer". Thus links go to the newer one.
 VIEWER = "https://experience.arcgis.com/experience/00329268edc24f068127d26200d35a45"
 VIEWER_ITEM = "https://www.arcgis.com/sharing/rest/content/items/00329268edc24f068127d26200d35a45"
 # The viewer's data source for the Xact lead layer. A link with ?data_filter=<this>:<where>
 # opens the viewer with that layer filtered to one station (Experience Builder's URL
-# parameters). download() checks the viewer still has it, since EPA rebuilds its apps.
+# parameters). download() checks that the viewer still has it, because EPA rebuilds its
+# apps.
 XACT_SOURCE = "dataSource_1-1a214a59c41-layer-7"
 
 
@@ -99,20 +117,25 @@ def check_viewer() -> None:
 
 BRIEF_URL = "https://iowaleadtracker.com/monitor-placement/"
 
-#: What each instrument is, for the map's detail view, with the symbol beside its results
-#: (the shape of the kind of site it stands for; the Summa canister, which stands for none,
-#: a circle); whether it has posted results is
-#: shown from the data (``readings``), not written here. Keep these to what the sources say,
-#: and don't say what an instrument can't measure unless its source says so:
-#: Xact and the air cassette from the monitor-placement brief (EPA 2026a, 2026b there), and
-#: the Xact's inlets from EPA's Nov. 28 news release (EPA Press Office 2026a in works_cited);
-#: DustTrak from TSI's DustTrak II 8530 page, AreaRAE from Honeywell's AreaRAE Pro RAEMet
-#: sensor page, the Summa canister from EPA Compendium Method TO-15 (EPA/625/R-96/010b,
-#: 1999). All three are in works_cited.py (checked 28 November 2026).
-#: The detection limit shown beside lead-in-air results: the only one published, the
+#: What each instrument is, for the map's detail view, with the symbol beside its results.
+#: The symbol is the shape of the kind of site that the instrument stands for. The Summa
+#: canister stands for no kind, and its symbol is a circle. Whether an instrument has posted
+#: results comes from the data (``readings``), not from this table.
+#:
+#: Keep these to what the sources say. Don't say what an instrument can't measure unless its
+#: source says so. The sources are:
+#:
+#: - Xact and the air cassette: the monitor-placement brief (EPA 2026a, 2026b there);
+#: - the Xact's inlets: EPA's Nov. 28 news release (EPA Press Office 2026a in works_cited);
+#: - DustTrak: TSI's DustTrak II 8530 page;
+#: - AreaRAE: Honeywell's AreaRAE Pro RAEMet sensor page;
+#: - the Summa canister: EPA Compendium Method TO-15 (EPA/625/R-96/010b, 1999).
+#:
+#: The last three are in works_cited.py (checked 28 November 2026).
+#: The detection limit shown beside lead-in-air results. It is the only one published: the
 #: Army's, from the legend of its 3 p.m. air map ("0.18 ug/m3 - Lead Air Sampling Method
-#: Detection Limit"; McFate 2026d in works_cited.py). It is for the Army's sampling method;
-#: EPA hasn't published the Xact monitors' own.
+#: Detection Limit"; McFate 2026d in works_cited.py). It is for the Army's sampling method.
+#: EPA did not publish the Xact monitors' own limit.
 AIR_LIMIT = {
     "v": 0.18,
     "unit": "µg/m³",
@@ -138,7 +161,7 @@ INSTRUMENTS: dict[str, dict[str, Any]] = {
         "name": "Air cassette",
         "shape": "square",
         "limit": AIR_LIMIT,
-        # What EPA has said about them: its Nov. 29 release (EPA Press Office 2026c in
+        # What EPA said about them: its Nov. 29 release (EPA Press Office 2026c in
         # works_cited, read in full Nov. 30): "61 lab results from all air cassettes which
         # were placed at 39 locations", taken "prior to, during and up to eight hours after
         # the controlled detonation", "All air cassette samples came back as non-detect for
@@ -173,7 +196,7 @@ INSTRUMENTS: dict[str, dict[str, Any]] = {
     "water": {
         "name": "Water sample",
         "shape": "circle",
-        # What was tested for is from EPA's Nov. 28 release (EPA Press Office 2026a): "All
+        # What EPA tested for comes from its Nov. 28 release (EPA Press Office 2026a): "All
         # water and dust wipe sampling will be analyzed for total lead only." Neither it nor
         # EPA's water layers (WATER_TYPES) give a detection limit or define the flags.
         # summarize() adds what the data say, from the data (water_text).
@@ -184,7 +207,7 @@ INSTRUMENTS: dict[str, dict[str, Any]] = {
     "water_earlier": {
         "name": "Water sample, EPA's earlier results",
         "shape": "circle",
-        # EARLIER_WATER; what was tested for as "water" above. summarize() adds what its
+        # EARLIER_WATER. What EPA tested for is as for "water" above. summarize() adds what its
         # results are, from the data (earlier_water_text).
         "text": "Water collected for a lab to test for total lead (EPA, Nov. 28). These "
         "results are from EPA's earlier water layer, which its map showed until Dec. 2. Its "
@@ -207,18 +230,21 @@ ALIASES = {
     "summa cannister": "summa",
     "summa canister": "summa",
 }
-#: One symbol per kind of site, by what it can say about lead. No common standard exists
-#: for these; the diamond and square follow the monitor-placement brief's map. A site's
-#: details describe the kind's own instrument (the sample that says something about lead)
-#: and only name the other instruments there.
+#: One symbol for each kind of site, by what it can say about lead. No common standard
+#: exists for these. The diamond and square follow the monitor-placement brief's map. A
+#: site's details describe the kind's own instrument (the sample that says something about
+#: lead) and only name the other instruments there.
 #:
-#: "fill" is the color a site's symbol is filled with once results have been posted from
-#: it since the blast (until then it is outlined): the colors EPA's own map uses for each
-#: layer (its web map 4ac8e3f8e6f94a209292e5992aba5d5f, read Nov. 28, 2026). EPA colors
-#: each lead reading by one break, 32 µg/m³: "breaks" fill a monitor by its highest result
-#: since the blast, in the color of the first break it is below, else the last. Below the
-#: break EPA uses green; the site uses a neutral gray instead, so the map never reads as
-#: saying a place is safe (AGENTS.md). At or above it, EPA's yellow.
+#: "fill" is the color of a site's symbol once there are posted results from it since the
+#: blast. Until then, the symbol is only an outline. The fill colors are the ones that EPA's
+#: own map uses for each layer (its web map 4ac8e3f8e6f94a209292e5992aba5d5f, read Nov. 28,
+#: 2026).
+#:
+#: EPA colors each lead reading by one break, 32 µg/m³. "breaks" fill a monitor by its
+#: highest result since the blast. The color is that of the first break that the result is
+#: below, else the last. Below the break, EPA uses green. The site uses a neutral gray
+#: instead, so that the map never seems to say that a place is safe (AGENTS.md). At or above
+#: the break, the site uses EPA's yellow.
 KINDS: dict[str, dict[str, Any]] = {
     "lead": {
         "label": "Continuous lead monitor (Xact)",
@@ -256,8 +282,9 @@ KINDS: dict[str, dict[str, Any]] = {
         "instrument": "water",
         "fill": {"color": "#0000ff"},
     },
-    # EARLIER_WATER: EPA's map no longer shows them, so no EPA color is theirs now (it drew
-    # them in the same blue as "water"); a paler blue, which the map's key says is the site's
+    # EARLIER_WATER: EPA's map no longer shows them, so they have no EPA color now (it drew
+    # them in the same blue as "water"). The site uses a paler blue, and the map's key says
+    # that this color is the site's.
     "water_earlier": {
         "label": "Water sampling location, EPA's earlier results",
         "shape": "circle",
@@ -312,7 +339,7 @@ def instrument_keys(text: str) -> list[str]:
 
 def summarize_readings(recs: list[dict[str, Any]], unit: str) -> dict[str, Any]:
     """Summarize one instrument's results: since the blast, before it, and the last one."""
-    # a record without a time or a value is not a measurement: left out
+    # a record without a time or a value is not a measurement: leave it out
     rows = sorted(
         (r["Mon_Date_Time"], float(r["Mon_Results"]))
         for r in recs
@@ -343,9 +370,9 @@ def summarize_readings(recs: list[dict[str, Any]], unit: str) -> dict[str, Any]:
     }
 
 
-#: Sample locations farther than this from the plant are left out: EPA's first water layer
-#: put five samples at one point in the Atlantic, about 960 miles away, which can't be a
-#: site of this response. download() reports how many were left out.
+#: The script leaves out sample locations farther than this from the plant. EPA's first
+#: water layer put five samples at one point in the Atlantic, about 960 miles away. That
+#: point can't be a site of this response. download() reports how many it left out.
 MAX_MILES = 300.0
 
 
@@ -359,8 +386,8 @@ def miles_from_plant(lat: float, lon: float) -> float:
 def sample_spots(features: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
     """Return one site per spot for a layer of sample locations with start times.
 
-    EPA lists some spots several times, with different start times; each spot is one
-    place on the map, with every start time. Spots beyond MAX_MILES are left out.
+    EPA lists some spots several times, with different start times. Each spot is one
+    place on the map, with every start time. The function leaves out spots beyond MAX_MILES.
     """
     spots: dict[tuple[float, float], list[str]] = {}
     for ft in features:
@@ -389,40 +416,45 @@ def sample_spots(features: list[dict[str, Any]], kind: str) -> list[dict[str, An
 NON_DETECT = {"NON DETECT", "NON-DETECT", "NONDETECT", "ND"}
 
 
-#: EPA's water data, posted Dec. 2 on its v6 web map (e4ba31040dbf402c8129cad4d82370da),
-#: which replaced its water results layer (IAAAP_Water_Sampling_Locations, text results with
-#: times) with two layers, read Dec. 4, and again Dec. 6 after EPA's Dec. 5 update:
+#: EPA's water data, posted Dec. 2 on its v6 web map (e4ba31040dbf402c8129cad4d82370da).
+#: This map replaced EPA's water results layer (IAAAP_Water_Sampling_Locations, text results
+#: with times) with two layers. The two layers, read Dec. 4 and again Dec. 6 after EPA's
+#: Dec. 5 update, are:
 #:
 #: - Water_Sampling_Locations, "Water Sampling Locations (Initial Results Available,
-#:   Remaining Data Pending)" on the map: one point per location, with Location_ID,
-#:   LocationType ("SW" or "PW", which its map's legend calls "Recreational Water" and
-#:   "Public Water Supply"), LocationDescription (the name of a public water system for most
-#:   "PW" locations; from Dec. 5, the lake's name for most "SW" ones, else empty), Latitude
-#:   and Longitude, given to two decimal places until Dec. 5 (50 locations) and to four or
-#:   more since (77 locations).
+#:   Remaining Data Pending)" on the map. It has one point for each location, with:
+#:
+#:   - Location_ID;
+#:   - LocationType ("SW" or "PW", which its map's legend calls "Recreational Water" and
+#:     "Public Water Supply");
+#:   - LocationDescription: the name of a public water system for most "PW" locations.
+#:     From Dec. 5, it is the lake's name for most "SW" ones, else empty;
+#:   - Latitude and Longitude, given to two decimal places until Dec. 5 (50 locations),
+#:     and to four or more since then (77 locations).
+#:
 #: - Prioirty_Water_Sample_Results (EPA's spelling), "Water Sample Analytical Results" on the
-#:   map: one row per sample, with the soil table's columns (lab_row) and Activity ("Raw" or
-#:   "Finished"; EPA's map doesn't define them). Qualifier is empty for most results above the
-#:   lab's limit, or "U", "UB" or "UJ"; EPA's map doesn't say what they mean. Units "ug/L",
-#:   Matrix "Water".
+#:   map. It has one row for each sample, with the soil table's columns (lab_row) and
+#:   Activity ("Raw" or "Finished"; EPA's map doesn't define them). Qualifier is empty for
+#:   most results above the lab's limit, or "U", "UB" or "UJ". EPA's map doesn't say what
+#:   they mean. Units is "ug/L", and Matrix is "Water".
 #:
 #: Any other location type, activity, matrix, unit, flag or Pre/Post value stops the
-#: refresh, so the map never shows a kind of result its wording wasn't written for. A result
-#: for a location the locations layer doesn't list can't be placed: it is left off the map
-#: with a warning, and the water description counts it (Dec. 6: three results for location
-#: 47, one of them 7.54 µg/L before the blast, which EPA's Dec. 4 table gave to Ottumwa).
-#: EPA's v6 map's legend names the location types.
+#: refresh. Thus the map never shows a kind of result that its wording does not cover. A
+#: result for a location that the locations layer doesn't list has no position. The script
+#: leaves it off the map with a warning. The water description counts it (Dec. 6: three
+#: results for location 47, one of them 7.54 µg/L before the blast, which EPA's Dec. 4 table
+#: gave to Ottumwa). EPA's v6 map's legend names the location types.
 WATER_TYPES = {"SW": "recreational water", "PW": "public water supply"}
 WATER_LAB_FLAGS = ("", "U", "UB", "UJ")
 WATER_LAB_UNIT = "ug/L"
 WATER_ACTIVITY = {"RAW": "raw", "FINISHED": "finished"}
-#: The flags whose results set the line a site is noted above: EPA's table gives every
-#: result flagged U or UJ as 1 µg/L (Dec. 4: 136 of them), and every other result is above
-#: that. EPA doesn't define the flags; its Dec. 3 release says a non-detect "represents the
+#: The flags whose results set the line that a site is noted above. EPA's table gives every
+#: result flagged U or UJ as 1 µg/L (Dec. 4: 136 of them). Every other result is above that.
+#: EPA doesn't define the flags. Its Dec. 3 release says that a non-detect "represents the
 #: lowest level at which the testing can reliably measure and report lead" and that "only
 #: four samples from three locations registered detectable levels of lead" (EPA Press Office
-#: 2026f in works_cited), without saying which. So the map notes every result above that
-#: line, with its flag, rather than calling any of them detections.
+#: 2026f in works_cited). It does not say which. Thus the map notes every result above that
+#: line, with its flag, and calls none of them detections.
 WATER_FLOOR_FLAGS = ("U", "UJ")
 
 
@@ -452,7 +484,7 @@ def water_location(ft: dict[str, Any]) -> tuple[str, float, float, str]:
 def water_lab_sample(a: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """Return one row of EPA's water table as (location ID, the sample as the map lists it).
 
-    As lab_row, with EPA's word for the water (``activity``: "raw" or "finished").
+    This is as lab_row, with EPA's word for the water (``activity``: "raw" or "finished").
     """
     loc, sample = lab_row(a, "water", WATER_LAB_UNIT, WATER_LAB_FLAGS)
     if (a.get("Matrix") or "").strip().upper() != "WATER":
@@ -470,11 +502,11 @@ def water_sites(
     """Return one site per spot of EPA's water locations, with each sample's lab result.
 
     Locations EPA puts at the same point share one spot, named by their IDs and names
-    (water_location). ``readings["water"]`` has the counts of
-    lab_counts (a result with no flag counts toward ``labMax``); ``samples`` is empty, as
-    EPA's table has no text results. A row for a location EPA doesn't list is left out
-    with a warning (unplaced_water counts them for the description); locations beyond
-    MAX_MILES, and their rows, are left out.
+    (water_location). ``readings["water"]`` has the counts of lab_counts (a result with no
+    flag counts toward ``labMax``). ``samples`` is empty, because EPA's table has no text
+    results. The function leaves out a row for a location that EPA doesn't list, with a
+    warning (unplaced_water counts them for the description). It also leaves out locations
+    beyond MAX_MILES, and their rows.
     """
     spots: dict[tuple[float, float], list[tuple[str, str]]] = {}
     ids = []
@@ -533,9 +565,9 @@ def water_sites(
 def unplaced_water(
     locations: list[dict[str, Any]], rows: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Return the water lab results for locations EPA's locations layer doesn't list.
+    """Return the water lab results for locations that EPA's locations layer doesn't list.
 
-    Each is a sample as water_lab_sample gives it, with ``at`` its location ID.
+    Each is a sample as water_lab_sample gives it, with ``at`` as its location ID.
     """
     ids = {water_location(ft)[0] for ft in locations}
     out = []
@@ -549,11 +581,12 @@ def unplaced_water(
 def above_floor(samples: list[dict[str, Any]], floor: float | None) -> dict[str, Any]:
     """Return how many of a spot's results are above ``floor``, and the highest of them.
 
-    ``floor`` is the value EPA's table gives its U- and UJ-flagged results
-    (WATER_FLOOR_FLAGS); with none, nothing. ``aboveMax`` gives the highest one EPA counts as
-    after the blast, else the highest before it (the first, if tied): its amount, date, flag
-    and whether it is before or after the blast. A result from after the blast is never
-    hidden behind a higher one from before.
+    ``floor`` is the value that EPA's table gives its U- and UJ-flagged results
+    (WATER_FLOOR_FLAGS). With no ``floor``, the function returns nothing. ``aboveMax`` gives
+    the highest result that EPA counts as after the blast, else the highest before it (the
+    first, if tied). It gives the result's amount, date, flag and whether it is before or
+    after the blast. A higher result from before the blast never hides a result from after
+    it.
     """
     if floor is None:
         return {}
@@ -576,9 +609,10 @@ def water_text(
 ) -> str:
     """Return what EPA's water data say and don't, in words, from the saved spots.
 
-    The flags named are the ones in the data; the sentence on rounded positions is there
-    only while every location EPA gives is rounded to two decimal places. ``unplaced`` are
-    the results for locations EPA doesn't list (unplaced_water), which the map can't show.
+    The flags named are the ones in the data. The sentence on rounded positions is there
+    only while every location that EPA gives is rounded to two decimal places. ``unplaced``
+    are the results for locations that EPA doesn't list (unplaced_water), which the map
+    can't show.
     """
     lab = [x for s in water for x in s["readings"]["water"]["lab"]]
     if not lab:
@@ -654,7 +688,8 @@ def water_text(
 def water_result(text: str | None) -> tuple[str, float | None]:
     """Return ``("nd" | "pending" | "value", number)`` for one ``Results_Text``.
 
-    Anything else stops the refresh, so a new kind of result is read before it is shown.
+    Anything else stops the refresh, so that a person reads a new kind of result before the
+    map shows it.
     """
     t = (text or "").strip()
     if t.upper() in NON_DETECT:
@@ -725,14 +760,16 @@ def water_summary(samples: list[dict[str, Any]], unit: str) -> dict[str, Any]:
     return r
 
 
-#: EPA's earlier water results layer (IAAAP_Water_Sampling_Locations): on its map from its
-#: v2 web map (Nov. 27) to v5, left off its v6 map (Dec. 2) for Water_Sampling_Locations and
-#: Prioirty_Water_Sample_Results. Its sample numbers name their locations ("SW-146-" is
-#: location 146); 23 of its 57 spots have a location in the new layers, which the new
-#: results stand for. The other 34 (38 results, all "NON DETECT" and taken after the blast,
-#: and five "Pending Sampling on 11/28/26" placeholders) are not on EPA's v6 map, and EPA
-#: hasn't said why. The map keeps their results as EPA's earlier results, as their own kind;
-#: the placeholders, which have none, are left out.
+#: EPA's earlier water results layer (IAAAP_Water_Sampling_Locations). It was on EPA's map
+#: from its v2 web map (Nov. 27) to v5. EPA left it off its v6 map (Dec. 2) and used
+#: Water_Sampling_Locations and Prioirty_Water_Sample_Results in its place.
+#:
+#: Its sample numbers name their locations ("SW-146-" is location 146). 23 of its 57 spots
+#: have a location in the new layers, and the new results stand for them. The other 34 (38
+#: results, all "NON DETECT" and taken after the blast, and five "Pending Sampling on
+#: 11/28/26" placeholders) are not on EPA's v6 map. EPA did not say why. The map keeps their
+#: results as EPA's earlier results, as their own kind. It leaves out the placeholders,
+#: which have no results.
 EARLIER_WATER = "IAAAP_Water_Sampling_Locations"
 
 
@@ -745,10 +782,11 @@ def earlier_location(sample_id: str) -> str:
 def earlier_water_sites(features: list[dict[str, Any]], current: set[str]) -> list[dict[str, Any]]:
     """Return EPA's earlier water results at spots its current layers don't have.
 
-    One site per spot of the earlier layer, as the map showed it until Dec. 2, kind
-    ``water_earlier``: its samples listed with their times and results as posted (text).
-    Samples whose number names a location in ``current`` are left out; so is a spot with no
-    other result (only placeholders for samples still to be taken), or beyond MAX_MILES.
+    The function returns one site for each spot of the earlier layer, as the map showed it
+    until Dec. 2, of kind ``water_earlier``. Each site lists its samples with their times
+    and results as posted (text). The function leaves out samples whose number names a
+    location in ``current``. It also leaves out a spot with no other result (only
+    placeholders for samples still to be taken), or beyond MAX_MILES.
     """
     spots: dict[tuple[float, float], list[dict[str, Any]]] = {}
     units = set()
@@ -807,7 +845,8 @@ EARLIER_WATER_PRIVATE = (
 def layer_private(query_url: str) -> bool:
     """Return whether an ArcGIS layer answers that it needs a login ("Token Required").
 
-    A layer that was removed or renamed answers otherwise (or not at all): False.
+    A layer that EPA removed or renamed answers otherwise (or not at all): then the
+    function returns False.
     """
     q = urllib.parse.urlencode({"where": "1=1", "returnCountOnly": "true", "f": "json"})
     try:
@@ -818,16 +857,18 @@ def layer_private(query_url: str) -> bool:
     return err.get("code") == TOKEN_REQUIRED or err.get("messageCode") == "GWM_0003"
 
 
-#: The code ArcGIS answers a layer that needs a login with ("Token Required").
+#: The code that ArcGIS gives in its answer for a layer that needs a login ("Token
+#: Required").
 TOKEN_REQUIRED = 499
 
 
 def keep_earlier(saved: list[dict[str, Any]], *, private: bool) -> list[dict[str, Any]]:
     """Return the saved earlier water spots to keep, or stop the refresh.
 
-    Only a layer that answers it needs a login is said to be private
-    (EARLIER_WATER_PRIVATE); one that is gone or renamed, or no saved spots to keep, stops
-    the refresh, so the map neither says what isn't checked nor drops the spots unnoticed.
+    The function calls the layer private (EARLIER_WATER_PRIVATE) only if it answers that it
+    needs a login. A layer that is gone or renamed stops the refresh, and so do no saved
+    spots to keep. Thus the map never says what the script did not check, and it never
+    drops the spots without notice.
     """
     if not private:
         msg = f"EPA's {EARLIER_WATER} layer came back empty but isn't private: check it (READ)"
@@ -842,9 +883,10 @@ def keep_earlier(saved: list[dict[str, Any]], *, private: bool) -> list[dict[str
 def saved_earlier_sites(path: Path, current: set[str]) -> list[dict[str, Any]]:
     """Return the earlier water spots saved in ``path`` (``water_earlier``).
 
-    For when EPA's layer can no longer be read (EARLIER_WATER_PRIVATE). A spot with a
-    sample whose number names a location in ``current`` (EPA's current water locations) is
-    left out with a warning, as earlier_water_sites leaves out those samples.
+    Use this when the script can no longer read EPA's layer (EARLIER_WATER_PRIVATE). The
+    function leaves out, with a warning, a spot with a sample whose number names a location
+    in ``current`` (EPA's current water locations). This is as earlier_water_sites leaves
+    out those samples.
     """
     try:
         saved = json.loads(path.read_text(encoding="utf-8"))
@@ -905,10 +947,11 @@ def posted_text(
     return f"Of the sites on EPA's map, only {listed} have posted results." + also
 
 
-#: An air cassette result is shown at the air site nearest it if that site is within this
-#: many meters; a result farther from every air site stops the refresh, to be placed by
-#: hand. EPA's points for AS-5 and AS-8 (Nov. 29) are 690 and 1,108 m from those stations,
-#: and no other station is within 1.4 km of either; the rest are within 7 m.
+#: The map shows an air cassette result at the air site nearest it, if that site is within
+#: this many meters. A result farther from every air site stops the refresh, so that a
+#: person places it by hand. EPA's points for AS-5 and AS-8 (Nov. 29) are 690 and 1,108 m
+#: from those stations. No other station is within 1.4 km of either. The rest are within
+#: 7 m.
 CASSETTE_MATCH_M = 1500.0
 #: A result more than this far from its site says so in the site's details.
 CASSETTE_NOTE_M = 100.0
@@ -965,8 +1008,9 @@ def cassette_results(
     """Return EPA's air cassette results by the ID of the air site each is shown at.
 
     Each result goes to the air site nearest its own point (by coordinates, not by name),
-    if one is within CASSETTE_MATCH_M; a result farther from every site stops the refresh.
-    A result whose name differs from its site's is reported, not stopped.
+    if one is within CASSETTE_MATCH_M. A result farther from every site stops the refresh.
+    The function reports a result whose name is different from its site's name, but does
+    not stop.
     """
     out: dict[str, list[dict[str, Any]]] = {}
     for ft in features:
@@ -998,7 +1042,7 @@ def cassette_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
     """Summarize one air site's cassette results like a water spot's, with no times.
 
     EPA labels each "during event", so each counts as posted since the blast (``during``
-    says how many have no time); none is a number, so there is no highest or latest.
+    says how many have no time). No result is a number, so there is no highest or latest.
     """
     samples = sorted(samples, key=lambda x: x["id"])
     n = len(samples)
@@ -1019,20 +1063,20 @@ def cassette_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
 
 #: EPA's soil results (Non_Structures_Soils_Locations, "Lead Non-Structure Soil Sampling
 #: Locations" on its v4 web map c4907d58346248a6803ca1f4a2ea1249, posted Nov. 30, read
-#: Dec. 1): fields Location_ID, Latitude, Longitude, Result_Available ("Yes"/"No") and
-#: Below_Background ("Yes"/"Pending"). EPA's map pops up "Yes" as "Within or below
-#: background." and "Pending" as "Result is pending."; it gives no value, unit, time,
-#: background level, method or detection limit. Any other value stops the refresh: a "No"
-#: would mean above background, which the map must not show until its wording is decided.
+#: Dec. 1). The fields are Location_ID, Latitude, Longitude, Result_Available ("Yes"/"No")
+#: and Below_Background ("Yes"/"Pending"). EPA's map pops up "Yes" as "Within or below
+#: background." and "Pending" as "Result is pending.". It gives no value, unit, time,
+#: background level, method or detection limit. Any other value stops the refresh. A "No"
+#: means above background, and the map must not show that until its wording is decided.
 SOIL_RESULT = {
     "YES": ("background", "Within or below background"),
     "PENDING": ("pending", "Pending"),
 }
 #: A soil result goes to the soil spot nearest it if one is within this many meters, else
 #: it is a spot of its own. On Dec. 1, 55 of 61 were within 10 m of a listed spot. Four
-#: (SS-D-1-T1 to SS-D-4-T1) sit on points EPA's soil location layer lists without a start
-#: time, which sample_spots() leaves out, and two (SS-D-1-03, SS-D-1-T5) are 7.5 and 17.8 km
-#: from any point it lists: six spots of their own.
+#: (SS-D-1-T1 to SS-D-4-T1) sit on points that EPA's soil location layer lists without a
+#: start time, and sample_spots() leaves those points out. Two (SS-D-1-03, SS-D-1-T5) are
+#: 7.5 and 17.8 km from any point that it lists. These are six spots of their own.
 SOIL_MATCH_M = 50.0
 #: Where a soil result's time would be: EPA's layer gives none.
 SOIL_WHEN = "no time given"
@@ -1061,17 +1105,18 @@ SOIL_VERDICT_TEXT = (
 )
 #: EPA's table of lab results for soil (Non_Structures_Soils_Table2, "Lead Non-Structure
 #: Soil Analytical Results" on its v5 web map 3d24278714c8436ea2296db21c73727a, last edited
-#: Dec. 1, 8:06 p.m. CST, read Dec. 2): one row per sample, with Location_ID, Sample_ID,
-#: Analyte ("Lead"), Result, Qualifier ("D", "U" or "UJ"), Units ("mg/kg"), Matrix ("Soil"),
-#: Pre_Post_Detonation ("Pre" or "Post"), Latitude, Longitude and Date (month/day/year, no
-#: time). Neither the table nor EPA's viewer says what the qualifiers mean, or gives a
-#: method or a detection limit. Any other analyte, unit, qualifier or Pre/Post value stops
-#: the refresh, so the map never shows a kind of result its wording wasn't written for.
+#: Dec. 1, 8:06 p.m. CST, read Dec. 2). It has one row for each sample, with these fields:
+#: Location_ID, Sample_ID, Analyte ("Lead"), Result, Qualifier ("D", "U" or "UJ"), Units
+#: ("mg/kg"), Matrix ("Soil"), Pre_Post_Detonation ("Pre" or "Post"), Latitude, Longitude
+#: and Date (month/day/year, no time). Neither the table nor EPA's viewer says what the
+#: qualifiers mean, or gives a method or a detection limit. Any other analyte, unit,
+#: qualifier or Pre/Post value stops the refresh. Thus the map never shows a kind of result
+#: that its wording does not cover.
 SOIL_LAB_FLAGS = ("D", "U", "UJ")
 SOIL_LAB_WHEN = {"PRE": "pre", "POST": "post"}
 SOIL_LAB_UNIT = "mg/kg"
-#: That the amounts the models put on the ground are too small for soil to show is the
-#: brief's ("What testing could show it", Table A: under 0.1 mg/kg at the highest point).
+#: The brief says that the amounts that the models put on the ground are too small for soil
+#: to show ("What testing could show it", Table A: under 0.1 mg/kg at the highest point).
 #: EPA's Dec. 2 release (EPA Press Office 2026e in works_cited, read in full Dec. 2) says a
 #: "not detected" result means lead "was not found at or above the established 'reporting
 #: limit'", and that "marginal increases or decreases" between pre- and post-samples are
@@ -1119,7 +1164,7 @@ def lab_row(
 
     EPA's soil and water tables share their columns: Location_ID, Sample_ID, Analyte,
     Result, Qualifier, Units, Pre_Post_Detonation and Date (month/day/year, no time). A row
-    the map's wording wasn't written for (another analyte, unit, flag or Pre/Post value, no
+    that the map's wording does not cover (another analyte, unit, flag or Pre/Post value, no
     result, or a date that disagrees with Pre/Post) stops the refresh. ``what`` names the
     table in the message.
     """
@@ -1167,9 +1212,9 @@ def soil_lab_sample(a: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 def lab_counts(lab: list[dict[str, Any]], flags: tuple[str, ...], seen: str) -> dict[str, Any]:
     """Return the counts the map shows for a spot's lab results (``lab``, oldest first).
 
-    ``posted`` and ``before`` count the ones EPA labels post- and pre-detonation, so a spot
-    with a post-detonation result is filled on the map; ``flagged`` counts the results with
-    a flag other than ``seen`` (``flagNames`` lists those flags, from ``flags``); ``labMax``
+    ``posted`` and ``before`` count the ones that EPA labels post- and pre-detonation. Thus
+    the map fills a spot with a post-detonation result. ``flagged`` counts the results with
+    a flag other than ``seen`` (``flagNames`` lists those flags, from ``flags``). ``labMax``
     is the highest post-detonation result flagged ``seen``. ``max`` stays empty elsewhere:
     the map labels sites by it, in the air monitors' unit.
     """
@@ -1190,10 +1235,10 @@ def lab_counts(lab: list[dict[str, Any]], flags: tuple[str, ...], seen: str) -> 
 def add_soil_lab(spots: list[dict[str, Any]], rows: list[dict[str, Any]]) -> None:
     """Put EPA's lab results for soil into the spots' ``readings["soil"]``, by location ID.
 
-    Each row goes to the spot that lists its Location_ID among its soil results; see
-    lab_counts for what is added (a result flagged D counts toward ``labMax``). A row for a
-    location with no spot stops the refresh, unless the location is beyond MAX_MILES, where
-    no spot is kept.
+    Each row goes to the spot that lists its Location_ID among its soil results. See
+    lab_counts for what the function adds (a result flagged D counts toward ``labMax``). A
+    row for a location with no spot stops the refresh, unless the location is beyond
+    MAX_MILES, where the function keeps no spot.
     """
     where = {
         x["id"]: s for s in spots for x in (s["readings"].get("soil") or {}).get("samples", [])
@@ -1222,8 +1267,8 @@ def add_soil_lab(spots: list[dict[str, Any]], rows: list[dict[str, Any]]) -> Non
 def soil_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
     """Summarize one spot's soil results, with no times: none counts as since the blast.
 
-    ``untimed`` counts the results posted without a time, ``background`` those within or
-    below background; none is a number, so there is no highest or latest.
+    ``untimed`` counts the results posted without a time. ``background`` counts those within
+    or below background. No result is a number, so there is no highest or latest.
     """
     samples = sorted(samples, key=lambda x: x["id"])
     done = [x for x in samples if x["status"] != "pending"]
@@ -1248,14 +1293,14 @@ def add_soil_results(
     """Return the soil spots with EPA's soil results in ``readings["soil"]``.
 
     Each result goes to the spot nearest it (by coordinates) within SOIL_MATCH_M, or to a
-    spot of its own; results beyond MAX_MILES are left out. A spot with results is named by
-    EPA's location IDs there.
+    spot of its own. The function leaves out results beyond MAX_MILES. A spot with results
+    takes its name from EPA's location IDs there.
     """
     found: dict[int, list[dict[str, Any]]] = {}
     out = [copy.deepcopy(s) for s in spots]
     for ft in features:
         lat, lon, sample = soil_sample(ft)
-        # the nearest spot, counting the ones made for earlier results: results within
+        # the nearest spot, with the ones made for earlier results too: results within
         # SOIL_MATCH_M of each other share one spot, as at the listed ones
         d, k = min(
             ((meters_between(lat, lon, s["lat"], s["lon"]), k) for k, s in enumerate(out)),
@@ -1285,10 +1330,10 @@ def add_soil_results(
 def soil_texts(spots: list[dict[str, Any]]) -> tuple[str, str]:
     """Return what to add to the soil kind's label and its description, from the spots.
 
-    Every soil start time EPA lists so far is before the blast. Until EPA posts soil
-    results, say the samples are from before it; once it posts results that give no time,
-    say that instead (the start times are still before the blast, but the results may not
-    be from those samples). A later start time drops both.
+    Every soil start time that EPA lists so far is before the blast. Until EPA posts soil
+    results, say that the samples are from before it. Once it posts results that give no
+    time, say that instead. The start times are still before the blast, but the results may
+    not be from those samples. A later start time drops both.
     """
     event = EVENT.strftime("%Y-%m-%dT%H:%MZ")
     starts = [t for s in spots for t in s.get("starts", [])]
@@ -1324,11 +1369,13 @@ def summarize(  # noqa: PLR0913, PLR0917 - one argument per EPA layer
     ``water_earlier`` is EPA's earlier water results layer (EARLIER_WATER). With none,
     ``earlier_saved`` are its spots as last saved (saved_earlier_sites), kept as they are.
 
-    ``water`` is EPA's water locations (``Water_Sampling_Locations``), ``water_lab`` its
-    table of lab results for water (``Prioirty_Water_Sample_Results``), ``cassette``
-    its air cassette results (``Air_Cassette_Sample_Results``), ``soil_results`` its soil
-    results (``Non_Structures_Soils_Locations``), ``soil_lab`` its table of lab results for
-    soil (``Non_Structures_Soils_Table2``).
+    The other layers are:
+
+    - ``water``: EPA's water locations (``Water_Sampling_Locations``);
+    - ``water_lab``: its table of lab results for water (``Prioirty_Water_Sample_Results``);
+    - ``cassette``: its air cassette results (``Air_Cassette_Sample_Results``);
+    - ``soil_results``: its soil results (``Non_Structures_Soils_Locations``);
+    - ``soil_lab``: its table of lab results for soil (``Non_Structures_Soils_Table2``).
     """
     by_station: dict[str, list[dict[str, Any]]] = {}
     units = set()
@@ -1405,8 +1452,9 @@ def summarize(  # noqa: PLR0913, PLR0917 - one argument per EPA layer
     }
 
 
-#: EPA's IAAAP feature services (the names in their URLs): the nine this reads, and the ones
-#: it leaves out on purpose. Any other is new, and download() warns about it.
+#: EPA's IAAAP feature services (the names in their URLs): the nine that this script reads,
+#: and the ones that it leaves out on purpose. Any other is new, and download() warns about
+#: it.
 READ = {
     "Air_Sampling_and_Monitoring_Location",
     "IAAAP_Xact_Data_Public_Viewer",
@@ -1449,7 +1497,7 @@ SEARCH = "https://www.arcgis.com/sharing/rest/search?" + urllib.parse.urlencode(
 
 
 def unread_layers(items: list[dict[str, Any]]) -> list[str]:
-    """Return EPA's IAAAP feature services, from an ArcGIS search, that this doesn't know."""
+    """Return EPA's IAAAP feature services, from an ArcGIS search, that this script doesn't know."""
     names = set()
     for it in items:
         url = it.get("url") or ""
@@ -1459,12 +1507,12 @@ def unread_layers(items: list[dict[str, Any]]) -> list[str]:
 
 
 def warn(text: str) -> None:
-    """Report something to look at, without stopping: GitHub shows it as a warning."""
+    """Report something to look at, but do not stop: GitHub shows it as a warning."""
     sys.stderr.write(f"warning: {text}\n")
 
 
 def check_layers(epa_fetch: Any) -> None:  # noqa: ANN401 - the brief's module
-    """Warn about EPA layers this doesn't read: new services, or placeholders with data."""
+    """Warn about EPA layers that this script skips: new services, or placeholders with data."""
     with urllib.request.urlopen(SEARCH, timeout=60) as r:
         items = json.load(r).get("results", [])
     new = unread_layers(items)
@@ -1490,8 +1538,8 @@ def check_layers_safely(epa_fetch: Any) -> None:  # noqa: ANN401 - the brief's m
 def require_records(layers: dict[str, list[Any]]) -> None:
     """Stop if a layer came back with no records.
 
-    A layer EPA renamed or removed answers with an error, which reads as no records; saving
-    that would take its sites off the map as if EPA had withdrawn them.
+    A layer that EPA renamed or removed answers with an error, which reads as no records. If
+    the script saves that, the layer's sites go off the map, as if EPA withdrew them.
     """
     empty = [name for name, got in layers.items() if not got]
     if empty:

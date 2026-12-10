@@ -3,16 +3,23 @@
 Usage::
 
     python ground_fields.py MAP.html OVERLAY.npz
+    python ground_fields.py --hysplit OVERLAY.npz OUT.npz
 
 ``MAP.html`` is the site's archived-weather map for the Low case
 (``outputs/site/maps/archived-low-0900.html`` after ``make_map_picker.py --build``).
 ``OVERLAY.npz`` is the saved HYSPLIT run for the same blast (``overlay_0900.npz``, made by
-the scenario's ``hysplit-archived/make_overlay.py``), which is for all of the lead and is
-scaled here to the Low case.
+the scenario's ``hysplit-archived/make_overlay.py``). This run is for all of the lead, and
+the script scales it to the Low case.
 
-Writes ``data/ground_fields.npz``: lead on the ground eight hours after the blast, in
-kg/m2, for the lowest published case (7% of the lead airborne as fine dust), from the two
-models, cut to where either has 0.1 µg/ft2 or more. ``brief.py`` reads it.
+The script writes ``data/ground_fields.npz``: lead on the ground eight hours after the
+blast, in kg/m2, from the two models. The values are for the lowest published case (7% of
+the lead airborne as fine dust). The script cuts them to where either model has
+0.1 µg/ft2 or more. ``brief.py`` reads the file.
+
+With ``--hysplit``, the script writes only the ``hysplit_*`` arrays to ``OUT.npz``, cut to
+where HYSPLIT has 0.1 µg/ft2 or more. This is for a HYSPLIT run with no tracker map beside
+it: ``overlay_0900_resistance.npz`` gives
+``../hysplit-resistance/monitor-placement-brief/data/ground_fields.npz``.
 """
 
 from __future__ import annotations
@@ -65,9 +72,14 @@ def cut(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str, np.ndarr
 
 def main(args: list[str]) -> None:
     """Write ``data/ground_fields.npz`` from a built map and the saved HYSPLIT run."""
-    fields = {"tracker": cut(*tracker(Path(args[0]))), "hysplit": cut(*hysplit(Path(args[1])))}
+    if args[0] == "--hysplit":
+        fields = {"hysplit": cut(*hysplit(Path(args[1])))}
+        path = Path(args[2])
+    else:
+        fields = {"tracker": cut(*tracker(Path(args[0]))), "hysplit": cut(*hysplit(Path(args[1])))}
+        path = HERE / "data" / "ground_fields.npz"
     out: dict[str, Any] = {f"{k}_{n}": v for k, f in fields.items() for n, v in f.items()}
-    np.savez_compressed(HERE / "data" / "ground_fields.npz", **out)
+    np.savez_compressed(path, **out)
     for k, f in fields.items():
         print(f"{k}: {f['dep'].shape}, highest {float(np.max(f['dep'])) * UG_FT2:.0f} µg/ft2")
 

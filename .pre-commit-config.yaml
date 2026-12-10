@@ -1,7 +1,7 @@
-# Checks run on every commit. Set up once with:
+# These checks run on every commit. To set them up once, run:
 #   pip install -r requirements-dev.txt && pre-commit install
-# Run by hand with:  pre-commit run --all-files
-# Tool versions match requirements-dev.txt; bump both together.
+# To run them by hand:  pre-commit run --all-files
+# The tool versions match requirements-dev.txt. Bump both together.
 default_language_version:
   python: python3
 
@@ -19,9 +19,10 @@ repos:
       - id: mixed-line-ending
         args: ["--fix=lf"]
       - id: end-of-file-fixer
-        exclude: ^scenarios/.*/met_cache/  # saved API responses: kept byte-for-byte
+        # saved API responses: keep them byte-for-byte
+        exclude: ^(scenarios/.*/met_cache/|validation/hysplit-backtest/weather/.*\.json$)
       - id: trailing-whitespace
-        exclude: ^scenarios/.*/met_cache/
+        exclude: ^(scenarios/.*/met_cache/|validation/hysplit-backtest/weather/.*\.json$)
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -40,6 +41,11 @@ repos:
 
   - repo: local
     hooks:
+      - id: check-references
+        name: docstring references (numpy-style References sections)
+        entry: python tools/check_references.py
+        language: python
+        types: [python]
       - id: pytest-fast
         name: pytest (fast tests; run `pytest` for the full suite)
         entry: python -m pytest -m "not slow" -q

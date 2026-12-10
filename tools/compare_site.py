@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Check that two builds of the site are the same apart from build timestamps.
 
-Used to prove that code changes which should not change any output really don't:
+Use this script to prove that a code change which should not change any output really does not:
 
     python3 tools/compare_site.py OLD_SITE_DIR NEW_SITE_DIR
 
 Each map page (``maps/*.html``, and the staged days' ``s-*/maps/*.html``) embeds the
-model output as JSON. The payloads are compared exactly (every number, every string)
-after dropping ``meta.generated``, the build time. The landing page is compared as text
-after removing the build-time phrases and the content-hashed map file names, which
-change whenever ``generated`` does.
+model output as JSON. The script compares the payloads exactly (every number, every
+string) after it removes ``meta.generated``, the build time. It compares the landing page
+as text after it removes the build-time phrases and the hashed names of the map files.
+These names come from a hash of the content, so they change whenever ``generated`` does.
 """
 
 from __future__ import annotations

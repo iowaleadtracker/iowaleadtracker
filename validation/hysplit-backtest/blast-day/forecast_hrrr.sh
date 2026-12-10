@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Build an ARL weather file for the blast from one cycle of NOAA's raw HRRR FORECAST on
-# AWS: what the model forecast before the blast, for the hours of the blast. See
+# AWS. This is what the model forecast before the blast, for the hours of the blast. See
 # README.md, "HRRR forecast".
 #
 #   ./forecast_hrrr.sh CYCLE_UTC [FIRST_VALID_HOUR_UTC] [LAST_VALID_HOUR_UTC]   default 15 23
 #
-# For each valid hour it downloads hrrr.tCCz.wrfprsfFF.grib2 (the forecast on pressure
-# levels, FF hours after the cycle), converts it with HYSPLIT's api2arl_v4 as
-# nowcast_hrrr.sh does, and appends it to $WORK/hrrr_forecast_20261125_tCCz.arl. Needs
+# For each valid hour, it downloads hrrr.tCCz.wrfprsfFF.grib2 (the forecast on pressure
+# levels, FF hours after the cycle). It converts the file with HYSPLIT's api2arl_v4 as
+# nowcast_hrrr.sh does, and appends it to $WORK/hrrr_forecast_20261125_tCCz.arl. It needs
 # HYSPLIT_DIR (exec/api2arl_v4) and the ecCodes library.
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"

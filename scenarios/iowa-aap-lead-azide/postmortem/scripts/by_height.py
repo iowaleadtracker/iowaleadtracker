@@ -1,14 +1,14 @@
-"""How a HYSPLIT release is spread by height over its first two hours.
+"""Show how a HYSPLIT release spreads by height over its first two hours.
 
 Usage (from this folder, ``HYSPLIT_DIR`` set)::
 
     python by_height.py NAME=VERTICAL_RUN ... > by_height.json
 
 Each VERTICAL_RUN is a two-hour run that records the lead in 25 m layers every five
-minutes (``vertical_control.py`` writes its control file from another run's). Prints, for
-each NAME, the share of the lead below 100 m and above 150 m and the median height at
-times after the blast, in the form of ``hysplit_by_height`` in ``low_top.json``
-(``low_top.vertical`` reads the runs).
+minutes (``vertical_control.py`` writes its control file from another run's). For each
+NAME, the script prints the share of the lead below 100 m and above 150 m, and the median
+height, at times after the blast. The output has the form of ``hysplit_by_height`` in
+``low_top.json`` (``low_top.vertical`` reads the runs).
 """
 
 from __future__ import annotations

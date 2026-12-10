@@ -4,14 +4,18 @@ Usage (from this folder; needs matplotlib and Pillow)::
 
     python brief_runs.py
 
-Writes ``runs/NAME.jpg`` for the twelve runs of Table 4: the tracker and HYSPLIT, each on
-the forecast and on the weather analyzed afterward, with the cloud top at 251, 115 and
-61 m. Every picture shows the same 24-mile square around the plant on the same color
-scale: the highest hourly mean lead in air at the ground for the 7% case, from the fields
-in ``data`` that ``brief.py`` reads (the tracker on its fine cells, HYSPLIT on its own).
-Cells under the maker's 5-minute limit for EPA's continuous monitors are left blank; the
-dashed line is 0.18 µg/m³, the line on the brief's map. No background imagery is used, so
-nothing is downloaded. ``runs.json`` lists the pictures for the page.
+The script writes ``runs/NAME.jpg`` for the twelve runs of Table 4. These are the tracker
+and HYSPLIT, each on the forecast and on the weather analyzed afterward, with the cloud
+top at 251, 115 and 61 m.
+
+Every picture shows the same 24-mile square around the plant on the same color scale. It
+shows the highest hourly mean lead in air at the ground for the 7% case. The values come
+from the fields in ``data`` that ``brief.py`` reads (the tracker on its fine cells,
+HYSPLIT on its own).
+
+Cells under the maker's 5-minute limit for EPA's continuous monitors stay blank. The
+dashed line is 0.18 µg/m³, the line on the brief's map. The pictures use no background
+imagery, so the script downloads nothing. ``runs.json`` lists the pictures for the page.
 """
 
 from __future__ import annotations
@@ -42,9 +46,10 @@ PIXELS = 900
 MODELS = {"tracker": "Tracker", "hysplit": "HYSPLIT"}
 WEATHER = {"forecast": "forecast weather", "analyzed": "weather analyzed afterward"}
 TOPS = {"251": "251 m (published)", "115": "115 m", "61": "61 m"}
-#: The day these pictures were last drawn from changed fields. Set by hand when the fields
-#: change, not from the clock, so drawing them again without a change leaves the files alike.
-DRAWN = "Nov. 30, 2026"
+#: The day when the script last drew these pictures from changed fields. Set it by hand
+#: when the fields change, not from the clock. Thus if you draw them again without a change,
+#: the files stay alike.
+DRAWN = "Dec. 8, 2026"
 NOTE = (
     "Blast Nov. 25, 2026, 9 a.m. CST. Model estimates, not measurements. "
     "7% of the lead airborne. Unofficial."

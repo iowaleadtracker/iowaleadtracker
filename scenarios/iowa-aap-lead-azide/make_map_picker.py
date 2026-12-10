@@ -2,8 +2,8 @@
 """Build the iowaleadtracker.com site: one page with a blast-time and lead-in-the-air picker.
 
 The site lives in outputs/site/: index.html plus one map per (case, time) in
-outputs/site/maps/{case}-{HHMM}.html. The page loads only the map being looked at. The
-page itself is index_template.html, filled in here.
+outputs/site/maps/{case}-{HHMM}.html. The page loads only the map that the reader looks at.
+The page itself is index_template.html, which this module fills in.
 
     python3 make_map_picker.py --build    # run the model for every case and time
     python3 make_map_picker.py            # rewrite outputs/site/index.html from the maps
@@ -11,8 +11,8 @@ page itself is index_template.html, filled in here.
     python3 make_map_picker.py --deploy   # also upload the site to Cloudflare
 
 --build needs the .venv. --deploy uploads to the Cloudflare Worker iowaleadtracker: it
-runs `npx wrangler deploy` on a temporary folder whose public/ holds only the site, so
-nothing else in the repo (or the wrangler config) is published. Log in once first with
+runs `npx wrangler deploy` on a temporary folder whose public/ holds only the site, so that
+it publishes nothing else in the repo (or the wrangler config). Log in once first with
 `env -u CLOUDFLARE_API_TOKEN npx wrangler login`.
 """
 
@@ -39,6 +39,7 @@ from zoneinfo import ZoneInfo
 import brief_page
 import forecast_summary
 import mirror
+import plume_page
 import site_style
 import staged
 import works_cited
@@ -52,7 +53,8 @@ SITE = HERE / "outputs" / "site"
 MAPS = SITE / "maps"
 HASHED = SITE / "m"  # content-hashed copies of the maps, cached for a year
 PAGE_TEMPLATE = HERE / "index_template.html"
-#: Landing-page values that are plain text, not HTML: escaped before substitution.
+#: Landing-page values that are plain text, not HTML: render_page escapes them before
+#: substitution.
 PLAIN_TEXT_KEYS = (
     "about_who",
     "misting",
@@ -63,12 +65,12 @@ PLAIN_TEXT_KEYS = (
 )
 MET_CACHE = HERE / "met_cache" / "map_met_all.json"
 # The planned blast day (CST, UTC-6): the Army said on Nov. 22 that the blasts are now
-# scheduled for Wednesday. It is always built, its maps have no date in their names, and
-# links without a day code (#1200-permit) open it. (Monday, Nov. 23, the earlier planned
-# day, had this role until Nov. 23, 2026; Monday and Tuesday are no longer modeled.)
+# scheduled for Wednesday. The build always makes it, its maps have no date in their names,
+# and links without a day code (#1200-permit) open it. (Monday, Nov. 23, the earlier planned
+# day, had this role until Nov. 23, 2026. The site no longer models Monday and Tuesday.)
 DATE = "2026-11-25"
-# Days modeled, as (date, short code used in links). Another day is built only when the
-# saved forecasts include it (see build()), so adding one never makes a deploy download.
+# Days modeled, as (date, short code used in links). The build makes another day only when
+# the saved forecasts include it (see build()), so a new day never makes a deploy download.
 # Only Wednesday since Nov. 24: the Army Secretary said "Wednesday morning" (Nov. 23), and
 # Thursday cost as many Open-Meteo requests and build time as Wednesday (maintainer's
 # choice). The staged page (staged.py) still models Thursday and Friday.
@@ -85,13 +87,13 @@ LEAD_DAY = LEAD_DAYS[0]
 LAT, LON = 40.825518, -91.266502
 # 8:30, 9:00 and 9:30 a.m. (forecast_summary.WINDOW_HOURLY): the Army's Nov. 24 advisory and
 # FEMA's alert give about 9 a.m., so half an hour either side of it. Fewer times make each
-# refresh and deploy faster (maintainer's choice, Nov. 24; 10 a.m. to 1 p.m. were dropped).
-# Each start hour sizes its own wind grid, so each costs one Open-Meteo grid download per
-# weather model and day (README "Open-Meteo limits"); other minutes within an hour are free
-# (9:30 uses 9:00's). A time whose forecast isn't saved yet is skipped until the next refresh
-# (run_maps), so adding one never makes a deploy download.
-# Since Nov. 26 only 9:00 a.m., when the blast was carried out (maintainer's choice); 8:30
-# and 9:30 were alternatives while the time was uncertain.
+# refresh and deploy faster (maintainer's choice, Nov. 24; the maintainer dropped 10 a.m. to
+# 1 p.m.). Each start hour sizes its own wind grid, so each costs one Open-Meteo grid
+# download per weather model and day (README "Open-Meteo limits"). Other minutes within an
+# hour are free (9:30 uses 9:00's). The build skips a time without a saved forecast until the
+# next refresh (run_maps), so a new time never makes a deploy download.
+# Since Nov. 26, only 9:00 a.m., the time of the blast (maintainer's choice). 8:30 and 9:30
+# were alternatives while the time was uncertain.
 TIMES = ["09:00"]
 DEFAULT = "09:00"  # FEMA's Nov. 24 emergency alert: "Wed, Nov 25 at 9 AM"
 NOON_HOUR = 12
@@ -104,14 +106,14 @@ CASES = [
 ]
 # The page opens on the U.S. Army mitigated case (26%) since Nov. 27 (maintainer's choice):
 # it is the Army's own estimate, and the Army's latest deposition maps (Nov. 25, 3 p.m.)
-# still use it. From Nov. 26 it opened on the low case; before the blast, on the EPA permit
-# case, the most conservative one.
+# still use it. From Nov. 26, it opened on the low case. Before the blast, it opened on the
+# EPA permit case, the most conservative one.
 DEFAULT_CASE = "mid"
 # Weather behind the maps, as (id in file names and links, label in the Weather menu). The
 # page opens on the first one that is built.
 # - archived: NOAA's HRRR as Open-Meteo served it at 6:51 p.m. CST on Nov. 25, after all eight
-#   modeled hours had passed. It is saved in ARCHIVED_CACHE and replayed with
-#   ARCHIVED_AS_OF; nothing is downloaded.
+#   modeled hours passed. ARCHIVED_CACHE holds it, and the build replays it with
+#   ARCHIVED_AS_OF. The build downloads nothing.
 # - forecast: the forecasts the site showed before the blast (MET_CACHE, four models).
 SOURCES = [
     ("archived", "Archived weather (after the blast)"),
@@ -121,14 +123,14 @@ ARCHIVED_CACHE = HERE / "met_cache" / "archived_hrrr.json"
 ARCHIVED_AS_OF = "2026-11-26T00:51:31+00:00"
 ARCHIVED_MODEL = "ncep_hrrr_conus"
 ARCHIVED_NOTE = "archived weather (NOAA HRRR, saved Nov. 25, 6:51 p.m. CST)"
-# How the archived maps name their weather (the model would say "Open-Meteo forecast").
+# How the archived maps name their weather (without it, the model says "Open-Meteo forecast").
 ARCHIVED_LABEL = "archived NOAA HRRR (ncep_hrrr_conus, served Nov. 25, 6:51 p.m. CST)"
 # Where the archived-weather maps start the cloud: midway between the two magazines the
 # blasts were in, from a reader's tip checked against published imagery and video (the
 # monitor-placement brief, postmortem/monitor-placement-brief/data/source.json). No official
 # source confirms it. The forecast maps keep LAT, LON, the point for the whole plant the
-# site used before the blast, about 1.1 miles north, so they stay as they were shown. The
-# archived weather was saved for a grid centered on LAT, LON; --weather-at reuses it.
+# site used before the blast, about 1.1 miles north, so they stay as the site showed them.
+# The saved archived weather is for a grid centered on LAT, LON; --weather-at reuses it.
 ARCHIVED_LAT, ARCHIVED_LON = 40.8096, -91.2692
 # The zones on the Army's final maps for the 9 a.m. blast, traced and placed on the ground
 # (army-final-maps/README.md). A box under the maps for that blast draws them.
@@ -142,14 +144,14 @@ PLANT_BOUNDARY = HERE / "plant-boundary" / "boundary.json"
 ARMY_BLAST = (DATE, "09:00")  # the blast the Army's final maps are for
 # NOAA's HYSPLIT model for the same blast on NOAA ARL's archive of HRRR, saved as fields the
 # archived-weather maps can show (hysplit-archived/README.md). A button under the map
-# switches to it. HYSPLIT isn't run by the build; the saved file is read.
+# switches to it. The build doesn't run HYSPLIT; it reads the saved file.
 HYSPLIT_OVERLAY = HERE / "hysplit-archived" / "overlay_0900.npz"
 HYSPLIT_NOTE = "on NOAA\u2019s archived weather"
-# The first model with data for the whole run is shown; the rest make up the spread.
+# The map shows the first model with data for the whole run; the rest make up the spread.
 # RRFS first (3 km, gives the mixing height), then GFS (also gives it, reaches farthest),
 # HRRR (when it covers the run) and ECMWF (best global model, but no mixing height, so it
-# stays in the spread). ICON, GEM, UKMO and Meteo-France were dropped on Nov. 23, 2026: no
-# mixing height, coarse over Iowa, and they doubled the downloads against Open-Meteo's
+# stays in the spread). The site dropped ICON, GEM, UKMO and Meteo-France on Nov. 23, 2026:
+# no mixing height, coarse over Iowa, and they doubled the downloads against Open-Meteo's
 # daily limit.
 # GFS is Open-Meteo's gfs_global, the GFS alone: gfs_seamless serves HRRR for the first two
 # days over the US, so in the spread it repeated HRRR instead of adding GFS (Nov. 25, 2026).
@@ -176,30 +178,31 @@ MODEL_ARGS = [
     *("--dt", "60"),
     *("--grid", "360"),
     *("--scale-min", "0.15ug"),
-    # Deposition below EPA's lowest dust-lead action level (5 ug/ft2, floors) is hidden until
-    # the reader unticks the box. Without a minimum the view ran four powers of ten below its
-    # peak, to amounts no routine test would report (README, "Deposition minimum").
+    # The map hides deposition below EPA's lowest dust-lead action level (5 ug/ft2, floors)
+    # until the reader unticks the box. Without a minimum, the view ran four powers of ten
+    # below its peak, to amounts that no routine test reports (README, "Deposition minimum").
     *("--dep-scale-min", "5ug/ft2"),
     *("--decades", "4"),
     *("--weather-model", WEATHER),
     *("--met-cache", str(MET_CACHE)),
 ]
-# Lines of the model's output worth showing while building.
+# Lines of the model's output that the build shows in its log.
 BUILD_LOG_MARKERS = ("skipped", "shown:", "Error", "Traceback")
 CF_PROJECT = "iowaleadtracker"
-# The GitHub Pages mirror (see mirror.py) is built and published by this workflow.
+# This workflow builds and publishes the GitHub Pages mirror (see mirror.py).
 MIRROR_REPO = "iowaleadtracker/iowaleadtracker.github.io"
 MIRROR_WORKFLOW = "mirror.yml"
 WRANGLER = "wrangler@4.165.0"  # pinned; bump on purpose, not on every deploy
-# The Cloudflare account that holds the domain. It is kept out of the repo: put
+# The Cloudflare account that holds the domain. Keep it out of the repo: put
 # {"cf_account_id": "..."} in deploy.local.json next to this script (git-ignored), or set
 # IOWALEADTRACKER_CF_ACCOUNT_ID. Deploys always go to that account, even if the shell has
-# other Cloudflare credentials; wrangler uses its own login, or the API token in
+# other Cloudflare credentials. Wrangler uses its own login, or the API token in
 # IOWALEADTRACKER_CF_API_TOKEN (the GitHub Actions deploy, .github/workflows/deploy.yml).
 LOCAL_CONFIG = HERE / "deploy.local.json"
 CF_TOKEN_ENV = "IOWALEADTRACKER_CF_API_TOKEN"  # noqa: S105 - a variable name, not a secret
 # A GitHub token allowed to start the mirror workflow; the Actions deploy sets it, since
-# its own token can't start workflows in another repository. Locally, gh's login is used.
+# its own token can't start workflows in another repository. Locally, the script uses gh's
+# login.
 MIRROR_TOKEN_ENV = "IOWALEADTRACKER_MIRROR_TOKEN"  # noqa: S105 - a variable name
 # Files besides maps/, m/ and brand/ that --publish copies.
 PUBLISHED_FILES = (
@@ -220,8 +223,8 @@ SITE_URL = "https://iowaleadtracker.com/"
 SITE_NAME = "Iowa Lead Tracker"
 DESCRIPTION = (
     "Unofficial, open-model map of where lead from the Nov. 25, 2026 blast at the "
-    "Iowa Army Ammunition Plant could have traveled and settled, with its data, assumptions, and "
-    "sources published."
+    "Iowa Army Ammunition Plant possibly traveled and settled. Its data, assumptions, and "
+    "sources are public."
 )
 # The same without the date, for an update whose maps don't include the planned day yet.
 DESCRIPTION_NO_DATE = DESCRIPTION.replace("the Nov. 25, 2026 blast", "the blast")
@@ -264,7 +267,7 @@ OG_IMAGE_META = (
     f'\n<meta name="twitter:image" content="{SITE_URL}og.png">'
 )
 DEFAULT_WHO = "the Army, your county emergency management office, and state health officials"
-# Official contacts for the disclaimer, as (name, url). Confirm each before adding it.
+# Official contacts for the disclaimer, as (name, url). Confirm each before you add it.
 OFFICIAL_LINKS: list[tuple[str, str]] = []
 NUMBER_WORDS = [
     "zero",
@@ -424,10 +427,10 @@ def pulled_label(d: dt.datetime) -> str:
 
 
 def retrieved_at(cache: Path = MET_CACHE) -> dt.datetime | None:
-    """Return when the forecasts behind the maps (or another saved file) were downloaded.
+    """Return when a refresh downloaded the forecasts behind the maps (or another saved file).
 
-    That is the oldest fetch stamp in the cache, or the cache file's write time for caches
-    made before stamps were kept.
+    That is the oldest fetch stamp in the cache, or the cache file's write time for an older
+    cache without stamps.
     """
     try:
         with cache.open(encoding="utf-8") as f:
@@ -473,24 +476,24 @@ def find_python() -> str:
 
 
 def days_to_build() -> list[str]:
-    """Return the days to build: all of them while downloading, else those saved.
+    """Return the days to build: all of them for a download, else those saved.
 
-    With no saved forecasts (a refresh), every day is built and downloaded. With saved
-    forecasts (a deploy, which must not download), a day they don't cover is left out.
+    With no saved forecasts (a refresh), the build makes and downloads every day. With saved
+    forecasts (a deploy, which must not download), it leaves out a day that they don't cover.
     """
     if not MET_CACHE.exists():
         return [d for d, _ in DAYS]
     days = [d for d, _ in DAYS if d == DATE or cache_has_day(d)]
     for d, _ in DAYS:
         if d not in days:
-            print(f"no saved forecasts for {d} yet; leaving that day out")
+            print(f"no saved forecasts for {d} yet; the build leaves that day out")
     return days
 
 
 def remove_days_not_built(days: list[str]) -> None:
-    """Delete dated maps of days not being built (old or dropped days).
+    """Delete dated maps of days that this build doesn't make (old or dropped days).
 
-    Left over, they'd mix two forecasts or bring back a day no longer modeled.
+    If they stay, they mix two forecasts or bring back a day that the site no longer models.
     """
     for old in MAPS.glob("????-??-??-*.html"):
         if old.name[:10] not in days:
@@ -501,8 +504,8 @@ def weather_for(blast: dt.datetime, ref: dt.datetime) -> str:
     """Return the model order for a blast at ``blast``, forecast as of ``ref``.
 
     HRRR goes first once the blast is within HRRR_FIRST_HOURS of the forecast (the saved
-    pull's time, so a rebuild picks the same order); otherwise RRFS does. Either way a
-    model that doesn't cover the whole run is passed over for the next one.
+    pull's time, so a rebuild picks the same order); otherwise RRFS does. Either way, the
+    next model replaces a model that doesn't cover the whole run.
     """
     if blast - ref <= dt.timedelta(hours=HRRR_FIRST_HOURS):
         return WEATHER_SHORT_RANGE
@@ -512,16 +515,17 @@ def weather_for(blast: dt.datetime, ref: dt.datetime) -> str:
 def weather_for_day(day: str, pulled: dt.datetime | None) -> str:
     """Return the model order for every map of ``day``, forecast as of ``pulled``.
 
-    Picked once per day, at the default blast time, so a day's maps never mix HRRR and
-    RRFS. ``pulled`` (the saved forecasts' time; the clock for a refresh) is rounded down
-    to the hour, so a refresh and a later rebuild of its forecasts agree.
+    This function picks the order once per day, at the default blast time, so that a day's
+    maps never mix HRRR and RRFS. It rounds ``pulled`` (the saved forecasts' time; the clock
+    for a refresh) down to the hour, so that a refresh and a later rebuild of its forecasts
+    agree.
     """
     ref = (pulled or dt.datetime.now(dt.timezone.utc)).replace(minute=0, second=0, microsecond=0)
     return weather_for(dt.datetime.fromisoformat(f"{day}T{DEFAULT}-06:00"), ref)
 
 
 def sky_grid_args() -> list[str]:
-    """``--sky-grid`` with the saved finer weather grid (sky_grid.py), or nothing if none."""
+    """Return ``--sky-grid`` with the saved finer weather grid (sky_grid.py), or nothing."""
     import sky_grid  # noqa: PLC0415
 
     path = sky_grid.export()
@@ -532,14 +536,14 @@ def sky_grid_args() -> list[str]:
 # one isn't (dispersal.met.CACHE_ONLY_ENV and NOT_SAVED_EXIT; tests/test_site.py checks).
 CACHE_ONLY_ENV = "PUFF_MET_CACHE_ONLY"
 NOT_SAVED_EXIT = 3
-# Model runs at once when every forecast is saved: nothing is downloaded, so Open-Meteo's
-# limits don't apply. A build that downloads (a refresh) downloads one run at a time and
-# runs the rest at once from what those saved (run_maps).
+# Model runs at once when every forecast is saved: the build downloads nothing, so
+# Open-Meteo's limits don't apply. A build that downloads (a refresh) downloads one run at a
+# time and runs the rest at once from what those saved (run_maps).
 PARALLEL_RUNS = max(1, min(4, os.cpu_count() or 1))
 # One math-library thread per run: numpy's OpenBLAS otherwise starts a thread per core in
-# every run, and four runs fighting over the cores took about ten times longer than one after
-# another (CI, Nov. 24). The maps are the same bit for bit, and a run alone is no slower, so
-# every run gets it, downloading or not, and each map is made the same way.
+# every run, and four runs that fought over the cores took about ten times longer than one
+# after another (CI, Nov. 24). The maps are the same bit for bit, and a run alone is no slower.
+# So every run gets it, with or without a download, and the build makes each map the same way.
 ONE_THREAD = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
 
 
@@ -565,13 +569,13 @@ def run_maps(runs: list[Run], *, saved: bool, downloaded: Iterable[str] = ()) ->
     """Run the model for each map; return the labels skipped for want of a saved forecast.
 
     With ``saved`` (the forecasts are in their saved file), downloads are off and up to
-    PARALLEL_RUNS run at once. A run whose forecast isn't saved, such as a blast time added
-    since the last refresh, is skipped and its old map removed, so the page leaves that time
-    out until the next refresh downloads it; a deploy never downloads.
+    PARALLEL_RUNS run at once. The function skips a run whose forecast isn't saved, such as
+    a blast time added since the last refresh, and removes its old map. So the page leaves
+    that time out until the next refresh downloads it. A deploy never downloads.
 
     Without ``saved`` (a refresh, or the first download), the first run of each start hour
     (``start_hour``) not in ``downloaded`` goes one at a time and downloads what it needs.
-    The rest then run at once from what those saved, with downloads off; one that still
+    The rest then run at once from what those saved, with downloads off. One that still
     needs a download (none should) runs again afterwards and downloads it, so a refresh
     never skips a map. Only one run downloads at a time, so no two save to the forecast
     file at once.
@@ -600,13 +604,14 @@ def run_maps(runs: list[Run], *, saved: bool, downloaded: Iterable[str] = ()) ->
 
 
 def check_skipped(runs: list[Run], skipped: list[str]) -> None:
-    """Stop the build if maps were skipped that the last refresh should have made.
+    """Stop the build if it skipped maps that the last refresh had to make.
 
-    Skipping is for a blast time added since the last refresh: then every map of that start
-    hour is skipped, and the next refresh downloads it. Some maps of one start hour built
-    and others skipped means the saved forecasts are incomplete, and the default time on
-    the planned day skipped would leave the page without the map it opens on; either way a
-    deploy would quietly publish fewer maps than the refresh made, so it fails instead.
+    A skip is for a blast time added since the last refresh. Then the build skips every map
+    of that start hour, and the next refresh downloads it. If the build makes some maps of
+    one start hour and skips others, the saved forecasts are incomplete. If it skips the
+    default time on the planned day, the page has no map to open on. In both cases, a deploy
+    that goes on publishes fewer maps than the refresh made, without a warning. So the build
+    fails instead.
     """
     gone = set(skipped)
     hours: dict[str, set[bool]] = {}
@@ -624,7 +629,7 @@ def check_skipped(runs: list[Run], skipped: list[str]) -> None:
         raise SystemExit(
             "saved forecasts are incomplete: "
             + "; ".join(problems)
-            + ". Refresh the forecasts (tools/refresh_forecast.py) instead of deploying."
+            + ". Refresh the forecasts (tools/refresh_forecast.py) instead of a deploy."
         )
 
 
@@ -635,15 +640,16 @@ def _ignore(_: Run) -> None:
 def _run(
     runs: list[Run], *, parallel: bool, on_missing: Callable[[Run], None] = _ignore
 ) -> list[Run]:
-    """Run ``runs``: at once with downloads off, or one at a time downloading as needed.
+    """Run ``runs``: at once with downloads off, or one at a time with downloads as needed.
 
-    Return the runs that stopped for want of a saved forecast (only with downloads off),
-    calling ``on_missing`` for each as it's reported. Any other failure stops the build.
+    Return the runs that stopped for want of a saved forecast (only with downloads off).
+    Call ``on_missing`` for each of them when its run reports it. Any other failure stops
+    the build.
     """
     env = {**os.environ, **ONE_THREAD, **({CACHE_ONLY_ENV: "1"} if parallel else {})}
 
     def one(r: Run) -> tuple[Run, subprocess.CompletedProcess[str]]:
-        # Arguments are built here from constants; no shell is involved.
+        # This code builds the arguments from constants; it uses no shell.
         done = subprocess.run(  # noqa: S603
             r.cmd, cwd=TOOL, capture_output=True, text=True, check=False, env=env
         )
@@ -666,7 +672,7 @@ def _run(
         with ThreadPoolExecutor(PARALLEL_RUNS) as pool:
             for r, done in pool.map(one, runs):  # in order, so the log reads as before
                 report(r, done)
-    else:  # downloading: one at a time, and a failure stops the rest
+    else:  # with downloads: one at a time, and a failure stops the rest
         for r in runs:
             report(*one(r))
     return missing
@@ -675,8 +681,9 @@ def _run(
 def archived_runs(py: str) -> list[Run]:
     """Return the runs for the archived-weather maps: every case and time on DATE.
 
-    Same settings as the forecast maps, with one weather source (ARCHIVED_MODEL as saved in
-    ARCHIVED_CACHE) instead of four forecasts, and without the forecast's sky grid.
+    These runs use the same settings as the forecast maps, with one weather source
+    (ARCHIVED_MODEL as saved in ARCHIVED_CACHE) instead of four forecasts, and without the
+    forecast's sky grid.
     """
     args = list(MODEL_ARGS) + temperature_args(ARCHIVED_CACHE)
     args[args.index("--weather-model") + 1] = ARCHIVED_MODEL
@@ -698,7 +705,7 @@ def archived_runs(py: str) -> list[Run]:
                 *args,
                 *("--as-of", ARCHIVED_AS_OF),
                 *("--weather-label", ARCHIVED_LABEL),
-                "--no-sky-layer",  # that layer is labeled a forecast
+                "--no-sky-layer",  # that layer says it is a forecast
                 *("--home-url", SITE_URL),
                 *("--home-name", SITE_NAME),  # the button beside "NOAA HYSPLIT"
                 *army_outlines(DATE, t),
@@ -726,7 +733,7 @@ def army_outlines(day: str, t: str) -> list[str]:
 def build_archived(py: str) -> None:
     """Run the model on the archived weather; it is all saved, so nothing downloads."""
     if not ARCHIVED_CACHE.exists():
-        print(f"no archived weather in {ARCHIVED_CACHE}; leaving those maps out")
+        print(f"no archived weather in {ARCHIVED_CACHE}; the build leaves those maps out")
         for old in MAPS.glob("archived-*.html"):  # none from an earlier build either
             old.unlink()
         return
@@ -741,7 +748,7 @@ def build() -> None:
     py = find_python()
     days = days_to_build()
     remove_days_not_built(days)
-    # Replay the saved forecasts as of when they were pulled, so a rebuild on any later
+    # Replay the saved forecasts as of the time of their pull, so that a rebuild on any later
     # date (or another machine) uses the same weather and makes the same maps.
     pulled = retrieved_at() if MET_CACHE.exists() else None
     as_of = ("--as-of", pulled.isoformat()) if pulled else ()
@@ -809,9 +816,9 @@ def complete_times(day: str, source: str = "forecast") -> list[str]:
 def sources_built(times: list[str]) -> list[str]:
     """Return the weather sets with a map for every case and time, in the menu's order.
 
-    The forecast maps are always there (read_maps stops without them). The archived maps
-    are shown only when they cover every time the forecast maps do, so the Weather menu
-    always has a map for the time chosen.
+    The forecast maps are always there (read_maps stops without them). The page shows the
+    archived maps only when they cover every time that the forecast maps cover, so the
+    Weather menu always has a map for the time chosen.
     """
     built = ["forecast"]
     if complete_times(DATE, "archived") == times:
@@ -829,8 +836,8 @@ def pending_note(lead: str) -> str:
     if lead == LEAD_DAYS[0]:
         return ""
     return (
-        f"{day_label(LEAD_DAYS[0])} maps aren\u2019t in this update yet; the latest day "
-        "modeled is shown."
+        f"{day_label(LEAD_DAYS[0])} maps aren\u2019t in this update yet. The page shows the "
+        "latest day modeled."
     )
 
 
@@ -869,7 +876,7 @@ def source_values(maps: Maps) -> dict[str, str]:
         "open_source": json.dumps(opens),
         "all_sources": json.dumps([s for s, _ in SOURCES]),
         "source_hidden": "" if len(maps.sources) > 1 else " hidden",
-        # one blast time: nothing to choose, so the time menu and its buttons are hidden
+        # one blast time: nothing to choose, so the page hides the time menu and its buttons
         "time_hidden": "" if len(maps.times) > 1 else " hidden",
     }
 
@@ -877,8 +884,8 @@ def source_values(maps: Maps) -> dict[str, str]:
 def days_shown(times: list[str]) -> dict[str, list[str]]:
     """Return {day: blast times} for the planned day and every other day built in full.
 
-    Another day is shown only with every one of the planned day's blast times, so the
-    page's one time menu always has a map for the day chosen.
+    The page shows another day only when it has every one of the planned day's blast times,
+    so that the page's one time menu always has a map for the day chosen.
     """
     days = {DATE: times}
     for day, _ in DAYS:
@@ -887,7 +894,7 @@ def days_shown(times: list[str]) -> dict[str, list[str]]:
         if complete_times(day) == times:
             days[day] = times
         else:
-            print(f"maps for {day} don't cover every blast time; leaving that day out")
+            print(f"maps for {day} don't cover every blast time; the page leaves that day out")
     return days
 
 
@@ -898,7 +905,7 @@ def read_maps() -> Maps:
         raise SystemExit(f"no complete set of maps in {MAPS}; run with --build first")
     for t in TIMES:
         if t not in times:
-            print(f"missing a map for {t}, leaving it out")
+            print(f"no map for {t}; the page leaves it out")
     days = days_shown(times)
     pages: list[str] = []
     pages_by_day: dict[str, list[str]] = {}
@@ -1347,8 +1354,8 @@ def not_found_page() -> str:
 <body>
 <main>
   <h1>Page not found</h1>
-  <p>There&rsquo;s no page at this address. It may have been mistyped, or not be
-    published yet.</p>
+  <p>There&rsquo;s no page at this address. Possibly the address has a typing error, or
+    the page is not published yet.</p>
   <p><a href="/">Go to the {SITE_NAME} map</a></p>
   <p class="warn"><b>This is an unofficial estimate, not from the Army or any government
     agency. Don&rsquo;t use it to decide if you&rsquo;re safe.</b> Follow official
@@ -1360,7 +1367,7 @@ def not_found_page() -> str:
 
 
 def write_site(page: str, llms_txt: str, now: dt.datetime) -> Path:
-    """Write index.html, the brief's page and the small site files; return the index path."""
+    """Write index.html, the two analysis pages and the small site files; return the index path."""
     (SITE / "_headers").write_text(HEADERS, encoding="utf-8")
     (SITE / "404.html").write_text(not_found_page(), encoding="utf-8")
     (SITE / "llms.txt").write_text(llms_txt, encoding="utf-8")
@@ -1373,10 +1380,13 @@ def write_site(page: str, llms_txt: str, now: dt.datetime) -> Path:
         f"  <url><loc>{SITE_URL}</loc><lastmod>{now.date().isoformat()}</lastmod></url>\n"
         f"  <url><loc>{brief_page.page_url(SITE_URL)}</loc>"
         f"<lastmod>{now.date().isoformat()}</lastmod></url>\n"
+        f"  <url><loc>{plume_page.page_url(SITE_URL)}</loc>"
+        f"<lastmod>{now.date().isoformat()}</lastmod></url>\n"
         "</urlset>\n",
         encoding="utf-8",
     )
     brief_page.write(SITE, SITE_NAME, SITE_URL, fmt_time(now))
+    plume_page.write(SITE, SITE_NAME, SITE_URL, fmt_time(now))
     dest = SITE / "index.html"
     dest.write_text(page, encoding="utf-8")
     return dest
@@ -1392,7 +1402,7 @@ def publish() -> None:
     for name in PUBLISHED_FILES:
         if (SITE / name).exists():
             shutil.copyfile(SITE / name, dest / name)
-    for sub in ("maps", "m", "brand", brief_page.SLUG, staged.DIR_NAME):
+    for sub in ("maps", "m", "brand", brief_page.SLUG, plume_page.SLUG, staged.DIR_NAME):
         if (SITE / sub).is_dir():
             shutil.rmtree(dest / sub, ignore_errors=True)
             shutil.copytree(SITE / sub, dest / sub)
@@ -1436,8 +1446,8 @@ def deploy(project: str) -> None:
 def wrangler_env(environ: dict[str, str], account_id: str) -> dict[str, str]:
     """Return the environment for wrangler: this project's account and credentials only.
 
-    Every Cloudflare variable from the shell is dropped, so a token for some other
-    account can't be used by accident. Wrangler then uses its own login, unless
+    This function drops every Cloudflare variable from the shell, so that wrangler can't use
+    a token for some other account by accident. Wrangler then uses its own login, unless
     ``IOWALEADTRACKER_CF_API_TOKEN`` holds a token (as in the GitHub Actions deploy).
     """
     env = {k: v for k, v in environ.items() if not k.startswith(("CLOUDFLARE_", "CF_"))}
@@ -1449,7 +1459,7 @@ def wrangler_env(environ: dict[str, str], account_id: str) -> dict[str, str]:
 
 
 def _mirror_not_started(reason: str) -> None:
-    """Say that the mirror build wasn't started, loudly when running in GitHub Actions.
+    """Say that the mirror build didn't start, loudly in GitHub Actions.
 
     In Actions this is a warning annotation on the run and a line in its summary, so a
     green deploy doesn't hide a mirror that will lag until its own schedule notices.
@@ -1472,10 +1482,10 @@ def _mirror_not_started(reason: str) -> None:
 def trigger_mirror() -> None:
     """Start the GitHub Pages mirror build, if the GitHub CLI is available.
 
-    The mirror builds from the pushed ``main`` branch, so push before deploying for
-    both copies to match. Otherwise the mirror's own 15-minute check should notice, but
-    GitHub runs scheduled workflows on a best-effort basis, so a failure to start it is
-    reported (a warning in GitHub Actions).
+    The mirror builds from the pushed ``main`` branch, so push before you deploy, so that
+    both copies match. Otherwise the mirror's own 15-minute check should notice, but GitHub
+    runs scheduled workflows on a best-effort basis. So this function reports a failure to
+    start it (a warning in GitHub Actions).
     """
     gh = shutil.which("gh")
     if not gh:
@@ -1484,7 +1494,7 @@ def trigger_mirror() -> None:
     env = dict(os.environ)
     if env.get(MIRROR_TOKEN_ENV):
         env["GH_TOKEN"] = env[MIRROR_TOKEN_ENV]
-    # Arguments are constants and the gh path comes from PATH; no shell is involved.
+    # The arguments are constants and the gh path comes from PATH; the code uses no shell.
     r = subprocess.run(  # noqa: S603
         [gh, "workflow", "run", MIRROR_WORKFLOW, "-R", MIRROR_REPO],
         capture_output=True,

@@ -1,13 +1,15 @@
 """Draw the monitor-placement map over aerial imagery.
 
-Outlines where the highest hourly mean lead in air at the ground is 0.18 µg/m³ or more for
-the lowest published case (7% of the lead airborne as fine dust), from the modeled source,
-for the tracker's forecast (solid) and for the tracker and HYSPLIT rerun on analyzed
-weather (dashed). The zones traced from the Army's final ground map (lead on the ground of
-5 and 100 µg/ft² or more, its 26% case) are shaded, placed by the county lines on that map
-(``place_army_map.py``). The zones' first miles are hidden under the plant marker on the
-Army's map and are not drawn. The imagery is Esri World Imagery, fetched as map tiles
-when the map is drawn.
+The map outlines where the highest hourly mean lead in air at the ground is 0.18 µg/m³ or
+more. This is for the lowest published case (7% of the lead airborne as fine dust), from
+the modeled source. The outlines are for the tracker's forecast (solid) and for the
+tracker and HYSPLIT rerun on analyzed weather (dashed).
+
+The map shades the zones traced from the Army's final ground map (lead on the ground of 5
+and 100 µg/ft² or more, its 26% case). The county lines on that map give their position
+(``place_army_map.py``). The plant marker on the Army's map hides the zones' first miles,
+so the map does not draw them. The imagery is Esri World Imagery, which the script
+fetches as map tiles when it draws the map.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.text import Annotation
 from PIL import Image
 from scipy.ndimage import binary_closing, binary_fill_holes, gaussian_filter, map_coordinates
 
@@ -55,26 +58,43 @@ ARMY_LABEL = "Army map (final): lead on the ground, 5 and 100 µg/ft² or more, 
 STAMP = "Iowa Lead Tracker (iowaleadtracker.com) \u00b7 Preliminary analysis, pending peer review"
 STAMP_NOTE = "Unofficial analysis, not from the Army or any government agency"
 STAMP_BAND = 0.045  # share of the figure height kept for the source line
+#: The day when the script last drew the map from changed fields or a changed design. Set
+#: it by hand, not from the clock, so that a redraw without a change gives the same map.
+DRAWN = "Dec. 10, 2026"
 
 
 def title(fig: Figure, text: str) -> None:
-    """Left-aligned figure title, and the source line along the bottom of the figure."""
+    """Add a left-aligned figure title, and the source line and drawn date along the bottom."""
     fig.suptitle(text, fontsize=11, color=INK, x=0.01, ha="left")
     engine = fig.get_layout_engine()
     if engine is not None:
         engine.set(rect=(0, STAMP_BAND, 1, 1 - STAMP_BAND))  # keep the bottom band clear
-    fig.text(0.01, 0.012, STAMP, fontsize=8.5, color=INK, weight="bold", ha="left", va="bottom")
+    stamp = fig.text(
+        0.01, 0.012, STAMP, fontsize=8.5, color=INK, weight="bold", ha="left", va="bottom"
+    )
+    # the day it was drawn follows in plain type, as on the run pictures (brief_runs.py)
+    fig.add_artist(
+        Annotation(
+            f" \u00b7 drawn {DRAWN}",
+            xy=(1, 0),
+            xycoords=stamp,
+            fontsize=8.5,
+            color=INK,
+            ha="left",
+            va="bottom",
+        )
+    )
     fig.text(0.99, 0.012, STAMP_NOTE, fontsize=8, color=MUTED, ha="right", va="bottom")
 
 
 def army_zones() -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
-    """Return the Army's two ground zones on a lon-lat grid covering the map."""
+    """Return the Army's two ground zones on a lon-lat grid that covers the map."""
     traced = brief_lib.army_zones()
     west, east, south, north = BOX
     lon, lat = np.arange(west, east, 0.002), np.arange(south, north, 0.002)
     x, y = brief_lib.to_pixel(brief_lib.army_placement(), *np.meshgrid(lon, lat))
     zones = {}
-    for key, bridge in (("dep5", 4), ("dep100", 1)):  # county names are printed over the zones
+    for key, bridge in brief_lib.ZONE_BRIDGE_PX.items():  # county names are printed over the zones
         grown = np.pad(traced[key], bridge)
         closed = binary_closing(grown, iterations=bridge)[bridge:-bridge, bridge:-bridge]
         solid = binary_fill_holes(closed).astype(float)
@@ -83,7 +103,7 @@ def army_zones() -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
 
 
 def basemap() -> tuple[Image.Image, tuple[float, float, float, float]]:
-    """Fetch and stitch the imagery tiles covering BOX; return the image and its extent."""
+    """Fetch and stitch the imagery tiles that cover BOX; return the image and its extent."""
     west, east, south, north = BOX
     n = 2**ZOOM
 

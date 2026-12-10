@@ -1,13 +1,18 @@
 """Shared readers and measures for the comparison scripts.
 
-Both models are put on regular latitude-longitude grids so the same measures apply:
-the tracker's map payload (``Tracker``) and a HYSPLIT run directory (``Hysplit``).
-Hour ``h`` (1-based) is the clock hour ending ``h`` hours after the release.
+This module puts both models on regular latitude-longitude grids, so that the same
+measures apply. The two models are the tracker's map payload (``Tracker``) and a HYSPLIT
+run directory (``Hysplit``). Hour ``h`` (1-based) is the clock hour that ends ``h`` hours
+after the release.
 
-Tracker fields used (``dispersal/grid.py``): ``conc`` the clock-hour mean at the ground,
-``snap`` the field at the end of the hour, ``dep`` cumulative deposition. Its ``m60``
-field is the highest running 60-minute mean reached in each hour, an envelope, and is
-not an hourly mean.
+The module uses these tracker fields (``dispersal/grid.py``):
+
+- ``conc``: the clock-hour mean at the ground;
+- ``snap``: the field at the end of the hour;
+- ``dep``: cumulative deposition.
+
+The tracker's ``m60`` field is the highest running 60-minute mean reached in each hour, an
+envelope. It is not an hourly mean.
 """
 
 from __future__ import annotations
@@ -34,17 +39,18 @@ if TYPE_CHECKING:
     from numpy.typing import ArrayLike
 
 KM_PER_DEG = 111.195
-# The release is modeled from the sources in data/source.json (two magazines, half of the
-# lead each), given as offsets from the nominal point the site used. LAT0, LON0 is their
-# share-weighted midpoint; every distance and bearing is measured from it.
+# The models release the lead from the sources in data/source.json (two magazines, half of
+# the lead each). The file gives them as offsets from the nominal point that the site used.
+# LAT0, LON0 is their share-weighted midpoint. The scripts measure every distance and
+# bearing from it.
 _SRC = json.loads((Path(__file__).resolve().parents[1] / "data/source.json").read_text())
 NOMINAL_LAT, NOMINAL_LON = _SRC["nominal_point"]["lat"], _SRC["nominal_point"]["lon"]
 SOURCES = [(s["north_km"], s["east_km"], s["share"]) for s in _SRC["sources"]]
 _KM_PER_DEG_LON = KM_PER_DEG * math.cos(math.radians(NOMINAL_LAT))
 LAT0 = NOMINAL_LAT + sum(n * w for n, _, w in SOURCES) / KM_PER_DEG
 LON0 = NOMINAL_LON + sum(e * w for _, e, w in SOURCES) / _KM_PER_DEG_LON
-# The file also records each source's latitude and longitude. The models use the offsets;
-# the two must give the same place to within the stated accuracy.
+# The file also records each source's latitude and longitude. The models use the offsets.
+# The two must give the same place to within the stated accuracy.
 for _s in _SRC["sources"]:
     _dn = (_s["lat"] - NOMINAL_LAT) * KM_PER_DEG - _s["north_km"]
     _de = (_s["lon"] - NOMINAL_LON) * _KM_PER_DEG_LON - _s["east_km"]
@@ -98,7 +104,7 @@ def nominal_origin() -> Iterator[None]:
 
     Comparisons of one model with another, or with the Army's map placed at its own plume
     tip, don't depend on where the source is. They use the runs from the nominal point,
-    unmoved, so that moving the tracker's fields can't blur them.
+    unmoved, so that a move of the tracker's fields can't blur them.
     """
     global LAT0, LON0
     saved = LAT0, LON0
@@ -120,8 +126,9 @@ def _to_sources(stack: np.ndarray, dlat: float, dlon: float) -> np.ndarray:
     """Move fields modeled from the nominal point to each source and add them by share.
 
     The tracker's runs start at the nominal point. Over the 2 km to the sources its weather
-    (25 points about 115 miles apart) barely changes, so the cloud is moved without
-    rerunning. Bilinear interpolation, which smooths the sharpest edges by under a cell.
+    (25 points about 115 miles apart) barely changes. Thus the function moves the cloud and
+    does not run the model again. The move uses bilinear interpolation, which smooths the
+    sharpest edges by under a cell.
     """
     out = np.zeros_like(stack)
     for north, east, share in SOURCES:
@@ -159,9 +166,9 @@ def tracker(path: Path, scale: float = 1.0, *, moved: bool = True) -> Fields:
 def hysplit(run: Path, scale: float = 1.0, level: str = "00010", species: str = "P0") -> Fields:
     """Read a HYSPLIT run directory (CONTROL and cdump). Air is the 0-10 m layer.
 
-    Dumps the cdump with HYSPLIT's ``con2asc`` (needs ``HYSPLIT_DIR``). The CONTROL
-    releases 100% of the lead; ``scale`` 0.26 gives the Army's case. ``species`` keeps
-    the pollutants whose names start with it (all of them by default).
+    The function dumps the cdump with HYSPLIT's ``con2asc`` (this needs ``HYSPLIT_DIR``).
+    The CONTROL releases 100% of the lead. ``scale`` 0.26 gives the Army's case.
+    ``species`` keeps the pollutants whose names start with it (all of them by default).
     """
     lines = (run / "CONTROL").read_text().split("\n")
     i = next(k for k, line in enumerate(lines) if line.strip() == "cdump")
@@ -261,8 +268,9 @@ def overlap(
 ) -> dict[str, float]:
     """Return overlap of two models' zones on a common 0.005 degree grid.
 
-    Each model's zone is sampled at the common grid's cell centers (nearest cell).
-    ``iou`` is intersection over union; ``a_in_b`` the share of A's zone inside B's.
+    The function samples each model's zone at the common grid's cell centers (nearest
+    cell). ``iou`` is intersection over union. ``a_in_b`` is the share of A's zone inside
+    B's.
     """
     step = 0.005
     lat = np.arange(min(a.lat[0], b.lat[0]), max(a.lat[-1], b.lat[-1]), step)

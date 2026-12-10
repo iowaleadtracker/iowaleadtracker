@@ -4,83 +4,83 @@
   "title": "Tracker, forecast weather, cloud top 251 m (published)",
   "short": "Tracker, forecast, 251 m",
   "file": "runs/tracker-forecast-251.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "tracker-forecast-115",
   "title": "Tracker, forecast weather, cloud top 115 m",
   "short": "Tracker, forecast, 115 m",
   "file": "runs/tracker-forecast-115.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "tracker-forecast-61",
   "title": "Tracker, forecast weather, cloud top 61 m",
   "short": "Tracker, forecast, 61 m",
   "file": "runs/tracker-forecast-61.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "tracker-analyzed-251",
   "title": "Tracker, weather analyzed afterward, cloud top 251 m (published)",
   "short": "Tracker, analyzed, 251 m",
   "file": "runs/tracker-analyzed-251.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "tracker-analyzed-115",
   "title": "Tracker, weather analyzed afterward, cloud top 115 m",
   "short": "Tracker, analyzed, 115 m",
   "file": "runs/tracker-analyzed-115.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "tracker-analyzed-61",
   "title": "Tracker, weather analyzed afterward, cloud top 61 m",
   "short": "Tracker, analyzed, 61 m",
   "file": "runs/tracker-analyzed-61.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "hysplit-forecast-251",
   "title": "HYSPLIT, forecast weather, cloud top 251 m (published)",
   "short": "HYSPLIT, forecast, 251 m",
   "file": "runs/hysplit-forecast-251.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "hysplit-forecast-115",
   "title": "HYSPLIT, forecast weather, cloud top 115 m",
   "short": "HYSPLIT, forecast, 115 m",
   "file": "runs/hysplit-forecast-115.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "hysplit-forecast-61",
   "title": "HYSPLIT, forecast weather, cloud top 61 m",
   "short": "HYSPLIT, forecast, 61 m",
   "file": "runs/hysplit-forecast-61.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "hysplit-analyzed-251",
   "title": "HYSPLIT, weather analyzed afterward, cloud top 251 m (published)",
   "short": "HYSPLIT, analyzed, 251 m",
   "file": "runs/hysplit-analyzed-251.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "hysplit-analyzed-115",
   "title": "HYSPLIT, weather analyzed afterward, cloud top 115 m",
   "short": "HYSPLIT, analyzed, 115 m",
   "file": "runs/hysplit-analyzed-115.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  },
  {
   "key": "hysplit-analyzed-61",
   "title": "HYSPLIT, weather analyzed afterward, cloud top 61 m",
   "short": "HYSPLIT, analyzed, 61 m",
   "file": "runs/hysplit-analyzed-61.jpg",
-  "drawn": "Nov. 30, 2026"
+  "drawn": "Dec. 8, 2026"
  }
 ]

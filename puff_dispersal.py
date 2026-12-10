@@ -1,36 +1,36 @@
 #!/usr/bin/env python3
 r"""Hourly particle dispersal maps from a Gaussian puff model: the command line.
 
-Given a release location (lat/lon), a start date-time and a particle mass, this
-script:
+The script takes a release location (lat/lon), a start date-time and a particle
+mass. Then it does these steps:
 
-  1. pulls hourly wind, cloud, radiation, precipitation and boundary-layer
-     height for a 5x5 grid of points around the source from Open-Meteo
-     (historical ERA5 reanalysis for past dates, the forecast model otherwise;
-     no API key needed),
-  2. derives the particle's diameter and gravitational settling velocity from
-     its mass and density,
-  3. runs a Lagrangian Gaussian puff model (Pasquill-Gifford / Briggs
+  1. It pulls hourly wind, cloud, radiation, precipitation and boundary-layer
+     height from Open-Meteo for a 5x5 grid of points around the source. For past
+     dates it uses the historical ERA5 reanalysis, and otherwise the forecast
+     model. It needs no API key.
+  2. It derives the particle's diameter and gravitational settling velocity from
+     its mass and density.
+  3. It runs a Lagrangian Gaussian puff model (Pasquill-Gifford / Briggs
      dispersion, power-law wind profile, tilted-puff settling, dry and wet
-     deposition with source depletion, mixing-height reflection),
-  4. writes ONE self-contained HTML file: an interactive map with an hour
-     slider showing hourly-average ground-level air concentration and
-     cumulative deposition, puff positions, wind vectors, and a per-hour
-     mass budget. All data and code are embedded; only the optional basemap
-     tiles are fetched when the file is viewed.
+     deposition with source depletion, mixing-height reflection).
+  4. It writes ONE self-contained HTML file. The file has an interactive map with
+     an hour slider. The map shows the hourly average air concentration at ground
+     level, cumulative deposition, puff positions, wind vectors, and a per-hour
+     mass budget. The file holds all data and code. The page fetches only the
+     optional basemap tiles when you open the file.
 
-The model itself is in the ``dispersal`` package, one module per topic; this file
+The model is in the ``dispersal`` package, with one module for each topic. This file
 parses the options, runs the weather models and ensemble members, and writes the page.
 
-Requires Python 3.10+, numpy and scipy (requirements.txt).
+The script needs Python 3.10+, numpy and scipy (requirements.txt).
 
 Example
 -------
     python3 puff_dispersal.py --lat 39.74 --lon -104.99 \
         --time 2024-06-01T14:00Z --particle-mass 25ng --hours 24
 
-Run with --help for every option. See MODEL.md for the model description and
-its limitations: this is a screening tool, not a regulatory model.
+Run it with --help to see every option. See MODEL.md for the model description
+and its limitations. This is a screening tool, not a regulatory model.
 """
 
 from __future__ import annotations
@@ -46,15 +46,19 @@ from typing import TYPE_CHECKING, TextIO, TypeAlias
 
 import numpy as np
 
-from dispersal.constants import CLASSES, R_EARTH, TNT_MJ_PER_KG
+from dispersal.constants import CLASSES, R_EARTH, T_REF, TNT_MJ_PER_KG, VON_KARMAN
 from dispersal.deposition import (
     DEPOSITION_CITES,
     DEPOSITION_SCHEMES,
     LAND_USE,
+    REGULATORY_SCHEMES,
+    ZHANG_SCHEMES,
     deposition_velocity,
+    regulatory_deposition_velocity,
     schmidt_number,
 )
 from dispersal.grid import angular_smear, grid_fields
+from dispersal.hybrid import DEPOSITION_LAYER, PARTICLE_LAYER, PARTICLES_PER_PUFF, VERTICALS
 from dispersal.met import (
     CACHE_ONLY_ENV,
     MET_CACHE,
@@ -66,7 +70,7 @@ from dispersal.met import (
     build_met,
     rotated_met,
 )
-from dispersal.model import run_model
+from dispersal.model import PUFF_SPLITS, RESIDUAL_RETURNS, TRANSPORT_HEIGHTS, run_model
 from dispersal.output import hysplit_files, hysplit_overlay, pack, write_html
 from dispersal.particles import particle_properties
 from dispersal.source_term import (
@@ -74,6 +78,10 @@ from dispersal.source_term import (
     COARSE_DENSITY,
     CONFINEMENT,
     FINE_CASES,
+    HOTSPOT_CLOUD_HEIGHTS,
+    HOTSPOT_CLOUD_SHARES,
+    HOTSPOT_SIGMA_Y_FRAC,
+    HOTSPOT_SIGMA_Z_FRAC,
     MATERIALS,
     RELEASE_CASES,
     SIZE_PRESETS,
@@ -103,21 +111,21 @@ if TYPE_CHECKING:
 
 
 def _add_release_args(p: argparse.ArgumentParser) -> None:
-    """Location, time, particles, material and the release itself."""
+    """Add the options for location, time, particles, material and the release itself."""
     p.add_argument("--lat", type=float, required=True, help="release latitude (deg)")
     p.add_argument("--lon", type=float, required=True, help="release longitude (deg)")
     p.add_argument(
         "--time",
         default="now",
-        help="release start, ISO 8601 (e.g. 2024-06-01T14:00Z or "
-        "2024-06-01T08:00-06:00). Naive = UTC.",
+        help="release start, ISO 8601 (for example 2024-06-01T14:00Z or "
+        "2024-06-01T08:00-06:00). A time with no zone is UTC.",
     )
     p.add_argument(
         "--particle-mass",
         type=parse_size_dist,
         default=None,
-        help="mass of ONE particle with unit (kg g mg ug ng pg; bare number = kg), "
-        "or a size distribution 'MASS:FRACTION,...' e.g. "
+        help="mass of ONE particle with a unit (kg g mg ug ng pg; a bare number is kg), "
+        "or a size distribution 'MASS:FRACTION,...', for example "
         "'1pg:0.25,30pg:0.25,1ng:0.25,30ng:0.25' (default 10ng)",
     )
     p.add_argument(
@@ -125,7 +133,7 @@ def _add_release_args(p: argparse.ArgumentParser) -> None:
         type=parse_diam_dist,
         default=None,
         help="particle size by diameter instead of mass: '3um' or "
-        "'1um:0.25,10um:0.75' (nm um mm; bare number = um)",
+        "'1um:0.25,10um:0.75' (nm um mm; a bare number is um)",
     )
     p.add_argument(
         "--size-preset",
@@ -138,39 +146,41 @@ def _add_release_args(p: argparse.ArgumentParser) -> None:
         "--density",
         type=float,
         default=None,
-        help="particle density kg/m3 (default 1000 = aerodynamic-equivalent, or "
-        "the preset's value; pollen ~1000-1200, mineral dust ~2650)",
+        help="particle density, kg/m3 (default 1000, the aerodynamic equivalent, or "
+        "the preset's value; pollen about 1000-1200, mineral dust about 2650)",
     )
     p.add_argument(
         "--material",
         choices=sorted(MATERIALS),
         default=None,
-        help="material preset: sets what is tracked (e.g. lead in lead azide), "
-        "its share of the material, energy, density, sizes, units and "
-        "benchmark levels; any option given explicitly still wins",
+        help="material preset. It sets the tracked substance (for example lead in lead "
+        "azide), its share of the material, energy, density, sizes, units and "
+        "benchmark levels. An option that you give explicitly overrides the preset",
     )
     p.add_argument(
         "--tracked-fraction",
         type=float,
         default=None,
         help="mass fraction of the material that is the tracked substance "
-        "(e.g. 0.711 for lead in lead azide; default 1)",
+        "(for example 0.711 for lead in lead azide; default 1)",
     )
     p.add_argument(
-        "--tracked-name", default=None, help="name of the tracked substance for labels, e.g. lead"
+        "--tracked-name",
+        default=None,
+        help="name of the tracked substance for labels, for example lead",
     )
     p.add_argument(
         "--release-mass",
         type=parse_mass,
         default=None,
-        help="TOTAL particulate mass released (scales concentrations). "
-        "Default 1 kg, or explosive mass x airborne fraction",
+        help="TOTAL particulate mass released (it scales the concentrations). "
+        "Default 1 kg, or the explosive mass x the airborne fraction",
     )
     p.add_argument(
         "--release-duration",
         type=float,
         default=1.0,
-        help="hours over which the mass is released (0 = one instantaneous puff)",
+        help="hours during which the source releases the mass (0 = one instantaneous puff)",
     )
     p.add_argument("--release-height", type=float, default=10.0, help="release height (m)")
     p.add_argument("--source-sigma", type=float, default=5.0, help="initial puff size sigma (m)")
@@ -183,8 +193,8 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
         "--explosive-mass",
         type=parse_mass,
         default=None,
-        help="mass of material that detonates, e.g. 5ton (U.S. tons) or 5t "
-        "(metric tons); switches to an "
+        help="mass of material that detonates, for example 5ton (U.S. tons) or 5t "
+        "(metric tons). This option switches to an "
         "explosion source",
     )
     g.add_argument(
@@ -198,16 +208,16 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
         "--shots",
         type=int,
         default=1,
-        help="number of equal charges fired together at the site: the material "
-        "is the total, the cloud height comes from one charge",
+        help="number of equal charges fired together at the site. The material "
+        "is the total, and the cloud height comes from one charge",
     )
     g.add_argument(
         "--confinement",
         choices=sorted(CONFINEMENT),
         default="open",
         help="open = open-air surface burst; earth-covered = charge inside an "
-        "earth-covered or bermed structure, which halves the cloud height "
-        "unless --church-factor is given (screening assumption)",
+        "earth-covered or bermed structure. This choice halves the cloud height "
+        "unless you give --church-factor (a screening assumption)",
     )
     g.add_argument(
         "--airborne-fraction",
@@ -220,7 +230,7 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
         choices=sorted(RELEASE_CASES),
         default=None,
         help="documented reference case for the respirable share: "
-        # argparse formats help with %, so the cases' "20%" and "7%" must be escaped
+        # argparse formats help with %, so the code must escape the cases' "20%" and "7%"
         + "; ".join(f"{k} = {v}" for k, v in sorted(RELEASE_CASES.items())).replace("%", "%%"),
     )
     g.add_argument(
@@ -228,20 +238,18 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
         type=float,
         default=None,
         help="share of the lofted tracked substance that is respirable (fine "
-        "'fume' sizes); the rest goes into coarse 30 and 100 um particles "
+        "'fume' sizes). The rest goes into coarse 30 and 100 um particles "
         "on soil and debris",
     )
     g.add_argument(
-        "--cloud-layers",
-        type=int,
-        default=5,
-        help="puff layers spreading the material from ground to cloud top",
-    )
-    g.add_argument(
+        "--sigma-y-frac",
         "--cloud-radius-frac",
+        dest="cloud_radius_frac",
         type=float,
-        default=0.25,
-        help="initial horizontal sigma as a fraction of cloud-top height",
+        default=HOTSPOT_SIGMA_Y_FRAC,
+        help="initial horizontal sigma as a fraction of cloud-top height (default: "
+        "HotSpot's, half its cloud radius of 0.2 x the top). --cloud-radius-frac is the "
+        "old name of this option; it sets sigma, not the radius",
     )
     g.add_argument(
         "--church-factor",
@@ -252,17 +260,19 @@ def _add_explosion_args(p: argparse.ArgumentParser) -> None:
 
 
 def _add_run_args(p: argparse.ArgumentParser) -> None:
-    """Run length, time step, map grid and weather."""
+    """Add the options for run length, time step, map grid and weather."""
     p.add_argument("--hours", type=int, default=24, help="hours to simulate")
-    p.add_argument("--dt", type=float, default=120.0, help="model time step (s); divides 3600")
-    p.add_argument("--max-puffs", type=int, default=600, help="cap on puffs released")
+    p.add_argument(
+        "--dt", type=float, default=120.0, help="model time step (s); it must divide 3600"
+    )
+    p.add_argument("--max-puffs", type=int, default=600, help="maximum number of puffs to release")
     p.add_argument("--grid", type=int, default=260, help="map cells along the longer side")
     p.add_argument(
         "--extent-km",
         type=float,
         default=None,
         help="fix the map to a square of this half-width around the source "
-        "(finer cells for near-field detail); default fits the whole plume",
+        "(finer cells for near-field detail); the default fits the whole plume",
     )
     p.add_argument(
         "--wind-grid",
@@ -275,29 +285,89 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         type=Path,
         default=None,
         help="JSON file of forecast cloud cover and precipitation on a finer grid, "
-        "shown on the map only (see scenarios/iowa-aap-lead-azide/sky_grid.py); "
-        "the first series that covers the run is used",
+        "for the map only (see scenarios/iowa-aap-lead-azide/sky_grid.py). "
+        "The run uses the first series that covers it",
     )
     p.add_argument(
         "--no-residual-layer",
         dest="residual_layer",
         action="store_false",
-        help="let a falling mixing height fold the whole puff into the shallow "
-        "layer (the old behavior; overstates ground levels after sunset)",
+        help="let a mixing height that falls fold the whole puff into the shallow "
+        "layer (the old behavior; it overstates ground levels after sunset)",
+    )
+    p.add_argument(
+        "--residual-return",
+        choices=RESIDUAL_RETURNS,
+        default="height",
+        help="where lead held above the mixing height goes when it is under the mixing "
+        "height. 'height' (default) mixes evenly to the ground the lead that the mixing "
+        "height takes in as it rises. It keeps the lead that settles below the mixing height "
+        "at its own height. That lead then spreads as the puff does, until it spreads through "
+        "the layer. 'mixed' mixes all of it evenly (an earlier version, never on the site). "
+        "'held' keeps it from settling, so only a mixing height that rises brings it back "
+        "(an extreme, not an estimate)",
+    )
+    p.add_argument(
+        "--transport-height",
+        choices=TRANSPORT_HEIGHTS,
+        default=None,
+        help="the height whose wind moves a puff. 'center' (default): its center. 'lid': "
+        "no higher than the mixing height (a test of how much the height matters after "
+        "sunset, not a fix or a bound). 'depth': the wind averaged over the depth that the "
+        "puff's mass fills, as CALPUFF moves a puff (the default with --puff-split)",
+    )
+    p.add_argument(
+        "--puff-split",
+        choices=PUFF_SPLITS,
+        default="none",
+        help="'calpuff' splits a puff, as CALPUFF does, when the evening mixing height falls "
+        "to a quarter of the highest mixing height that the puff saw. The split cuts the "
+        "lead held aloft at half and a quarter of that height into puffs. Each of these puffs "
+        "moves with the wind over its own depth (this sets --transport-height depth). "
+        "'none' (default) keeps each puff whole",
+    )
+    p.add_argument(
+        "--vertical",
+        choices=VERTICALS,
+        default="puff",
+        help="'particles' moves each puff up and down as HYSPLIT moves its particles. Each "
+        "particle is a Gaussian puff across, and it moves with the wind at its own height. "
+        "The particles use HYSPLIT's turbulence, with HYSPLIT's mixed layer as a lid. "
+        "'puff' (default) keeps each puff Gaussian in the vertical",
+    )
+    p.add_argument(
+        "--particles-per-puff",
+        type=int,
+        default=PARTICLES_PER_PUFF,
+        help=f"with --vertical particles: particles per puff (default {PARTICLES_PER_PUFF})",
+    )
+    p.add_argument(
+        "--particle-layer",
+        type=float,
+        default=PARTICLE_LAYER,
+        help="with --vertical particles: depth (m) of the layer at the ground whose mean "
+        f"is the ground-level air. Default {PARTICLE_LAYER:g}, as in the HYSPLIT comparisons; "
+        f"at most {DEPOSITION_LAYER:g}, the surface layer that deposits",
+    )
+    p.add_argument(
+        "--particle-seed",
+        type=int,
+        default=0,
+        help="with --vertical particles: seed for the random turbulence (default 0)",
     )
     p.add_argument(
         "--no-pressure-levels",
         action="store_true",
-        help="do not use pressure-level winds aloft; extend the 100/120/80 m wind "
+        help="do not use pressure-level winds aloft. Extend the 100/120/80 m wind "
         "with the stability power law instead",
     )
     p.add_argument(
         "--weather-model",
         default="ensemble",
-        help="'ensemble' (default) runs the built-in set of forecast models: the "
-        "first is shown and the rest feed the uncertainty view. Or give "
-        "'best-match' for Open-Meteo's single default, or one or more "
-        "Open-Meteo model names separated by commas (first one is shown). "
+        help="'ensemble' (default) runs the built-in set of forecast models. The map "
+        "shows the first, and the rest feed the uncertainty view. Or give "
+        "'best-match' for Open-Meteo's single default. Or give one or more "
+        "Open-Meteo model names, separated by commas (the map shows the first). "
         "Built-in set: "
         + ", ".join(WEATHER_ENSEMBLE)
         + ". Historical dates and --wind always use a single source",
@@ -306,8 +376,8 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         "--ensemble",
         type=int,
         default=1,
-        help="number of wind-direction members (odd, e.g. 5). The map shows the "
-        "central run; an 'uncertainty' toggle shows the highest value any "
+        help="number of wind-direction members (odd, for example 5). The map shows the "
+        "central run. An 'uncertainty' toggle shows the highest value that any "
         "member gives",
     )
     p.add_argument(
@@ -320,15 +390,15 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         "--met-cache",
         default=None,
         metavar="FILE",
-        help="store Open-Meteo responses in this JSON file and reuse them on "
-        "later runs (reproducible, and spares the API)",
+        help="store Open-Meteo responses in this JSON file, and reuse them on "
+        "later runs. This makes runs reproducible and spares the API",
     )
     p.add_argument(
         "--weather-at",
         default=None,
         metavar="LAT,LON",
-        help="center the weather grid on this point instead of the release point, so a run "
-        "can use weather saved (--met-cache) for a nearby release point; the grid is in "
+        help="center the weather grid on this point instead of the release point. Then a run "
+        "can use weather saved (--met-cache) for a nearby release point. The grid is in "
         "map coordinates, so the cloud still gets the weather where it is",
     )
     p.add_argument(
@@ -336,25 +406,27 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         default=None,
         metavar="TEXT",
         help="describe the weather on the map with this text instead of the source's own "
-        "name, e.g. for weather saved after the fact, which is no longer a forecast",
+        "name. Use it, for example, for weather saved after the fact, which is no longer "
+        "a forecast",
     )
     p.add_argument(
         "--no-sky-layer",
         action="store_true",
-        help="leave the sky cover and rain layer off the map (it is labeled as a forecast)",
+        help="leave the sky cover and rain layer off the map (the map labels it as a forecast)",
     )
     p.add_argument(
         "--as-of",
         default=None,
         metavar="TIME",
-        help="treat this ISO 8601 time as 'now' when choosing forecast or archive weather; "
-        "set it to when a --met-cache was filled to rebuild the same maps on a later date",
+        help="treat this ISO 8601 time as 'now' when the run chooses forecast or archive "
+        "weather. To rebuild the same maps on a later date, set it to the time when a run "
+        "filled the --met-cache",
     )
     p.add_argument(
         "--wind",
         default=None,
         help="skip Open-Meteo and use a constant wind 'SPEED@DIR' "
-        "(m/s, direction blowing FROM in degrees), e.g. 5@270",
+        "(m/s, and the direction it blows FROM in degrees), for example 5@270",
     )
     p.add_argument(
         "--vd-extra",
@@ -374,18 +446,21 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
         choices=DEPOSITION_SCHEMES,
         default="zhang",
         help="size-resolved dry-deposition scheme: 'zhang' (Zhang et al. 2001) or 'emerson' "
-        "(its observational revision, Emerson et al. 2020)",
+        "(its observational revision, Emerson et al. 2020). For comparison, you can also "
+        "give a particle scheme of EPA's regulatory models, from u*, L and w*: 'isc3' "
+        "(EPA 1995), 'calpuff' (Scire et al. 2000) or 'aermod' (AERMOD's Method 1, EPA 2004)",
     )
     p.add_argument(
         "--deposition-spread",
         action="store_true",
-        help="also run every weather model with the other dry-deposition scheme and include "
-        "those runs in the uncertainty view (doubles the model runs)",
+        help="also run every weather model with the other of 'zhang' and 'emerson' (or both, "
+        "with a regulatory scheme). The uncertainty view includes those runs. This doubles "
+        "the model runs",
     )
 
 
 def _add_spread_args(p: argparse.ArgumentParser) -> None:
-    """How puffs grow: the Briggs stability-class curves or the turbulence-based scheme."""
+    """Add the puff-growth options: Briggs stability-class curves or the turbulence-based scheme."""
     g = p.add_argument_group(
         "cloud spread (how fast puffs grow sideways and vertically; see TURBULENCE.md)"
     )
@@ -396,8 +471,8 @@ def _add_spread_args(p: argparse.ArgumentParser) -> None:
         help="SPREAD METHOD. 'briggs' (default, the original method): Briggs (1973) rural "
         "curves by Pasquill stability class. 'turbulence': growth from the crosswind and "
         "vertical turbulence (u*, L, w* by AERMOD's methods; sigma_v, sigma_w by CALPUFF's "
-        "similarity formulas; Draxler time functions), checked against HYSPLIT and the "
-        "Prairie Grass and Sagebrush tracer experiments",
+        "similarity formulas; Draxler time functions). TURBULENCE.md compares it with "
+        "HYSPLIT and the Prairie Grass and Sagebrush tracer experiments",
     )
     g.add_argument(
         "--sigma-v-min",
@@ -410,21 +485,21 @@ def _add_spread_args(p: argparse.ArgumentParser) -> None:
         "--air-temperature-c",
         type=float,
         default=None,
-        help="with --spread turbulence: use this fixed air temperature (deg C) instead of "
-        "asking the weather source for it, so saved forecasts replay unchanged",
+        help="with --spread turbulence: use this fixed air temperature (deg C), not one "
+        "from the weather source, so that saved forecasts replay unchanged",
     )
     g.add_argument(
         "--spread-averaging",
         type=float,
         default=AVERAGING_DEFAULT_MIN,
         help="with --spread turbulence: averaging time, minutes, for the crosswind growth; "
-        "sigma_v is scaled by (minutes/60)^0.2. 10 (default) gives a narrower, more "
+        "the model scales sigma_v by (minutes/60)^0.2. 10 (default) gives a narrower, more "
         "concentrated cloud than 60",
     )
 
 
 def _add_removal_args(p: argparse.ArgumentParser) -> None:
-    """Water spray at the source and rain."""
+    """Add the options for water spray at the source and for rain."""
     g2 = p.add_argument_group("water spray at the source")
     g2.add_argument(
         "--spray-flow",
@@ -444,33 +519,38 @@ def _add_removal_args(p: argparse.ArgumentParser) -> None:
         "--spray-start",
         type=float,
         default=0.0,
-        help="minutes after the release that spraying starts",
+        help="minutes after the release when the spray starts",
     )
-    g2.add_argument("--spray-duration", type=float, default=60.0, help="minutes of spraying")
+    g2.add_argument(
+        "--spray-duration", type=float, default=60.0, help="duration of the spray, minutes"
+    )
     p.add_argument(
         "--rain",
         type=float,
         default=None,
         metavar="MM_PER_H",
-        help="override precipitation everywhere with this rate (mm/h), e.g. to "
-        "test wet removal; default uses the weather data",
+        help="override precipitation everywhere with this rate (mm/h), for example to "
+        "test wet removal. The default uses the weather data",
     )
     p.add_argument(
         "--scavenging",
         type=float,
+        # CALPUFF's Lambda = lambda R / R1 (Scire et al. 2000, Eq. 2-268, p. 2-130). The value
+        # is CALPUFF's default lambda for sulfate and nitrate in rain (Table 2-10, p. 2-131).
+        # Its sample control file also gives it for particles (Table 4-2, p. 4-20).
         default=1e-4,
         help="wet scavenging coefficient per mm/h of rain (1/s per mm/h)",
     )
 
 
 def _add_display_args(p: argparse.ArgumentParser) -> None:
-    """Levels of concern, color scale, page settings and outputs."""
+    """Add the options for levels of concern, color scale, page settings and outputs."""
     p.add_argument(
         "--loc",
         default=None,
         help="three levels of concern (low to high) for the yellow/orange/red "
-        "threat zones, per m3 unless given e.g. as 0.2ug/cm3; "
-        "editable in the page too (default 0.15mg,5mg,15mg or the "
+        "threat zones. They are per m3 unless you give another unit, for example 0.2ug/cm3. "
+        "You can also change them in the page (default 0.15mg,5mg,15mg or the "
         "material preset's)",
     )
     p.add_argument(
@@ -480,7 +560,7 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         "--dep-loc",
         default=None,
         help="three deposition levels (low to high) for the threat-zone view, "
-        "e.g. 5ug/ft2,40ug/ft2,100ug/ft2 (per m2 if no area unit; default "
+        "for example 5ug/ft2,40ug/ft2,100ug/ft2 (per m2 if there is no area unit; default "
         "1mg,10mg,100mg per m2 or the material preset's)",
     )
     p.add_argument(
@@ -490,29 +570,30 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         "--scale-max",
         type=parse_conc,
         default=None,
-        help="fix the top of the air-concentration color scale, e.g. "
-        "0.2ug/cm3 or 200mg (per m3); default is the run's maximum",
+        help="fix the top of the air-concentration color scale, for example "
+        "0.2ug/cm3 or 200mg (per m3); the default is the run's maximum",
     )
     p.add_argument(
         "--scale-min",
         type=parse_conc,
         default=None,
-        help="minimum air concentration to show, e.g. 0.2ug/cm3: the color "
-        "scale starts here and runs --decades above it; lower values "
-        "are hidden (toggle in page)",
+        help="minimum air concentration to show, for example 0.2ug/cm3. The color "
+        "scale starts here and runs --decades above it. The map hides lower values "
+        "(a toggle in the page)",
     )
     p.add_argument(
         "--dep-scale-min",
         type=parse_areal,
         default=None,
-        help="minimum deposition to show, e.g. 5ug/ft2: the deposition color scale starts "
-        "here and runs --decades above it; lower values are hidden (toggle in page)",
+        help="minimum deposition to show, for example 5ug/ft2. The deposition color scale "
+        "starts here and runs --decades above it. The map hides lower values (a toggle in "
+        "the page)",
     )
     p.add_argument(
         "--home-url",
         default=None,
-        help="site the map belongs to; shown in a banner when the map page is "
-        "opened on its own instead of inside that site",
+        help="site that the map belongs to. A banner shows it when someone opens the map "
+        "page on its own, not inside that site",
     )
     p.add_argument(
         "--home-name",
@@ -526,36 +607,38 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         default=None,
         metavar="FILE",
         help="add a saved NOAA HYSPLIT run for the same release (a file made by a "
-        "scenario's make_overlay.py) to the map as a second view readers can switch to; it "
-        "is scaled to this run's release mass",
+        "scenario's make_overlay.py) to the map, as a second view that readers can switch "
+        "to. The script scales it to this run's release mass",
     )
     p.add_argument(
         "--reference-outlines",
         default=None,
         metavar="FILE",
         help="add outlines from another source (for example an agency's published map) that "
-        'readers can switch on: a JSON file with a name, a note, links, and under "air" and '
-        '"dep" a list of zones, each a label and lines of [latitude, longitude] points',
+        "readers can switch on. Give a JSON file with a name, a note, links, and under "
+        '"air" and "dep" a list of zones. Each zone has a label and lines of [latitude, '
+        "longitude] points",
     )
     p.add_argument(
         "--site-boundary",
         default=None,
         metavar="FILE",
         help="outline the release site's grounds on the map (for example an agency's "
-        "boundary of the plant), with a box to hide it: a JSON file with a name, a note, "
-        '"links" and "lines", each a closed line of [latitude, longitude] points',
+        "boundary of the plant), with a box to hide it. Give a JSON file with a name, a "
+        'note, "links" and "lines". Each line is a closed line of [latitude, longitude] points',
     )
     p.add_argument(
         "--reference-sites",
         default=None,
         metavar="FILE",
         help="add measurement sites from another source (for example an agency's sampling "
-        "sites) that readers can switch on and tap for details: a JSON file with a name, a "
-        'note, links, "kinds" (a label, a shape and, optionally, the instrument a site\'s '
-        'details describe), "instruments" (a name, a description and, optionally, a shape '
-        'and a detection limit for each) and "sites", each a kind, a latitude and '
-        'longitude, its instruments and, optionally, an id and "readings": for each '
-        "instrument there, a summary of its results or null",
+        "sites) that readers can switch on and tap for details. Give a JSON file with a "
+        'name, a note, links, "kinds", "instruments" and "sites". Each kind has a label, a '
+        "shape and, optionally, the instrument that a site's details describe. Each "
+        "instrument has a name, a description and, optionally, a shape and a detection "
+        "limit. Each site has a kind, a latitude and longitude, its instruments and, "
+        'optionally, an id and "readings". The readings give, for each instrument there, a '
+        "summary of its results or null",
     )
     p.add_argument(
         "--hysplit-overlay-note",
@@ -566,29 +649,29 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--legend-note",
         default=None,
-        help="scenario line at the bottom of the map legend, e.g. the case and blast "
-        "time, so a screenshot of the map says what it shows",
+        help="scenario line at the bottom of the map legend, for example the case and "
+        "blast time. Then a screenshot of the map says what it shows",
     )
     p.add_argument(
         "--units",
         choices=["mass", "ugm3", "ugft2", "cm3", "count"],
         default=None,
-        help="initial display units: mass per m3 (auto prefix), ug/m3, ugft2 "
+        help="initial display units: mass per m3 (automatic prefix), ug/m3, ugft2 "
         "(air in ug/m3, deposition in ug/ft2), ug/cm3, or particle count",
     )
     p.add_argument(
         "--zone-metric",
         choices=["m60", "peak", "dep"],
         default=None,
-        help="initial threat-zone measure: m60 (max 60-min air average), peak "
-        "(max short-term air peak) or dep (cumulative deposition); default "
+        help="initial threat-zone measure: m60 (maximum 60-min air average), peak "
+        "(maximum short-term air peak) or dep (cumulative deposition). The default comes "
         "from the material, else m60",
     )
     p.add_argument(
         "--decades",
         type=int,
         default=5,
-        help="initial color-scale range in decades (2-8, adjustable in page)",
+        help="initial color-scale range in decades (2-8; you can change it in the page)",
     )
     p.add_argument(
         "--hysplit",
@@ -618,7 +701,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _resolve_material(a: argparse.Namespace, mat: Json, p: argparse.ArgumentParser) -> None:
-    """Tracked substance, its share of the material, and the material's energy."""
+    """Set the tracked substance, its share of the material, and the material's energy."""
     a.tracked_name = a.tracked_name or mat.get("tracked_name")
     if a.tracked_fraction is None:
         a.tracked_fraction = mat.get("tracked_fraction", 1.0)
@@ -629,7 +712,7 @@ def _resolve_material(a: argparse.Namespace, mat: Json, p: argparse.ArgumentPars
 
 
 def _resolve_sizes(a: argparse.Namespace, mat: Json) -> None:
-    """Particle sizes: explicit diameters > explicit masses > a named preset > 10 ng."""
+    """Set the particle sizes: explicit diameters > explicit masses > a named preset > 10 ng."""
     explicit = a.particle_diameter is not None or a.particle_mass is not None
     preset = a.size_preset or (None if explicit else mat.get("size_preset"))
     if a.density is None:
@@ -655,7 +738,7 @@ def _resolve_sizes(a: argparse.Namespace, mat: Json) -> None:
 
 
 def _resolve_display(a: argparse.Namespace, mat: Json) -> None:
-    """Display units, levels of concern and their labels."""
+    """Set the display units, levels of concern and their labels."""
     a.units = a.units or mat.get("units") or "mass"
     a.loc = a.loc or mat.get("loc") or "0.15mg,5mg,15mg"
     a.loc_labels = (
@@ -678,7 +761,7 @@ def _resolve_display(a: argparse.Namespace, mat: Json) -> None:
 
 
 def _check_spread(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
-    """Range checks for the cloud-spread options; the tuning options need turbulence."""
+    """Check the ranges of the cloud-spread options; the tuning options need turbulence."""
     if not (math.isfinite(a.sigma_v_min) and a.sigma_v_min >= 0):
         p.error("--sigma-v-min must be a number of at least 0")
     if not (math.isfinite(a.spread_averaging) and 0 < a.spread_averaging <= 60):
@@ -696,31 +779,91 @@ def _check_spread(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
         )
 
 
+def _vertical_meta(a: argparse.Namespace) -> dict[str, object]:
+    """Describe the vertical options for the page (an empty dict with the defaults)."""
+    if getattr(a, "vertical", "puff") == "particles":
+        return {
+            "vertical": f"HYSPLIT-style particles in the vertical, {a.particles_per_puff} per "
+            f"puff (random seed {a.particle_seed})",
+            "particleLayer": a.particle_layer,
+        }
+    notes = {
+        "lid": "puffs moved by the wind no higher than the mixing height (a sensitivity test)",
+        "depth": "each puff moved by the wind averaged over the depth its lead fills, as in "
+        "CALPUFF",
+    }
+    out = [notes[a.transport_height]] if a.transport_height in notes else []
+    if getattr(a, "puff_split", "none") == "calpuff":
+        out.append("puffs split as in CALPUFF when the mixed layer collapses in the evening")
+    return {"vertical": "; ".join(out)} if out else {}
+
+
+def _check_vertical(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
+    """Check the vertical options, and set the transport height if no option gives it."""
+    split = a.puff_split != "none"
+    if a.transport_height is None:
+        a.transport_height = "depth" if split else "center"
+    elif split and a.transport_height != "depth":
+        p.error(
+            "--puff-split moves each piece with the wind over its depth: leave out "
+            "--transport-height or give 'depth'"
+        )
+    if (a.transport_height == "depth" or split) and not a.residual_layer:
+        p.error("--transport-height depth and --puff-split need the residual layer")
+    particles = a.vertical == "particles"
+    tuned = (
+        a.particles_per_puff != PARTICLES_PER_PUFF
+        or a.particle_layer != PARTICLE_LAYER
+        or a.particle_seed != 0
+    )
+    if tuned and not particles:
+        p.error(
+            "--particles-per-puff, --particle-layer and --particle-seed need --vertical particles"
+        )
+    if particles and (
+        split
+        or a.transport_height != "center"
+        or a.spray_flow
+        or not a.residual_layer
+        or a.residual_return != "height"
+    ):
+        p.error(
+            "--vertical particles moves each particle with the wind at its own height and "
+            "has no residual-layer, split or spray options"
+        )
+    if particles and not (a.particles_per_puff >= 1 and 0 < a.particle_layer <= DEPOSITION_LAYER):
+        p.error(
+            "--particles-per-puff must be at least 1, and --particle-layer must be above 0 "
+            f"and at most {DEPOSITION_LAYER:g} m"
+        )
+
+
 def _resolve_run(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
-    """Cloud-height factor, cache, start time and range checks."""
+    """Set the cloud-height factor, cache and start time, and check the ranges."""
     if a.church_factor is None:
         a.church_factor = CONFINEMENT[a.confinement][0]
     if a.ensemble < 1 or a.shots < 1:
         p.error("--ensemble and --shots must be at least 1")
     _check_spread(a, p)
+    _check_vertical(a, p)
     if a.met_cache:
         MET_CACHE["path"], MET_CACHE["data"] = a.met_cache, None
     a.start, a.display_tz = parse_time(a.time)
     a.as_of = parse_time(a.as_of)[0] if a.as_of else None
     if 3600 % a.dt:
         p.error("--dt must divide 3600")
-    try:  # refuse a bad --weather-at here, before any weather model is tried
+    try:  # refuse a bad --weather-at here, before the run tries any weather model
         weather_point(a)
     except ValueError as e:
         p.error(str(e))
     if not (-90 < a.lat < 90 and -180 <= a.lon <= 360):
-        p.error("lat/lon out of range")
+        p.error("lat/lon is out of range")
     if a.hours < 1 or a.hours > 240:
         p.error("--hours must be 1..240")
 
 
 def _resolve_source(a: argparse.Namespace) -> None:
-    """Explosion source term and the mass released."""
+    """Set the explosion source term and the mass released."""
     a.explosion = None
     if a.explosive_mass:
         a.explosion = explosion_source(
@@ -734,7 +877,7 @@ def _resolve_source(a: argparse.Namespace) -> None:
 
 
 def _three_levels(text: str, parse: Callable[[str], float]) -> list[float]:
-    """Parse three comma-separated levels; ValueError unless there are exactly three."""
+    """Parse three comma-separated levels, or raise ValueError if there are not three."""
     values = [parse(v) for v in text.split(",")]
     if len(values) != 3:
         raise ValueError(f"need three levels, got {len(values)}")
@@ -742,21 +885,21 @@ def _three_levels(text: str, parse: Callable[[str], float]) -> list[float]:
 
 
 def _resolve_levels(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
-    """Numeric levels of concern for air (kg/m3) and ground (kg/m2), with names."""
+    """Set the numeric levels of concern for air (kg/m3) and ground (kg/m2), with names."""
     try:
         a.loc_values = _three_levels(a.loc, parse_conc)
     except (argparse.ArgumentTypeError, ValueError):
-        p.error("--loc needs three masses per m3, e.g. 0.15mg,5mg,15mg")
+        p.error("--loc needs three masses per m3, for example 0.15mg,5mg,15mg")
     a.loc_names = [*a.loc_labels.split("|"), "", "", ""][:3]
     try:
         a.dep_loc_values = _three_levels(a.dep_loc, parse_areal)
     except (argparse.ArgumentTypeError, ValueError):
-        p.error("--dep-loc needs three masses per area, e.g. 5ug/ft2,40ug/ft2,100ug/ft2")
+        p.error("--dep-loc needs three masses per area, for example 5ug/ft2,40ug/ft2,100ug/ft2")
     a.dep_loc_names = [*a.dep_loc_labels.split("|"), "", "", ""][:3]
 
 
 def _tracked_mass(a: argparse.Namespace, p: argparse.ArgumentParser) -> float:
-    """Mass of the tracked substance in the charge; release cases need an explosion."""
+    """Return the mass of the tracked substance in the charge (release cases need an explosion)."""
     if not a.explosion:
         p.error("--release-case needs --explosive-mass")
     return float(a.explosive_mass * a.tracked_fraction)
@@ -766,10 +909,10 @@ def _resolve_release_case(a: argparse.Namespace, p: argparse.ArgumentParser) -> 
     """Apply ``--release-case`` / ``--respirable-fraction``: airborne share and size split.
 
     The all-fine cases set the airborne share and release all of it in respirable
-    'fume' sizes. They differ only in mass released and the model is linear in it, so
-    ``a.case_range`` records the lowest and highest share for the page to scale any
-    value exactly. The respirable/coarse cases split the lofted mass between 'fume'
-    sizes and coarse 30 and 100 um particles on soil.
+    'fume' sizes. They differ only in the mass released, and the model is linear in
+    that mass. Thus ``a.case_range`` records the lowest and highest share, so that the
+    page can scale any value exactly. The respirable/coarse cases split the lofted mass
+    between 'fume' sizes and coarse 30 and 100 um particles on soil.
     """
     a.case_range = None
     f_resp = a.respirable_fraction
@@ -815,7 +958,7 @@ def _resolve_release_case(a: argparse.Namespace, p: argparse.ArgumentParser) -> 
 
 
 def _resolve_wind(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
-    """``--wind SPEED@DIR`` as (speed m/s, direction deg), or None."""
+    """Parse ``--wind SPEED@DIR`` as (speed m/s, direction deg), or None."""
     a.const_wind = None
     if a.wind:
         try:
@@ -828,9 +971,10 @@ def _resolve_wind(a: argparse.Namespace, p: argparse.ArgumentParser) -> None:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse the command line and resolve every derived setting.
 
-    Material presets fill in what isn't given explicitly; the explosion source term,
-    release mass, particle size bins, levels of concern and release case are worked
-    out here, so :func:`simulate` gets a complete set of options.
+    Material presets fill in the options that the user does not give explicitly. This
+    function also works out the explosion source term, release mass, particle size bins,
+    levels of concern and release case. Thus :func:`simulate` gets a complete set of
+    options.
     """
     p = build_parser()
     a = p.parse_args(argv)
@@ -856,7 +1000,7 @@ Member: TypeAlias = "tuple[str, list[Record], list[Json]]"
 
 
 def _particle_bins(a: argparse.Namespace, log: TextIO) -> list[Bin]:
-    """Settling velocity of each size bin, logged with its diameter."""
+    """Return the settling velocity of each size bin, and log it with the bin's diameter."""
     bins = []
     for pm, frac in a.particle_mass:
         d, vs, re_ = particle_properties(pm, a.rho_of.get(pm, a.density))
@@ -920,7 +1064,7 @@ def _try_model(a: argparse.Namespace, m: str, log: TextIO, *, use_levels: bool) 
 
 
 def _load_weather(a: argparse.Namespace, log: TextIO) -> list[MetRun]:
-    """Weather for every requested model that covers the run; the first is shown.
+    """Return the weather of each requested model that covers the run; the map shows the first.
 
     Historical dates, ``--wind`` and ``best-match`` use a single source.
     """
@@ -958,10 +1102,10 @@ def _load_weather(a: argparse.Namespace, log: TextIO) -> list[MetRun]:
 
 
 def _ensemble_offsets(a: argparse.Namespace) -> tuple[list[float], float, int]:
-    """Wind-field rotations (deg) for ``--ensemble N``, the slice width and N.
+    """Return the wind-field rotations (deg) for ``--ensemble N``, the slice width and N.
 
-    Rotated members sit at the centers of N equal slices of +/- ``dir_spread``, so
-    smearing each by half a slice leaves no gaps. 0 is always included.
+    Rotated members sit at the centers of N equal slices of +/- ``dir_spread``. Thus a
+    smear of half a slice on each member leaves no gaps. The rotations always include 0.
     """
     n_ens = getattr(a, "ensemble", 1)
     step = 2.0 * a.dir_spread / n_ens
@@ -974,14 +1118,14 @@ def _ensemble_offsets(a: argparse.Namespace) -> tuple[list[float], float, int]:
 def _run_members(
     a: argparse.Namespace, mets: Sequence[MetRun], bins: Sequence[Bin], offsets: Sequence[float]
 ) -> list[Member]:
-    """Uncertainty members: every weather model at every rotation, except the shown run."""
+    """Run the uncertainty members: every weather model at every rotation, except the shown run."""
     members: list[Member] = []
     for k, (mname, _, met_k, _) in enumerate(mets):
         if getattr(a, "rain", None) is not None:
             met_k.f["precip"] = np.full_like(met_k.f["precip"], float(a.rain))
         for off in offsets:
             if k == 0 and abs(off) < 1e-9:
-                continue  # that is the run already made
+                continue  # simulate() made this run already
             rec_m, hourly_m = run_model(
                 a, rotated_met(met_k, off) if off else met_k, bins, a.lat, a.lon
             )
@@ -1001,10 +1145,10 @@ def _run_members(
 
 
 def _other_schemes(a: argparse.Namespace) -> list[str]:
-    """Dry-deposition schemes run as extra members (``--deposition-spread``), else none."""
+    """Return the dry-deposition schemes for extra members (``--deposition-spread``), or none."""
     if not getattr(a, "deposition_spread", False) or getattr(a, "vd_extra", None) is not None:
         return []
-    return [s for s in DEPOSITION_SCHEMES if s != getattr(a, "deposition", "zhang")]
+    return [s for s in ZHANG_SCHEMES if s != getattr(a, "deposition", "zhang")]
 
 
 def _member_domain(
@@ -1029,7 +1173,7 @@ def _envelope(
     half: float,
     mets: Sequence[MetRun],
 ) -> Json:
-    """Add ``env_*`` fields (highest value of any member, smeared) to ``F``; describe them."""
+    """Add ``env_*`` fields (highest value of any member, smeared) to ``F``, and describe them."""
     xe, ye, extent, domain = grid
     n_ens = getattr(a, "ensemble", 1)
     env = {k: F[k].copy() for k in ("conc", "peak", "m60", "dep")}
@@ -1055,12 +1199,12 @@ def _envelope(
 
 
 def _at_source(met: MetField, name: str, th: float, a: argparse.Namespace) -> float:
-    """Field ``name`` at the release point at met hour ``th``."""
+    """Return the field ``name`` at the release point at met hour ``th``."""
     return float(met.sample(name, np.array([th]), np.array([a.lat]), np.array([a.lon]))[0])
 
 
 def _wind_from(u: float, v: float) -> int:
-    """Compass direction (deg) the wind with components (u, v) blows FROM."""
+    """Return the compass direction (deg) that the wind with components (u, v) blows FROM."""
     return round((math.degrees(math.atan2(-u, -v)) + 360) % 360)
 
 
@@ -1114,7 +1258,7 @@ def _outline_layers(data: Json) -> Json:
 
 
 def _https(url: str) -> str:
-    """Return a link's address, refusing anything but https (it goes into the page)."""
+    """Return a link's address, and refuse anything but https (the address goes into the page)."""
     if not url.startswith("https://"):
         msg = f"links must be https:// addresses, not {url!r}"
         raise ValueError(msg)
@@ -1224,8 +1368,8 @@ SAMPLE_STATUS = ("nd", "pending", "value", "background")
 def _sample_ok(x: object) -> bool:
     """Return whether one lab sample is EPA's number, a time (or none yet) and a result.
 
-    A result posted without a time (EPA's air cassettes) says what stands for one in
-    ``when``; a sample may add a ``note``. Both are text.
+    A result posted without a time (EPA's air cassettes) gives in ``when`` the text that
+    stands for the time. A sample can add a ``note``. Both are text.
     """
     return (
         isinstance(x, dict)
@@ -1242,7 +1386,8 @@ def _sample_ok(x: object) -> bool:
 def _site_result(r: Json) -> Json:
     """Check one instrument's results summary: counts, values and times of the right types.
 
-    It goes into the page's markup, so nothing in it may be text where a number belongs.
+    The summary goes into the page's markup. Thus it must not have text where a number
+    belongs.
     """
     ok = (
         all(
@@ -1265,7 +1410,7 @@ def _site_result(r: Json) -> Json:
             k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
             for k in ("before", "nondetect", "pending", "during", "untimed", "background", "above")
         )
-        # water: the line its results are counted above, and the highest above it
+        # water: the line above which results count, and the highest result above it
         and ("floor" not in r or _is_number(r["floor"]))
         and (
             r.get("aboveMax") is None
@@ -1373,7 +1518,7 @@ def _reference_sites(a: argparse.Namespace) -> Json | None:
 def _hours_output(
     a: argparse.Namespace, met: MetField, hourly: Sequence[Json], F: dict[str, FloatArray]
 ) -> list[Json]:
-    """Per-hour weather at the source, mass budget, puffs and field maxima for the page."""
+    """Return the hourly page data: weather at the source, mass budget, puffs and field maxima."""
     t_off = (a.start - met.t0).total_seconds() / 3600.0
     conc, dep = F["conc"], F["dep"]
     hours_out = []
@@ -1413,9 +1558,9 @@ def _hours_output(
                     for j, la in enumerate(met.lat_nodes)
                     for i, lo in enumerate(met.lon_nodes)
                 ],
-                # forecast sky cover (%) and precipitation (mm/h) at the same points as "wind"
-                # stamped at the top of the hour after this hour's middle, as for
-                # --sky-grid: Open-Meteo stamps precipitation at the end of its hour
+                # forecast sky cover (%) and precipitation (mm/h) at the same points as "wind".
+                # Each hour takes the values stamped at the top of the hour after its middle,
+                # as for --sky-grid. Open-Meteo stamps precipitation at the end of its hour.
                 "sky": [
                     [
                         round(float(met.f["cloud"][tk, j, i])),
@@ -1456,10 +1601,10 @@ def _hours_output(
 def _sky_grid_output(a: argparse.Namespace) -> tuple[Json | None, list[Json]]:
     """Return the --sky-grid layer for the page: its description, and each hour's values.
 
-    Each map hour (from the start, plus h to h + 1 hours) takes the forecast stamped at
-    the top of the hour after its middle: Open-Meteo stamps precipitation at the end of
-    the hour it fell in. Returns (None, []) without a file, or if no series has every
-    value for the run's hours.
+    Map hour h covers h to h + 1 hours from the start. It takes the forecast stamped at
+    the top of the hour after its middle. Open-Meteo stamps precipitation at the end of
+    the hour it fell in. The function returns (None, []) without a file, or if no series
+    has every value for the run's hours.
     """
     if not a.sky_grid:
         return None, []
@@ -1496,12 +1641,28 @@ def _sky_grid_output(a: argparse.Namespace) -> tuple[Json | None, list[Json]]:
 
 
 def _bins_output(a: argparse.Namespace, bins: Sequence[Bin]) -> list[Json]:
-    """Each size bin's diameter, settling and deposition velocity (5 m/s wind) for display."""
+    """List each size bin's diameter, settling and deposition velocity (5 m/s wind) for display."""
     bins_out = []
     for pm, frac, vs in bins:
         rho_b = a.rho_of.get(pm, a.density)
         d, _, _ = particle_properties(pm, rho_b)
-        if a.vd_extra is None:  # deposition velocity in a 5 m/s wind, for display
+        scheme = getattr(a, "deposition", "zhang")
+        if a.vd_extra is None and scheme in REGULATORY_SCHEMES:
+            # in a 5 m/s wind in neutral air (L of 1e5 m, no convection), for display
+            z0 = LAND_USE[a.land_use][0]
+            vd = float(
+                regulatory_deposition_velocity(
+                    scheme,
+                    np.array([d]),
+                    np.array([vs]),
+                    np.array([VON_KARMAN * 5.0 / math.log(10.0 / z0)]),
+                    np.array([1e5]),
+                    np.array([0.0]),
+                    z0,
+                    T_REF,
+                )[0]
+            )
+        elif a.vd_extra is None:  # deposition velocity in a 5 m/s wind, for display
             vd = float(
                 deposition_velocity(
                     np.array([d]),
@@ -1509,7 +1670,7 @@ def _bins_output(a: argparse.Namespace, bins: Sequence[Bin]) -> list[Json]:
                     schmidt_number(np.array([d]), rho_b),
                     np.array([5.0]),
                     a.land_use,
-                    getattr(a, "deposition", "zhang"),
+                    scheme,
                 )[0]
             )
         else:
@@ -1547,7 +1708,10 @@ def _meta(
         "releaseHeight": a.release_height,
         "explosion": a.explosion,
         "explosionOpts": {
-            "layers": a.cloud_layers,
+            "layers": len(HOTSPOT_CLOUD_HEIGHTS),
+            "layerHeights": list(HOTSPOT_CLOUD_HEIGHTS),
+            "layerShares": list(HOTSPOT_CLOUD_SHARES),
+            "sigmaZFrac": HOTSPOT_SIGMA_Z_FRAC,
             "radiusFrac": a.cloud_radius_frac,
             "airborneFraction": a.airborne_fraction,
         }
@@ -1583,7 +1747,11 @@ def _meta(
         "caseRange": getattr(a, "case_range", None),
         "scavenging": a.scavenging,
         "residualLayer": bool(getattr(a, "residual_layer", True)),
-        # Only with --spread turbulence, so default (Briggs) maps keep their exact payload.
+        # Add this only with the vertical options, so that default maps keep their exact
+        # payload.
+        **_vertical_meta(a),
+        # Add this only with --spread turbulence, so that default (Briggs) maps keep their
+        # exact payload.
         **(
             {
                 "spread": (
@@ -1630,8 +1798,8 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
     -------
     dict
         The page data: ``meta``, ``grid`` (packed fields) and ``hours``, plus
-        ``_arrays`` (the unpacked fields and cell edges, not written to the page) for
-        validation scripts and tests.
+        ``_arrays`` (the unpacked fields and cell edges, which do not go into the page)
+        for validation scripts and tests.
     """
     bins = _particle_bins(a, log)
     mets = _load_weather(a, log)
@@ -1647,11 +1815,18 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
     )
 
     records, hourly = run_model(a, met, bins, a.lat, a.lon)
+    missed = hourly[-1].get("missed_cuts", 0) if hourly else 0
+    if missed:
+        print(
+            f"residual layer: {missed} repeated cut(s) changed the air at the ground by more "
+            "than 1e-5 of itself (no cut on the search path matched)",
+            file=log,
+        )
     # Uncertainty members: every other weather model, and (with --ensemble N) each model
     # with its whole wind field turned a few degrees.
     offsets, step, n_ens = _ensemble_offsets(a)
     members = _run_members(a, mets, bins, offsets)
-    # half-width each member is smeared by: half a rotation slice, or the residual
+    # the half-width of the smear on each member: half a rotation slice, or the residual
     # direction error allowed around each weather model
     half = step / 2 if n_ens > 1 else (MODEL_RESIDUAL_DEG if len(mets) > 1 else 0.0)
     extent = a.extent_km * 1000 if a.extent_km else None
@@ -1712,13 +1887,13 @@ def simulate(a: argparse.Namespace, log: TextIO = sys.stderr) -> Json:
             f"{len(sky_meta['lons'])} points",
             file=log,
         )
-    # raw arrays for validation scripts (not written to HTML)
+    # raw arrays for validation scripts (write_html leaves them out)
     payload["_arrays"] = dict(F, xe=xe, ye=ye, dx=dx)
     return payload
 
 
 def main(argv: Sequence[str] | None = None) -> str:
-    """Command-line entry point; returns the path of the HTML written."""
+    """Run the command line, and return the path of the HTML file that it writes."""
     a = parse_args(argv)
     payload = simulate(a)
     out = a.out or (f"dispersal_{a.lat:.3f}_{a.lon:.3f}_{a.start.strftime('%Y%m%dT%H%MZ')}.html")

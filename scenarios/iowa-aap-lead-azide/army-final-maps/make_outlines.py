@@ -2,20 +2,24 @@
 
 Usage::
 
-    python make_outlines.py            # trace, using the saved placement
+    python make_outlines.py            # trace with the saved placement
     python make_outlines.py --place    # first place the air map again (needs the network)
 
 The Army's final "Mitigated 0.26" maps (a/o 250700NOV26) are small pictures, about 0.6 mile
-per pixel: an air map with the cloud's path shaded where lead in air would reach 0.18 µg/m³,
-and a ground map with zones of 5 and 100 µg/ft². This script picks each shaded zone out of
-its picture by color, closes the gaps left by the county names printed over it, and turns
-its edge into lines of latitude and longitude, using where each picture sits on the ground
-(fitted to its county lines by the brief's ``place_army_map.py``). The parts of an edge
-under the Army's magenta plant marker are left out: the marker hides what is drawn there.
+per pixel. The air map shades the cloud's path where lead in air would reach 0.18 µg/m³.
+The ground map has zones of 5 and 100 µg/ft².
 
-Writes ``outlines.json``, which ``make_map_picker.py`` hands to the maps
-(``--reference-outlines``), and ``georef.json`` with ``--place``. The time lines the Army
-labeled T+0.5 to T+5 hours are saved too, as the part of each that crosses the path.
+This script picks each shaded zone out of its picture by color. It closes the gaps that
+the county names printed over the zone leave. Then it turns the zone's edge into lines of
+latitude and longitude. For this, it uses where each picture sits on the ground (the
+brief's ``place_army_map.py`` fits each picture to its county lines). The script leaves
+out the parts of an edge under the Army's magenta plant marker, because the marker hides
+what is drawn there.
+
+The script writes ``outlines.json``, which ``make_map_picker.py`` gives to the maps
+(``--reference-outlines``). With ``--place``, it also writes ``georef.json``. It also
+saves the time lines that the Army labeled T+0.5 to T+5 hours, as the part of each that
+crosses the path.
 """
 
 from __future__ import annotations
@@ -31,11 +35,9 @@ from contourpy import contour_generator
 from matplotlib.colors import rgb_to_hsv
 from PIL import Image
 from scipy.ndimage import (
-    binary_closing,
     binary_dilation,
     binary_fill_holes,
     gaussian_filter,
-    label,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -53,7 +55,6 @@ NOTE = (
     "lead airborne), to about 0.6 mile (1 km). The Army\u2019s plant marker hides about the "
     "first {miles} miles."
 )
-MIN_PIECE_PX = 15
 MIN_LINE_POINTS = 4
 HIDDEN_PX = 2  # how far around the plant marker an edge counts as hidden
 # The lines labeled T+0.5 to T+5 hours on the air map: two points on each, in pixels, read
@@ -93,20 +94,8 @@ def air_zone() -> dict[str, Mask]:
     return {"air": cyan, "marker": marker}
 
 
-def solid(mask: Mask, bridge: int) -> Mask:
-    """Close the gaps county names and lines leave in a zone, and keep its largest piece."""
-    grown = np.pad(mask, bridge)
-    closed = binary_closing(grown, iterations=bridge)[bridge:-bridge, bridge:-bridge]
-    lab, n = label(binary_fill_holes(closed))
-    sizes = [(int((lab == k).sum()), k) for k in range(1, n + 1)]
-    size, best = max(sizes)
-    if size < MIN_PIECE_PX:
-        raise SystemExit("no shaded zone found")
-    return np.asarray(lab == best)
-
-
 def to_ground(ref: dict[str, float], x: np.ndarray, y: np.ndarray) -> Line:
-    """Return [latitude, longitude] for pixel positions, undoing ``brief_lib.to_pixel``."""
+    """Return [latitude, longitude] for pixel positions: the inverse of ``brief_lib.to_pixel``."""
     lon = ref["ref_lon"] + (x - ref["x0"]) / ref["k"]
     merc = brief_lib.mercator(ref["ref_lat"]) - (y - ref["y0"]) / ref["k"]
     lat = np.degrees(np.arctan(np.sinh(np.radians(merc))))
@@ -167,13 +156,15 @@ def main(args: list[str]) -> None:
     air_ref = json.loads(georef.read_text())["air"]
     ground_ref = brief_lib.army_placement()
     air = air_zone()
-    path = solid(air["air"], 4)
+    path = brief_lib.solid(air["air"], 4)
     ground = brief_lib.army_zones()
     px_mi = brief_lib.KM_PER_MI / (
         brief_lib.KM_PER_DEG * math.cos(math.radians(air_ref["ref_lat"])) / air_ref["k"]
     )
-    dep5 = edges(solid(ground["dep5"], 4), ground["marker"], ground_ref)
-    dep100 = edges(solid(ground["dep100"], 1), ground["marker"], ground_ref)
+    dep5, dep100 = (
+        edges(brief_lib.solid(ground[k], brief_lib.ZONE_BRIDGE_PX[k]), ground["marker"], ground_ref)
+        for k in ("dep5", "dep100")
+    )
     # how far from the modeled source the nearest traced point is: what the marker hides
     starts = [
         min(brief_lib.dist_brg(la, lo)[0] for line in lines for la, lo in line)

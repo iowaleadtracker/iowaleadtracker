@@ -1,11 +1,11 @@
 """References and key assumptions for the iowaleadtracker.com page.
 
-Written in American Meteorological Society (AMS) author-date style: one alphabetical
-list, AMS journal abbreviations, bold volume numbers, "and Coauthors" past eight authors,
-and in-text citations of the form Church (1969) or (MACTEC 2008).
+The references follow the American Meteorological Society (AMS) author-date style: one
+alphabetical list, AMS journal abbreviations, bold volume numbers, "and Coauthors" past
+eight authors, and in-text citations of the form ``Church (1969)`` or ``(MACTEC 2008)``.
 
 Every entry was checked against the publisher, a library index, or the issuing agency on
-20 November 2026. Used by make_map_picker.py.
+20 November 2026. make_map_picker.py uses this module.
 """
 
 from __future__ import annotations
@@ -41,12 +41,18 @@ ANALYSIS_PATH = "/monitor-placement/"
 ANALYSIS_URL = "https://iowaleadtracker.com" + ANALYSIS_PATH
 ANALYSIS_FOLDER = "scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief"
 ANALYSIS_FOLDER_URL = f"{SOURCE_URL}/tree/main/{ANALYSIS_FOLDER}"
+# The plume-direction report, which compares 284 model runs of the cloud's path: its page on
+# the site (built by plume_page.py from the report's README) and its folder.
+PLUME_PATH = "/plume-direction/"
+PLUME_URL = "https://iowaleadtracker.com" + PLUME_PATH
+PLUME_FOLDER = "scenarios/iowa-aap-lead-azide/postmortem/plume-direction"
+PLUME_FOLDER_URL = f"{SOURCE_URL}/tree/main/{PLUME_FOLDER}"
 #: The site's role inbox (no personal name; see the README's writing rules).
 CONTACT_EMAIL = "contact@iowaleadtracker.com"
 #: The site's Instagram account, for updates.
 INSTAGRAM_HANDLE = "iowaleadtracker"
 INSTAGRAM_URL = f"https://www.instagram.com/{INSTAGRAM_HANDLE}/"
-#: Said wherever these appear, so neither is read as a safety hotline.
+#: The site says this wherever these appear, so that no one reads either as a safety hotline.
 CONTACT_LIMIT = "Neither can tell you whether you\u2019re safe; follow official instructions."
 CONTACT_HTML = (
     f'Questions or corrections: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. '
@@ -57,7 +63,7 @@ CONTACT_TEXT = (
     f"Questions or corrections: {CONTACT_EMAIL}. Updates: Instagram @{INSTAGRAM_HANDLE}, "
     f"{INSTAGRAM_URL}. {CONTACT_LIMIT}"
 )
-#: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, the
+#: The site's licenses (README, "License"): the maps, text and images are CC BY 4.0, and the
 #: code is MIT. The weather data (Open-Meteo) and basemap tiles (Esri) keep their own terms.
 CONTENT_LICENSE = "CC BY 4.0"
 CONTENT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
@@ -77,7 +83,7 @@ LICENSE_TEXT = (
 #: Stories, newsletters and posts that mention the Iowa Lead Tracker, oldest first:
 #: (outlet, date, URL).
 #: Link the original publisher, not a syndicated copy (the Free Press story also ran on
-#: Yahoo News). Add one only after reading what it says about the map.
+#: Yahoo News). Add one only after you read what it says about the map.
 MENTIONS_HEAD = "Mentions of the Iowa Lead Tracker."
 MENTIONS = [
     # J. Williams, "Army's munition explosion plans delayed. How it could change the risks,"
@@ -195,13 +201,16 @@ REFERENCES = [
     + ".",
     (
         "Briggs, G. A., 1973: Diffusion estimation for small emissions. ATDL Contribution File "
-        "No. 79, Atmospheric Turbulence and Diffusion Laboratory, NOAA."
+        "No. 79, Atmospheric Turbulence and Diffusion Laboratory, NOAA. Preliminary draft, "
+        "TID-28289, " + _a("https://www.osti.gov/biblio/5118833") + "."
     ),
     "Church, H. W., 1969: Cloud rise from high-explosives detonations. Sandia Laboratories "
     "Rep. SC-RR-68-903, " + _a("https://www.osti.gov/biblio/4798257") + ".",
     (
         "Cunningham, E., 1910: On the velocity of steady fall of spherical particles through fluid "
-        "medium. <i>Proc. Roy. Soc. London</i>, <b>83A</b>, 357&ndash;365."
+        "medium. <i>Proc. Roy. Soc. London</i>, <b>83A</b>, 357&ndash;365, "
+        + doi("10.1098/rspa.1910.0024")
+        + "."
     ),
     "Deliso, M., and J. M. Volack, 2026: Army postpones plan to detonate nearly 10,000 pounds of "
     "lead azide until Monday. ABC News, 19 November 2026, "
@@ -210,15 +219,25 @@ REFERENCES = [
     + ".",
     "DOE, 1994: Airborne release fractions/rates and respirable fractions for nonreactor "
     "nuclear facilities. DOE-HDBK-3010-94, U.S. Department of Energy (reaffirmed 2013), "
-    + _a(
-        "https://www.energy.gov/sites/prod/files/2018/02/f48/DOE%202013_HDBK-3010-94%20Airborne%20Release%20Fractions_0.pdf"
-    )
+    + _a("https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-3010_V1_Reaffirm_2013.pdf")
     + ".",
     "DOE, 2025: Protective Action Criteria (PAC) database. U.S. Department of Energy, data "
     f"exported 3 December 2025, {ACCESSED}, " + _a("https://emhub1.energy.gov/pacteel") + ".",
     "Dowell, D. C., and Coauthors, 2022: The High-Resolution Rapid Refresh (HRRR): An hourly "
     "updating convection-allowing forecast model. Part I: Motivation and system description. "
     "<i>Wea. Forecasting</i>, <b>37</b>, 1371&ndash;1395, " + doi("10.1175/WAF-D-21-0151.1") + ".",
+    (
+        "Draxler, R. R., 1976: Determination of atmospheric diffusion parameters. <i>Atmos. "
+        "Environ.</i>, <b>10</b>, 99&ndash;105, "
+        + doi("10.1016/0004-6981(76)90226-2")
+        + ". (Functions as given by Scire et al. 2000.)"
+    ),
+    # HYSPLIT's particles in the vertical, an option for comparison (--vertical particles):
+    # read Eqs. 53-58, 61-73, 86 and 88 and sec. 4.5-5.2 in the 2014 revision.
+    "Draxler, R. R., and G. D. Hess, 1997: Description of the HYSPLIT_4 modeling system. "
+    "NOAA Tech. Memo. ERL ARL-224, NOAA Air Resources Laboratory, revised September 2014, "
+    + _a("https://repository.library.noaa.gov/view/noaa/31133")
+    + ".",
     "Emerson, E. W., and Coauthors, 2020: Revisiting particle dry deposition and its role in "
     "radiative effect estimates. <i>Proc. Natl. Acad. Sci. USA</i>, <b>117</b>, "
     "26&thinsp;076&ndash;26&thinsp;082, " + doi("10.1073/pnas.2014761117") + ".",
@@ -325,12 +344,24 @@ REFERENCES = [
         "<b>43</b>, "
         "46246."
     ),
+    # The ISC3 models' particle dry deposition, an option for comparison (--deposition isc3).
+    "EPA, 1995: User&rsquo;s guide for the Industrial Source Complex (ISC3) dispersion models. "
+    "Volume II: Description of model algorithms. EPA-454/B-95-003b, U.S. Environmental "
+    "Protection Agency, September 1995, "
+    + _a("https://gaftp.epa.gov/Air/aqmg/SCRAM/models/other/isc3/isc3v2.pdf")
+    + ".",
     "EPA, 1999: Compendium Method TO-15: Determination of volatile organic compounds (VOCs) "
     "in air collected in specially-prepared canisters and analyzed by gas "
     "chromatography/mass spectrometry (GC/MS). <i>Compendium of Methods for the Determination "
     "of Toxic Organic Compounds in Ambient Air</i>, 2nd ed., EPA/625/R-96/010b, U.S. "
     "Environmental Protection Agency, accessed 28 November 2026, "
     + _a("https://www.epa.gov/sites/default/files/2019-11/documents/to-15r.pdf")
+    + ".",
+    # AERMOD's particle dry deposition, Method 1, an option for comparison (--deposition aermod).
+    # The pages are dated 19 March 2004; EPA (2026a) lists the document as U.S. EPA (2003b).
+    "EPA, 2004: AERMOD deposition algorithms &ndash; Science document (revised draft). U.S. "
+    "Environmental Protection Agency, 19 March 2004, accessed 8 December 2026, "
+    + _a("https://gaftp.epa.gov/Air/aqmg/SCRAM/models/preferred/aermod/aer_scid.pdf")
     + ".",
     (
         "EPA, 2008: National ambient air quality standards for lead. <i>Fed. Regist.</i>, "
@@ -353,7 +384,11 @@ REFERENCES = [
         "https://www.epa.gov/system/files/documents/2024-10/final-lqsr-4.0_document_10.10.2024.pdf"
     )
     + ".",
-    "EPA, 2026: Emergency hazardous waste management facility permit for storage and treatment "
+    "EPA, 2026a: AERMOD model formulation. EPA-454/B-26-003, U.S. Environmental Protection "
+    "Agency, July 2026, "
+    + _a("https://gaftp.epa.gov/aqmg/SCRAM/models/preferred/aermod/aermod_mfd.pdf")
+    + ".",
+    "EPA, 2026b: Emergency hazardous waste management facility permit for storage and treatment "
     "of lead azide, Iowa Army Ammunition Plant. EPA RCRA ID IA7213820445, U.S. EPA Region 7, "
     "13 November 2026, "
     + _a(
@@ -363,15 +398,23 @@ REFERENCES = [
     "EPA, cited 2026: AP-42, fifth edition, volume I, chapter 15: Ordnance detonation. U.S. "
     "Environmental Protection Agency, "
     + _a(
-        "https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance"
+        "https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-fifth-edition-volume-i-chapter-15-ordnance-1"
     )
     + ".",
-    # closed access, not read: its solution with settling and a deposition condition at the
-    # ground is used as Lushi and Stockie (2010, eqs. 8 and 9) give it, and checked against
-    # the model's tilted puff in tests/test_dispersion.py (MODEL.md, Vertical)
+    # Ermak's solution with settling and a deposition condition at the ground, as Lushi and
+    # Stockie (2010, eqs. 8 and 9) give it, checks the model's tilted puff in
+    # tests/test_dispersion.py (MODEL.md, Vertical).
     "Ermak, D. L., 1977: An analytical model for air pollutant transport and deposition from a "
     "point source. <i>Atmos. Environ.</i>, <b>11</b>, 231&ndash;237, "
     + doi("10.1016/0004-6981(77)90140-8")
+    + ". (Solution as given by Lushi and Stockie 2010.)",
+    # The code behind CALPUFF's dry deposition option (--deposition calpuff): its reference
+    # height, stability correction and fixed constants (subroutines DRYI, VDP1, VDCOMP, DRY).
+    "Exponent, 2015: CALPUFF version 5.8.5, level 151214. Source code (calpuff.for), Exponent, "
+    "Inc., accessed 8 December 2026, "
+    + _a("https://calpuff.org/calpuff/download/EPA_Files/CALPUFF_v5.8.5.zip")
+    + "; the version officially approved by the U.S. EPA, as its download page gives it, "
+    + _a("https://calpuff.org/calpuff/download/download.htm")
     + ".",
     (
         "FEMA, 2026: Imminent Threat Alert: planned, controlled detonation at Iowa Army "
@@ -394,9 +437,16 @@ REFERENCES = [
     ),
     "Harris, C. R., and Coauthors, 2020: Array programming with NumPy. <i>Nature</i>, <b>585</b>, "
     "357&ndash;362, " + doi("10.1038/s41586-020-2649-2") + ".",
-    "Homann, S. G., and F. Aluzzi, 2013: HotSpot health physics codes, version 3.0: User&rsquo;s "
-    "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, "
-    + _a("https://narac.llnl.gov/hotspot")
+    (
+        "Heffter, J. L., 1965: The variation of horizontal diffusion parameters with time for "
+        "travel periods of one hour or longer. <i>J. Appl. Meteor.</i>, <b>4</b>, "
+        "153&ndash;156, "
+        + doi("10.1175/1520-0450(1965)004<0153:TVOHDP>2.0.CO;2")
+        + ". (As given by Scire et al. 2000.)"
+    ),
+    "Homann, S. G., and F. Aluzzi, 2014: HotSpot health physics codes, version 3.0: User&rsquo;s "
+    "guide. LLNL-SM-636474, Lawrence Livermore National Laboratory, 27 August 2014, "
+    + _a("https://narac.llnl.gov/sites/narac/files/2024-02/HotSpot-UserGuide-3-0.pdf")
     + ".",
     "Honeywell, cited 2026: AreaRAE Pro RAEMet sensor. Product page, RAE Systems by "
     "Honeywell, accessed 28 November 2026, "
@@ -428,6 +478,11 @@ REFERENCES = [
         "middletown-officials-say-normal-activities-can-resume-following-lead-azide-detonation"
     )
     + ".",
+    (
+        "Kantha, L. H., and C. A. Clayson, 2000: <i>Small Scale Processes in Geophysical Fluid "
+        "Flows</i>. International Geophysics Series, Vol. 67, Academic Press. (As given by "
+        "Draxler and Hess 1997.)"
+    ),
     "KCCI, 2026: Court records: Army plans to detonate lead azide by Tuesday. KCCI 8 News, "
     "22 November 2026, accessed 22 November 2026, "
     + _a("https://www.kcci.com/article/lead-azide-bomb-detonation-iowa-tuesday/74499570")
@@ -436,6 +491,12 @@ REFERENCES = [
     "court approval. KCRG-TV9, 23 November 2026, accessed 23 November 2026, "
     + _a("https://www.kcrg.com/2026/11/23/president-trump-orders-military-pause-iowa-detonation/")
     + ".",
+    (
+        "Legg, B. J., and M. Raupach, 1982: Markov chain simulation of particle dispersion "
+        "in inhomogeneous flows: The mean drift velocity induced by a gradient in Eulerian "
+        "velocity variance. <i>Bound.-Layer Meteor.</i>, <b>24</b>, 3&ndash;13. (As given by "
+        "Draxler and Hess 1997.)"
+    ),
     "Lis, A., 2026: Here&rsquo;s how Army plans to minimize toxic lead dust following Iowa "
     "ammunitions blast. Shaw Local, 24 November 2026, accessed 25 November 2026, "
     + _a(
@@ -448,12 +509,21 @@ REFERENCES = [
     # included; eq. 9, Ermak's (1977) solution with W_o = W_dep - W_set / 2
     "Lushi, E., and J. M. Stockie, 2010: An inverse Gaussian plume approach for estimating "
     "atmospheric pollutant emissions from multiple point sources. <i>Atmos. Environ.</i>, "
-    "<b>44</b>, 1097&ndash;1107, " + doi("10.1016/j.atmosenv.2009.11.039") + ".",
+    "<b>44</b>, 1097&ndash;1107, "
+    + doi("10.1016/j.atmosenv.2009.11.039")
+    + ". Preprint: "
+    + _a("https://arxiv.org/abs/0908.1589", "arXiv:0908.1589")
+    + ".",
     "MACTEC Federal Programs, 2008: Emission factors developed based on Exploding Ordnance "
     "Emission Study Phase II Series 7 testing conducted at Aberdeen Proving Ground, Maryland. "
     "Draft background report, AP-42 5th ed., Chapter 15, U.S. Army Environmental Command and "
     "U.S. EPA, "
     + _a("https://www.epa.gov/sites/default/files/2020-11/documents/b15_eo7_draft_feb08.pdf")
+    + ".",
+    "Mailler, S., L. Menut, A. Cholakian, and R. Pennel, 2023: AerSett v1.0: A simple and "
+    "straightforward model for the settling speed of big spherical atmospheric aerosols. "
+    "<i>Geosci. Model Dev.</i>, <b>16</b>, 1119&ndash;1127, "
+    + doi("10.5194/gmd-16-1119-2023")
     + ".",
     "McFate, L., 2026a: Postponed: Lead azide detonation. U.S. Army Sustainment Command, "
     f"19 November 2026, {ACCESSED}, " + _a("https://www.army.mil/article/296926") + ".",
@@ -480,13 +550,21 @@ REFERENCES = [
     + _a("https://www.dvidshub.net/image/10118629/deposition-map-2-800-am-cst")
     + ".",
     (
-        "Meyer, R., J. K&ouml;hler, and A. Homburg, 2002: <i>Explosives</i>. 5th ed. "
+        "Meyer, R., J. K&ouml;hler, and A. Homburg, 2007: <i>Explosives</i>. 6th ed. "
         "Wiley-VCH, Weinheim."
     ),
+    "Musser, J. M., and J. E. Carney, 2020: Theoretical review of the MFIX fluid and two-fluid "
+    "models. DOE/NETL-2020/2100, National Energy Technology Laboratory, "
+    + doi("10.2172/1604993")
+    + ".",
     "New York Times, 2026: Live coverage of the Iowa lead azide detonation. <i>The New York "
     "Times</i>, 25 November 2026 (read by the maintainer; not fetched by this site&rsquo;s "
     "tools, which nytimes.com blocks), "
     + _a("https://www.nytimes.com/live/2026/11/25/us/iowa-detonation-ammunition-news")
+    + ".",
+    "NOAA Air Resources Laboratory, 2025: HYSPLIT User&rsquo;s Guide, version 5.4, last revised "
+    "April 2025, accessed 8 December 2026, "
+    + _a("https://www.ready.noaa.gov/hysplitusersguide/S000.htm")
     + ".",
     "NOAA Air Resources Laboratory, 2026: HYSPLIT. Web page describing the model and its uses, "
     "accessed 26 November 2026, " + _a("https://www.arl.noaa.gov/hysplit/") + ".",
@@ -495,6 +573,11 @@ REFERENCES = [
     (
         "Pasquill, F., 1961: The estimation of the dispersion of windborne material. <i>Meteor. "
         "Mag.</i>, <b>90</b>, 33&ndash;49."
+    ),
+    (
+        "Pleim, J., A. Venkatram, and R. Yamartino, 1984: ADOM/TADAP model development program. "
+        "Volume 4: The dry deposition module. Ontario Ministry of the Environment, Rexdale, "
+        "Ontario. (As given by EPA 1995.)"
     ),
     "Purpura, P., 2026: What else could the lead azide blast release? KCCI 8 News, 24 November "
     "2026, accessed 25 November 2026, "
@@ -505,7 +588,8 @@ REFERENCES = [
     + ".",
     (
         "Schiller, L., and A. Naumann, 1933: &Uuml;ber die grundlegenden Berechnungen bei der "
-        "Schwerkraftaufbereitung. <i>Z. Ver. Dtsch. Ing.</i>, <b>77</b>, 318&ndash;320."
+        "Schwerkraftaufbereitung. <i>Z. Ver. Dtsch. Ing.</i>, <b>77</b>, 318&ndash;320. "
+        "(As given by Musser and Carney 2020.)"
     ),
     (
         "Scire, J. S., D. G. Strimaitis, and R. J. Yamartino, 2000: <i>A User&rsquo;s Guide for "
@@ -514,13 +598,17 @@ REFERENCES = [
         + "."
     ),
     (
-        "Seinfeld, J. H., and S. N. Pandis, 2016: <i>Atmospheric Chemistry and Physics: From Air "
-        "Pollution to Climate Change</i>. 3rd ed. Wiley."
+        "Slinn, S. A., and W. G. N. Slinn, 1980: Predictions for particle deposition on natural "
+        "waters. <i>Atmos. Environ.</i>, <b>14</b>, 1013&ndash;1016. (As given by EPA 1995.)"
+    ),
+    (
+        "Slinn, W. G. N., 1982: Predictions for particle deposition to vegetative canopies. "
+        "<i>Atmos. Environ.</i>, <b>16</b>, 1785&ndash;1794. (As given by EPA 1995.)"
     ),
     (
         "Slinn, W. G. N., 1984: Precipitation scavenging. <i>Atmospheric Science and Power "
         "Production</i>, D. Randerson, Ed., DOE/TIC-27601, U.S. Department of Energy, "
-        "466&ndash;532. "
+        "466&ndash;532, " + _a("https://www.osti.gov/biblio/6503687") + ". "
         "(Also cited as 1983.)"
     ),
     "Stein, A. F., R. R. Draxler, G. D. Rolph, B. J. B. Stunder, M. D. Cohen, and F. Ngan, 2015: "
@@ -528,17 +616,18 @@ REFERENCES = [
     "Meteor. Soc.</i>, <b>96</b>, 2059&ndash;2077, " + doi("10.1175/BAMS-D-14-00110.1") + ".",
     "Steindler, M. J., and W. B. Seefeldt, 1980: A method for estimating the challenge to an "
     "air cleaning system resulting from an accidental explosive event. <i>Proc. 16th DOE "
-    "Nuclear Air Cleaning Conf.</i>, U.S. Department of Energy, 1155&ndash;1174, "
+    "Nuclear Air Cleaning Conf.</i>, U.S. Department of Energy, 1165&ndash;1174, "
     + _a("https://www.osti.gov/biblio/6350910")
     + ".",
     (
         "Stokes, G. G., 1851: On the effect of the internal friction of fluids on the motion of "
-        "pendulums. <i>Trans. Cambridge Philos. Soc.</i>, <b>9</b>, 8&ndash;106."
+        "pendulums. <i>Trans. Cambridge Philos. Soc.</i>, <b>9</b>, 8&ndash;106. (As given "
+        "by Scire et al. 2000.)"
     ),
-    (
-        "Stull, R. B., 1988: <i>An Introduction to Boundary Layer Meteorology</i>. Kluwer "
-        "Academic, 666 pp."
-    ),
+    "Stull, R., 2017: <i>Practical Meteorology: An Algebra-based Survey of Atmospheric "
+    "Science</i>. Version 1.02, University of British Columbia, "
+    + _a("https://www.eoas.ubc.ca/books/Practical_Meteorology/")
+    + ".",
     "TSI, cited 2026: DustTrak II aerosol monitor 8530. Product page, TSI Incorporated, "
     "accessed 28 November 2026, "
     + _a(
@@ -615,6 +704,17 @@ REFERENCES = [
     "computing in Python. <i>Nat. Methods</i>, <b>17</b>, 261&ndash;272, "
     + doi("10.1038/s41592-019-0686-2")
     + ".",
+    "Wang, X., L. Zhang, and M. D. Moran, 2014: Development of a new semi-empirical "
+    "parameterization for below-cloud scavenging of size-resolved aerosol particles by both "
+    "rain and snow. <i>Geosci. Model Dev.</i>, <b>7</b>, 799&ndash;819, "
+    + doi("10.5194/gmd-7-799-2014")
+    + ".",
+    (
+        "Wilson, J. D., B. J. Legg, and D. J. Thomson, 1983: Calculation of particle "
+        "trajectories in the presence of a gradient in turbulent velocity variance. "
+        "<i>Bound.-Layer Meteor.</i>, <b>27</b>, 163&ndash;169. (As given by Draxler and Hess "
+        "1997.)"
+    ),
     "Zhang, L., S. Gong, J. Padro, and L. Barrie, 2001: A size-segregated particle dry "
     "deposition scheme for an atmospheric aerosol module. <i>Atmos. Environ.</i>, <b>35</b>, "
     "549&ndash;560, " + doi("10.1016/S1352-2310(00)00326-5") + ".",
@@ -668,9 +768,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "About 9,700 lb (4,400 kg) of lead azide, Pb(N<sub>3</sub>)<sub>2</sub>, in 68 drums",
             (
                 "Army Sustainment Command spokesperson (Deliso and Volack 2026); 68 drums "
-                "(EPA 2026, where the weight is redacted). The Army has also been quoted at 9,500 "
-                "lb "
-                "(Billingham and Barton 2026)"
+                "(EPA 2026b, where the weight is redacted). A news report also quotes the Army at "
+                "9,500 lb (Billingham and Barton 2026)"
             ),
         ),
         (
@@ -682,21 +781,21 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             "Energy",
             "1.64 MJ/kg; TNT equivalent at 4.184 MJ/kg",
             (
-                "Explosion heat of lead azide, 391 kcal/kg (Meyer et al. 2002); the model was "
-                "checked from 1.4 to 1.64 MJ/kg"
+                "Explosion heat of lead azide, 391 kcal/kg = 1,638 kJ/kg (Meyer et al. 2007, "
+                "p. 195); this site checked the model from 1.4 to 1.64 MJ/kg"
             ),
         ),
         (
             "Charges",
             (
                 "Two equal blasts inside earth-covered magazines at about 9 a.m. Wednesday "
-                "(McFate 2026b; FEMA 2026); 8:30 and 9:30 a.m. were also modeled until Nov. 26"
+                "(McFate 2026b; FEMA 2026); this site also modeled 8:30 and 9:30 a.m. until Nov. 26"
             ),
             (
                 "Two detonations at about noon on the earlier Monday date (Iowa HHS 2026); drums "
                 "detonated in place in the "
                 "magazines, "
-                "simultaneously or in rapid succession (EPA 2026)"
+                "simultaneously or in rapid succession (EPA 2026b)"
             ),
         ),
         (
@@ -706,17 +805,21 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "halved for earth cover"
             ),
             (
-                "Church (1969), as used in HotSpot (Homann and Aluzzi 2013); "
+                "Church (1969), as used in HotSpot (Homann and Aluzzi 2014); "
                 "the halving is a screening assumption, not validated"
             ),
         ),
         (
             "Starting cloud",
             (
-                "5 layers from the ground to the cloud top; starting width "
-                "&sigma;<sub>y</sub> = 0.25 &times; cloud top"
+                "4, 16, 25, 35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and "
+                "0.8 &times; the cloud top; starting spread &sigma;<sub>z</sub> = 0.2 and "
+                "&sigma;<sub>y</sub> = 0.1 &times; cloud top"
             ),
-            "Assumed",
+            (
+                "HotSpot (Homann and Aluzzi 2014), which bases the shares on tests with "
+                "100 lb or more of high explosive"
+            ),
         ),
         (
             "Lead in the air",
@@ -733,22 +836,22 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
                 "24 &ldquo;Mitigated 0.26&rdquo; plume maps (U.S. Army 2026c). "
                 "EPA permit: the emission factor of 1.00 EPA "
                 "requires "
-                "for the Army&rsquo;s plume maps (EPA 2026)"
+                "for the Army&rsquo;s plume maps (EPA 2026b)"
             ),
         ),
         (
             "Particle sizes",
             "0.3, 1, 3, and 10 &micro;m (30/40/20/10% by mass) at 9,500 kg/m&sup3; (lead oxide)",
             (
-                "Assumed metal-fume mix; 96&ndash;98% of dust from blasting caps was "
-                "under 10 &micro;m (MACTEC 2008)"
+                "Assumed metal-fume mix; 96&ndash;98% of the dust from three plain blasting "
+                "caps was under 10 &micro;m (MACTEC 2008)"
             ),
         ),
         (
             "Weather",
             (
                 "Archived weather (the map opens on it): NOAA&rsquo;s HRRR model as served at "
-                "6:51 p.m. CST on Nov. 25, after the eight hours modeled had passed; one "
+                "6:51 p.m. CST on Nov. 25, after the eight modeled hours passed; one "
                 "weather source, two deposition schemes. Forecast "
                 "(before the blast): "
                 f"{ctx['n_models']} forecast models pulled "
@@ -764,14 +867,17 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Cloud spread",
             (
-                "Grows with the turbulence at each puff, worked out from the forecast wind, "
-                "sunshine, cloud, temperature and mixing height (the turbulence option of the "
-                "CALPUFF model). Crosswind growth is set to a 10-minute basis, which keeps the "
-                "cloud somewhat narrower and the levels along its path higher than a 1-hour "
-                "basis would. Until Nov. 24: stability-class curves (Briggs rural)"
+                "The cloud grows with the turbulence at each puff. The model works out the "
+                "turbulence from the forecast wind, sunshine, cloud, temperature and mixing "
+                "height. The turbulence near the ground is as in EPA&rsquo;s AERMOD model, and "
+                "the growth is as in the turbulence option of the CALPUFF model. The model sets "
+                "crosswind growth to a 10-minute basis. This keeps the cloud somewhat narrower, "
+                "and the levels along its path higher, than with a 1-hour basis. Until Nov. 24: "
+                "stability-class curves (Briggs rural)"
             ),
             (
-                "Scire et al. (2000); stability classes, still used for minimum vertical "
+                "EPA (2026a); Scire et al. (2000), with Draxler (1976) and Heffter (1965) as "
+                "given there; stability classes, still used for minimum vertical "
                 "turbulence: Pasquill (1961); Gifford (1961); Turner (1970); earlier curves: "
                 "Briggs (1973)"
             ),
@@ -779,52 +885,59 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
         (
             "Spread cross-check",
             (
-                "Checked against measured spread in two tracer experiments and against "
-                "NOAA&rsquo;s HYSPLIT model on four past days. It gives about 0.8 times the "
-                "measured crosswind spread, on purpose, and puts the edges of the levels at "
-                "0.9&ndash;2.4 times HYSPLIT&rsquo;s distances; the earlier curves gave about half "
-                "the spread measured in the more recent test and up to 5 times HYSPLIT&rsquo;s "
-                "distances. Real levels "
-                "can still be higher or lower than shown. Right next to the plant, including "
-                "Middletown, a few degrees of wind decide the levels, which can be several "
-                "times higher or lower than shown. In calm evening and night air, plumes can "
-                "swing across a far wider arc than the map&rsquo;s &plusmn;5&deg; direction "
-                "view. Details: " + _a(TURBULENCE_URL, "TURBULENCE.md")
+                "This site checked the model&rsquo;s spread against the spread measured in two "
+                "tracer experiments, and against NOAA&rsquo;s HYSPLIT model on four past days. It "
+                "gives about 0.8 times the measured crosswind spread, on purpose. With HYSPLIT "
+                "given this model&rsquo;s deposition speeds, it puts the edges of the levels at "
+                "0.9&ndash;1.9 times HYSPLIT&rsquo;s distances. With its own deposition scheme, "
+                "HYSPLIT put 1.6&ndash;3.9 times as much lead on the ground by day, and its "
+                "ground levels reached farther. No measurement shows which is nearer the truth. "
+                "The "
+                "earlier curves gave about half the spread measured in the more recent test, and "
+                "up to 5 times HYSPLIT&rsquo;s distances. Its highest levels in the air in the "
+                "first three hours were lower than HYSPLIT&rsquo;s on the windy day and the "
+                "evening with stable air, and in the first hour of the overcast day "
+                "(0.4&ndash;0.8 times). Real levels can still be higher or lower than shown. "
+                "Right next to the plant, including Middletown, a few degrees of wind decide the "
+                "levels, which can be several times higher or lower than shown. In calm evening "
+                "and night air, plumes can swing across a far wider arc than the map&rsquo;s "
+                "&plusmn;5&deg; direction view. Details: " + _a(TURBULENCE_URL, "TURBULENCE.md")
             ),
             "Barad (1958); Stein et al. (2015); Finn et al. (2016)",
         ),
         (
             "Evening mixing layer",
             (
-                "When the forecast mixing height falls around sunset, the part of "
-                "the cloud above the new top stays aloft as a residual layer: it travels on but "
-                "doesn&rsquo;t "
-                "reach the ground unless the layer grows back into it"
+                "The part of the cloud above the top of the mixed layer stays aloft as a residual "
+                "layer. This applies from the start, and also when the forecast mixing height "
+                "falls around sunset. The residual layer travels on. It reaches the ground only "
+                "as its particles settle out of it, or when the layer grows back into it"
             ),
-            "Stull (1988)",
+            "Stull (2017)",
         ),
         (
             "Settling",
             (
                 "Stokes settling with slip correction; Schiller&ndash;Naumann drag for "
-                "larger particles"
+                "larger particles, from a Reynolds number of 0.1"
             ),
-            "Stokes (1851); Cunningham (1910); Schiller and Naumann (1933)",
+            "Stokes (1851); Cunningham (1910); Schiller and Naumann (1933); Mailler et al. (2023)",
         ),
         (
             "Deposition",
             (
-                "Size-resolved dry deposition over harvested cropland (late autumn); the "
-                "weather-model spread also runs each forecast with a revised scheme, which "
-                "over cropland deposits particles under about 0.5 &micro;m more slowly and "
-                "larger ones faster; rain washout "
+                "Size-resolved dry deposition over harvested cropland (late autumn). The "
+                "weather-model spread also runs each forecast with a revised scheme. Over "
+                "cropland, this scheme deposits particles under about 0.5 &micro;m more slowly, "
+                "and larger ones faster. Rain washout: "
                 "10<sup>&minus;4</sup> "
                 "s<sup>&minus;1</sup> per mm/h"
             ),
             (
                 "Zhang et al. (2001), crops and mixed farming, late autumn after frost; "
                 "Emerson et al. (2020), SI Table S1; "
-                "Slinn (1984); Seinfeld and Pandis (2016)"
+                "Scire et al. (2000), Table 2-10, rain washout of sulfate and nitrate "
+                "particles"
             ),
         ),
         (
@@ -840,11 +953,11 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             ),
             (
                 "Model limits. The Army&rsquo;s 0.26 estimate covers its sand barriers, water "
-                "wall, gel blocks, foam and misters (U.S. Army 2026c); here, runs of "
+                "wall, gel blocks, foam and misters (U.S. Army 2026c). Here, runs of "
                 "the model&rsquo;s "
                 "spray option with guessed setups (528&ndash;26,000 gal/min) caught 0.1&ndash;19% "
                 "of the "
-                "lead (U.S. Army 2026d; Slinn 1984; Seinfeld and Pandis 2016)"
+                "lead (U.S. Army 2026d; Slinn 1984; Wang et al. 2014)"
             ),
         ),
         (
@@ -856,7 +969,8 @@ def assumptions(ctx: dict[str, Any]) -> list[tuple[str, str, str]]:
             (
                 "EPA (2008, 2024); DOE (2025). The permit uses the same 5 and 100 "
                 "&micro;g/ft&sup2; as its "
-                "map lines (EPA 2026). Compared with modeled outdoor values only as a rough guide"
+                "map lines (EPA 2026b). This site compares them with modeled outdoor values only "
+                "as a rough guide"
             ),
         ),
     ]
@@ -870,61 +984,73 @@ METHOD_HEAD = "How the map works."
 
 
 def method_intro(pct: dict[str, str]) -> str:
-    """Return the methodology note, with the release cases' shares from the build."""
+    """Return the methodology note, with the release cases' shares from the build.
+
+    The note is HTML for the inside of one ``<p>`` (see :func:`render`). It closes and opens
+    paragraphs between its topics.
+    """
     return (
         "The map uses a Gaussian puff model, the same kind of model behind emergency-response "
         f"software such as {_a('https://narac.llnl.gov/hotspot', 'HotSpot')} (Homann and "
-        "Aluzzi 2013). A puff fits a one-time explosion "
-        "better than a model of a steady plume from a smokestack. The model tracks only the "
-        "lead: lead azide "
-        "is 71.1% lead by weight, so about 9,700 lb of it holds about 6,900 lb of lead. How "
-        "high the cloud starts comes from Church (1969). No one has measured how much of the "
-        "lead gets airborne in a blast like this, so the map runs four cases instead of picking "
-        f"one most likely number: {pct['permit']}, which EPA\u2019s permit requires the Army to "
-        "assume for its official plume maps and which the map shows first as the worst case, "
-        f"and {pct['high']} (high), {pct['mid']} (U.S. Army mitigated) and {pct['low']} (low). "
-        "The high and low cases come from Department of Energy and Army\u2013EPA research; the "
-        "U.S. Army mitigated case is the "
-        "emission factor of 0.26 in the Army\u2019s Nov. 24 \u201cmitigated\u201d plume maps. "
-        "That share is the most important number to check. The cloud "
-        "spreads at a rate set "
-        "by the forecast\u2019s turbulence, with the formulas of the CALPUFF model (Scire et al. "
-        "2000); since Nov. 24 this replaces older curves that kept the cloud too narrow over "
-        "hours (see the change log below). Every setting and its source is in the "
-        "key-assumptions table."
+        "Aluzzi 2014). A puff fits a one-time explosion better than a model of a steady plume "
+        "from a smokestack. The model tracks only the lead: lead azide is 71.1% lead by weight, "
+        "so about 9,700 lb of it holds about 6,900 lb of lead. How high the cloud starts comes "
+        "from Church (1969).</p>\n  <p>There is no measurement of how much of the lead gets "
+        "airborne in a blast like this. So the map runs four cases instead of one most likely "
+        f"number. One is {pct['permit']}, which EPA\u2019s permit requires the Army to assume "
+        "for its official plume maps. The map shows it first, as the worst case. The other "
+        f"three are {pct['high']} (high), {pct['mid']} (U.S. Army mitigated) and {pct['low']} "
+        "(low).</p>\n  <p>The high and low cases come from Department of Energy and Army\u2013EPA "
+        "research. The U.S. Army mitigated case is the emission factor of 0.26 in the "
+        "Army\u2019s Nov. 24 \u201cmitigated\u201d plume maps. That share is the most important "
+        "number to check.</p>\n  <p>The forecast\u2019s turbulence sets the rate at which the "
+        "cloud spreads. The model works out this turbulence with the formulas of EPA\u2019s "
+        "AERMOD model (EPA 2026a) and the CALPUFF model (Scire et al. 2000). Since Nov. 24, "
+        "this method replaces older curves that kept the cloud too narrow over hours (see the "
+        "change log below). Every setting and its source is in the key-assumptions table."
     )
 
 
-#: How the analysis after the blast was made, shown under the method note.
+#: How the project made the analysis after the blast, shown under the method note. HTML
+#: for the inside of one <p>, like the notes below: it closes and opens paragraphs between
+#: its topics.
 ANALYSIS_HEAD = "The analysis after the blast."
 ANALYSIS_METHOD = (
     f'The <a href="{ANALYSIS_PATH}">preliminary analysis</a> of where EPA&rsquo;s four '
-    "continuous lead monitors (Xact, stations AS01&ndash;AS04) sat runs this model twice: "
-    "on the forecast the map showed at 9 a.m. on "
-    "Nov. 25, and on NOAA&rsquo;s hourly analyses of that morning&rsquo;s weather from the "
-    "HRRR system (Dowell et al. 2022). It also runs NOAA&rsquo;s HYSPLIT model (Stein et al. "
-    "2015) on NOAA&rsquo;s archive of HRRR. It models the release from two magazines that a "
-    "reader pointed to and that match published imagery; no official source confirms that "
-    "location. It places the Army&rsquo;s map by the county lines printed on it. The "
-    "results are model estimates, not measurements, and no one outside the project has "
-    f"reviewed them. The text, the code, and the data are on {_a(ANALYSIS_FOLDER_URL, 'GitHub')}."
+    "continuous lead monitors (Xact, stations AS01&ndash;AS04) sat runs this model twice. "
+    "The first run uses the forecast that the map showed at 9 a.m. on Nov. 25, with the code "
+    "that the map ran then. The second run uses NOAA&rsquo;s hourly analyses of that "
+    "morning&rsquo;s weather from the HRRR system (Dowell et al. 2022), with the model as of "
+    "Dec. 8. The analysis also runs NOAA&rsquo;s HYSPLIT model (Stein et al. 2015) on "
+    "NOAA&rsquo;s archive of HRRR.</p>\n  <p>The analysis models the release from two "
+    "magazines that a reader pointed to and that match published imagery. However, no "
+    "official source confirms that location. The analysis places the Army&rsquo;s map by the "
+    "county lines printed on it. The results are model estimates, not measurements. No one "
+    "outside the project reviewed them. The text, the code, and the data are on "
+    f"{_a(ANALYSIS_FOLDER_URL, 'GitHub')}."
 )
 
 #: The HYSPLIT view of the archived-weather maps, shown under the method note.
 HYSPLIT_HEAD = "The HYSPLIT view."
 HYSPLIT_METHOD = (
     "The archived-weather maps open on the result of NOAA&rsquo;s HYSPLIT model (Stein et al. "
-    "2015) for the same blast in place of this site&rsquo;s (the &ldquo;NOAA HYSPLIT&rdquo; and "
-    "&ldquo;Iowa Lead Tracker&rdquo; buttons under the map switch between them): the same amount "
-    "of lead in the same four particle sizes, released at 9 a.m. from the two magazines, on NOAA "
-    "Air Resources Laboratory&rsquo;s archive of the HRRR weather model. It shows HYSPLIT&rsquo;s "
-    "hourly mean near the ground, or its lead on the ground, scaled to the case chosen. The colors "
-    "are the four of HYSPLIT&rsquo;s own plots (cyan, green, blue, and yellow, lowest to highest), "
-    "between the same lowest and highest levels as this site&rsquo;s map, so switching back and "
-    "forth compares the two. The saved file holds hourly means and lead on the ground, so the "
-    "peak, end-of-hour, and levels-of-concern views are off while it shows. This site ran HYSPLIT "
-    "once, ahead of time, and reads its saved output. It is a second model&rsquo;s estimate, not a "
-    "measurement, and not a forecast from NOAA. The inputs and the output are on "
+    "2015) for the same blast, in place of this site&rsquo;s result. The &ldquo;NOAA "
+    "HYSPLIT&rdquo; and &ldquo;Iowa Lead Tracker&rdquo; buttons under the map switch between "
+    "them. The HYSPLIT run uses the same amount of lead in the same four particle sizes, "
+    "released at 9 a.m. from the two magazines. It runs on NOAA Air Resources "
+    "Laboratory&rsquo;s archive of the HRRR weather model. It deposits the lead at this "
+    "site&rsquo;s deposition speeds, so its ground view checks the path and the spread, not "
+    "the deposition. With its own deposition scheme, HYSPLIT put much more lead on the "
+    "ground, and its ground levels reached farther: for the U.S. Army&rsquo;s mitigated case, "
+    "40 &micro;g/ft&sup2; at 20.8 miles, not 5.4 miles. The map shows HYSPLIT&rsquo;s hourly "
+    "mean near the ground, or its lead on the ground, scaled to the case chosen.</p>\n  <p>The "
+    "colors are the four of HYSPLIT&rsquo;s own plots (cyan, green, blue, and yellow, lowest to "
+    "highest). They go between the same lowest and highest levels as this site&rsquo;s map, so "
+    "that a switch back and forth compares the two. The saved file holds hourly means and lead "
+    "on the ground, so the peak, end-of-hour, and levels-of-concern views are off while it "
+    "shows. This site ran HYSPLIT once, ahead of time, and reads its saved output. It is a "
+    "second model&rsquo;s estimate, not a measurement, and not a forecast from NOAA. The inputs "
+    "and the output are on "
     f"{_a(SOURCE_URL + '/tree/main/scenarios/iowa-aap-lead-azide/hysplit-archived', 'GitHub')}."
 )
 
@@ -933,17 +1059,17 @@ ARMY_BOX_HEAD = "The Army&rsquo;s final forecast on the map."
 ARMY_BOX_METHOD = (
     "On the maps for the 9 a.m. blast, the &ldquo;Army&rsquo;s final forecast&rdquo; box draws "
     "the zones of the U.S. Army&rsquo;s final &ldquo;Mitigated 0.26&rdquo; maps (stamped a/o "
-    "250700NOV26; McFate 2026e,f): on the air views, the path it shaded for lead in air of 0.18 "
-    "&micro;g/m&sup3; or more and the times it marked along it; on the deposition view, its "
-    "zones for lead on the ground of 5 and 100 &micro;g/ft&sup2; or more. Each map is a small "
-    "picture, about 0.6 mile (1 km) per pixel, and the copies traced match the ones the Army "
-    "posted on DVIDS. This site picked the zones out by color and placed "
-    "each picture by fitting public county boundaries to the county lines drawn on it, good "
-    "to about a pixel. The Army&rsquo;s plant marker covers about the first 8 miles (13 km) "
-    "of every zone, "
-    "so the lines stop there. The Army&rsquo;s maps are its forecast for 26% of the lead "
-    "airborne and stay the same whichever case the map shows. The tracing and placing are "
-    "this site&rsquo;s, not the Army&rsquo;s. The pictures, the lines, and the code are on "
+    "250700NOV26; McFate 2026e,f). On the air views, it draws the path that the Army shaded "
+    "for lead in air of 0.18 &micro;g/m&sup3; or more, and the times that the Army marked "
+    "along it. On the deposition view, it draws the Army&rsquo;s zones for lead on the ground "
+    "of 5 and 100 &micro;g/ft&sup2; or more. The Army&rsquo;s maps are its forecast for 26% of "
+    "the lead airborne, and they stay the same whichever case the map shows.</p>\n  <p>Each "
+    "map is a small picture, about 0.6 mile (1 km) per pixel. The copies that this site traced "
+    "match the ones that the Army posted on DVIDS. This site picked out the zones by color. It "
+    "placed each picture to within about a pixel: it fitted public county boundaries to the "
+    "county lines drawn on the picture.</p>\n  <p>The Army&rsquo;s plant marker covers about "
+    "the first 8 miles (13 km) of every zone, so the lines stop there. This site, not the Army, "
+    "traced the zones and placed the pictures. The pictures, the lines, and the code are on "
     f"{_a(SOURCE_URL + '/tree/main/scenarios/iowa-aap-lead-azide/army-final-maps', 'GitHub')}."
 )
 
@@ -951,6 +1077,275 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 10",
+        (
+            "The notice at the top of this page now gives all three analyses of the blast "
+            "morning&rsquo;s weather. Before, it gave only the result on NOAA&rsquo;s HRRR, "
+            "which puts the modeled cloud south of EPA&rsquo;s four continuous lead monitors. "
+            "The other two put the nearest monitor inside it. The notice also says that the "
+            "monitors posted almost no lead, as both reports say. The maps don&rsquo;t change."
+        ),
+    ),
+    (
+        "Dec. 10",
+        (
+            f'The site has a new page, the <a href="{PLUME_PATH}">plume-direction report</a>, '
+            "and this page links to it beside the preliminary analysis. It compares 284 model "
+            "runs of the cloud&rsquo;s path from the Nov. 25 blast. With the published settings, "
+            "its runs on analyses of that morning&rsquo;s weather send the cloud toward "
+            "213&deg; to 227&deg;. This site&rsquo;s 9 a.m. map sent it toward 229&deg;. The "
+            f'<a href="{ANALYSIS_PATH}">monitor-placement brief</a> now opens with a section, '
+            "&ldquo;In plain English,&rdquo; and a new section gives the report&rsquo;s "
+            "findings that refine it. Both reports now call their author a private citizen and "
+            "independent researcher, and each of their figures gives the day it was drawn."
+        ),
+    ),
+    (
+        "Dec. 9",
+        (
+            "The monitor-placement brief now reruns its published case on two other analyses "
+            "of the blast morning&rsquo;s weather, NOAA&rsquo;s RAP and ECMWF&rsquo;s ERA5. It "
+            "also reruns it with the cloud top at 502 m. These runs put the cloud nearer "
+            "EPA&rsquo;s continuous lead monitors than NOAA&rsquo;s HRRR analysis does, with "
+            "the nearest monitor inside it. The brief&rsquo;s summary, and this site&rsquo;s "
+            "text about the brief, now say so. The brief also reruns the case on each analysis "
+            "turned to the winds of nearby stations. In all of these runs, the nearest "
+            "monitor&rsquo;s highest 5-minute mean is above the instrument&rsquo;s 5-minute "
+            "limit. The maps don&rsquo;t change."
+        ),
+    ),
+    (
+        "Dec. 9",
+        (
+            "The monitor-placement brief now says that EPA&rsquo;s ISC3, CALPUFF and AERMOD "
+            "models have schemes for how fast particles land. The maps use Zhang&rsquo;s and "
+            "Emerson&rsquo;s schemes, which are conventional and research-backed. They give a "
+            "helpful benchmark for the regulatory schemes, which put more lead on the ground. "
+            "The brief adds EPA&rsquo;s soil results of Nov. 30 and Dec. 2. It qualifies its "
+            "text on HYSPLIT&rsquo;s resistance mode, a lower cloud and the tracker&rsquo;s "
+            "value at AS01. The brief&rsquo;s published numbers and the maps don&rsquo;t "
+            "change."
+        ),
+    ),
+    (
+        "Dec. 9",
+        (
+            "The notes on NOAA&rsquo;s HYSPLIT model now say that its runs here deposit the "
+            "lead at this site&rsquo;s deposition speeds. So the match in lead on the ground "
+            "checks the path and the spread, not the deposition. With its own deposition "
+            "scheme, HYSPLIT put 1.6&ndash;3.9 times as much lead on the ground by day on four "
+            "past days. On the blast morning, its 40 &micro;g/ft&sup2; area for the U.S. Army "
+            "mitigated case then reached 20.8 miles, not 5.4. No measurement shows which "
+            "deposition is nearer the truth. This doesn&rsquo;t change the maps."
+        ),
+    ),
+    (
+        "Dec. 9",
+        (
+            "The text on this site now follows two writing rules: American spelling, and the "
+            "writing rules of ASD-STE100 Simplified Technical English. Most sentences are now "
+            "shorter, and most are in the active voice. The facts, numbers, sources and maps "
+            "did not change. Quotations, the titles of cited works and the warnings stay as "
+            "they were. In the monitor-placement brief, three references to the points of "
+            "&ldquo;What it shows&rdquo; now give the correct point. Separately, the brief has "
+            "a new section, &ldquo;HYSPLIT with its own deposition scheme,&rdquo; with two new "
+            "tables. It sets four HYSPLIT runs beside the same runs in HYSPLIT&rsquo;s "
+            "resistance mode. In that mode, HYSPLIT works out how fast each particle size "
+            "settles and deposits. The path changes little, and about four times as much lead "
+            "comes down. The brief&rsquo;s other numbers stay as published, and one source is "
+            "added: HYSPLIT&rsquo;s User&rsquo;s Guide."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "The cloud now starts as LLNL&rsquo;s HotSpot model starts it (Homann and Aluzzi "
+            "2014), which bases it on tests with 100 lb or more of high explosive: 4, 16, 25, "
+            "35 and 20% of the lead at the ground and at 0.2, 0.4, 0.6 and 0.8 of the "
+            "cloud-top height, with a sideways spread of 0.1 of the cloud top at first. "
+            "Before, the lead was spread evenly over five layers up to the top, with a spread "
+            "of 0.25 of the top; both were assumptions. One rule now covers the air above the "
+            "mixed layer: any part of a puff above its top is held in the residual layer, "
+            "from the start for the part of the cloud that rises above the layer, and "
+            "whenever the layer sinks. It is held at the heights where it was cut off, "
+            "settles as its particles fall, and mixes back down when the mixed layer grows "
+            "up to it; the lead that settles out of it into the mixed layer spreads down from "
+            "the layer&rsquo;s top. Before, a puff that started above the layer stayed in the "
+            "open air until the layer grew past its middle, and then the lead near the ground "
+            "nearly doubled in one step; lead held aloft was spread evenly through one band, "
+            "so the wrong share of it came back down, and it never settled; and when the "
+            "layer sank to just above the middle of a puff, the lead near the ground dropped "
+            "by as much as a third in one step. Separately, the model now takes the mean free "
+            "path of air molecules, which sets how easily the smallest particles slip through "
+            "the air as they settle, as 0.065 &micro;m, the value the ISC3 models use with the "
+            "same formula (CALPUFF&rsquo;s guide gives 0.0653 &micro;m), not 0.068 &micro;m; "
+            "settling speeds change by under 2%. On this page the highest one-hour averages "
+            "of lead in the air, close to the plant, are 11% lower with the forecast from "
+            "before the blast, 66, 244, 517 and 938 &micro;g/m&sup3;, not 74, 273, 579 and "
+            "1,050, and 14% lower with archived weather. The lead that leaves the plant stays "
+            "more concentrated along the cloud&rsquo;s path, so most distances grow a little: "
+            "with that forecast, the U.S. Army mitigated case&rsquo;s orange area now reaches "
+            "11 miles, not 9.7, and its red area 5.0 miles, not 4.2, and the EPA permit "
+            "case&rsquo;s red area 15 miles, not 13; with archived weather, the high "
+            "case&rsquo;s red area reaches 11 miles, not 8.2. The one-hour average above "
+            "DOE&rsquo;s PAC-1 reaches farther too: with the forecast, 9.8 miles, not 8.8, for "
+            "the U.S. Army mitigated case and 17, not 15, for the high case. A few distances "
+            "shrink, such as the EPA permit case&rsquo;s yellow area with the forecast, 73 "
+            "miles, not 75. On the Wednesday to Friday page, the highest values change from "
+            "17% lower to 12% higher and most distances by under a tenth, but the reach of "
+            "the one-hour average above PAC-1 grows by more than a tenth on 20 of the 45 maps "
+            "that have one (and shrinks on 3), by 5.5 miles at most (the EPA permit case at "
+            "9:30 a.m. Thursday, 28.7 miles, not 23.2), and for the low case, whose area is "
+            "small, up to about twice as far (5.3 miles, not 2.8, at 9:30 a.m. Friday). The "
+            "red area on the ground (100 &micro;g/ft&sup2;) moves by more than a tenth on 16 "
+            "of the 39 maps that have one, most of them by separate red patches past the main "
+            "area: for the middle case at 9 a.m. Thursday, it reaches 14.0 miles, not 3.9. The "
+            "maps for noon Wednesday, "
+            "Nov. 25, which run longest past sunset, show more lead on the ground far "
+            "downwind, as the lead held aloft now settles: 9% more beyond 100 miles."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "A fix to the maps&rsquo; &ldquo;max 60-min average&rdquo; view. While rain fell, "
+            "the model wrote a second record at each time step for lead washed out of the air "
+            "above the mixed layer, and the running 60-minute average counted those records "
+            "as time, so it averaged over only 30 minutes. Where a forecast had rain along the "
+            "cloud&rsquo;s path, that view now reaches farther at its two lowest levels, the "
+            "lead air standard (0.15 &micro;g/m&sup3;) and ten times it: on the Wednesday to "
+            "Friday page, for the EPA permit case at 11 a.m. Wednesday, ten times the "
+            "standard reaches 141 miles, not 113. The fix changes none of the other views "
+            "(hourly average, short-term peak, deposition)."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "The comparison with NOAA&rsquo;s HYSPLIT model on four past days was run again "
+            "with the model as it is now. The edges of the levels are now 0.9&ndash;1.9 times "
+            "HYSPLIT&rsquo;s distances; this page had given 0.9&ndash;2.4 times, from the first "
+            "comparison. The page now also says that the model&rsquo;s highest levels in the "
+            "air in the first three hours were lower than HYSPLIT&rsquo;s on the windy day, on "
+            "the evening with stable air and in the first hour of the overcast day "
+            "(0.4&ndash;0.8 times). On that evening they had been 1.1&ndash;1.5 times "
+            "HYSPLIT&rsquo;s with the model before these changes; they are now "
+            "0.4&ndash;0.7 times, as the new starting cloud puts most of the lead above the "
+            "shallow mixed layer, where it is now held. This doesn&rsquo;t change the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            f"The {_a(ANALYSIS_PATH, 'preliminary analysis')} reruns this model on "
+            "NOAA&rsquo;s analysis of the weather with the model as it is now, which starts "
+            "a blast&rsquo;s cloud narrower and with more of the lead higher up, and holds "
+            "the part of it above the mixed layer aloft (above). Its forecast runs keep the "
+            "code the map ran on Nov. 25, so they still show what was published, and "
+            "HYSPLIT&rsquo;s runs are as they were. The rerun&rsquo;s path is unchanged, but "
+            "the nearest continuous monitor (AS01) is now just outside its modeled cloud, "
+            "with 0.0002 &micro;g/m&sup3; for the 7% case, where it was on the cloud&rsquo;s "
+            "edge with 0.064. The analysis&rsquo;s summary here now says the nearest monitor "
+            "was on the edge of the cloud or just beyond it. The analysis also says why the "
+            "tracker takes its methods from models that EPA adopted for regulatory work or "
+            "that DOE lists for safety analysis, and which steps have no such source. This "
+            "doesn&rsquo;t change the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "The HYSPLIT input files each map offers for download now set how rain washes "
+            "particles out to the values HYSPLIT&rsquo;s user guide suggests, "
+            "8&times;10<sup>&minus;5</sup> s<sup>&minus;1</sup> in and below clouds (NOAA Air "
+            "Resources Laboratory 2025). Before, they used the values of one of NOAA&rsquo;s "
+            "test cases for HYSPLIT, which no HYSPLIT document gives as a default. The "
+            "maps&rsquo; note on these files now says that HYSPLIT starts an explosion&rsquo;s "
+            "lead evenly from 10 m up to the cloud top, while the maps start it at five "
+            "heights as LLNL&rsquo;s HotSpot model does; before, the note called the two the "
+            "same release. The HYSPLIT run the archived-weather maps show starts evenly too, "
+            "and was made with the earlier washout values; its notes now say both. On the "
+            "same morning&rsquo;s archived weather, the site&rsquo;s own model found no rain "
+            "washing lead out."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "New options for comparison, which the maps don&rsquo;t use. The model can now "
+            "run the dry deposition of EPA&rsquo;s ISC3 models (EPA 1995), of the CALPUFF "
+            "model (Scire et al. 2000, with its code, Exponent 2015) and of EPA&rsquo;s AERMOD "
+            "model (EPA 2004), next to the two schemes the maps use. It can also mix lead "
+            "that settles out of the residual layer through the mixed layer at once, or keep "
+            "the residual layer&rsquo;s lead aloft until the mixed layer grows back up to it, "
+            "and it can move a puff with the wind no higher than the top of the mixed layer. "
+            "Two more come from the models the maps are checked against. As the CALPUFF model "
+            "does (Scire et al. 2000), it can move each puff with the wind averaged over the "
+            "heights its lead fills, and split a puff into three when the mixed layer "
+            "collapses in the evening, so the lead left aloft moves with the faster winds "
+            "there. As NOAA&rsquo;s HYSPLIT model can (Draxler and Hess 1997), it can carry "
+            "the lead up and down as particles, each spreading sideways as a puff, with "
+            "HYSPLIT&rsquo;s turbulence. On the four past days the model is checked on "
+            "against HYSPLIT, the CALPUFF wind comes out about as close to HYSPLIT&rsquo;s "
+            "results as the maps&rsquo; own model, and the particles a little further from "
+            "them. None of this changes the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "Sources. Three sources the model cited but had not opened are now cited as "
+            "given in documents that were checked: Stokes&rsquo;s settling law as "
+            "the CALPUFF guide gives it (Scire et al. 2000); Schiller and Naumann&rsquo;s drag "
+            "law as a DOE review of the MFIX model gives it (Musser and Carney 2020); and the "
+            "factor of the spray option&rsquo;s drop capture, as Wang et al. (2014) give it. "
+            "Seinfeld and Pandis&rsquo;s textbook, which had not been opened, is no longer "
+            "cited: the rain washout, 10<sup>&minus;4</sup> s<sup>&minus;1</sup> per mm/h, is "
+            "the CALPUFF model&rsquo;s default for sulfate and nitrate particles in rain "
+            "(Scire et al. 2000), and the model&rsquo;s code cites EPA&rsquo;s ISC3 models for "
+            "how fast particles settle and Slinn (1984) for the spray&rsquo;s washout rate. "
+            "The evening residual layer is cited to Stull&rsquo;s free textbook (Stull 2017) "
+            "in place of his 1988 book. The switch from Stokes&rsquo;s settling law to a drag "
+            "law for larger particles, at a Reynolds number of 0.1, had no source; it now "
+            "cites Mailler et al. (2023), who give Stokes&rsquo;s law as holding below 0.1 "
+            "measured on a particle&rsquo;s radius, which is 0.2 on its diameter. The model "
+            "measures it on the diameter, so it switches at half their limit: at 17 "
+            "&micro;m for lead oxide, larger than any particle on the maps. None of this changes "
+            "the maps."
+        ),
+    ),
+    (
+        "Dec. 8",
+        (
+            "Sources, checked against the originals. The method note and the key-assumptions "
+            "table now credit EPA&rsquo;s AERMOD model for how the turbulence near the ground "
+            "is worked out from the forecast (EPA 2026a), and Draxler (1976) and Heffter "
+            "(1965) for the growth formulas CALPUFF takes from them; before, only CALPUFF was "
+            "named. The Army&rsquo;s emergency permit is cited as EPA (2026b). Cunningham "
+            "(1910), Turner (1970), Briggs (1973) and Slinn (1984) have been checked, and the "
+            "works cited link to three of them. The model follows them, apart from choices of "
+            "its own that its code now notes: how it reads the stability class from sunshine, "
+            "and at night in winds under 2 m/s, where Turner gives none. The cloud-height "
+            "formula has been checked against Church (1969) and the HotSpot guide, now dated "
+            "2014, as the copy linked is; Lushi and Stockie (2010) link to a free copy, and "
+            "Ermak&rsquo;s (1977) solution is cited as they give it. The three sources of the "
+            "release cases match the shares the map uses: the Department of Energy handbook "
+            "(DOE 1994), now linked to DOE&rsquo;s current copy, which shows its 2013 "
+            "reaffirmation; the Army&ndash;EPA blasting-cap tests (MACTEC 2008); and Steindler "
+            "and Seefeldt (1980), on pages 1165&ndash;1174 of the proceedings, not "
+            "1155&ndash;1174. The key-assumptions table now says that the 96&ndash;98% of the "
+            "dust under 10 &micro;m was from the three plain blasting caps; caps with long "
+            "shock tubes gave 88&ndash;93%. AP-42&rsquo;s chapter 15 now links EPA&rsquo;s "
+            "page for the chapter&rsquo;s sections, which shows the section on blasting caps "
+            "(15.9) as a draft. Lead azide&rsquo;s explosion heat, 391 kcal/kg (1,638 kJ/kg, "
+            "the 1.64 MJ/kg the maps use), has been checked in the 6th edition (2007) of "
+            "Meyer, K&ouml;hler and Homburg&rsquo;s <i>Explosives</i>, page 195; the works "
+            "cited had listed the 5th edition, which was not checked. The model&rsquo;s lead "
+            "azide preset now takes that value, not 1.54 MJ/kg, which had no source; the maps "
+            "already used 1.64 MJ/kg. None of this changes the maps."
+        ),
+    ),
     (
         "Dec. 7",
         (

@@ -5,7 +5,8 @@ text: this module turns it into ``monitor-placement/index.html`` in the built si
 landing page's type and colors, so the page can't drift from the README. It reads a small,
 fixed subset of Markdown, the subset that README uses: headings, paragraphs, bold, italic,
 code, links, bare web addresses, lists, tables, one block quote, fenced code and images.
-Anything else stops the build, so a README change that this module can't show is noticed.
+Anything else stops the build, so that you notice a README change that this module can't
+show.
 
 The page follows the site's rules: it opens with the unofficial warning, loads nothing from
 another site (the content security policy allows none), and links to the map.
@@ -15,8 +16,10 @@ from __future__ import annotations
 
 import html
 import json
+import posixpath
 import re
 import shutil
+from contextvars import ContextVar
 from pathlib import Path
 from string import Template
 
@@ -27,6 +30,8 @@ from works_cited import (
     ANALYSIS_FOLDER_URL,
     ANALYSIS_PATH,
     CONTACT_EMAIL,
+    PLUME_FOLDER,
+    PLUME_PATH,
     SOURCE_URL,
 )
 
@@ -58,11 +63,16 @@ RUNS_CSS = (
 )
 REPO_FOLDER = ANALYSIS_FOLDER
 SOURCE_FOLDER_URL = ANALYSIS_FOLDER_URL
+#: The repository folder that a page's relative links start from. The plume-direction page
+#: (plume_page.py) reads its README with this module, from its own folder.
+LINK_FOLDER: ContextVar[str] = ContextVar("LINK_FOLDER", default=REPO_FOLDER)
+#: The READMEs that the site shows as pages. A link to one of them goes to its page.
+PAGES = {f"{ANALYSIS_FOLDER}/README.md": ANALYSIS_PATH, f"{PLUME_FOLDER}/README.md": PLUME_PATH}
 DESCRIPTION = (
-    "A preliminary, unofficial analysis: EPA's four continuous lead monitors (AS01-AS04) for "
-    "the Nov. 25, "
-    "2026 detonation at the Iowa Army Ammunition Plant sat along the forecast path, and "
-    "reruns on analyzed weather put the modeled cloud south of them. Model estimates, not "
+    "This is a preliminary, unofficial analysis. EPA's four continuous lead monitors "
+    "(AS01-AS04) for the Nov. 25, 2026 detonation at the Iowa Army Ammunition Plant sat along "
+    "the forecast path. Reruns on NOAA's HRRR weather put the modeled cloud south of them, but "
+    "two other analyses put the nearest monitor inside it. These are model estimates, not "
     "measurements."
 )
 WARNING = (
@@ -182,11 +192,19 @@ def _typeset(text: str) -> str:
 
 
 def _href(target: str) -> str:
-    """Return a link target as the page needs it: repository paths go to GitHub."""
+    """Return a link target as the page needs it.
+
+    A README that the site shows as a page (``PAGES``) goes to that page. Any other path in
+    the repository goes to GitHub. Paths start from ``LINK_FOLDER``.
+    """
     if re.match(r"(https?:|mailto:|#|/)", target):
         return target
-    kind = "tree" if target.endswith("/") else "blob"
-    return f"{SOURCE_URL}/{kind}/main/{REPO_FOLDER}/{target}"
+    path, mark, anchor = target.partition("#")
+    full = posixpath.normpath(f"{LINK_FOLDER.get()}/{path}")
+    if full in PAGES:
+        return PAGES[full] + mark + anchor
+    kind = "tree" if path.endswith("/") else "blob"
+    return f"{SOURCE_URL}/{kind}/main/{full}{mark}{anchor}"
 
 
 def inline(text: str) -> str:
@@ -220,7 +238,8 @@ def inline(text: str) -> str:
     return re.sub(r"\x00(\d+)\x00", lambda m: kept[int(m.group(1))], text)
 
 
-#: Tables with this many columns or more are set smaller, so the last column stays in view
+#: The page sets tables with this many columns or more in smaller type, so that the last
+#: column stays in view.
 WIDE_COLUMNS = 9
 
 
@@ -239,7 +258,7 @@ def _table(rows: list[str]) -> str:
 
 
 def _list(lines: list[str]) -> str:
-    """Return a Markdown list as HTML. Continuation lines are indented in the README."""
+    """Return a Markdown list as HTML. The README indents continuation lines."""
     tag = "ol" if lines[0][0].isdigit() else "ul"
     items: list[str] = []
     for line in lines:
@@ -302,9 +321,9 @@ def _figure(image: re.Match[str], caption: list[str] | None) -> str:
 def _viewer() -> str:
     """Return the side-by-side viewer of the model runs: two sets of buttons, two pictures.
 
-    The page carries no scripts, so each side is a group of radio buttons and the style
-    sheet shows the picture that goes with the one chosen (RUNS_CSS). The pictures are
-    drawn ahead of time (``brief_runs.py``) and a browser fetches one only when it is shown.
+    The page carries no scripts, so each side is a group of radio buttons, and the style
+    sheet shows the picture that goes with the one chosen (RUNS_CSS). ``brief_runs.py``
+    draws the pictures ahead of time, and a browser fetches one only when the page shows it.
     """
     runs = json.loads((BRIEF / RUNS_LIST).read_text(encoding="utf-8"))
     if len(runs) != RUN_COUNT:

@@ -4,16 +4,20 @@ Usage (from this folder)::
 
     python fine_grid.py STEPS_DIR FINE_DIR EPA_DIR > ../data/fine_grid.json
 
-The tracker fits its map to the whole cloud: 360 cells along the longer side, about
-0.66 km each for these runs, on a grid that moves by part of a cell from run to run.
+The tracker fits its map to the whole cloud. It uses 360 cells along the longer side,
+about 0.66 km each for these runs. The grid moves by part of a cell from run to run.
 ``start_width.py`` showed that such a move alone can change the value in the cell nearest
-a site up to about threefold. FINE_DIR holds the six runs of the lowest case (forecast and
-analyzed weather; cloud tops 251, 115 and 61 m) made again with ``--grid 600 --extent-km
-50``: a fixed square reaching 50 km from the plant point, in cells of about 0.17 km, the
-same for every run. Nothing else in the model changes; the puffs are the same, only the
-cells they are summed into are smaller. STEPS_DIR holds the same six runs on the model's
-own grid (``step_run.py``). Each is measured as ``low_top.py`` measures its runs, with the
-value between cell centers and the range of the 3 x 3 cells around each site added.
+a site up to about threefold.
+
+FINE_DIR holds the six runs of the lowest case (forecast and analyzed weather; cloud tops
+251, 115 and 61 m), made again with ``--grid 600 --extent-km 50``. This grid is a fixed
+square that reaches 50 km from the plant point, in cells of about 0.17 km. It is the same
+for every run. Nothing else in the model changes. The puffs are the same, and only the
+cells that the model sums them into are smaller.
+
+STEPS_DIR holds the same six runs on the model's own grid (``step_run.py``). The script
+measures each run as ``low_top.py`` measures its runs. It adds the value between cell
+centers and the range of the 3 x 3 cells around each site.
 """
 
 from __future__ import annotations

@@ -5,29 +5,31 @@ The case is 5 t of material with a specific energy of 1.4-1.64 MJ/kg.
 
 Checks
   1. Source term: energy, TNT equivalent, Church cloud-top height, for both
-     ends of the energy range (and 5 short tons as well as 5 tonnes).
+     ends of the energy range (and 5 short tons as well as 5 metric tons).
   2. Numerics vs analytic: the 5-layer explosion cloud in a steady wind with a
-     non-settling tracer. The model's time-integrated ground concentration
-     (sum of its hourly maps) is compared with the closed-form Gaussian puff
-     result for each layer (ground + mixing-lid reflections).
+     non-settling tracer. The check compares the model's time-integrated ground
+     concentration with the closed-form result for a Gaussian puff, for each
+     layer (ground + mixing-lid reflections). The model value is the sum of its
+     hourly maps.
   3. Mass conservation in real-weather runs: airborne + deposited = lofted
      mass, and the deposition map integrates to the deposited mass.
   4. Sensitivity of the outputs to the 1.4 vs 1.64 MJ/kg range, in a daytime
-     (unstable) and a night-time (stable) case.
-  5. Visualisation range: whether the values of interest fall inside the
-     encoded and displayed colour range.
+     (unstable) and a nighttime (stable) case.
+  5. Visualization range: whether the values of interest fall inside the
+     encoded and displayed color range.
   6. Near-field resolution: the default whole-plume map vs a 5 km window
      (--extent-km), to show how much grid cells smooth the peak near the source.
-  7. Threat-zone metric and HYSPLIT export: the running 60-min mean must lie
-     between the clock-hour mean and the short-term peak everywhere, and the
-     HYSPLIT CONTROL file must be structurally consistent.
+  7. Threat-zone metric and HYSPLIT export. Everywhere, the running 60-min mean
+     must lie between the clock-hour mean and the short-term peak. The HYSPLIT
+     CONTROL file must be structurally consistent.
   8. Material, multi-shot source, winds aloft and the wind-direction ensemble
-     (no network needed): tracked mass, cloud height from one charge, exact
-     interpolation through pressure-level winds, plume turning with the wind,
-     and the uncertainty envelope containing the central run.
+     (no network needed). These checks cover the tracked mass, the cloud height
+     from one charge, and exact interpolation through pressure-level winds. They
+     also check that the plume turns with the wind, and that the uncertainty
+     envelope contains the central run.
 
 Usage:  python3 validate_explosion.py [--lat 39.74 --lon -104.99] [--html-dir DIR]
-Needs network access to Open-Meteo for checks 3-5.
+Checks 3-5 need network access to Open-Meteo.
 """
 
 from __future__ import annotations
@@ -61,14 +63,19 @@ from dispersal.met import MetField, build_met, rotated_met, transport_wind
 from dispersal.model import run_model
 from dispersal.output import pack, write_html
 from dispersal.particles import particle_properties
-from dispersal.source_term import explosion_source
+from dispersal.source_term import (
+    HOTSPOT_CLOUD_HEIGHTS,
+    HOTSPOT_CLOUD_SHARES,
+    HOTSPOT_SIGMA_Z_FRAC,
+    explosion_source,
+)
 
-SIZES = "1pg:0.25,30pg:0.25,1ng:0.25,30ng:0.25"  # ~1-32 um at 1720 kg/m3
+SIZES = "1pg:0.25,30pg:0.25,1ng:0.25,30ng:0.25"  # about 1-32 um at 1720 kg/m3
 DENSITY = "1720"
 LEVELS = [("35 µg/m³", 35e-9), ("150 µg/m³", 150e-9), ("1 mg/m³", 1e-6), ("10 mg/m³", 1e-5)]
 DEP_LEVELS = [("1 mg/m²", 1e-6), ("100 mg/m²", 1e-4), ("1 g/m²", 1e-3)]
 HOTSPOT_TOL_M = 1.5  # HotSpot reports whole meters
-ANALYTIC_TOL = 0.15  # worst allowed model/analytic deviation beyond 5 km
+ANALYTIC_TOL = 0.15  # largest model/analytic deviation allowed beyond 5 km
 
 
 def run(argv: list[str]) -> tuple[argparse.Namespace, dict[str, Any], float]:
@@ -85,7 +92,7 @@ def check_source() -> bool:
     print("1. SOURCE TERM (Church: H_top = 76 W^0.25, W = lb TNT by energy)")
     print(f"   {'material':>14} {'MJ/kg':>6} {'energy GJ':>10} {'TNT kg':>8} {'cloud top m':>12}")
     rows = []
-    for label, mass in (("5 t (tonnes)", 5000.0), ("5 short tons", 5 * 907.18474)):
+    for label, mass in (("5 metric tons", 5000.0), ("5 short tons", 5 * 907.18474)):
         for e in (1.4, 1.64):
             s = explosion_source(mass, e)
             rows.append(s)
@@ -111,7 +118,7 @@ def check_source() -> bool:
 def check_analytic() -> list[float]:
     """Check 2: model vs closed-form Gaussian puff; return the ratios at 5, 10, 20, 40, 80 km."""
     print(
-        "2. NUMERICS vs ANALYTIC (5-layer cloud, 5 m/s wind from W, class D, "
+        "2. NUMERICS vs ANALYTIC (HotSpot's 5-layer cloud, 5 m/s wind from W, class D, "
         "mixing height 800 m, non-settling tracer)"
     )
     argv = [
@@ -149,9 +156,8 @@ def check_analytic() -> list[float]:
     yc = 0.5 * (A["ye"][1:] + A["ye"][:-1])
     j = int(np.argmin(np.abs(yc)))
     ex = a.explosion
-    n = a.cloud_layers
-    hs = (np.arange(n) + 0.5) / n * ex["cloudTop"]
-    sz0 = max(ex["cloudTop"] / (2 * n), a.source_sigma)
+    hs = np.array(HOTSPOT_CLOUD_HEIGHTS) * ex["cloudTop"]
+    sz0 = max(HOTSPOT_SIGMA_Z_FRAC * ex["cloudTop"], a.source_sigma)
     sy0 = a.cloud_radius_frac * ex["cloudTop"]
     blh, cls = 800.0, np.array([3])
     u10, z_up = 5.0, 100.0
@@ -169,12 +175,12 @@ def check_analytic() -> list[float]:
         i = int(np.argmin(np.abs(xc - xkm * 1000)))
         x = xc[i]
         total = 0.0
-        for h in hs:
+        for h, share in zip(hs, HOTSPOT_CLOUD_SHARES, strict=True):
             sy = grow_sigma(np.array([sy0]), cls, np.array([x]), SY_C, SY_K, SY_E)[0]
             sz = grow_sigma(np.array([sz0]), cls, np.array([x]), SZ_C, SZ_K, SZ_E)[0]
             zt = min(max(h, 0.5 * min(sz, blh), 10), 3000)
             gz = ground_factor(np.array([h]), np.array([sz]), np.array([blh]))[0]
-            total += a.release_mass / n * gz / (math.sqrt(2 * math.pi) * sy * wind(zt))
+            total += a.release_mass * share * gz / (math.sqrt(2 * math.pi) * sy * wind(zt))
         r = tic[j, i] / total
         ratios.append(float(r))
         print(f"   {x / 1000:6.1f} {tic[j, i]:11.3e} {total:11.3e} {r:6.2f}")
@@ -186,7 +192,7 @@ def check_analytic() -> list[float]:
     return ratios
 
 
-def summarise(
+def summarize(
     label: str, a: argparse.Namespace, out: dict[str, Any], secs: float
 ) -> dict[str, Any]:
     """Print a real-weather run's mass budget and zone sizes; return its key numbers."""
@@ -270,7 +276,7 @@ def _ratio(hi: dict[str, Any], lo: dict[str, Any], key: str) -> float:
 
 
 def check_weather(lat: float, lon: float, html_dir: str | None) -> dict[tuple[str, str], Any]:
-    """Run checks 3-4: real-weather runs (needs network) and the energy sensitivity."""
+    """Run checks 3-4: real-weather runs (they need the network) and the energy sensitivity."""
     print(
         "3/4. REAL WEATHER (ERA5), 5 t lofted as 1-32 µm particles "
         f"({SIZES}, {DENSITY} kg/m³), 24 h"
@@ -298,7 +304,7 @@ def check_weather(lat: float, lon: float, html_dir: str | None) -> dict[tuple[st
                 "24",
             ]
             a, out, secs = run(argv)
-            results[(cname, e)] = summarise(
+            results[(cname, e)] = summarize(
                 f"{cname} release {t}, {e} MJ/kg (cloud top {a.explosion['cloudTop']:.0f} m)",
                 a,
                 out,
@@ -322,8 +328,8 @@ def check_weather(lat: float, lon: float, html_dir: str | None) -> dict[tuple[st
 
 
 def check_display(results: dict[tuple[str, str], Any]) -> bool:
-    """Check 5: the levels of interest fall inside the encoded colour range."""
-    print("\n5. VISUALISATION RANGE")
+    """Check 5: the levels of interest fall inside the encoded color range."""
+    print("\n5. VISUALIZATION RANGE")
     ok = True
     for (cname, e), r in results.items():
         for key, levels in (("conc", LEVELS), ("peak", LEVELS), ("dep", DEP_LEVELS)):
@@ -388,7 +394,7 @@ def check_near_field(lat: float, lon: float, html_dir: str | None) -> None:
 
 
 def check_zones_and_hysplit(results: dict[tuple[str, str], Any]) -> bool:
-    """Check 7: 60-min metric bounded by hourly mean and peak; HYSPLIT CONTROL consistent."""
+    """Check 7: the hourly mean and peak bound the 60-min metric; HYSPLIT CONTROL is consistent."""
     print("\n7. THREAT-ZONE METRIC AND HYSPLIT EXPORT")
     ok = True
     for (cname, e), r in results.items():
@@ -465,7 +471,7 @@ def _uniform(v: float) -> np.ndarray:
 
 
 def _check_winds_aloft() -> bool:
-    """Check (b), pressure-level winds: a made-up profile is reproduced at its levels."""
+    """Check (b), pressure-level winds: the model reproduces a made-up profile at its levels."""
     f = {
         "u": _uniform(0),
         "v": _uniform(5),
@@ -515,9 +521,10 @@ def _check_winds_aloft() -> bool:
 
 
 def _check_ensemble() -> tuple[bool, dict[str, Any]]:
-    """Check (c): turning the wind turns the plume; the envelope contains the central run.
+    """Check (c): a turned wind turns the plume; the envelope contains the central run.
 
-    Returns the pass flag and the ensemble run's arrays (used by the snapshot check).
+    The function returns the pass flag and the ensemble run's arrays, which the
+    snapshot check uses.
     """
     base = [
         *("--lat", "40"),
@@ -545,7 +552,7 @@ def _check_ensemble() -> tuple[bool, dict[str, Any]]:
     X, Y = np.meshgrid(0.5 * (A["xe"][1:] + A["xe"][:-1]), 0.5 * (A["ye"][1:] + A["ye"][:-1]))
     m = (A["env_dep"][-1] > 1e-3 * A["env_dep"][-1].max()) & (np.hypot(X, Y) > 20e3)
     ang = np.degrees(np.arctan2(X[m], Y[m]))
-    # filled wedge: at 60-70 km every 1-degree bearing between -9 and +9 must be covered
+    # filled wedge: at 60-70 km the envelope must cover every 1-degree bearing between -9 and +9
     ring = (np.hypot(X, Y) > 60e3) & (np.hypot(X, Y) < 70e3) & (A["env_dep"][-1] > 0)
     ring_ang = np.degrees(np.arctan2(X[ring], Y[ring]))
     lev = 1e-2 * A["env_dep"][-1][ring].max()
@@ -560,7 +567,12 @@ def _check_ensemble() -> tuple[bool, dict[str, Any]]:
 
 
 def _check_deposition() -> bool:
-    """Check (e), size-resolved dry deposition over grass (Zhang et al. 2001)."""
+    """Check (e), size-resolved dry deposition over grass (Zhang et al. 2001).
+
+    References
+    ----------
+    Zhang, Gong, Padro and Barrie (2001).
+    """
     ds = np.array([0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0]) * 1e-6
     vg = np.array([particle_properties(9500 * math.pi * d**3 / 6, 9500)[1] for d in ds])
     sc = schmidt_number(ds, 9500.0)
@@ -629,7 +641,8 @@ def check_new_features() -> bool:
     ok &= ens_ok
     ok &= _check_deposition()
     ok &= _check_release_cases()
-    # (d) snapshot field equals the peak field at the instant it is taken (bounded by it)
+    # (d) the snapshot field equals the peak field at the instant of the snapshot, so the
+    # peak bounds it
     t = bool(np.all(A["snap"] <= A["peak"] + 1e-12 * A["peak"].max()))
     print(f"   end-of-hour snapshot never exceeds the in-hour peak: {t}\n")
     return ok and t

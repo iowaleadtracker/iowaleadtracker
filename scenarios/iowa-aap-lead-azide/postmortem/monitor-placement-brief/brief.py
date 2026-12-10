@@ -4,16 +4,20 @@ Usage (from anywhere; needs the network for the aerial imagery only)::
 
     python scenarios/iowa-aap-lead-azide/postmortem/monitor-placement-brief/brief.py
 
-Reads, from ``data/`` (see ``data/README.md``) and from the wider analysis's saved results
-in ``../data``: the three modeled fields the map is
-drawn from, the same fields with a lower cloud top, the modeled lead on the ground, EPA's
-public site list and real-time readings, where the release is modeled from, and the Army's
-final ground map with where it sits on the ground.
+The script reads these from ``data/`` (see ``data/README.md``) and from the wider
+analysis's saved results in ``../data``:
 
-Writes ``monitor_placement_map.png`` (and a smaller ``.jpg`` copy for the site's page) and
-``numbers.json``, and rewrites the tables between
-the ``<!-- table:NAME -->`` markers in ``README.md``. Pass ``--no-map`` to skip the map
-(then no network is needed).
+- the three modeled fields that the map is drawn from;
+- the same fields with a lower cloud top;
+- the modeled lead on the ground;
+- EPA's public site list and real-time readings;
+- where the models put the release;
+- the Army's final ground map, with where it sits on the ground.
+
+It writes ``monitor_placement_map.png`` (and a smaller ``.jpg`` copy for the site's page)
+and ``numbers.json``. It rewrites the tables between the ``<!-- table:NAME -->`` markers in
+``README.md``. Pass ``--no-map`` to skip the map (then the script does not need the
+network).
 """
 
 from __future__ import annotations
@@ -24,12 +28,15 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import brief_lib as lib
 import brief_map
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 HERE = Path(__file__).resolve().parent
 RELEASE_UTC = "2026-11-25 15:00"
@@ -50,6 +57,7 @@ GROUND_RUNS = {
     "hysplit": "HYSPLIT, archived weather",
 }
 UG_FT2 = 1e9 * 0.09290304  # kg/m2 to µg/ft2
+KG_PER_LB = 0.45359237
 ACTION_LEVEL = 5.0  # µg/ft2: EPA's lowest dust-lead action level, for floors (EPA 2024a)
 WIPE_LIMIT = 0.8 * ACTION_LEVEL  # µg/ft2 an accredited lab must be able to measure (EPA 2024b)
 GROUND_LEVELS = (ACTION_LEVEL, 1.0)  # µg/ft2
@@ -95,8 +103,9 @@ def ring_peak(grid: lib.Grid, miles: float) -> float | None:
 def on_army_map(lat: float, lon: float) -> dict[str, Any]:
     """Say where a point falls on the Army's final ground map.
 
-    Returns the miles to the nearest traced pixel of the 5 µg/ft² zone, and whether the
-    point is under the magenta plant marker, which hides whatever the map shows there.
+    The function returns the miles to the nearest traced pixel of the 5 µg/ft² zone. It also
+    returns whether the point is under the magenta plant marker, which hides whatever the
+    map shows there.
     """
     ref = lib.army_placement()
     zones = lib.army_zones()
@@ -125,7 +134,8 @@ def sites() -> dict[str, dict[str, Any]]:
 def in_rerun_path(grids: dict[str, lib.Grid]) -> dict[str, dict[str, Any]]:
     """Return EPA's sites where either rerun on analyzed weather reaches the Army's air line.
 
-    Covers the saved area only, about 30 miles from the source. Values are for the 7% case.
+    The function covers only the saved area, about 30 miles from the source. Values are for
+    the 7% case.
     """
     found: list[tuple[float, str, dict[str, Any]]] = []
     with (HERE / "data/epa/epa_air_stations.csv").open() as fh:
@@ -165,9 +175,9 @@ def readings() -> dict[str, dict[str, Any]]:
     return out
 
 
-#: EPA's data as saved for the site's map (tools/refresh_epa.py) on Nov. 30, 2026: a dated
-#: copy, newer than the rest of data/epa. The site's own file is pulled again every few
-#: hours; this one changes only when someone copies a newer one here and updates the text.
+#: EPA's data as saved for the site's map (tools/refresh_epa.py) on Nov. 30, 2026. This is a
+#: dated copy, newer than the rest of data/epa. The site pulls its own file again every few
+#: hours. This copy changes only when someone copies a newer one here and updates the text.
 MAP_EPA = HERE / "data" / "epa" / "epa_sites_2026-11-30.json"
 
 
@@ -201,7 +211,8 @@ def latest_readings() -> dict[str, Any]:
     }
 
 
-#: Pump flows the filter table is worked for, liters a minute. EPA hasn't published its own.
+#: The pump flows that the filter table uses, in liters a minute. EPA did not publish its
+#: own.
 FLOWS_LPM = (2.0, 10.0)
 M3_PER_HOUR_PER_LPM = 0.06
 
@@ -232,23 +243,20 @@ def cassettes() -> dict[str, Any]:
 def filters(path: dict[str, dict[str, Any]], posted: dict[str, Any]) -> dict[str, Any]:
     """Return what a filter at each site in the analyzed path would collect, 7% case.
 
-    A filter adds up what passes, so what it holds is the air's dose (the mean times the
-    hours, µg·h/m³) times the pump's flow, whatever the sampling period, if it ran while
-    the cloud passed. The tracker's dose is in ``../data/short_peaks.json`` (fine cells);
-    HYSPLIT's is the sum of its hourly fields saved for maps (``hy_an_251``), in the cell
-    nearest each site. Per liter a minute of flow, a filter holds the dose times 0.06 m³.
+    A filter adds up what passes. Thus what it holds is the air's dose (the mean times the
+    hours, µg·h/m³) times the pump's flow. This is true for any sampling period, if the
+    filter ran while the cloud passed. The tracker's dose is in ``../data/short_peaks.json``
+    (fine cells). HYSPLIT's dose is the sum of its hourly fields saved for maps
+    (``hy_an_251``), in the cell nearest each site. Per liter a minute of flow, a filter
+    holds the dose times 0.06 m³.
     """
     tracker = json.loads((WIDER / "short_peaks.json").read_text())["runs"]["analysis"]["251"]
     z = lib.open_fields("hy_an_251")
-    lat, lon, hourly = z["lat"], z["lon"], z["air_hourly"].astype(float)
     out: dict[str, Any] = {}
     for name, s in path.items():
-        j = round((s["lat"] - lat[0]) / (lat[1] - lat[0]))
-        i = round((s["lon"] - lon[0]) / (lon[1] - lon[0]))
-        inside = 0 <= j < len(lat) and 0 <= i < len(lon)
         dose = {
             "tracker": tracker[name]["dose_ugm3_h"],
-            "hysplit": float(hourly[:, j, i].sum()) * UG if inside else 0.0,
+            "hysplit": cell_dose(z, s["lat"], s["lon"]),
         }
         per_lpm = sorted(v * M3_PER_HOUR_PER_LPM for v in dose.values())
         out[name] = {
@@ -262,6 +270,15 @@ def filters(path: dict[str, dict[str, Any]], posted: dict[str, Any]) -> dict[str
     return {"flows_lpm": FLOWS_LPM, "sites": out}
 
 
+def cell_dose(z: dict[str, np.ndarray], lat: float, lon: float) -> float:
+    """Return the sum of a saved run's hourly air in the cell nearest a point, µg·h/m³."""
+    j = round((lat - z["lat"][0]) / (z["lat"][1] - z["lat"][0]))
+    i = round((lon - z["lon"][0]) / (z["lon"][1] - z["lon"][0]))
+    if not (0 <= j < len(z["lat"]) and 0 <= i < len(z["lon"])):
+        return 0.0
+    return float(z["air_hourly"][:, j, i].astype(float).sum()) * UG
+
+
 def ground() -> dict[str, Any]:
     """Return what the two models put on the ground, and what that adds to soil."""
     z = np.load(HERE / "data" / "ground_fields.npz")
@@ -271,20 +288,29 @@ def ground() -> dict[str, Any]:
         "runs": {},
     }
     for run in GROUND_RUNS:
-        lat, lon, dep = z[f"{run}_lat"], z[f"{run}_lon"], z[f"{run}_dep"].astype(float)
-        peak = float(np.max(dep))
-        soil = peak / (SOIL_DEPTH_M * SOIL_KG_M3) * 1e6  # mg of lead per kg of soil
-        out["runs"][run] = {
-            "highest_ugft2": peak * UG_FT2,
-            "levels": ground_levels(lat, lon, dep),
-            "soil_added_mgkg": soil,
-            "soil_added_mgkg_all_airborne": soil / LOW_CASE,
-        }
+        out["runs"][run] = ground_run(z, run)
     return out
 
 
+def ground_run(z: Mapping[str, np.ndarray], run: str) -> dict[str, Any]:
+    """Return one run's lead on the ground in Table A: its highest, its levels, and soil."""
+    lat, lon, dep = z[f"{run}_lat"], z[f"{run}_lon"], z[f"{run}_dep"].astype(float)
+    peak = float(np.max(dep))
+    soil = peak / (SOIL_DEPTH_M * SOIL_KG_M3) * 1e6  # mg of lead per kg of soil
+    return {
+        "highest_ugft2": peak * UG_FT2,
+        "levels": ground_levels(lat, lon, dep),
+        "soil_added_mgkg": soil,
+        "soil_added_mgkg_all_airborne": soil / LOW_CASE,
+    }
+
+
 def ground_levels(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str, Any]:
-    """Return the area and the reach of each ground level in a field of lead on the ground."""
+    """Return the area and the reach of each ground level in a field of lead on the ground.
+
+    ``miles_out`` is the farthest cell at the level. A few stray far cells can set it, so
+    ``miles_999`` gives the distance within which 99.9% of the level's area lies.
+    """
     # each cell's area in square kilometers, and its distance from the modeled source
     km2 = (
         abs(lat[1] - lat[0])
@@ -296,9 +322,14 @@ def ground_levels(lat: np.ndarray, lon: np.ndarray, dep: np.ndarray) -> dict[str
     levels = {}
     for level in GROUND_LEVELS:
         at = dep * UG_FT2 >= level
+        order = np.argsort(miles[at])
+        share = np.cumsum(np.broadcast_to(km2, at.shape)[at][order])
         levels[f"{level:g}"] = {
             "square_miles": float(np.sum(np.where(at, km2, 0.0))) / lib.KM_PER_MI**2,
             "miles_out": float(np.max(miles[at])) if at.any() else 0.0,
+            "miles_999": float(miles[at][order][np.searchsorted(share, 0.999 * share[-1])])
+            if at.any()
+            else 0.0,
         }
     return levels
 
@@ -334,8 +365,8 @@ def low_top(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) ->
     """Return the brief's measures with the cloud top at 61 m, beside the published runs.
 
     The 61 m fields are in ``data/low_top_fields.npz`` and the 115 m ones in
-    ``data/top115_fields.npz``. How HYSPLIT's releases are spread by height over time can't
-    be worked out from fields at the ground; it is read from ``data/low_top.json`` and
+    ``data/top115_fields.npz``. The fields at the ground can't show how HYSPLIT's releases
+    spread by height over time. The function reads this from ``data/low_top.json`` and
     ``data/top115.json``, which the full analysis's ``low_top.py`` and ``top115.py`` wrote.
     """
     low = lib.load_low_top()
@@ -446,11 +477,12 @@ def wider_checks() -> dict[str, Any]:
 
 
 def video_height() -> dict[str, Any]:
-    """Height of the visible cloud in one news clip, from ``data/cloud_height_video.json``.
+    """Measure the visible cloud's height in one news clip, from ``data/cloud_height_video.json``.
 
-    The two clouds' feet are taken to be over the two magazines, so the magazines' spacing
-    over the feet's spacing in pixels is the most a pixel can span (it spans less if the
-    camera looked along the line between them). Heights are in meters above the feet.
+    The function takes the two clouds' feet to be over the two magazines. Thus the
+    magazines' spacing over the feet's spacing in pixels is the most that a pixel can span.
+    A pixel spans less if the camera looked along the line between them. Heights are in
+    meters above the feet.
     """
     read = json.loads((HERE / "data" / "cloud_height_video.json").read_text())
     (lat_a, lon_a), (lat_b, lon_b) = lib.source_coordinates()
@@ -497,9 +529,10 @@ WIDTH_RUN_M = 35.0  # the starting spread (sigma) run in place of the tracker's 
 def short_peaks() -> dict[str, Any]:
     """Return the tracker's short averages at the continuous monitors, by run and top.
 
-    From ``../data/short_peaks.json`` (``../scripts/short_peaks.py``), µg/m³: the highest
-    hourly mean, the highest 15- and 5-minute means, when the modeled air first passes the
-    maker's 5-minute limit (minutes after the blast) and for how many minutes it is above.
+    The values come from ``../data/short_peaks.json`` (``../scripts/short_peaks.py``), in
+    µg/m³. They are the highest hourly mean and the highest 15- and 5-minute means. They
+    also give when the modeled air first passes the maker's 5-minute limit (minutes after
+    the blast), and for how many minutes it is above that limit.
     """
     saved = json.loads((WIDER / "short_peaks.json").read_text())
     runs: dict[str, Any] = {}
@@ -540,7 +573,7 @@ def start_width() -> dict[str, Any]:
         for case in WIDTH_CASES:
             m = saved["runs"][run][case]
             runs[run][case] = {
-                "sigma_m": saved["start"][case]["sigma_y_m"],
+                "sigma_m": saved["start"][run][case]["sigma_y_m"],
                 "path_5": m["path"]["5"],
                 "air_ugm3": {k: m["air_ugm3"][k] for k in LOW_TOP_SITES},
                 "between_cells_ugm3": {k: m["air_between_cells_ugm3"][k] for k in LOW_TOP_SITES},
@@ -660,11 +693,14 @@ def measure(grid: lib.Grid, site_list: dict[str, dict[str, Any]]) -> dict[str, A
 def five_minute(five: dict[str, Any], site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Return HYSPLIT's short means at the continuous monitors, and when its cloud arrives.
 
-    From the files saved for maps: the highest hourly, 15-minute and 5-minute means in the
-    cell nearest each monitor, the range of the 5-minute one over the 3 x 3 cells around
-    it, and from the 10-minute frames when the air is first above the maker's 5-minute
-    limit (the start of that frame, minutes after the blast) and for how long. HYSPLIT's
-    spans are fixed ones counted from the blast.
+    The values come from the files saved for maps. For each monitor, they are:
+
+    - the highest hourly, 15-minute and 5-minute means in the cell nearest the monitor;
+    - the range of the 5-minute mean over the 3 x 3 cells around it;
+    - from the 10-minute frames, when the air is first above the maker's 5-minute limit
+      (the start of that frame, minutes after the blast) and for how long.
+
+    HYSPLIT's spans are fixed ones counted from the blast.
     """
     limit = XACT_LIMIT[5]
     out: dict[str, Any] = {}
@@ -691,9 +727,9 @@ def five_minute(five: dict[str, Any], site_list: dict[str, dict[str, Any]]) -> d
 def ranking(short: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]) -> list[Any]:
     """Return HYSPLIT's runs ordered by their highest 5-minute mean at any continuous monitor.
 
-    For each run: the highest 5-minute mean in the cell nearest each monitor, µg/m³, the
-    highest of those, and the highest in any of the 3 x 3 cells around any monitor. Ties
-    are ordered by that last figure.
+    For each run, it gives the highest 5-minute mean in the cell nearest each monitor,
+    µg/m³, and the highest of those. It also gives the highest in any of the 3 x 3 cells
+    around any monitor. The function orders ties by that last figure.
     """
     rows = []
     for run, grid in short.items():
@@ -734,10 +770,10 @@ def sensitivity(grids: dict[str, lib.Grid], site_list: dict[str, dict[str, Any]]
 def fine_grid() -> dict[str, Any]:
     """Return the tracker's runs on its own map cells and on cells four times finer.
 
-    From ``../data/fine_grid.json`` (``../scripts/fine_grid.py``): for each run, the cell
-    size, the nearest monitor's value and the range of the 3 x 3 cells around it, the
-    cloud's north edge at that monitor's distance, the path at 5 miles and the highest
-    value anywhere.
+    The values come from ``../data/fine_grid.json`` (``../scripts/fine_grid.py``). For
+    each run, they are the cell size, the nearest monitor's value and the range of the
+    3 x 3 cells around it. They also include the cloud's north edge at that monitor's
+    distance, the path at 5 miles and the highest value anywhere.
     """
     saved = json.loads((WIDER / "fine_grid.json").read_text())
     name = XACT[0]
@@ -760,6 +796,61 @@ def fine_grid() -> dict[str, Any]:
     return {"runs": runs}
 
 
+#: Table 19's runs, all the tracker's on its fine cells, 7% case: the weather and the top
+OTHER_RUNS = {
+    "rap_251": "RAP analysis, top 251 m",
+    "era5_251": "ERA5 reanalysis, top 251 m",
+    "an_502": "HRRR analysis, top 502 m",
+    "airports_hrrr_251": "HRRR analysis turned to three airports",
+    "airports_rap_251": "RAP analysis turned to three airports",
+    "airports_era5_251": "ERA5 reanalysis turned to three airports",
+    "five_hrrr_251": "HRRR analysis turned to five stations",
+    "five_rap_251": "RAP analysis turned to five stations",
+    "five_era5_251": "ERA5 reanalysis turned to five stations",
+}
+OTHER_HOURS = ("15", "16")  # 9 and 10 a.m. CST, as UTC hours
+
+
+def other_weather(site_list: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Return the tracker on other weather of the day and with a higher top.
+
+    The other weather is two other analyses, and the three analyses turned to the winds of
+    stations near the plant (``../scripts/turn_weather.py``). ``../data/other_weather.json``
+    (``../scripts/other_weather.py``) gives each run's short means at the continuous
+    monitors, and the 10 m wind at the plant in each weather file.
+    ``data/other_weather_fields.npz`` gives each run's highest hourly mean at the ground,
+    which :func:`measure` reads as it reads the published fields.
+    """
+    saved = json.loads((WIDER / "other_weather.json").read_text())
+    z = np.load(HERE / "data" / "other_weather_fields.npz")
+    limit = XACT_LIMIT[5]
+    runs: dict[str, Any] = {}
+    for run in OTHER_RUNS:
+        about = saved["runs"][run]
+        grid = (z[f"{run}_lon"], z[f"{run}_lat"], z[f"{run}_air"])
+        runs[run] = {
+            "weather": about["weather"],
+            "turned_to": about.get("turned_to"),
+            "top_m": about["top_m"],
+        }
+        runs[run] |= measure(grid, site_list)
+        runs[run]["min5"] = {}
+        for name in XACT:
+            v = about["sites"][name]
+            runs[run]["min5"][name] = {
+                "ugm3": v["running_max_ugm3"]["5"],
+                "around_ugm3": v["five_min_around_ugm3"],
+                "over_limit": v["running_max_ugm3"]["5"] / limit,
+                "first_over_min": v["first_over_min_after_blast"],
+                "minutes_over": v["minutes_over_5min_limit"],
+            }
+    winds = {
+        wx: {h: saved["wind_at_plant"][wx][h]["from"] for h in OTHER_HOURS}
+        for wx in saved["wind_at_plant"]
+    }
+    return {"step_s": saved["step_s"], "runs": runs, "wind_at_plant": winds}
+
+
 # The University of Iowa team's sites (data/iowa_team_sites.json), against the saved fields
 # of lead on the ground eight hours after the blast, 7% case (the fields' README).
 IOWA_RUNS = {
@@ -770,28 +861,59 @@ IOWA_RUNS = {
 }
 IOWA_RERUNS = ("an_251", "hy_an_251")  # the two reruns on analyzed weather of Tables 1 and 2
 
+# HYSPLIT's runs again with its own settling and deposition ("HYSPLIT with its own
+# deposition scheme"): the files in ../hysplit-resistance/, beside the published ones.
+RESISTANCE = HERE.parent / "hysplit-resistance"
+RESISTANCE_FIELDS = RESISTANCE / "data" / "fields"
+#: Table A's HYSPLIT field from the run in this mode (``ground_fields.py --hysplit``)
+RESISTANCE_GROUND = RESISTANCE / "monitor-placement-brief" / "data" / "ground_fields.npz"
+#: The HYSPLIT runs of Tables 17 and 18, by saved file.
+MODE_RUNS = {
+    "hy_an_251": "Archived weather, top 251 m (the map's run)",
+    "hy_an_115": "Archived weather, top 115 m",
+    "hy_an_61": "Archived weather, top 61 m",
+    "hy_fc_251": "Forecast weather, top 251 m",
+}
+#: How each set of runs settles and deposits the lead (``tools/hysplit_control.py``).
+MODES = {"fixed": "Fixed speeds, as published", "resistance": "HYSPLIT's own scheme"}
+MODE_SITES = ("AS01", "AS06", "AS12")
+
+
+def team_point(d: dict[str, Any], name: str) -> tuple[float, float]:
+    """Return the latitude and longitude of one of the Iowa team's sites, from its map."""
+    (bx, by), per_mile = d["blast_px"], d["px_per_10_miles"] / 10
+    s = d["sites"][name]
+    east = (s["px"][0] - bx) / per_mile * lib.KM_PER_MI
+    south = (s["px"][1] - by) / per_mile * lib.KM_PER_MI
+    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    return lib.LAT0 - south / lib.KM_PER_DEG, lib.LON0 + east / lon_km
+
+
+def km_from(f: dict[str, np.ndarray], lat: float, lon: float) -> np.ndarray:
+    """Return the distance in km from a point to each cell of a saved field."""
+    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
+    la, lo = np.meshgrid(f["lat"], f["lon"], indexing="ij")
+    km: np.ndarray = np.hypot((la - lat) * lib.KM_PER_DEG, (lo - lon) * lon_km)
+    return km
+
 
 def iowa_team() -> dict[str, Any]:
     """Return what each run puts on the ground at the University of Iowa team's sites.
 
-    The sites are placed from the team's map, which is approximate by its own account, so
-    each value comes with the lowest and highest within ``uncertain_km`` of the point.
+    The function places the sites from the team's map, which is approximate by its own
+    account. Thus each value comes with the lowest and highest within ``uncertain_km`` of the
+    point.
     """
     d = json.loads((HERE / "data" / "iowa_team_sites.json").read_text())
-    (bx, by), per_mile = d["blast_px"], d["px_per_10_miles"] / 10
-    lon_km = lib.KM_PER_DEG * math.cos(math.radians(lib.LAT0))
     fields = {run: lib.open_fields(run) for run in IOWA_RUNS}
     out: dict[str, Any] = {k: v for k, v in d.items() if k != "sites"}
     out["sites"] = {}
     for name, s in d["sites"].items():
-        east = (s["px"][0] - bx) / per_mile * lib.KM_PER_MI
-        south = (s["px"][1] - by) / per_mile * lib.KM_PER_MI
-        lat, lon = lib.LAT0 - south / lib.KM_PER_DEG, lib.LON0 + east / lon_km
+        lat, lon = team_point(d, name)
         miles, bearing = lib.dist_brg(lat, lon)
         ground = {}
         for run, f in fields.items():
-            la, lo = np.meshgrid(f["lat"], f["lon"], indexing="ij")
-            km = np.hypot((la - lat) * lib.KM_PER_DEG, (lo - lon) * lon_km)
+            km = km_from(f, lat, lon)
             near = f["ground"][km <= d["uncertain_km"]].astype(float) * UG_FT2
             here = float(f["ground"][np.unravel_index(np.argmin(km), km.shape)]) * UG_FT2
             wide = f["ground"][km <= 2 * d["uncertain_km"]].astype(float) * UG_FT2
@@ -805,7 +927,7 @@ def iowa_team() -> dict[str, Any]:
         air = {}
         for run in IOWA_RERUNS:
             f = fields[run]
-            j = (np.abs(f["lat"] - lat).argmin(), np.abs(f["lon"] - lon).argmin())
+            j = (np.argmin(np.abs(f["lat"] - lat)), np.argmin(np.abs(f["lon"] - lon)))
             air[run] = float(f["air_5min_max"][j]) * UG
         out["sites"][name] = {
             **{k: v for k, v in s.items() if k != "px"},
@@ -835,6 +957,130 @@ def iowa_team() -> dict[str, Any]:
     for s in plates.values():
         s["dish_hours"] = 24 * s["dish_ugft2"] / s["dish_ugft2_day"]
     return out
+
+
+def deposit_measures(f: dict[str, np.ndarray], plate: tuple[float, float]) -> dict[str, Any]:
+    """Return a saved run's lead on the ground: in all, at a point, and by level."""
+    lat, lon, dep = f["lat"], f["lon"], f["ground"].astype(float)
+    km2 = (
+        abs(lat[1] - lat[0])
+        * abs(lon[1] - lon[0])
+        * lib.KM_PER_DEG**2
+        * np.cos(np.radians(lat))[:, None]
+    )
+    km = km_from(f, *plate)
+    # ground_levels() on the rows and columns with any cell at the lowest level or more
+    rows, cols = np.nonzero(dep * UG_FT2 >= min(GROUND_LEVELS))
+    r = slice(int(np.min(rows)), int(np.max(rows)) + 1)
+    c = slice(int(np.min(cols)), int(np.max(cols)) + 1)
+    return {
+        "deposited_kg": float(np.sum(dep * km2)) * 1e6,
+        "plate_ugft2": float(dep[np.unravel_index(np.argmin(km), km.shape)]) * UG_FT2,
+        "levels": ground_levels(lat[r], lon[c], dep[r, c]),
+    }
+
+
+def hysplit_modes(
+    site_list: dict[str, dict[str, Any]], path: dict[str, dict[str, Any]], team: dict[str, Any]
+) -> dict[str, Any]:
+    """Return HYSPLIT's measures with the published fixed speeds and with its own scheme.
+
+    In the published runs, each particle size settles and deposits at a fixed speed: the
+    tracker's deposition speed for that size at its 5 m/s reference wind. In the other
+    runs, HYSPLIT works out each size's settling speed from its diameter, density and
+    shape. It deposits the lead by its resistance scheme for particles (NOAA ARL 2025,
+    S314). These runs are in ``../hysplit-resistance/``, and nothing else in them changed.
+    Both sets are for the 7% case. For the map's run, ``dose_ratio`` is the dose at each
+    site of Table 15 (``path``) in HYSPLIT's own scheme over the dose with fixed speeds.
+
+    References
+    ----------
+    NOAA ARL (2025), HYSPLIT User's Guide, version 5.4, S314.
+    """
+    d = json.loads((HERE / "data" / "iowa_team_sites.json").read_text())
+    plate = team["in_path"]["site"]
+    as01 = site_list[XACT[0]]
+    released = json.loads((WIDER / "compare.json").read_text())["runs"]["hysplit analysis 7%"]
+    out: dict[str, Any] = {
+        "released_kg": released["released_lb"] * KG_PER_LB,
+        "plate_site": plate,
+        "runs": {},
+    }
+    # Table A's HYSPLIT column with the run in this mode, on the same 0.006° cells
+    with np.load(RESISTANCE_GROUND) as z:
+        out["table_a_resistance"] = ground_run(z, "hysplit")
+    for run in MODE_RUNS:
+        out["runs"][run] = {}
+        for mode, folder in (("fixed", lib.FIELDS), ("resistance", RESISTANCE_FIELDS)):
+            f = lib.open_fields(run, folder)
+            air = (f["lon"], f["lat"], f["air_hourly"].astype(float).max(axis=0))
+            five = (f["lon"], f["lat"], f["air_5min_max"].astype(float))
+            out["runs"][run][mode] = {
+                "path": {str(m): ring_peak(air, m) for m in (5, 10)},
+                "north_edge_at_as01": north_edge(air, as01["miles"], lib.ARMY_AIR),
+                "air_ugm3": {
+                    s: nearest(air, site_list[s]["lat"], site_list[s]["lon"]) * UG
+                    for s in MODE_SITES
+                },
+                "as01_5min_ugm3": nearest(five, as01["lat"], as01["lon"]) * UG,
+                "filter_dose_ugm3_h": {
+                    s: cell_dose(f, site_list[s]["lat"], site_list[s]["lon"])
+                    for s in MODE_SITES[1:]
+                },
+                **deposit_measures(f, team_point(d, plate)),
+            }
+    fixed, own = lib.open_fields("hy_an_251"), lib.open_fields("hy_an_251", RESISTANCE_FIELDS)
+    out["dose_ratio"] = {}
+    for name, s in path.items():
+        was = cell_dose(fixed, s["lat"], s["lon"])
+        out["dose_ratio"][name] = cell_dose(own, s["lat"], s["lon"]) / was if was > 0 else None
+    return out
+
+
+def degrees(x: float | None) -> str:
+    """Return a bearing to the nearest half degree, or that the field is below the line."""
+    return f"{round(2 * x) / 2:g}°" if x is not None else "below 0.18"
+
+
+def modes_tables(m: dict[str, Any], as01_bearing: float) -> dict[str, str]:
+    """Tables 17 and 18: HYSPLIT's runs with the published fixed speeds and its own scheme."""
+    air = [
+        (
+            "| HYSPLIT run | Deposition | Path at 5 and 10 mi | North edge of the 0.18 line at "
+            f"AS01's distance (AS01 is at {as01_bearing:.0f}°) | AS01, hourly | AS01, 5-minute "
+            "| AS06, hourly | AS12, hourly |"
+        ),
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    level = " | ".join(f"{v:g} µg/ft² or more" for v in GROUND_LEVELS)
+    ground = [
+        (
+            "| HYSPLIT run | Deposition | Lead on the ground | Share of the lead released to "
+            f"the air | {level} | At plate site {m['plate_site']} |"
+        ),
+        "|---|---|---|---|---|---|---|",
+    ]
+    for run, label in MODE_RUNS.items():
+        for mode, how in MODES.items():
+            r = m["runs"][run][mode]
+            cells = [
+                ", ".join(degrees(r["path"][k]) for k in ("5", "10")),
+                degrees(r["north_edge_at_as01"]),
+                num(r["air_ugm3"]["AS01"]),
+                num(r["as01_5min_ugm3"]),
+                *(num(r["air_ugm3"][s]) for s in MODE_SITES[1:]),
+            ]
+            air.append(f"| {label} | {how} | " + " | ".join(cells) + " |")
+            lv = [r["levels"][f"{v:g}"] for v in GROUND_LEVELS]
+            reach = " | ".join(
+                f"out to {x['miles_out']:.0f} mi, {x['square_miles']:.0f} sq mi" for x in lv
+            )
+            ground.append(
+                f"| {label} | {how} | {r['deposited_kg']:.0f} kg | "
+                f"{100 * r['deposited_kg'] / m['released_kg']:.0f}% | {reach} | "
+                f"{r['plate_ugft2']:.1f} µg/ft² |"
+            )
+    return {"modes_air": "\n".join(air), "modes_ground": "\n".join(ground)}
 
 
 def two(x: float) -> str:
@@ -903,15 +1149,17 @@ def numbers(grids: dict[str, lib.Grid]) -> dict[str, Any]:
     out["start_width"] = start_width()
     out["filters"] = filters(out["in_rerun_path"], out["cassettes"])
     out["fine_grid"] = fine_grid()
+    out["other_weather"] = other_weather(out["sites"])
     out["blast_time"] = json.loads((WIDER / "blast_time.json").read_text())
     out["iowa_team"] = iowa_team()
+    out["hysplit_modes"] = hysplit_modes(out["sites"], out["in_rerun_path"], out["iowa_team"])
     if (lib.DATA / "sensitivity_fields.npz").exists():
         out["sensitivity"] = sensitivity(grids, out["sites"])
     return out
 
 
 def num(x: float) -> str:
-    """Format a value to two significant figures; below 0.001 µg/m³ is shown as 0."""
+    """Format a value to two significant figures; show a value below 0.001 µg/m³ as 0."""
     if x >= 10:
         return f"{x:.0f}"
     if x >= 1:
@@ -1039,7 +1287,7 @@ COMBO_RUNS = {
 
 
 def combo_table(low: dict[str, Any]) -> str:
-    """Build Table 14: how four HYSPLIT releases are spread by height over two hours."""
+    """Build Table 14: how four HYSPLIT releases spread by height over two hours."""
     by_run = low["hysplit_by_height"] | low["kblt1_by_height"]
     head = "| HYSPLIT run | " + " | ".join(f"{m} min" for m in COMBO_TIMES) + " |"
     out = [head, "|---" * (len(COMBO_TIMES) + 1) + "|"]
@@ -1101,6 +1349,53 @@ def fine_grid_table(fine: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def other_weather_table(n: dict[str, Any]) -> str:
+    """Build Table 19: the published rerun beside the tracker on other weather and a higher top.
+
+    The first row is the tracker's published rerun on the HRRR's analysis, as in Tables 1, 2
+    and 5. Each other row is one run of ``OTHER_RUNS``.
+    """
+    other = n["other_weather"]
+    name = XACT[0]
+    short = n["short_peaks"]["runs"]["analysis"]["251"]
+    published = {
+        "weather": "hrrr",
+        "path": n["paths"]["analysis"],
+        "north_edge_at_as01": n["low_top"]["runs"]["analysis"]["251"]["north_edge_at_as01"],
+        "air_ugm3": {k: s["air_ugm3"]["analysis"] for k, s in n["sites"].items()},
+        "min5": {k: {"ugm3": short[k]["min5"], "around_ugm3": None} for k in XACT},
+    }
+    runs = [published, *(other["runs"][r] for r in OTHER_RUNS)]
+    labels = ["HRRR analysis, top 251 m (published)", *OTHER_RUNS.values()]
+    heads = [
+        "Weather",
+        "Wind at the plant at 9 and 10 a.m., from",
+        "Path at 5, 10 and 20 miles",
+        f"North edge at {name}'s distance",
+        *(f"{k}, 5 min" for k in XACT),
+        *(f"{k}, 1 h" for k in (name, *FILTER)),
+    ]
+    rows = ["| " + " | ".join(heads) + " |", "|---" * len(heads) + "|"]
+    winds = other["wind_at_plant"]
+    for label, r in zip(labels, runs, strict=True):
+        cells = [
+            label,
+            " and ".join(f"{winds[r['weather']][h]:.0f}°" for h in OTHER_HOURS),
+            ", ".join(degrees(r["path"][str(m)]) for m in RINGS_MI),
+            degrees(r["north_edge_at_as01"]),
+        ]
+        for k in XACT:
+            v = r["min5"][k]
+            text = num(v["ugm3"])
+            if v["around_ugm3"] is not None:
+                low, high = v["around_ugm3"]
+                text += f" ({num(low)} to {num(high)})"
+            cells.append(text)
+        cells += [num(r["air_ugm3"][k]) for k in (name, *FILTER)]
+        rows.append("| " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
 def filters_table(got: dict[str, Any]) -> str:
     """Build Table 8: what a filter in the analyzed path would collect, beside EPA's result."""
     low, high = (f"{f:g}" for f in got["flows_lpm"])
@@ -1133,8 +1428,9 @@ def filters_table(got: dict[str, Any]) -> str:
 def cassette_text(name: str, by_site: dict[str, Any], missing: str) -> str:
     """Return a site's posted air cassette result as words, whatever EPA posted.
 
-    "cassette: non-detect" for a non-detect, the result itself for anything else (a
-    detection must never read as nothing posted), and ``missing`` where none is posted.
+    The function returns "cassette: non-detect" for a non-detect, and the result itself
+    for anything else. A detection must never read as nothing posted. It returns
+    ``missing`` where EPA posted no result.
     """
     got = by_site.get(name)
     if not got or not got["posted"]:
@@ -1144,7 +1440,7 @@ def cassette_text(name: str, by_site: dict[str, Any], missing: str) -> str:
 
 
 def results_public(name: str, by_site: dict[str, Any]) -> str:
-    """Return what EPA has posted for a site: its cassette result, and continuous lead."""
+    """Return what EPA posted for a site: its cassette result, and continuous lead."""
     public = cassette_text(name, by_site, "none").replace("cassette:", "air cassette:")
     return f"continuous lead; {public}" if name in XACT else public
 
@@ -1235,8 +1531,10 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
         "short_peaks": short_peaks_table(n["short_peaks"]),
         "start_width": start_width_table(n["start_width"]),
         "fine_grid": fine_grid_table(n["fine_grid"]),
+        "other_weather": other_weather_table(n),
         "filters": filters_table(n["filters"]),
         "iowa_team": iowa_team_table(n["iowa_team"]),
+        **modes_tables(n["hysplit_modes"], n["sites"][XACT[0]]["bearing"]),
         "sites": "\n".join(rows),
         "paths": "\n".join(paths),
         "readings": "\n".join(read),
@@ -1246,6 +1544,9 @@ def tables(n: dict[str, Any]) -> dict[str, str]:
 
 def main(args: list[str]) -> None:
     """Recompute the numbers, rewrite the README's tables and redraw the map."""
+    if {"-h", "--help"} & set(args):
+        print(__doc__)
+        return
     grids = lib.load_fields()
     n = numbers(grids)
     (HERE / "numbers.json").write_text(json.dumps(n, indent=1) + "\n")

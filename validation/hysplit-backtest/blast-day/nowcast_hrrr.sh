@@ -4,9 +4,9 @@
 #
 #   ./nowcast_hrrr.sh [FIRST_HOUR_UTC] [LAST_HOUR_UTC]     default 15 23
 #
-# For each hour it waits for hrrr.tHHz.wrfprsf00.grib2 (the analysis on pressure
-# levels, posted about 51 minutes after the hour), converts it with HYSPLIT's
-# api2arl_v4 and appends it to $WORK/hrrr_nowcast_20261125.arl. Needs HYSPLIT_DIR
+# For each hour, it waits for hrrr.tHHz.wrfprsf00.grib2 (the analysis on pressure
+# levels, posted about 51 minutes after the hour). It converts the file with HYSPLIT's
+# api2arl_v4 and appends it to $WORK/hrrr_nowcast_20261125.arl. It needs HYSPLIT_DIR
 # (exec/api2arl_v4) and the ecCodes library (Ubuntu: apt-get install libeccodes0).
 set -euo pipefail
 : "${HYSPLIT_DIR:?set HYSPLIT_DIR to the HYSPLIT distribution folder}"

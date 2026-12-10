@@ -6,10 +6,10 @@ Usage (from this folder, ``HYSPLIT_DIR`` set)::
         VERTICAL_RUN VERTICAL_TOP61 [FIELDS.npz] > ../data/low_top.json
 
 Both models spread the lead along a vertical line from the ground (the tracker) or 10 m
-(HYSPLIT) up to a cloud top of 250.9 m, half the Church (1969) open-air height: an
-assumption no one has checked against the blast. This reruns the lowest published case
-(7% of the lead airborne as fine dust) with the top at 61.0 m and everything else the
-same:
+(HYSPLIT) up to a cloud top of 250.9 m, half the Church (1969) open-air height. This is
+an assumption that no one checked against the blast. This script reruns the lowest
+published case (7% of the lead airborne as fine dust) with the top at 61.0 m. Everything
+else is the same. The runs are:
 
 - the tracker on the 9 a.m. forecast and on analyzed weather (``fc_low_top61.html`` and
   ``an_low_top61.html`` in ANALYSIS_MAPS; ``run_forecast_case.py`` and ``run_tracker.sh``
@@ -19,19 +19,24 @@ same:
   the published control file with only the top start height changed), against the
   published run.
 
-Every run is released from the two magazines (``data/source.json``) and measured the way
-the monitor-placement brief measures its fields: the bearing from the source at which the
-highest hourly mean air value peaks at 5, 10 and 20 miles (smoothed by one cell), and the
-value in the cell nearest each EPA site. The ground measures are on each model's own
-cells, HYSPLIT's averaged 2 x 2 to 0.006 degrees as the brief's ground field is.
+Each run releases the lead from the two magazines (``data/source.json``). The script
+measures each run in the same way as the monitor-placement brief measures its fields. It
+finds the bearing from the source at which the highest hourly mean air value peaks at 5,
+10 and 20 miles (smoothed by one cell). It also finds the value in the cell nearest each
+EPA site. The ground measures are on each model's own cells. The script averages
+HYSPLIT's cells 2 x 2 to 0.006 degrees, as for the brief's ground field.
 
-VERTICAL_RUN and VERTICAL_TOP61 are two-hour HYSPLIT runs of the same two releases that
+VERTICAL_RUN and VERTICAL_TOP61 are two-hour HYSPLIT runs of the same two releases. They
 record the lead in 25 m layers every five minutes over the whole cloud
-(``vertical_control.py`` writes their control files). They show how each release is spread
-by height at the start and how fast the model mixes it.
+(``vertical_control.py`` writes their control files). They show how the model spreads
+each release by height at the start, and how fast it mixes it.
 
-FIELDS.npz, if given, gets the 61 m fields in the form the brief's code reads
+FIELDS.npz, if given, gets the 61 m fields in the form that the brief's code reads
 (``low_top_fields.npz`` in the brief's ``data`` folder).
+
+References
+----------
+Church (1969).
 """
 
 from __future__ import annotations
@@ -189,10 +194,22 @@ def vertical(run: Path) -> dict[str, Any]:
 
 
 def tracker_layers(path: Path) -> dict[str, Any]:
-    """Return how the tracker starts its cloud: the layers' heights and sizes (model.py)."""
+    """Return how the tracker starts its cloud: the layers' heights and sizes (model.py).
+
+    Maps made since Dec. 7, 2026 start it as HotSpot does, and record its layers. Older
+    maps, which are these scripts' own, spread the material evenly over ``layers`` layers.
+    """
     meta = lib.fs.load_map(path)["meta"]
     e = meta["explosionOpts"]
     top, n = float(meta["explosion"]["cloudTop"]), int(e["layers"])
+    if "layerShares" in e:
+        return {
+            "cloud_top_m": top,
+            "layer_heights_m": [float(f) * top for f in e["layerHeights"]],
+            "layer_shares": [float(s) for s in e["layerShares"]],
+            "layer_sigma_z_m": float(e["sigmaZFrac"]) * top,
+            "sigma_y_m": float(e["radiusFrac"]) * top,
+        }
     return {
         "cloud_top_m": top,
         "layer_heights_m": [(k + 0.5) / n * top for k in range(n)],

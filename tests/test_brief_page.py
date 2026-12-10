@@ -1,6 +1,6 @@
 """The public page of the monitor-placement brief (scenarios/.../brief_page.py).
 
-The page is built from the brief's README. These tests check that it keeps the site's
+brief_page.py builds the page from the brief's README. These tests check that it keeps the site's
 warnings, loads nothing from another site, shows all of the README, and is written into
 the site and its mirror.
 """
@@ -18,6 +18,7 @@ import brief_page
 import forecast_summary as fs
 import make_map_picker as site
 import mirror
+import plume_page
 import pytest
 import staged
 import works_cited
@@ -49,6 +50,7 @@ def test_page_carries_the_warnings(page: str) -> None:
     assert "This is an unofficial estimate, not from the Army or any government agency." in flat
     assert "Don't use it to decide if you're safe.</b> Follow official instructions." in flat
     # the brief's own notice, in the page's typography
+    assert "by a private citizen and independent researcher, not from the Army" in flat
     assert "Don\u2019t use it to decide if you\u2019re safe; follow official instructions." in flat
     assert "model estimates, not measurements" in flat.lower()
     assert flat.index("unofficial estimate") < flat.index("<h1>")  # the warning comes first
@@ -204,10 +206,23 @@ def test_brief_gives_the_monitors_published_detection_limit() -> None:
     assert "6.4 ng/m³ (0.0064 µg/m³) for 5-minute samples" in readme
     assert f"about {monitor['map_line_over_5min_limit']:.0f} times lower" in readme
     over = monitor["as01_over_5min_limit"]
-    assert round(over["analysis"], -1) == 10  # "about 10 and 70 times" in the text
-    assert round(over["hysplit"], -1) == 70
-    assert "about 10 and 70 times the maker's 5-minute limit" in readme
+    # the 5-minute limit is set against HYSPLIT's 5-minute mean at AS01, not its hourly mean
+    assert "At AS01 HYSPLIT's highest hourly mean is 0.44 µg/m³ for the 7% case (Table 2)." in (
+        readme
+    )
+    five = numbers["sensitivity"]["five_minute"]["251"]["AS01"]["min5"]
+    assert round(five, 1) == 3.5
+    assert round(five / monitor["lead_limit_ugm3"]["5"], -1) == 540
+    said = "Its highest 5-minute mean there is 3.5 µg/m³, about 540 times the maker's 5-minute"
+    assert said in readme
+    assert "about 70 times" not in readme
     assert "The readings can't tell these two apart." in readme  # no verdict either way
+    # the tracker's hourly mean, and its highest 5-minute mean, at AS01 are below the limit
+    assert over["analysis"] < 1
+    peak = numbers["short_peaks"]["runs"]["analysis"]["251"]["AS01"]["min5"]
+    assert peak < monitor["lead_limit_ugm3"]["5"]
+    said = f"its highest 5-minute mean there, {peak:.2g} µg/m³, is below the maker's 5-minute limit"
+    assert said in readme
     assert "not a limit measured in the field" in readme
     assert "- SCI, 2024:" in readme
 
@@ -249,8 +264,9 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     hysplit, tracker = low["runs"]["hysplit"], low["runs"]["analysis"]
     assert f"HYSPLIT puts {hysplit['61']['air_ugm3']['AS01']:.2g}, against 0.44" in readme
     assert tracker["61"]["air_ugm3"]["AS01"] < 0.001  # "under 0.001 µg/m³ there"
+    assert all(tracker[top]["air_ugm3"]["AS01"] < 0.001 for top in ("251", "115", "61"))
     before = tracker["251"]["air_ugm3"]["AS01"]
-    said = f"The tracker puts under 0.001 µg/m³ there, against {before:.3f}"
+    said = f"The tracker puts under 0.001 µg/m³ there at all three tops ({before:.1g} with the"
     assert said in readme
     assert (
         0.0064 < hysplit["61"]["air_ugm3"]["AS01"] < 0.18
@@ -279,7 +295,9 @@ def test_brief_reports_the_lower_cloud_runs(page: str) -> None:
     # the Abstract, the Summary and the map page's change log say the same
     summary = readme.split("## Summary")[1].split("## What is needed now")[0]
     assert "Rerun once each with the top at 377 feet" in summary
-    assert "about 0.05 and 0.01 µg/m³, where they gave 0.064 and 0.44" in summary
+    assert "about 0.05 and 0.01 µg/m³ at that monitor, where it gave 0.44" in summary
+    assert "the tracker leaves essentially nothing there with any of the three tops" in summary
+    assert "on its edge in one (HYSPLIT) and just outside it in the other (the tracker)" in summary
     assert round(hysplit["115"]["air_ugm3"]["AS01"], 2) == 0.05
     assert round(hysplit["61"]["air_ugm3"]["AS01"], 2) == 0.01
     abstract = readme.split("## Summary")[0]
@@ -327,12 +345,12 @@ def test_brief_gives_the_cloud_height_read_from_video() -> None:
     assert not [f.name for f in (folder / "data").iterdir() if f.suffix in pictures]
 
 
-def test_brief_reports_short_averages_and_the_starting_width() -> None:
-    """Tables 5 and 6 and their text quote numbers.json; EPA's AS01 readings are as said."""
+def test_brief_reports_short_averages() -> None:
+    """Table 5 and its text quote numbers.json; EPA's AS01 readings are as said."""
     folder = brief_page.README.parent
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
-    short, width, video = numbers["short_peaks"], numbers["start_width"], numbers["video"]
+    short = numbers["short_peaks"]
     assert "## Two more checks: averaging time and starting width" in brief_page.README.read_text(
         encoding="utf-8"
     )
@@ -340,10 +358,17 @@ def test_brief_reports_short_averages_and_the_starting_width() -> None:
     assert f"is {low:.1f} to {high:.0f} times its highest hourly mean" in readme
     fc, an = (short["runs"][run]["251"]["AS01"] for run in ("forecast", "analysis"))
     assert f"AS01's is {fc['min5']:.0f} µg/m³ against {fc['hourly']:.0f}" in readme
-    assert f"it is {an['min5']:.2f} µg/m³ against {an['hourly']:.3f}" in readme
-    assert (fc["first_over_min"], an["first_over_min"]) == (11, 13)  # "11 and 13 minutes after"
-    assert f"for {fc['minutes_over']:.0f} and {an['minutes_over']:.0f} minutes" in readme
-    assert an["min5"] / 0.0064 > 100  # "more than a hundred times the monitor's limit"
+    said = f"with the published top it is {an['min5']:.2g} µg/m³ against {an['hourly']:.1g}."
+    assert said in readme
+    assert (fc["first_over_min"], an["first_over_min"]) == (11, 15)
+    said = "first passes the 5-minute limit {:.0f} minutes after the blast and stays above it for"
+    assert said.format(fc["first_over_min"]) in readme
+    assert f"{fc['minutes_over']:.0f} minutes. On analyzed weather only the cloud's edge" in readme
+    assert an["minutes_over"] == 1  # "one minute, 15 minutes after the blast"
+    assert "one minute, 15 minutes after the blast, is above the limit, and no 5-minute" in readme
+    assert an["min5"] < 0.0064  # "no 5-minute mean is"
+    said = f"the tracker's highest 5-minute mean there is {an['min5']:.2g} µg/m³ with the published"
+    assert said in readme
     ratios = [
         v["AS01"]["min5"] / v["AS01"]["hourly"]
         for tops in short["runs"].values()
@@ -361,25 +386,43 @@ def test_brief_reports_short_averages_and_the_starting_width() -> None:
     assert all(float(r["concentration"]) == 0 for r in hour)
     peak = max(as01, key=lambda r: float(r["concentration"]))
     assert peak["time_utc"] in {"2026-11-25 15:10", "2026-11-25 15:11"}  # 9:10 and 9:11 a.m.
+    section = readme.split("## Two more checks")[1].split("## More tests of the")[0]
+    assert section.count("Model estimates, not measurements.") == 3  # one per table
+    assert "safe" not in section
+
+
+def test_brief_reports_the_starting_width() -> None:
+    """Table 6 and its text quote numbers.json: each run's own starting spread, and 35 m."""
+    folder = brief_page.README.parent
+    readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
+    numbers = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    width, video = numbers["start_width"], numbers["video"]
     # the starting width: what the video shows, what was run, and what changed
     early, late = (list(f["width_m"].values()) for f in video["frames"])
     assert "about {:.0f} and {:.0f} m across 11 seconds".format(*early) in readme
     assert "about {:.0f} and {:.0f} m at 26 seconds".format(*late) in readme
     runs = width["runs"]
+    # a quarter of the top in the forecast runs (the code the site ran on Nov. 25), a tenth
+    # in the reruns (the model as of Dec. 8)
+    own_width = [
+        round(runs[r][top]["sigma_m"]) for r in ("forecast", "analysis") for top in ("251", "115")
+    ]
+    assert own_width == [63, 29, 25, 12]
+    said = (
+        "a quarter of it in the forecast runs, {} m for the published top and {} m for 115 m, and"
+    )
+    assert said.format(*own_width[:2]) in readme
+    assert "a tenth in the reruns, {} m and {} m".format(*own_width[2:]) in readme
     for tops in runs.values():
-        assert round(tops["251"]["sigma_m"]) == 63
-        assert round(tops["115"]["sigma_m"]) == 29
         for own, wide in (("251", "251, video width"), ("115", "115, video width")):
             assert round(tops[wide]["sigma_m"]) == 35
             assert tops[own]["path_5"] == tops[wide]["path_5"]  # "the same to the degree"
     low, high = width["between_cells_change"]
     assert f"between {low * 100:.0f}% and +{high * 100:.0f}%" in readme
     edge = [runs["analysis"][k]["air_ugm3"]["AS01"] for k in ("251, video width", "251")]
-    assert "leaves {:.3f} µg/m³ there against {:.3f}".format(*edge) in readme
-    assert 0.0064 < edge[0] < edge[1] < 0.18  # "below the line and above the monitor's limit"
-    section = readme.split("## Two more checks")[1].split("## More tests of the")[0]
-    assert section.count("Model estimates, not measurements.") == 3  # one per table
-    assert "safe" not in section
+    assert "leaves {:.2g} µg/m³ there against {:.2g}".format(*edge) in readme
+    assert edge[1] < edge[0] < 0.0064  # both far below the line, and below the monitor's limit
+    assert runs["analysis"]["251"]["sigma_m"] < 35  # "wider than the reruns' own"
 
 
 def test_brief_reports_the_finer_map_cells() -> None:
@@ -393,14 +436,18 @@ def test_brief_reports_the_finer_map_cells() -> None:
             assert 0.65 < both["own_grid"]["cell_km"] < 0.70  # "about 0.66 to 0.69 km"
             assert round(both["fine_grid"]["cell_km"], 2) == 0.17
     own, fine = (runs["analysis"]["251"][g] for g in ("own_grid", "fine_grid"))
-    said = "falls from {:.1f} to {:.3f} µg/m³, below the 0.18 line"
-    assert said.format(own["as01_ugm3"], fine["as01_ugm3"]) in readme
+    said = "On the tracker's own cells it gets {:.2g} µg/m³, below the 0.18 line on the map"
+    assert said.format(own["as01_ugm3"]) in readme
     edges = (own["north_edge_at_as01"], fine["north_edge_at_as01"])
-    assert "moves from {:.0f}° to {:.0f}°, where AS01 is at 232°".format(*edges) in readme
-    assert edges[0] > 232 > edges[1]  # inside the line, then outside
+    said = "the line's north edge at its distance is at {:.0f}°, just north of AS01"
+    assert said.format(edges[0]) in readme
+    said = "On the fine cells AS01 gets {:.1g} µg/m³ and the edge is at {:.0f}°, {}° south of it"
+    assert said.format(fine["as01_ugm3"], edges[1], 232 - round(edges[1])) in readme
+    assert edges[0] > 232 > edges[1]  # a cell's width inside the line, then outside
     low, high = fine["as01_cells_around_ugm3"]
-    assert f"range from {low:.4f} to {high:.2f}" in readme
-    assert round(fine["as01_ugm3"] / 0.0064) == 10  # "about ten times the maker's limit"
+    assert low < 0.001
+    assert f"The nine fine cells around it range from 0 to {high:.2g}." in readme
+    assert fine["as01_ugm3"] < 0.0064  # below the maker's limit
     for top in ("115", "61"):  # "essentially nothing at 115 m and 61 m"
         assert runs["analysis"][top]["fine_grid"]["as01_ugm3"] < 0.001
     fc = {top: runs["forecast"][top] for top in ("251", "115", "61")}
@@ -421,11 +468,14 @@ def test_brief_reports_the_finer_map_cells() -> None:
     ]
     assert min(ratios) > 3.5  # "four to six times higher"
     assert max(ratios) < 6.5
-    peaks = [runs[r]["251"]["fine_grid"]["highest_air_ugm3"] for r in runs]
-    assert [round(p) for p in peaks] == [163, 163]
+    peaks = [runs[r]["251"]["fine_grid"]["highest_air_ugm3"] for r in ("forecast", "analysis")]
+    said = "the highest anywhere is {:.0f} µg/m³ on the forecast and {:.0f} on analyzed weather"
+    assert said.format(*peaks) in readme
     hysplit = numbers["low_top"]["runs"]["hysplit"]["251"]
     assert round(hysplit["highest_air_ugm3"]) == 160
-    assert f"as HYSPLIT has it ({hysplit['air_ugm3']['AS01']:.2f}, Table 2)" in readme
+    assert f"HYSPLIT has AS01 at the edge ({hysplit['air_ugm3']['AS01']:.2f}, Table 2)" in readme
+    said = "0.0002 µg/m³ at 251 m and less at 115 m and 61 m"
+    assert said in readme
     assert "Table 7." in readme
     assert "They now use the fine cells." in readme
     tables = numbers["low_top"]["runs"]["analysis"]["251"]["air_ugm3"]["AS01"]
@@ -485,7 +535,7 @@ def test_page_shows_the_runs_side_by_side(page: str, tmp_path: Path) -> None:
 
 
 def test_brief_cites_the_statement_as_a_citation_not_a_check() -> None:
-    """The Nov. 28 statement is in the sources and the limits, and not called verification."""
+    """The page cites the Nov. 28 statement in the sources and the limits, not as verification."""
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     assert "- Smith, Kroutil and Thomas, 2026:" in brief_page.README.read_text(encoding="utf-8")
     assert "(Smith, Kroutil and Thomas 2026)" in readme
@@ -525,16 +575,22 @@ def test_brief_takes_up_epas_filter_results() -> None:
     main = [filters[name]["ug_per_lpm"] for name in ("AS06", "AS12")]
     low, high = min(p[0] for p in main), max(p[1] for p in main)
     assert f"put {low:.2f} to {high:.2f} µg of lead on a filter" in readme
-    assert f"and {low * 10:.1f} to {high * 10:.1f} µg at 10" in readme
-    assert 0.45 <= low * 2 < high * 2 <= 1.0  # "about 0.5 to 1 µg at 2 liters a minute"
+    said = "about {:.1f} to {:.1f} µg at 2 liters a minute and {:.1f} to {:.1f} µg at 10"
+    assert said.format(low * 2, high * 2, low * 10, high * 10) in readme
     rest = [s["ug_per_lpm"][1] for name, s in filters.items() if name not in ("AS06", "AS12")]
     assert max(rest) < 0.105  # "0.1 µg or less for each liter a minute", to one figure
     assert f"{max(rest):.1f}" == "0.1"
     # the condition under which a non-detect counts against the 7% case, from these amounts
-    assert 0.45 <= low * 2 <= 0.5  # "a limit below about half a microgram a filter"
-    assert "below about half a microgram a filter" in readme
-    assert high * 2 <= 1.0  # at 2 L/min the filters hold no more than the one limit cited
-    assert "so a non-detect would fit it" in readme
+    assert f"(below about {low * 2:.1f} µg a filter" in readme
+    # against the one limit cited, 1 µg a filter, at 2 liters a minute: below it in HYSPLIT,
+    # up to half again above it in the tracker (1 L/min for an hour is 0.06 m³)
+    at2 = {
+        model: [filters[name]["dose_ugm3_h"][model] * 0.06 * 2 for name in ("AS06", "AS12")]
+        for model in ("hysplit", "tracker")
+    }
+    assert max(at2["hysplit"]) < 1 < max(at2["tracker"]) <= 1.5
+    assert "below it in HYSPLIT and up to half again above it in the tracker" in readme
+    assert "so a non-detect would fit it or nearly so" in readme
     assert f"or about {low * 10:.1f} µg at 10 liters a minute" in readme
     assert "limit and flow are ordinary" not in readme.split("## Revision history")[0]
     # EPA's data for this are a dated copy in the brief's folder, not the site's changing file
@@ -825,7 +881,7 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
         assert monitor["highest"] == first[name]["highest"]
         assert monitor["highest_at"].startswith("Nov. 25")
     assert {m["last"][:7] for m in latest["monitors"].values()} == {"Nov. 26", "Nov. 27"}
-    row = "| AS01, µg/m³ | 13 | 2.0 | 2.1 | 0.064 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 |"
+    row = "| AS01, µg/m³ | 13 | 2.0 | 2.1 | 0 | 0 | 0 | 0.44 | 0.05 | 0.011 | 8.3 | 6.7 | 6.9 |"
     assert row + " 0.0021 |" in table
     assert table.count("cassette: non-detect") == 3  # the filter samplers, as EPA posted them
     assert "The last column alone is measured" in readme
@@ -834,9 +890,14 @@ def test_the_lower_cloud_test_is_worded_as_one_test_with_all_four_monitors() -> 
     assert "by about a single model cell" in readme  # the Abstract, on HYSPLIT's margin
     # the tracker's low cloud also starts narrower, and the text says by how much
     assert "nothing else changed" not in readme.replace("In HYSPLIT nothing else changed", "")
-    start = low["start"]["tracker"]
+    start = low["start"]["tracker"]  # the reruns' (the model as of Dec. 8)
     widths = (start["251"]["sigma_y_m"], start["61"]["sigma_y_m"])
-    assert "from about {:.0f} m to {:.0f} m".format(*widths) in readme
+    assert widths == pytest.approx(
+        (0.1 * start["251"]["cloud_top_m"], 0.1 * start["61"]["cloud_top_m"])
+    )
+    assert "from about {:.0f} m to {:.0f} m, and to 12 m".format(*widths) in readme
+    # the forecast runs' (the code the site ran on Nov. 25), a quarter of the top
+    assert "goes from about 63 m to 15 m with the top at 61 m, and to 29 m at 115 m" in readme
     # AS02 in HYSPLIT rises where AS01 falls, and the text gives both values
     hysplit = low["runs"]["hysplit"]
     as02 = [hysplit[top]["air_ugm3"]["AS02"] for top in ("251", "61")]
@@ -880,12 +941,16 @@ def test_the_briefs_code_recomputes_the_lower_cloud_numbers() -> None:
     saved = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
     for key in ("low_top", "filters", "cassettes", "readings_latest", "short_peaks"):
         assert fresh[key] == saved[key], key
-    for key in ("start_width", "fine_grid", "video"):
+    for key in ("start_width", "fine_grid", "video", "hysplit_modes", "other_weather"):
         assert fresh[key] == saved[key], key
+    # every table of the README, Table 19 among them, is what brief.py writes from them
+    readme = brief_page.README.read_text(encoding="utf-8")
+    for name, body in brief.tables(saved).items():
+        assert f"<!-- table:{name} -->\n{body}\n<!-- /table:{name} -->" in readme, name
 
 
 def test_the_brief_stands_on_files_in_this_repository() -> None:
-    """Figures once taken from an unpublished paper are recomputed from saved results here."""
+    """Saved results here give the figures that once came from an unpublished paper."""
     folder = brief_page.README.parent
     readme = " ".join(brief_page.README.read_text(encoding="utf-8").split())
     wider = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))["wider"]
@@ -901,7 +966,8 @@ def test_the_brief_stands_on_files_in_this_repository() -> None:
     arcs7 = [round(w["7%"]["arc"]) for w in wider["windows"].values()]
     arcs1 = [round(w["1%"]["arc"]) for w in wider["windows"].values()]
     assert f"over {min(arcs7)}° to {max(arcs7)}° of arc" in readme
-    assert f"over {min(arcs1)}° to {max(arcs1)}° for a release of 1%" in readme
+    arc1 = f"{min(arcs1)}°" if min(arcs1) == max(arcs1) else f"{min(arcs1)}° to {max(arcs1)}°"
+    assert f"over {arc1} for a release of 1%" in readme
     starts = [round(w["7%"]["from"]) for w in wider["windows"].values()]
     ends = [round(w["7%"]["to"]) for w in wider["windows"].values()]
     dash = "\u2013"
@@ -910,10 +976,11 @@ def test_the_brief_stands_on_files_in_this_repository() -> None:
     # the source moved half a kilometer
     shift = wider["source_shift_half_km"]
     assert shift["forecast"]["caught"]["7%"] == shift["forecast"]["directions"] == 24
-    assert shift["analysis"]["caught"]["7%"] == shift["hysplit"]["caught"]["7%"] == 15
-    assert (
-        "in all 24 on the forecast, but in only 15 on analyzed weather, in either model" in readme
-    )
+    caught = (shift["analysis"]["caught"]["7%"], shift["hysplit"]["caught"]["7%"])
+    assert caught == (12, 15)
+    said = "in all 24 on the forecast, but in only {} on analyzed weather in the tracker and {} in"
+    assert said.format(*caught) in readme
+    assert "in only {} to {} on analyzed weather, depending on the model".format(*caught) in readme
     # a cloud released higher went less far south
     first = wider["first_hour_bearing"]
     said = (
@@ -923,9 +990,9 @@ def test_the_brief_stands_on_files_in_this_repository() -> None:
     # the stations: nearer the analysis on average, far apart, the nearest airport with the forecast
     w15, w16 = wider["winds_within_16_miles"]["15"], wider["winds_within_16_miles"]["16"]
     assert f"averaged {w15['mean']:.0f}° and {w16['mean']:.0f}° at 9 and 10 a.m." in readme
-    assert f"(24° and {w16['analysis']:.0f}°)" in readme
+    assert f"(24° and {w16['analysis']:.0f}°, or 26° and 29° in the tracker's copy)" in readme
     assert round(w15["analysis"]) == 24
-    assert f"forecast ({w15['forecast']}° and {w16['forecast']}°)" in readme
+    assert f"the forecast gives {w15['forecast']}° and {w16['forecast']}°" in readme
     assert f"by {w15['spread']:.0f}° to {w16['spread']:.0f}°" in readme
     for w in (w15, w16):
         assert abs(w["mean"] - w["analysis"]) < abs(w["mean"] - w["forecast"])
@@ -1002,7 +1069,8 @@ def test_brief_sets_the_runs_against_the_iowa_teams_plates() -> None:
     assert f"which is {over:.0f} times the wipes' limit" in readme
     assert f"within 1 km is {near:.0f} times it" in readme
     wide = min(got["in_path"]["reruns_lowest_twice_as_far_over_wipe_limit"].values())
-    assert f"and within 2 km, {wide:.0f} times it" in readme
+    assert 1 < wide < 10
+    assert f"and within 2 km, {wide:.1f} times it" in readme
     assert "The 1 km is this brief's allowance" in readme
     assert (
         f"put {hysplit:.0f} and {tracker:.0f} µg/ft² there for the 7% case, {over:.0f} times"
@@ -1050,7 +1118,7 @@ def test_brief_says_what_the_iowa_teams_other_sites_can_and_cannot_show() -> Non
         min(sites["4"]["air_5min_peak_ugm3"].values()),
         max(sites["18"]["air_5min_peak_ugm3"].values()),
     )
-    assert f"5-minute lead peaks of {low4:.2f} to {high18:.0f} µg/m³" in readme
+    assert f"5-minute lead peaks of {low4:.2f} to {high18:.2g} µg/m³" in readme
     slow = {k: sites[k]["ground_ugft2"]["hy_an_kblt1_top115"]["at"] for k in ("10", "4")}
     assert f"puts {slow['10']:.1f} µg/ft² at Site 10" in readme
     assert f"{slow['4']:.1f} µg/ft² at Site 4, where there was no plate" in readme
@@ -1059,3 +1127,357 @@ def test_brief_says_what_the_iowa_teams_other_sites_can_and_cannot_show() -> Non
         in readme
     )
     assert "which does not match its map, so Site 18's place is unsure" in readme
+
+
+def test_brief_sets_hysplits_two_deposition_modes_side_by_side() -> None:
+    """Tables 17 and 18 keep the published numbers, and the text quotes numbers.json."""
+    folder = brief_page.README.parent
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    n = json.loads((folder / "numbers.json").read_text(encoding="utf-8"))
+    modes = n["hysplit_modes"]
+    runs = modes["runs"]
+    fixed, own = runs["hy_an_251"]["fixed"], runs["hy_an_251"]["resistance"]
+    # the fixed speeds are the published runs: the same values as elsewhere in the brief
+    assert fixed["path"] == {k: n["paths"]["hysplit"][k] for k in ("5", "10")}
+    for name in ("AS01", "AS06", "AS12"):
+        assert fixed["air_ugm3"][name] == pytest.approx(
+            n["sites"][name]["air_ugm3"]["hysplit"], rel=1e-3
+        )
+    for name in ("AS06", "AS12"):
+        assert (
+            fixed["filter_dose_ugm3_h"][name]
+            == n["filters"]["sites"][name]["dose_ugm3_h"]["hysplit"]
+        )
+    plate = modes["plate_site"]
+    assert plate == n["iowa_team"]["in_path"]["site"] == "10"
+    assert fixed["plate_ugft2"] == n["iowa_team"]["sites"][plate]["ground_ugft2"]["hy_an_251"]["at"]
+    assert modes["released_kg"] == pytest.approx(3130.228 * 0.07, rel=1e-6)
+    # the section, its two tables and its source, before "Reproduce it"
+    section = text[
+        text.index("## HYSPLIT with its own deposition scheme") : text.index("## Reproduce it")
+    ]
+    for name in ("modes_air", "modes_ground"):
+        table = section[
+            section.index(f"<!-- table:{name} -->") : section.index(f"<!-- /table:{name} -->")
+        ]
+        assert (
+            table.count("| Fixed speeds, as published |")
+            == table.count("| HYSPLIT's own scheme |")
+            == 4
+        )
+    assert "*Table 17. HYSPLIT's path" in section
+    assert "*Table 18. HYSPLIT's lead on the ground" in section
+    assert "(NOAA ARL 2025a, S314)" in section
+    assert "- NOAA ARL, 2025a: HYSPLIT User's Guide, version 5.4" in text
+    assert "every number above this section stays as published" in readme
+    # what the text says follows from numbers.json
+    archived = [runs[r] for r in ("hy_an_251", "hy_an_115", "hy_an_61")]
+    drops = [
+        1 - r["resistance"][q][s] / r["fixed"][q][s]
+        for r in archived
+        for q in ("air_ugm3", "filter_dose_ugm3_h")
+        for s in ("AS06", "AS12")
+    ]
+    assert f"get {100 * min(drops):.0f} to {100 * max(drops):.0f}% less" in readme
+    bend = [r["resistance"]["path"]["10"] - r["fixed"]["path"]["10"] for r in runs.values()]
+    assert min(bend) > 0  # west
+    assert max(bend) <= 2.5  # by 2.5° or less at 10 miles
+    assert (
+        f"goes from {fixed['air_ugm3']['AS01']:.2f} to {own['air_ugm3']['AS01']:.2f} µg/m³"
+        in readme
+    )
+    times = [r["resistance"]["deposited_kg"] / r["fixed"]["deposited_kg"] for r in archived]
+    assert {f"{x:.1f}" for x in times} == {"4.4"}
+    assert "HYSPLIT deposits 4.4 times as much lead in this mode" in readme
+    limit = n["iowa_team"]["wipe_limit_ugft2"]
+    there = (own["plate_ugft2"], fixed["plate_ugft2"])
+    assert "puts {:.1f} µg/ft² there in this mode, against {:.1f}".format(*there) in readme
+    assert f"That is {own['plate_ugft2'] / limit:.0f} times the wipes' reporting limit" in readme
+    assert f"against {fixed['plate_ugft2'] / limit:.0f}. So in this mode" in readme
+    soil, published = modes["table_a_resistance"], n["ground"]["runs"]["hysplit"]
+    said = f"goes from {published['highest_ugft2']:.0f} to {soil['highest_ugft2']:.0f} µg/ft²"
+    assert said in readme
+    assert f"That adds {soil['soil_added_mgkg']:.2f} mg/kg to the top inch of soil" in readme
+    assert f"it would add {soil['soil_added_mgkg_all_airborne']:.1f} mg/kg" in readme
+    assert published["soil_added_mgkg_all_airborne"] < 1 < soil["soil_added_mgkg_all_airborne"]
+    assert "holds only for the published speeds" in readme
+
+
+def test_the_resistance_runs_sit_beside_the_published_files() -> None:
+    """Every file in hysplit-resistance/ has a published twin, and its README names it."""
+    resistance = brief_page.README.parent.parent / "hysplit-resistance"
+    postmortem = resistance.parent
+    about = (resistance / "README.md").read_text(encoding="utf-8")
+    files = [p for p in resistance.rglob("*") if p.is_file() and p.name != "README.md"]
+    assert len(files) > 60
+    for path in files:
+        if path.suffix == ".pyc" or "__pycache__" in path.parts:
+            continue
+        twin = postmortem / path.relative_to(resistance)
+        assert twin.is_file(), twin  # the published file at the same path
+        name = re.sub(r"\.npz(\.part\d+)?$", ".npz", path.name)
+        assert name.startswith("hy_") or f"`{name}`" in about or name in about, name
+    assert "HYSPLIT_DEPOSITION=resistance" in about
+    assert "`0.0 1.0 0.0 0.0 0.0`" in about
+
+
+def _table_19() -> tuple[str, str, dict]:
+    """Read the brief's text, that text on one line, and its numbers, for Table 19."""
+    text = brief_page.README.read_text(encoding="utf-8")
+    numbers = json.loads((brief_page.README.parent / "numbers.json").read_text(encoding="utf-8"))
+    return text, " ".join(text.split()), numbers
+
+
+TABLE_19_FIRST = ["rap_251", "era5_251", "an_502"]
+TABLE_19_AIRPORTS = [f"airports_{wx}_251" for wx in ("hrrr", "rap", "era5")]
+TABLE_19_FIVE = [f"five_{wx}_251" for wx in ("hrrr", "rap", "era5")]
+
+
+def test_brief_reports_other_analyses_and_a_higher_top() -> None:
+    """Table 19: the tracker on the RAP and ERA5 analyses and with a 502 m top, in the text."""
+    text, readme, numbers = _table_19()
+    other = numbers["other_weather"]
+    runs = other["runs"]
+    first = TABLE_19_FIRST
+    assert list(runs) == [*first, *TABLE_19_AIRPORTS, *TABLE_19_FIVE]
+    assert [runs[r]["top_m"] for r in runs] == [250.9, 250.9, 501.8, *[250.9] * 6]
+    limit = numbers["monitor"]["lead_limit_ugm3"]["5"]
+    line = 0.18  # the map's line, µg/m³
+    # the path at 10 miles, as the text gives it, against the HRRR's and the forecast's
+    assert [round(2 * runs[r]["path"]["10"]) / 2 for r in first] == [227.0, 222.0, 226.5]
+    assert numbers["paths"]["analysis"]["10"] == 214.0
+    assert numbers["paths"]["forecast"]["10"] == 228.0
+    assert "it is 227° on the RAP and 222° on ERA5, against 214° on the HRRR's and 228°" in readme
+    assert "the tracker puts it along about 227° and 222°" in readme
+    assert "along about 226°" in readme
+    # AS01 is inside the cloud in each of these runs, far above the limit, even in the cells
+    # around it
+    for r in first:
+        assert runs[r]["air_ugm3"]["AS01"] >= line
+        assert runs[r]["north_edge_at_as01"] > numbers["sites"]["AS01"]["bearing"]
+    times = [runs[r]["min5"]["AS01"]["over_limit"] for r in first]
+    assert [round(times[0], -3), round(times[1], -1), round(times[2], -2)] == [21000, 870, 9700]
+    assert "at about 21,000 and 870 times the instrument's 5-minute limit" in readme
+    assert "about 9,700 times the limit" in readme
+    lowest = min(runs[r]["min5"]["AS01"]["around_ugm3"][0] for r in first) / limit
+    assert int(lowest) == 37
+    assert "even the lowest of the 3 x 3 cells around AS01 is 37 times the limit or more" in readme
+    # only the published run of Table 19 leaves AS01 below the limit
+    assert numbers["short_peaks"]["runs"]["analysis"]["251"]["AS01"]["min5"] < limit
+    assert min(run["min5"]["AS01"]["over_limit"] for run in runs.values()) > 1
+    assert "only the published one leaves AS01 below the maker's 5-minute limit" in readme
+    # the filter sites: the RAP misses AS06 and AS12, ERA5 misses AS12, the 502 m top none
+    air = {r: runs[r]["air_ugm3"] for r in runs}
+    assert max(air["rap_251"]["AS06"], air["rap_251"]["AS12"]) < line <= air["rap_251"]["AS13"]
+    assert air["era5_251"]["AS12"] < line <= min(air["era5_251"]["AS06"], air["era5_251"]["AS13"])
+    assert min(air["an_502"][k] for k in ("AS06", "AS12", "AS13")) >= line
+    assert "On the RAP analysis, the tracker's cloud passes north of both sites" in readme
+    # the wind at the plant: the HRRR's is nearest the stations' plain mean
+    wind = other["wind_at_plant"]
+    assert {k: wind[k] for k in ("hrrr", "rap", "era5")} == {
+        "hrrr": {"15": 26.0, "16": 29.0},
+        "rap": {"15": 38.9, "16": 39.1},
+        "era5": {"15": 33.0, "16": 41.0},
+    }
+    mean = numbers["wider"]["winds_within_16_miles"]
+    for hour in ("15", "16"):
+        gaps = {wx: abs(wind[wx][hour] - mean[hour]["mean"]) for wx in ("hrrr", "rap", "era5")}
+        assert min(gaps, key=gaps.__getitem__) == "hrrr"
+    assert "ERA5 gives 33° and 41°, and the RAP 39° at both hours" in readme
+    # the table, the sources and the change log; the brief stands on its own folders
+    assert "<!-- table:other_weather -->\n| Weather | Wind at the plant" in text
+    assert "| HRRR analysis, top 251 m (published) |" in text
+    assert "*Table 19. The tracker's published rerun" in text
+    assert "## Other weather, and a higher cloud" in text
+    for source in (
+        "- Benjamin, S. G., and Coauthors, 2016:",
+        "- Google Research, 2026: ARCO-ERA5",
+        "- Hersbach, H., and Coauthors, 2020:",
+        "- NOAA, 2026: Rapid Refresh (RAP)",
+        "- NOAA ARL, 2025b: HRRR 3 km Forecast Data Archive",
+        "- Zippenfenig, P., 2023:",
+    ):
+        assert source in text
+    assert "which holds one-hour forecasts, not analyses (NOAA ARL 2025b)" in readme
+    assert "likely size and direction of the forecast error, not a measured one" not in readme
+    # the brief's numbers stand on its own folders; it only links to the plume-direction
+    # report, in the section on what that report adds
+    assert "plume-direction/data" not in text
+    assert "plume-direction/numbers" not in text
+    (entry,) = [w for _, w in works_cited.CHANGES if "RAP and ECMWF&rsquo;s ERA5" in w]
+    assert "The maps don&rsquo;t change." in entry
+    assert "turned to the winds of nearby stations" in entry
+
+
+def test_brief_reports_runs_turned_to_station_winds() -> None:
+    """Table 19: each analysis turned to the winds of nearby stations, in the text."""
+    text, readme, numbers = _table_19()
+    other = numbers["other_weather"]
+    runs = other["runs"]
+    airports, five = TABLE_19_AIRPORTS, TABLE_19_FIVE
+    assert [runs[r]["turned_to"] for r in airports + five] == ["airports"] * 3 + ["five"] * 3
+    limit = numbers["monitor"]["lead_limit_ugm3"]["5"]
+    line = 0.18  # the map's line, µg/m³
+    bearing = numbers["sites"]["AS01"]["bearing"]
+    path = {r: round(2 * runs[r]["path"]["10"]) / 2 for r in airports + five}
+    times = {r: runs[r]["min5"]["AS01"]["over_limit"] for r in airports + five}
+    lowest = {r: runs[r]["min5"]["AS01"]["around_ugm3"][0] / limit for r in airports + five}
+    air = {r: runs[r]["air_ugm3"] for r in airports + five}
+    # the three airports: AS01 inside the cloud, even the lowest cell far above the limit
+    assert [path[r] for r in airports] == [224.0, 226.0, 224.0]
+    assert "the three analyses put the path at 224° to 226° at 10 miles" in readme
+    for r in airports:
+        assert air[r]["AS01"] >= line
+        assert runs[r]["north_edge_at_as01"] > bearing
+        assert lowest[r] > 1300
+        assert air[r]["AS12"] < line <= min(air[r]["AS06"], air[r]["AS13"])
+    over = [round(times[r], d) for r, d in zip(airports, (-3, -3, -2), strict=True)]
+    assert over == [17000, 14000, 7600]
+    assert "at 7,600 to 17,000 times the limit in its highest 5 minutes" in readme
+    assert "more than 1,300 times the limit" in readme
+    assert "Turned to the three airports, the analyses cover AS06 and AS13 but not AS12" in readme
+    # all five stations: AS01 near the north edge, outside its line on ERA5
+    assert [path[r] for r in five] == [219.5, 221.0, 219.0]
+    assert "the paths lie at 219° to 221°" in readme
+    assert [round(times[r], d) for r, d in zip(five, (-2, -1, 0), strict=True)] == [2000, 360, 29]
+    assert "about 2,000 times the limit on the HRRR's analysis, 360 times on the RAP" in readme
+    assert air[five[2]]["AS01"] < line
+    assert runs[five[2]]["north_edge_at_as01"] < bearing
+    assert lowest[five[2]] < 1
+    assert "On ERA5, AS01 is just outside the cloud's 0.18 µg/m³ line" in readme
+    for r in five:
+        assert min(air[r][k] for k in ("AS06", "AS12", "AS13")) >= line
+    assert "Turned to their winds, the three analyses put the plume along 219° to 226°" in readme
+    assert "29 to 17,000 times the limit" in readme
+    # the stations' means weighted by distance are nearer ERA5's wind than the HRRR's
+    wind = other["wind_at_plant"]
+    assert list(wind) == ["hrrr", "rap", "era5", *(r.removesuffix("_251") for r in airports + five)]
+    shown = {"airports": {"15": 36, "16": 40}, "five": {"15": 31, "16": 36}}
+    for hour in ("15", "16"):
+        for set_key, rounded in shown.items():
+            (station,) = {wind[f"{set_key}_{wx}"][hour] for wx in ("hrrr", "rap", "era5")}
+            assert round(station) == rounded[hour]
+            assert abs(station - wind["era5"][hour]) < abs(station - wind["hrrr"][hour])
+    assert "all five stations give 31° and 36°, and the three airports 36° and 40°" in readme
+    assert "Both are nearer ERA5's wind than the HRRR's" in readme
+    # but the stations disagree, and the road stations read more from the north
+    mean = numbers["wider"]["winds_within_16_miles"]
+    assert [round(mean[h]["spread"]) for h in ("15", "16")] == [55, 61]
+    assert "the stations disagree with each other by 55° to 61°" in readme
+    roads = {k: [round(mean[h]["stations"][k]) for h in ("15", "16")] for k in ("RBUI4", "RMPI4")}
+    assert roads == {"RBUI4": [22, 33], "RMPI4": [355, 349]}
+    assert "US 34 read 22° and 33°, and US 218 read 355° and 349°" in readme
+    assert all(f"- Iowa Environmental Mesonet, 2026{x}:" in text for x in "ab")
+
+
+def test_brief_has_a_plain_english_section() -> None:
+    """A short account in plain words comes first; its numbers are the brief's own."""
+    text = brief_page.README.read_text(encoding="utf-8")
+    assert re.findall(r"^## (.+)$", text, flags=re.MULTILINE)[:2] == [
+        "In plain English",
+        "Abstract",
+    ]
+    readme = " ".join(text.split())
+    plain = readme.split("## In plain English")[1].split("## Abstract")[0]
+    leads = (
+        "The question.",
+        "Why the answer isn't simple.",
+        "How the brief checks.",
+        "Why 7%?",
+        "What the reruns show.",
+        "What the measurements show.",
+        "Which way did the wind blow?",
+        "What is needed.",
+        "What this means.",
+    )
+    assert re.findall(r"\*\*(.+?)\*\*", plain) == list(leads)
+    body = readme.split("## Abstract")[1].split("## Revision history")[0]
+    for fact in (
+        "from 3.6 to 27 miles out",
+        "about 230°",
+        "about 215°",
+        "227° and 222°",
+        "219° to 226°",
+        "29 to 17,000 times",
+        "up to 61°",
+        "about 226°",
+        "along 205° to 225°",
+        "beyond 10 miles",
+    ):
+        assert fact in plain, fact
+        assert fact in body, fact  # the same number, where the brief works it out
+    assert "These are model estimates, not measurements." in plain
+    assert plain.rstrip().endswith("or if any place is safe. Follow official instructions.")
+
+
+def test_brief_says_what_the_plume_direction_report_adds() -> None:
+    """The brief quotes the report's findings as the report states them, and links to it.
+
+    The report's own tests check its README against its saved numbers.
+    """
+    text = brief_page.README.read_text(encoding="utf-8")
+    readme = " ".join(text.split())
+    report = " ".join(plume_page.README.read_text(encoding="utf-8").split())
+    numbers = json.loads((plume_page.REPORT / "numbers.json").read_text(encoding="utf-8"))
+    heading = "## What the plume-direction report adds"
+    assert text.index(heading) < text.index("## Reproduce it")
+    section = readme.split(heading)[1].split(" ## ")[0]
+    link = "](../plume-direction/README.md)"
+    assert text.count(link) == 2  # in plain English and in this section
+    assert link in section
+    assert readme.count('("What the plume-direction report adds")') == 2  # Summary and Limits
+    pairs = (  # (as the brief says it, as the report says it)
+        ("284 model runs", f"{numbers['runs']['all']} computer model runs"),
+        ("14 weather sources, with 17 model options", "14 weather sources with 17 model options"),
+        ("toward 213° to 227° at 10 miles", "send the cloud toward 213° to 227°"),
+        ("hour 0 of each run", "hour 0 of each run"),
+        ("within 0.8° of the analysis", "agree within 0.8° in 10 m wind direction"),
+        ("height is within 1.4 m", "1.4 m in mixing height"),
+        ("differ by only 0.3° at 10 miles", "differ by only 0.3° at 10 miles"),
+        ("by 2.6° or less", "by 2.6° or less"),
+        ("by 0.5° or less", "by 0.5° or less"),
+        ("clockwise by 1.8° to 14°", "clockwise by 1.8° to 14°"),
+        ("path to 226.5°", "path to 226.5°"),
+        (
+            "within 2.8° of the reports on average, with mean absolute errors of 8.1° to 9.3°",
+            "within 2.8° of the reports on average, with mean absolute errors of 8.1° to 9.3°",
+        ),
+        ("4.1 miles apart, and differ by 50° to 70°", "4.1 miles apart, and differ by 50° to 70°"),
+        ("weights of their triangle", "weights of their triangle"),
+        ("by 6°, to 229°", "triangle weights † | 230° | 229°"),
+        ("by 6°, to 229°", "The airports' weights alone move the HRRR's path by 6°"),
+        ("goes toward 209°", "road stations only † | 206° | 209°"),
+        ("at least 26 times", "at least 26 times the limit"),
+        ("none gets more than 3.2 times the limit", "none gets more than 3.2 times the limit"),
+        (
+            "0.27 to 0.73 µg there for each liter a minute",
+            "0.27 to 0.73 µg there for each liter a minute",
+        ),
+        (
+            "The runs at 222° or less put the most at AS06",
+            "The runs at 222° or less put the most at AS06",
+        ),
+        ("223° or more at AS01 or AS13", "223° or more put it at AS01, or at AS13"),
+        ("puts the path at 213° to 216°", "puts the path at 213° to 216°"),
+        (
+            "only the tracker's 213° path leaves AS01 at the cloud's edge",
+            "only the tracker's 213° path leaves AS01 at the cloud's edge",
+        ),
+        ("put it at 223° to 227°", "put it at 223° to 227°"),
+    )
+    for said, source in pairs:
+        assert said in section, said
+        assert source in report, source
+    # near the plant the analyses turn the wind clockwise of the stations, the HRRR's the least
+    near = {m: numbers["skill"]["models"][m]["near"]["mean"] for m in ("hrrr0", "era5", "rap0")}
+    assert sorted(near, key=near.__getitem__) == list(near)
+    assert (
+        "The HRRR does so by {:.0f}° on average, ERA5 by {:.0f}° and the RAP by {:.0f}°".format(
+            *near.values()
+        )
+        in section
+    )
+    assert "safe" not in section.lower()
+    (entry,) = [w for d, w in works_cited.CHANGES if "plume-direction report" in w]
+    assert "In plain English" in entry

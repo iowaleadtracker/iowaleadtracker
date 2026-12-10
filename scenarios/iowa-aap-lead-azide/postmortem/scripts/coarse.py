@@ -4,20 +4,29 @@ Usage (from the repository root, ``HYSPLIT_DIR`` set)::
 
     python coarse.py ANALYSIS_CACHE EPA_DIR HYSPLIT_COARSE_RUN > coarse.json
 
-The published cases put all airborne lead in fine sizes (0.3 to 10 µm). This reruns the
-tracker on the saved analyzed weather with all of the lead airborne in one size at a
-time: the four fine sizes at lead's density, 10, 30 and 100 µm at the density of soil
-(the tracker's coarse sizes, lead carried on soil and debris) and 30 µm at lead's
-density. For each size it gives the
-settling speed, the highest hourly mean air at EPA's nearest real-time monitor (AS01) and
-at the two filter sites on the surface-wind path (AS06, AS12), the highest value at
-AS01's distance in any direction, the share of the lead that has reached the ground
-within AS01's distance and within 15 miles, and the ground zones for the 26% case.
+The published cases put all airborne lead in fine sizes (0.3 to 10 µm). This script
+reruns the tracker on the saved analyzed weather with all of the lead airborne in one size
+at a time. The sizes are:
+
+- the four fine sizes, at lead's density;
+- 10, 30 and 100 µm, at the density of soil (the tracker's coarse sizes, lead carried on
+  soil and debris);
+- 30 µm, at lead's density.
+
+For each size, it gives:
+
+- the settling speed;
+- the highest hourly mean air at EPA's nearest real-time monitor (AS01) and at the two
+  filter sites on the surface-wind path (AS06, AS12);
+- the highest value at AS01's distance in any direction;
+- the share of the lead that reached the ground within AS01's distance and within 15
+  miles;
+- the ground zones for the 26% case.
 
 HYSPLIT_COARSE_RUN is a 2-hour HYSPLIT run on NOAA ARL's archived weather with the same
-three coarse sizes (``blast-day/2026-11-25-9am-coarse-early2h.CONTROL``), each carrying
-all of the lead, with the tracker's deposition speeds at its 5 m/s reference wind. It is
-an independent check on the tracker's coarse sizes.
+three coarse sizes (``blast-day/2026-11-25-9am-coarse-early2h.CONTROL``). Each size
+carries all of the lead, with the tracker's deposition speeds at its 5 m/s reference
+wind. This run is an independent check on the tracker's coarse sizes.
 """
 
 from __future__ import annotations

@@ -7,8 +7,8 @@ Usage (from the repository root)::
 Each generated table sits between ``<!-- table:NAME -->`` and ``<!-- /table:NAME -->``
 in ``README.md``. The numbers come from ``data/compare.json``, ``data/army_map.json`` and
 ``data/forecast_vs_analysis.json``, ``data/monitor_coverage.json``, ``data/snapshots.json``
-and ``data/coarse.json`` (written by ``reproduce.sh``), so the tables can't drift from the
-data. Captions and prose are written by hand.
+and ``data/coarse.json`` (written by ``reproduce.sh``). Thus the tables can't drift from
+the data. The captions and prose are written by hand.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def num(x: float) -> str:
 
 
 def zone(z: dict[str, float]) -> str:
-    """Area / farthest distance / bearing of a zone."""
+    """Return the area / farthest distance / bearing of a zone."""
     return f"{num(z['area_mi2'])} sq mi / {num(z['reach_mi'])} mi / {z['far_bearing']:.0f}°"
 
 

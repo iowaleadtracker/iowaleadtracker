@@ -1,4 +1,4 @@
-"""Gridding puff records into hourly map fields, and the ensemble envelope smear."""
+"""Hourly map fields made from the puff records, and the smear of the ensemble envelope."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ if TYPE_CHECKING:
 
 
 def cell_weights(edges: FloatArray, c: FloatArray, s: FloatArray) -> FloatArray:
-    """Share of each 1-D Gaussian (center c, sd s) in each cell, divided by the cell width.
+    """Return each 1-D Gaussian's (center c, sd s) share in each cell, divided by the cell width.
 
-    Exact (difference of error functions) for narrow puffs; the density at the cell
-    center for puffs wider than two cells.
+    For narrow puffs, the share is exact (a difference of error functions). For puffs wider
+    than two cells, it is the density at the cell center.
     """
     d = edges[1] - edges[0]
     centers = 0.5 * (edges[1:] + edges[:-1])
@@ -42,15 +42,15 @@ def _map_window(
     extent_m: float | None,
     domain_records: Sequence[Record] | None,
 ) -> tuple[FloatArray, FloatArray, float]:
-    """Cell edges (x west->east, y north->south) and cell size for the map.
+    """Return the cell edges (x west->east, y north->south) and cell size for the map.
 
-    A fixed square around the source with ``extent_m``; otherwise everything carrying
-    mass, +/- 3 sigma, with 6 % padding.
+    With ``extent_m``, the map is a fixed square around the source. Otherwise, it holds
+    everything that carries mass, +/- 3 sigma, and is 6 % larger.
     """
     if extent_m:  # fixed square window centered on the source
         x0, x1, y0, y1 = -extent_m, extent_m, -extent_m, extent_m
         pad = 1.0
-    else:  # everything carrying mass, +/- 3 sigma
+    else:  # everything that carries mass, +/- 3 sigma
         xs, ys = [0.0], [0.0]
         for _, x, y, sy, w, dep, _inv, _last in domain_records or records:
             keep = (w + dep) > 0
@@ -78,10 +78,10 @@ def _accumulate_step(
     *,
     counts: bool,
 ) -> tuple[FloatArray, FloatArray]:
-    """Grid one time step: return its air fields (mass, count); add deposition to the totals.
+    """Grid one time step and return its air fields (mass, count).
 
-    Puffs are spread in chunks of 4000 to bound memory. Deposition goes straight into
-    ``cum`` and ``cum_n`` chunk by chunk.
+    The function spreads the puffs in chunks of 4000 to limit memory. It adds the deposition
+    straight into the totals ``cum`` and ``cum_n``, chunk by chunk.
     """
     _, x, y, s, wc, wd, inv, _ = record
     ny, nx = len(ye) - 1, len(xe) - 1
@@ -133,14 +133,18 @@ def grid_fields(
 ) -> tuple[dict[str, FloatArray], tuple[FloatArray, FloatArray, float]]:
     """Grid the puff records into hourly map fields.
 
-    Fields (hours, ny, nx): ``conc`` hourly-mean and ``peak`` in-hour peak ground-level
-    concentration (kg/m3), ``snap`` the field at the end of each hour, ``dep``
-    cumulative deposition (kg/m2), and ``m60`` the highest running 60-minute mean
-    reached during each hour (the averaging time of AEGL/PAC style levels of concern,
-    as used for ALOHA threat zones). With ``counts`` the first four also come by
-    particle count (``conc_n``, ``peak_n``, ``snap_n``, ``dep_n``). ``domain_records``
-    sets the map window from another (larger) set of records, e.g. all ensemble
-    members.
+    The fields have the shape (hours, ny, nx):
+
+    - ``conc``: the hourly-mean ground-level concentration (kg/m3).
+    - ``peak``: the in-hour peak ground-level concentration (kg/m3).
+    - ``snap``: the field at the end of each hour.
+    - ``dep``: the cumulative deposition (kg/m2).
+    - ``m60``: the highest running 60-minute mean reached during each hour. This is the
+      averaging time of AEGL/PAC style levels of concern, as used for ALOHA threat zones.
+
+    With ``counts``, the first four fields also come by particle count (``conc_n``,
+    ``peak_n``, ``snap_n``, ``dep_n``). ``domain_records`` sets the map window from another
+    (larger) set of records, for example all ensemble members.
 
     Returns
     -------
@@ -186,10 +190,10 @@ def grid_fields(
 
 
 def angular_smear(arr: FloatArray, xe: FloatArray, ye: FloatArray, half_deg: float) -> FloatArray:
-    """Highest value of each field (hours, ny, nx) over rotations about the source.
+    """Return the highest value of each field (hours, ny, nx) over rotations about the source.
 
-    Rotations span +/- ``half_deg``. Fills the gaps between neighbouring ensemble
-    members.
+    The rotations span +/- ``half_deg``. The smear fills the gaps between neighboring
+    ensemble members.
     """
     dx = xe[1] - xe[0]
     nx, ny = len(xe) - 1, len(ye) - 1

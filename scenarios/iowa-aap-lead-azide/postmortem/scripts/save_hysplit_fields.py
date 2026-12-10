@@ -5,16 +5,19 @@ Usage (from this folder)::
     python save_hysplit_fields.py OUT_DIR NAME=RUN[+RUN2][,HOURLY_RUN] ... > check.json
 
 Each RUN is the folder of a HYSPLIT run whose main grid (``cdump``) holds 5-minute means in
-place of hourly ones: the ``-5min`` control files in ``blast-day``, or a sensitivity run
-``sens_control.py`` set up. Everything else in those runs is as in the hourly ones, with
-the same 200,000 particles. ``NAME=RUN+RUN2`` saves the mean of two runs, period by
-period (the split release). OUT_DIR gets ``NAME.npz`` for each, in the form of the
-tracker's files there (see its README): the lowest case, 7% of the lead airborne as fine
-dust, on HYSPLIT's own 0.003-degree cells, cut to where the run puts anything:
+place of hourly ones. These are the ``-5min`` control files in ``blast-day``, or a
+sensitivity run that ``sens_control.py`` set up. Everything else in those runs is as in
+the hourly ones, with the same 200,000 particles. ``NAME=RUN+RUN2`` saves the mean of two
+runs, period by period (the split release).
+
+OUT_DIR gets ``NAME.npz`` for each, in the form of the tracker's files there (see its
+README). Each file is for the lowest case, 7% of the lead airborne as fine dust, on
+HYSPLIT's own 0.003-degree cells. The script cuts it to where the run puts anything. The
+arrays are:
 
 - ``lat``, ``lon``: cell centers, degrees (rows run south to north);
 - ``air_hourly`` (hours, rows, columns): hourly mean lead in air in the 0-10 m layer,
-  kg/m³, for the hours ending 1 to 8 hours after the blast: the mean of twelve 5-minute
+  kg/m³, for the hours that end 1 to 8 hours after the blast: the mean of twelve 5-minute
   fields;
 - ``air_5min_max``, ``air_15min_max``: the highest 5-minute mean, and the highest mean of
   three 5-minute means in a row. HYSPLIT's 5 minutes are fixed spans counted from the
@@ -23,12 +26,13 @@ dust, on HYSPLIT's own 0.003-degree cells, cut to where the run puts anything:
   5-minute fields), in µg/m³, values under 0.0001 set to zero;
 - ``ground``: lead on the ground at the end of the run, kg/m².
 
-Nothing is rounded beyond the arrays' own types. The repository takes files up to 4,000 KB,
-so a larger file is written in parts, ``NAME.npz.part1``, ``.part2`` and so on:
-``cat NAME.npz.part* > NAME.npz`` joins them, and ``load`` in this module reads either.
+The script rounds nothing beyond the arrays' own types. The repository takes files up to
+4,000 KB. Thus the script writes a larger file in parts, ``NAME.npz.part1``, ``.part2``
+and so on. ``cat NAME.npz.part* > NAME.npz`` joins them, and ``load`` in this module reads
+either form.
 
-Where HOURLY_RUN is given (the same case run with hourly output), each hour's mean of
-twelve is checked against that run's hourly field, and the largest difference is printed
+When you give HOURLY_RUN (the same case run with hourly output), the script checks each
+hour's mean of twelve against that run's hourly field. It prints the largest difference
 as JSON, as a share of the hourly field's highest value in that hour.
 """
 
@@ -53,7 +57,7 @@ MAX_BYTES = 3_900_000  # the repository takes files up to 4,000 KB; larger ones 
 def write(path: Path, **arrays: np.ndarray) -> list[str]:
     """Write a compressed file, in parts if it is over ``MAX_BYTES``; return the names.
 
-    The parts are the file's bytes cut in order (``NAME.npz.part1``, ``.part2``, ...):
+    The parts are the file's bytes cut in order (``NAME.npz.part1``, ``.part2``, ...).
     ``cat NAME.npz.part* > NAME.npz`` puts it back, and ``load`` reads either form.
     """
     for old in path.parent.glob(path.name + ".part*"):

@@ -5,10 +5,11 @@ Usage::
     HYSPLIT_DIR=/path/to/hysplit python forecast_vs_analysis.py MET_CACHE ARL_DIR ARL_FILE
 
 MET_CACHE is the tracker's saved forecast (``met_cache/map_met_all.json`` at the commit
-being checked); the HRRR grid request's center point is the plant. ARL_FILE holds the
-hourly analyses (``blast-day/nowcast_hrrr.sh``). Both are read at the top of each hour,
-so the valid times match. Prints JSON: per hour, the forecast and analysis wind at 10 m
-and on the pressure levels below 1 km, with heights above ground from each source.
+that you check). The center point of the HRRR grid request is the plant. ARL_FILE holds
+the hourly analyses (``blast-day/nowcast_hrrr.sh``). The script reads both at the top of
+each hour, so the valid times match. It prints JSON. For each hour, the JSON has the
+forecast and analysis wind at 10 m and on the pressure levels below 1 km. It has the
+heights above ground from each source.
 """
 
 from __future__ import annotations

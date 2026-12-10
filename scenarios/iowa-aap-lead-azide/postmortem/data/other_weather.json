@@ -1,0 +1,1813 @@
+{
+ "step_s": 60.0,
+ "runs": {
+  "rap_251": {
+   "weather": "rap",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 184.01208417857436,
+      "5": 136.75526522965455,
+      "15": 48.52116538210344,
+      "60": 12.130291397298596
+     },
+     "clock_hour_max_ugm3": 12.130291397298596,
+     "from_hourly_page_ugm3": 11.968638251384776,
+     "dose_ugm3_h": 12.130291397298596,
+     "minutes_over_5min_limit": 12.0,
+     "first_over_min_after_blast": 12.0,
+     "peak_min_after_blast": 13.0,
+     "five_min_around_ugm3": [
+      94.82301017983106,
+      174.915207103515
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 8.187500296296662,
+      "5": 5.6289863998125105,
+      "15": 2.6653925846153763,
+      "60": 0.6768439261938639
+     },
+     "clock_hour_max_ugm3": 0.6739510856734154,
+     "from_hourly_page_ugm3": 0.6621875876129252,
+     "dose_ugm3_h": 0.6768439262115749,
+     "minutes_over_5min_limit": 25.0,
+     "first_over_min_after_blast": 41.0,
+     "peak_min_after_blast": 46.0,
+     "five_min_around_ugm3": [
+      2.2007376982149878,
+      11.911567164185044
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 1.6106202936506775,
+      "5": 1.5516385469464036,
+      "15": 1.1711705837022417,
+      "60": 0.337954278764782
+     },
+     "clock_hour_max_ugm3": 0.33795373497385706,
+     "from_hourly_page_ugm3": 0.34060059354646255,
+     "dose_ugm3_h": 0.33795465940170677,
+     "minutes_over_5min_limit": 35.0,
+     "first_over_min_after_blast": 67.0,
+     "peak_min_after_blast": 78.0,
+     "five_min_around_ugm3": [
+      1.1080319394769107,
+      2.1273936885959865
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.3495656434242685,
+      "5": 0.342951078589617,
+      "15": 0.29544340995856544,
+      "60": 0.10766121409910455
+     },
+     "clock_hour_max_ugm3": 0.08726557877057166,
+     "from_hourly_page_ugm3": 0.08729674346177566,
+     "dose_ugm3_h": 0.10769610118047569,
+     "minutes_over_5min_limit": 44.0,
+     "first_over_min_after_blast": 95.0,
+     "peak_min_after_blast": 111.0,
+     "five_min_around_ugm3": [
+      0.27831271100156885,
+      0.4196373539594344
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 0.9519786233319772,
+      "5": 0.6937908194464394,
+      "15": 0.26450716994528584,
+      "60": 0.06612681772230684
+     },
+     "clock_hour_max_ugm3": 0.06612681772230684,
+     "from_hourly_page_ugm3": 0.0649574847115521,
+     "dose_ugm3_h": 0.06612681772230684,
+     "minutes_over_5min_limit": 10.0,
+     "first_over_min_after_blast": 25.0,
+     "peak_min_after_blast": 30.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 0.04846158526058129,
+      "5": 0.039221695840677626,
+      "15": 0.017298862789388046,
+      "60": 0.00433039149394691
+     },
+     "clock_hour_max_ugm3": 0.00433034771531303,
+     "from_hourly_page_ugm3": 0.004333906954539294,
+     "dose_ugm3_h": 0.004330391493947633,
+     "minutes_over_5min_limit": 9.0,
+     "first_over_min_after_blast": 41.0,
+     "peak_min_after_blast": 44.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 28.55542707487031,
+      "5": 24.335469410382963,
+      "15": 12.280798650903694,
+      "60": 3.110854337921962
+     },
+     "clock_hour_max_ugm3": 2.7472557070246473,
+     "from_hourly_page_ugm3": 2.7512026868697146,
+     "dose_ugm3_h": 3.1108543381524503,
+     "minutes_over_5min_limit": 27.0,
+     "first_over_min_after_blast": 48.0,
+     "peak_min_after_blast": 55.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 6.116092095259519,
+      "5": 5.865409541258768,
+      "15": 4.359647750667424,
+      "60": 1.2651972703577783
+     },
+     "clock_hour_max_ugm3": 1.2651625712131778,
+     "from_hourly_page_ugm3": 1.246073808488619,
+     "dose_ugm3_h": 1.2652002482413722,
+     "minutes_over_5min_limit": 41.0,
+     "first_over_min_after_blast": 72.0,
+     "peak_min_after_blast": 85.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 1.2748786091749922,
+      "5": 1.242693107783122,
+      "15": 1.0276165079572461,
+      "60": 0.3421616764875321
+     },
+     "clock_hour_max_ugm3": 0.33444704370406714,
+     "from_hourly_page_ugm3": 0.33776499126302645,
+     "dose_ugm3_h": 0.342188462425623,
+     "minutes_over_5min_limit": 45.0,
+     "first_over_min_after_blast": 87.0,
+     "peak_min_after_blast": 102.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 1.9501704724559354e-06,
+      "5": 1.8480218122483188e-06,
+      "15": 1.2966606692520628e-06,
+      "60": 3.597920302066074e-07
+     },
+     "clock_hour_max_ugm3": 3.554232977903967e-07,
+     "from_hourly_page_ugm3": 3.3733119357417336e-07,
+     "dose_ugm3_h": 3.5979223075174604e-07,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 67.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.02125844995253517,
+      "5": 0.020956615203436287,
+      "15": 0.01873832972996769,
+      "60": 0.007630120196716796
+     },
+     "clock_hour_max_ugm3": 0.005225729500493939,
+     "from_hourly_page_ugm3": 0.00513299128858321,
+     "dose_ugm3_h": 0.00764225489110781,
+     "minutes_over_5min_limit": 27.0,
+     "first_over_min_after_blast": 111.0,
+     "peak_min_after_blast": 122.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 4.515484977989627,
+      "5": 4.439910334085065,
+      "15": 3.892306959553556,
+      "60": 1.4816823428284727
+     },
+     "clock_hour_max_ugm3": 1.0178305378389771,
+     "from_hourly_page_ugm3": 1.0339079842904741,
+     "dose_ugm3_h": 1.4825817384058813,
+     "minutes_over_5min_limit": 62.0,
+     "first_over_min_after_blast": 101.0,
+     "peak_min_after_blast": 122.0
+    }
+   }
+  },
+  "era5_251": {
+   "weather": "era5",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 19.140729590975862,
+      "5": 5.5515941605268875,
+      "15": 1.8527576677538875,
+      "60": 0.4631894169395775
+     },
+     "clock_hour_max_ugm3": 0.4631894169395774,
+     "from_hourly_page_ugm3": 0.4588982247584811,
+     "dose_ugm3_h": 0.4631894169395774,
+     "minutes_over_5min_limit": 7.0,
+     "first_over_min_after_blast": 10.0,
+     "peak_min_after_blast": 12.0,
+     "five_min_around_ugm3": [
+      0.2395767634466933,
+      39.2651072183626
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 0.0002981651756713364,
+      "5": 0.00026617621213515316,
+      "15": 0.000181050720951941,
+      "60": 5.188123158975237e-05
+     },
+     "clock_hour_max_ugm3": 4.8583507400857494e-05,
+     "from_hourly_page_ugm3": 4.943002315472279e-05,
+     "dose_ugm3_h": 5.1881231594447396e-05,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 55.0,
+     "five_min_around_ugm3": [
+      0.00010786352994223404,
+      0.0006396924286666954
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.3318944721517375,
+      "5": 0.29834810722606414,
+      "15": 0.17625621875880554,
+      "60": 0.04664998181569698
+     },
+     "clock_hour_max_ugm3": 0.046646984351085316,
+     "from_hourly_page_ugm3": 0.04784162878417218,
+     "dose_ugm3_h": 0.046649985804243246,
+     "minutes_over_5min_limit": 22.0,
+     "first_over_min_after_blast": 62.0,
+     "peak_min_after_blast": 70.0,
+     "five_min_around_ugm3": [
+      0.18857894397072097,
+      0.4704442724559598
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.5911032669448771,
+      "5": 0.5690968006292252,
+      "15": 0.43355612988073505,
+      "60": 0.1287336442339491
+     },
+     "clock_hour_max_ugm3": 0.12843010893185755,
+     "from_hourly_page_ugm3": 0.12848065273163622,
+     "dose_ugm3_h": 0.12873648922118455,
+     "minutes_over_5min_limit": 35.0,
+     "first_over_min_after_blast": 83.0,
+     "peak_min_after_blast": 96.0,
+     "five_min_around_ugm3": [
+      0.4486789173307745,
+      0.7161594665720296
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 56.80101362426335,
+      "5": 31.987174708444293,
+      "15": 11.737950477557886,
+      "60": 2.934487779406221
+     },
+     "clock_hour_max_ugm3": 2.934487779406221,
+     "from_hourly_page_ugm3": 2.9262729600872155,
+     "dose_ugm3_h": 2.9344877794062216,
+     "minutes_over_5min_limit": 12.0,
+     "first_over_min_after_blast": 21.0,
+     "peak_min_after_blast": 25.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 0.6412822231664683,
+      "5": 0.47383290079017326,
+      "15": 0.19540309403142625,
+      "60": 0.048863875529149246
+     },
+     "clock_hour_max_ugm3": 0.04886387552409589,
+     "from_hourly_page_ugm3": 0.048970315558922714,
+     "dose_ugm3_h": 0.048863875529149225,
+     "minutes_over_5min_limit": 12.0,
+     "first_over_min_after_blast": 34.0,
+     "peak_min_after_blast": 40.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 86.1076300728772,
+      "5": 59.98789287997646,
+      "15": 24.726785222667075,
+      "60": 6.275361864206782
+     },
+     "clock_hour_max_ugm3": 6.254542436378259,
+     "from_hourly_page_ugm3": 6.232385230340159,
+     "dose_ugm3_h": 6.275361864207529,
+     "minutes_over_5min_limit": 28.0,
+     "first_over_min_after_blast": 40.0,
+     "peak_min_after_blast": 48.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 2.934704996795057,
+      "5": 2.670070755657351,
+      "15": 1.6564725626837797,
+      "60": 0.4884169636129706
+     },
+     "clock_hour_max_ugm3": 0.4884169636129707,
+     "from_hourly_page_ugm3": 0.48531833611311403,
+     "dose_ugm3_h": 0.4884170662325995,
+     "minutes_over_5min_limit": 37.0,
+     "first_over_min_after_blast": 64.0,
+     "peak_min_after_blast": 73.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 0.16064893825005422,
+      "5": 0.15751034167988598,
+      "15": 0.13846762895364398,
+      "60": 0.051275660657907285
+     },
+     "clock_hour_max_ugm3": 0.051188785289123455,
+     "from_hourly_page_ugm3": 0.051372005194672526,
+     "dose_ugm3_h": 0.051276554932225056,
+     "minutes_over_5min_limit": 36.0,
+     "first_over_min_after_blast": 80.0,
+     "peak_min_after_blast": 96.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 8.799071354082444e-07,
+      "5": 8.041739364282728e-07,
+      "15": 4.784725561504646e-07,
+      "60": 1.234658902232252e-07
+     },
+     "clock_hour_max_ugm3": 9.116886349693305e-08,
+     "from_hourly_page_ugm3": 0.0,
+     "dose_ugm3_h": 1.2346589024644003e-07,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 61.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.002334081823139467,
+      "5": 0.002287015408916535,
+      "15": 0.001961567811023308,
+      "60": 0.0007011784743254555
+     },
+     "clock_hour_max_ugm3": 0.0005254975402904526,
+     "from_hourly_page_ugm3": 0.0005305003620979386,
+     "dose_ugm3_h": 0.0007013176785744377,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 113.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 2.2565757958126285,
+      "5": 2.187847562636549,
+      "15": 1.7386729441818685,
+      "60": 0.5693632851035783
+     },
+     "clock_hour_max_ugm3": 0.5378307263178161,
+     "from_hourly_page_ugm3": 0.5446930555609503,
+     "dose_ugm3_h": 0.5694414297390364,
+     "minutes_over_5min_limit": 51.0,
+     "first_over_min_after_blast": 90.0,
+     "peak_min_after_blast": 105.0
+    }
+   }
+  },
+  "an_502": {
+   "weather": "hrrr",
+   "top_m": 501.8,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 201.17306554801226,
+      "5": 61.91090809310472,
+      "15": 20.638266034214013,
+      "60": 5.159566508553503
+     },
+     "clock_hour_max_ugm3": 5.159566508553503,
+     "from_hourly_page_ugm3": 5.24001591915951,
+     "dose_ugm3_h": 5.159566508553503,
+     "minutes_over_5min_limit": 6.0,
+     "first_over_min_after_blast": 11.0,
+     "peak_min_after_blast": 13.0,
+     "five_min_around_ugm3": [
+      18.359388189924662,
+      108.71748291206652
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 1.205257230669734,
+      "5": 0.5258594962927254,
+      "15": 0.17547235852299922,
+      "60": 0.04386809096644324
+     },
+     "clock_hour_max_ugm3": 0.04386808975624338,
+     "from_hourly_page_ugm3": 0.04339361649877556,
+     "dose_ugm3_h": 0.043868090966478084,
+     "minutes_over_5min_limit": 5.0,
+     "first_over_min_after_blast": 38.0,
+     "peak_min_after_blast": 40.0,
+     "five_min_around_ugm3": [
+      0.06598796143271463,
+      2.6966603296446916
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 2.4800271438115152e-05,
+      "5": 1.5243672558011778e-05,
+      "15": 5.58486882446511e-06,
+      "60": 2.400675295859391e-06
+     },
+     "clock_hour_max_ugm3": 2.4002549217688293e-06,
+     "from_hourly_page_ugm3": 2.4300464601577057e-06,
+     "dose_ugm3_h": 2.403157323577147e-06,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 64.0,
+     "five_min_around_ugm3": [
+      2.298432917150815e-06,
+      0.00013398006664388414
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.00029671237304956306,
+      "5": 0.000270954565054481,
+      "15": 0.00016005524733763595,
+      "60": 5.193457588977734e-05
+     },
+     "clock_hour_max_ugm3": 4.489938112478781e-05,
+     "from_hourly_page_ugm3": 4.5586178071400995e-05,
+     "dose_ugm3_h": 5.226098594541728e-05,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 95.0,
+     "five_min_around_ugm3": [
+      0.000131683530042214,
+      0.0005432888227234195
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 16.758965502428836,
+      "5": 9.400289392695965,
+      "15": 3.697052237473854,
+      "60": 0.9242637213058369
+     },
+     "clock_hour_max_ugm3": 0.924263721305837,
+     "from_hourly_page_ugm3": 0.9382684312933002,
+     "dose_ugm3_h": 0.924263721305837,
+     "minutes_over_5min_limit": 13.0,
+     "first_over_min_after_blast": 22.0,
+     "peak_min_after_blast": 29.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 48.673557593886706,
+      "5": 31.23583078093357,
+      "15": 11.242627499293738,
+      "60": 2.8109500038637387
+     },
+     "clock_hour_max_ugm3": 2.8109499962977162,
+     "from_hourly_page_ugm3": 2.807478559895911,
+     "dose_ugm3_h": 2.8109500038637383,
+     "minutes_over_5min_limit": 16.0,
+     "first_over_min_after_blast": 35.0,
+     "peak_min_after_blast": 42.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 42.75859645717986,
+      "5": 25.65548998745629,
+      "15": 9.085366855751515,
+      "60": 2.2722285097867134
+     },
+     "clock_hour_max_ugm3": 2.2715471170081614,
+     "from_hourly_page_ugm3": 2.277703663416455,
+     "dose_ugm3_h": 2.2722285097987593,
+     "minutes_over_5min_limit": 18.0,
+     "first_over_min_after_blast": 44.0,
+     "peak_min_after_blast": 47.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 16.73082462885736,
+      "5": 14.050833120765304,
+      "15": 7.3913328629396995,
+      "60": 1.9649884214027906
+     },
+     "clock_hour_max_ugm3": 1.9649851571315884,
+     "from_hourly_page_ugm3": 2.010236545716058,
+     "dose_ugm3_h": 1.9649889504112117,
+     "minutes_over_5min_limit": 38.0,
+     "first_over_min_after_blast": 68.0,
+     "peak_min_after_blast": 75.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 5.038509221591689,
+      "5": 4.912160362145213,
+      "15": 4.047859934754717,
+      "60": 1.285964946419428
+     },
+     "clock_hour_max_ugm3": 1.2821924939300773,
+     "from_hourly_page_ugm3": 1.2610582450178622,
+     "dose_ugm3_h": 1.285980946612323,
+     "minutes_over_5min_limit": 46.0,
+     "first_over_min_after_blast": 82.0,
+     "peak_min_after_blast": 96.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 0.05966451227034426,
+      "5": 0.053913246834899405,
+      "15": 0.030350968079318183,
+      "60": 0.007738459799188985
+     },
+     "clock_hour_max_ugm3": 0.006223020096247584,
+     "from_hourly_page_ugm3": 0.006251844062413249,
+     "dose_ugm3_h": 0.007738459800335217,
+     "minutes_over_5min_limit": 13.0,
+     "first_over_min_after_blast": 57.0,
+     "peak_min_after_blast": 61.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 1.110998549286682,
+      "5": 1.085717544508373,
+      "15": 0.9098798223278909,
+      "60": 0.3120447379196857
+     },
+     "clock_hour_max_ugm3": 0.21249922951092481,
+     "from_hourly_page_ugm3": 0.21021768573670008,
+     "dose_ugm3_h": 0.312091447436469,
+     "minutes_over_5min_limit": 47.0,
+     "first_over_min_after_blast": 99.0,
+     "peak_min_after_blast": 115.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 3.241004141938863,
+      "5": 3.1791151825186272,
+      "15": 2.748979898547323,
+      "60": 0.9672907716556345
+     },
+     "clock_hour_max_ugm3": 0.8291280635431686,
+     "from_hourly_page_ugm3": 0.8194311145430375,
+     "dose_ugm3_h": 0.9675623301913775,
+     "minutes_over_5min_limit": 56.0,
+     "first_over_min_after_blast": 94.0,
+     "peak_min_after_blast": 110.0
+    }
+   }
+  },
+  "airports_hrrr_251": {
+   "weather": "airports_hrrr",
+   "turned_to": "airports",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 306.52502509874114,
+      "5": 109.36582607536171,
+      "15": 36.605220684424225,
+      "60": 9.151305171115313
+     },
+     "clock_hour_max_ugm3": 9.151305171115311,
+     "from_hourly_page_ugm3": 9.121140887314729,
+     "dose_ugm3_h": 9.15130517111531,
+     "minutes_over_5min_limit": 9.0,
+     "first_over_min_after_blast": 13.0,
+     "peak_min_after_blast": 15.0,
+     "five_min_around_ugm3": [
+      86.02365090520998,
+      114.56593080713834
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 2.4421604442738176,
+      "5": 1.488850183328563,
+      "15": 0.5228756707292281,
+      "60": 0.1310951955216928
+     },
+     "clock_hour_max_ugm3": 0.13072702227608163,
+     "from_hourly_page_ugm3": 0.1300993755318185,
+     "dose_ugm3_h": 0.13109519552206833,
+     "minutes_over_5min_limit": 16.0,
+     "first_over_min_after_blast": 45.0,
+     "peak_min_after_blast": 49.0,
+     "five_min_around_ugm3": [
+      0.3984618809261344,
+      4.426720724149276
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.55263079995868,
+      "5": 0.522903207748813,
+      "15": 0.3758376990203373,
+      "60": 0.10522813718524045
+     },
+     "clock_hour_max_ugm3": 0.10522786367293935,
+     "from_hourly_page_ugm3": 0.10631448351093675,
+     "dose_ugm3_h": 0.10522817283237959,
+     "minutes_over_5min_limit": 29.0,
+     "first_over_min_after_blast": 71.0,
+     "peak_min_after_blast": 79.0,
+     "five_min_around_ugm3": [
+      0.3357606847483924,
+      0.8042783894543192
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.3295244742108611,
+      "5": 0.3222714815169559,
+      "15": 0.2704366163844021,
+      "60": 0.09242777363491685
+     },
+     "clock_hour_max_ugm3": 0.07482944709701285,
+     "from_hourly_page_ugm3": 0.07458800117709617,
+     "dose_ugm3_h": 0.09243843577884582,
+     "minutes_over_5min_limit": 39.0,
+     "first_over_min_after_blast": 98.0,
+     "peak_min_after_blast": 112.0,
+     "five_min_around_ugm3": [
+      0.2590889226081208,
+      0.39932808533308045
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 21.24627732083209,
+      "5": 12.746237471736938,
+      "15": 4.455397364932776,
+      "60": 1.113849343163382
+     },
+     "clock_hour_max_ugm3": 1.113849343163382,
+     "from_hourly_page_ugm3": 1.127601012640372,
+     "dose_ugm3_h": 1.1138493431633818,
+     "minutes_over_5min_limit": 10.0,
+     "first_over_min_after_blast": 26.0,
+     "peak_min_after_blast": 29.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 0.10348579002979712,
+      "5": 0.07900964895288119,
+      "15": 0.032765692733770356,
+      "60": 0.008194191278680152
+     },
+     "clock_hour_max_ugm3": 0.008194188057424051,
+     "from_hourly_page_ugm3": 0.008128612578150821,
+     "dose_ugm3_h": 0.008194191278680159,
+     "minutes_over_5min_limit": 10.0,
+     "first_over_min_after_blast": 40.0,
+     "peak_min_after_blast": 44.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 67.91921217463438,
+      "5": 54.0339351439968,
+      "15": 23.747114622107755,
+      "60": 5.948900488131142
+     },
+     "clock_hour_max_ugm3": 4.6340647498560354,
+     "from_hourly_page_ugm3": 4.621433189518271,
+     "dose_ugm3_h": 5.948900488138676,
+     "minutes_over_5min_limit": 23.0,
+     "first_over_min_after_blast": 51.0,
+     "peak_min_after_blast": 57.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 8.288313385256549,
+      "5": 7.82896494431794,
+      "15": 5.394105006557469,
+      "60": 1.4796495968332959
+     },
+     "clock_hour_max_ugm3": 1.479636878229191,
+     "from_hourly_page_ugm3": 1.4856472644349654,
+     "dose_ugm3_h": 1.4796500609975056,
+     "minutes_over_5min_limit": 37.0,
+     "first_over_min_after_blast": 74.0,
+     "peak_min_after_blast": 86.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 1.2588997893219316,
+      "5": 1.218434653403527,
+      "15": 0.96663512805591,
+      "60": 0.3012891172979777
+     },
+     "clock_hour_max_ugm3": 0.2970043110506798,
+     "from_hourly_page_ugm3": 0.2905723530315344,
+     "dose_ugm3_h": 0.30129622780440873,
+     "minutes_over_5min_limit": 41.0,
+     "first_over_min_after_blast": 88.0,
+     "peak_min_after_blast": 102.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 9.287683169222479e-07,
+      "5": 8.653698775293736e-07,
+      "15": 5.544893306145509e-07,
+      "60": 1.4682096977945566e-07
+     },
+     "clock_hour_max_ugm3": 1.4612220511075752e-07,
+     "from_hourly_page_ugm3": 1.2421133015672229e-08,
+     "dose_ugm3_h": 1.468209800441164e-07,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 67.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.012677535911485963,
+      "5": 0.012479165935192068,
+      "15": 0.01100409272496471,
+      "60": 0.00427366181449274
+     },
+     "clock_hour_max_ugm3": 0.0027163859318615315,
+     "from_hourly_page_ugm3": 0.002692913203264104,
+     "dose_ugm3_h": 0.004277977681420557,
+     "minutes_over_5min_limit": 19.0,
+     "first_over_min_after_blast": 113.0,
+     "peak_min_after_blast": 121.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 4.203187961215997,
+      "5": 4.119354904105866,
+      "15": 3.520066372757308,
+      "60": 1.253004546493045
+     },
+     "clock_hour_max_ugm3": 0.8670589578986113,
+     "from_hourly_page_ugm3": 0.8629691278192518,
+     "dose_ugm3_h": 1.2533254823155187,
+     "minutes_over_5min_limit": 57.0,
+     "first_over_min_after_blast": 103.0,
+     "peak_min_after_blast": 122.0
+    }
+   }
+  },
+  "airports_rap_251": {
+   "weather": "airports_rap",
+   "turned_to": "airports",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 196.95331354129692,
+      "5": 91.5149141128908,
+      "15": 31.430992470273054,
+      "60": 7.857748127978258
+     },
+     "clock_hour_max_ugm3": 7.857748127978258,
+     "from_hourly_page_ugm3": 8.027454879059503,
+     "dose_ugm3_h": 7.857748127978258,
+     "minutes_over_5min_limit": 11.0,
+     "first_over_min_after_blast": 12.0,
+     "peak_min_after_blast": 14.0,
+     "five_min_around_ugm3": [
+      31.579169746310207,
+      137.95781502761844
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 0.722688881477511,
+      "5": 0.4943438097993666,
+      "15": 0.31713961881063785,
+      "60": 0.08298929666516293
+     },
+     "clock_hour_max_ugm3": 0.08144481850847449,
+     "from_hourly_page_ugm3": 0.08050332537976837,
+     "dose_ugm3_h": 0.08298929668326527,
+     "minutes_over_5min_limit": 22.0,
+     "first_over_min_after_blast": 42.0,
+     "peak_min_after_blast": 46.0,
+     "five_min_around_ugm3": [
+      0.13300700967721849,
+      1.6222729242554197
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.9663977919295673,
+      "5": 0.9320236385097466,
+      "15": 0.7128113930473512,
+      "60": 0.20905331289477616
+     },
+     "clock_hour_max_ugm3": 0.20905258814592007,
+     "from_hourly_page_ugm3": 0.21070135640164864,
+     "dose_ugm3_h": 0.20905368419246986,
+     "minutes_over_5min_limit": 34.0,
+     "first_over_min_after_blast": 68.0,
+     "peak_min_after_blast": 79.0,
+     "five_min_around_ugm3": [
+      0.6545552133991089,
+      1.3017591645991058
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.3840803417516464,
+      "5": 0.3771739970215101,
+      "15": 0.3267342411232771,
+      "60": 0.12040371381976947
+     },
+     "clock_hour_max_ugm3": 0.0942523950339748,
+     "from_hourly_page_ugm3": 0.09232808605712674,
+     "dose_ugm3_h": 0.12045243861266715,
+     "minutes_over_5min_limit": 45.0,
+     "first_over_min_after_blast": 96.0,
+     "peak_min_after_blast": 112.0,
+     "five_min_around_ugm3": [
+      0.3089884698306204,
+      0.45831956397504675
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 4.252727331002924,
+      "5": 3.594292100683425,
+      "15": 1.3990862093112313,
+      "60": 0.3497717709250574
+     },
+     "clock_hour_max_ugm3": 0.34977177092505746,
+     "from_hourly_page_ugm3": 0.35169261959488407,
+     "dose_ugm3_h": 0.3497717709250575,
+     "minutes_over_5min_limit": 12.0,
+     "first_over_min_after_blast": 24.0,
+     "peak_min_after_blast": 29.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 0.19230583959907124,
+      "5": 0.15808794933453654,
+      "15": 0.06851242772807617,
+      "60": 0.01715352577092647
+     },
+     "clock_hour_max_ugm3": 0.0171534553315063,
+     "from_hourly_page_ugm3": 0.01752222639069848,
+     "dose_ugm3_h": 0.0171535257709273,
+     "minutes_over_5min_limit": 11.0,
+     "first_over_min_after_blast": 40.0,
+     "peak_min_after_blast": 44.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 46.1081557909486,
+      "5": 39.779486039950655,
+      "15": 19.567125588143323,
+      "60": 4.9470887476666485
+     },
+     "clock_hour_max_ugm3": 4.530476590706891,
+     "from_hourly_page_ugm3": 4.504339055585919,
+     "dose_ugm3_h": 4.947088747993761,
+     "minutes_over_5min_limit": 28.0,
+     "first_over_min_after_blast": 47.0,
+     "peak_min_after_blast": 55.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 7.264425476398823,
+      "5": 6.946257052034774,
+      "15": 5.160477195574661,
+      "60": 1.495106020233777
+     },
+     "clock_hour_max_ugm3": 1.495073499115932,
+     "from_hourly_page_ugm3": 1.5299879731158736,
+     "dose_ugm3_h": 1.4951093009134373,
+     "minutes_over_5min_limit": 42.0,
+     "first_over_min_after_blast": 71.0,
+     "peak_min_after_blast": 84.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 1.2915605677036361,
+      "5": 1.258910551474475,
+      "15": 1.0397741996464245,
+      "60": 0.34436105803535344
+     },
+     "clock_hour_max_ugm3": 0.3378061050876767,
+     "from_hourly_page_ugm3": 0.32628221735338636,
+     "dose_ugm3_h": 0.3443846114784035,
+     "minutes_over_5min_limit": 45.0,
+     "first_over_min_after_blast": 86.0,
+     "peak_min_after_blast": 101.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 5.378944851512395e-06,
+      "5": 5.079263957374745e-06,
+      "15": 3.4832129873160485e-06,
+      "60": 9.523744085779914e-07
+     },
+     "clock_hour_max_ugm3": 9.293865703458602e-07,
+     "from_hourly_page_ugm3": 9.274488531739903e-07,
+     "dose_ugm3_h": 9.52374634124826e-07,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 66.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.015087324983455584,
+      "5": 0.01486807105498498,
+      "15": 0.01326435447855147,
+      "60": 0.005334510796998884
+     },
+     "clock_hour_max_ugm3": 0.0034395577120091875,
+     "from_hourly_page_ugm3": 0.003479657337104443,
+     "dose_ugm3_h": 0.0053417500927066775,
+     "minutes_over_5min_limit": 22.0,
+     "first_over_min_after_blast": 112.0,
+     "peak_min_after_blast": 121.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 4.288730753353803,
+      "5": 4.218035002698918,
+      "15": 3.703985464253723,
+      "60": 1.4090284914203781
+     },
+     "clock_hour_max_ugm3": 0.9541901928623303,
+     "from_hourly_page_ugm3": 0.9690236445234882,
+     "dose_ugm3_h": 1.4098921335822099,
+     "minutes_over_5min_limit": 62.0,
+     "first_over_min_after_blast": 101.0,
+     "peak_min_after_blast": 122.0
+    }
+   }
+  },
+  "airports_era5_251": {
+   "weather": "airports_era5",
+   "turned_to": "airports",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 156.05104355077935,
+      "5": 48.72520808836563,
+      "15": 16.30844809646312,
+      "60": 4.077112024128591
+     },
+     "clock_hour_max_ugm3": 4.07711202412859,
+     "from_hourly_page_ugm3": 4.127830450840022,
+     "dose_ugm3_h": 4.07711202412859,
+     "minutes_over_5min_limit": 10.0,
+     "first_over_min_after_blast": 10.0,
+     "peak_min_after_blast": 12.0,
+     "five_min_around_ugm3": [
+      8.748602864110163,
+      91.15636415801126
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 0.02719327069200014,
+      "5": 0.0146893554201036,
+      "15": 0.005681485762881633,
+      "60": 0.0015285295178666767
+     },
+     "clock_hour_max_ugm3": 0.001522394549842567,
+     "from_hourly_page_ugm3": 0.0015026461012923459,
+     "dose_ugm3_h": 0.0015285295178731231,
+     "minutes_over_5min_limit": 4.0,
+     "first_over_min_after_blast": 38.0,
+     "peak_min_after_blast": 40.0,
+     "five_min_around_ugm3": [
+      0.0019567687897830348,
+      0.08694848972181718
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.5607831822744835,
+      "5": 0.5087488954880666,
+      "15": 0.32307808546128064,
+      "60": 0.08513119080657224
+     },
+     "clock_hour_max_ugm3": 0.08510032951675461,
+     "from_hourly_page_ugm3": 0.08632650192101046,
+     "dose_ugm3_h": 0.08513119579842325,
+     "minutes_over_5min_limit": 25.0,
+     "first_over_min_after_blast": 60.0,
+     "peak_min_after_blast": 70.0,
+     "five_min_around_ugm3": [
+      0.32351124819449883,
+      0.7893059199222886
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.6436457754364874,
+      "5": 0.6198000980250609,
+      "15": 0.47346684354938673,
+      "60": 0.14082161674737262
+     },
+     "clock_hour_max_ugm3": 0.1405457314783292,
+     "from_hourly_page_ugm3": 0.13900433740278514,
+     "dose_ugm3_h": 0.1408245388114318,
+     "minutes_over_5min_limit": 34.0,
+     "first_over_min_after_blast": 83.0,
+     "peak_min_after_blast": 95.0,
+     "five_min_around_ugm3": [
+      0.4859309830839139,
+      0.7818850979063454
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 8.234050680386765,
+      "5": 5.505736790213675,
+      "15": 1.9940807489580403,
+      "60": 0.49852019161121486
+     },
+     "clock_hour_max_ugm3": 0.49852019161121475,
+     "from_hourly_page_ugm3": 0.49853787049105314,
+     "dose_ugm3_h": 0.49852019161121475,
+     "minutes_over_5min_limit": 10.0,
+     "first_over_min_after_blast": 22.0,
+     "peak_min_after_blast": 25.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 0.09466442862485372,
+      "5": 0.07479436927101367,
+      "15": 0.029499160661578552,
+      "60": 0.0073771651413012135
+     },
+     "clock_hour_max_ugm3": 0.007377165138457,
+     "from_hourly_page_ugm3": 0.007482677206751137,
+     "dose_ugm3_h": 0.007377165141301217,
+     "minutes_over_5min_limit": 8.0,
+     "first_over_min_after_blast": 37.0,
+     "peak_min_after_blast": 40.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 69.42476096237586,
+      "5": 48.567630724265435,
+      "15": 18.721914768356555,
+      "60": 4.739963480872587
+     },
+     "clock_hour_max_ugm3": 4.716909096338031,
+     "from_hourly_page_ugm3": 4.707920680424593,
+     "dose_ugm3_h": 4.739963480873142,
+     "minutes_over_5min_limit": 27.0,
+     "first_over_min_after_blast": 41.0,
+     "peak_min_after_blast": 48.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 2.1091150176167357,
+      "5": 1.918230715319531,
+      "15": 1.2456240429129966,
+      "60": 0.3760684192067524
+     },
+     "clock_hour_max_ugm3": 0.3760684019770519,
+     "from_hourly_page_ugm3": 0.3763624696093372,
+     "dose_ugm3_h": 0.3760684917145782,
+     "minutes_over_5min_limit": 36.0,
+     "first_over_min_after_blast": 65.0,
+     "peak_min_after_blast": 73.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 0.15756118101623534,
+      "5": 0.15400919363854151,
+      "15": 0.13288327187032506,
+      "60": 0.04816451997930803
+     },
+     "clock_hour_max_ugm3": 0.048081669062140876,
+     "from_hourly_page_ugm3": 0.04826142454462259,
+     "dose_ugm3_h": 0.04816528770329119,
+     "minutes_over_5min_limit": 35.0,
+     "first_over_min_after_blast": 80.0,
+     "peak_min_after_blast": 97.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 2.5118206791063886e-07,
+      "5": 2.306552392583239e-07,
+      "15": 1.400292073412084e-07,
+      "60": 3.632063056837651e-08
+     },
+     "clock_hour_max_ugm3": 3.006220071339406e-08,
+     "from_hourly_page_ugm3": 0.0,
+     "dose_ugm3_h": 3.632063058551378e-08,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 62.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.002415350792967877,
+      "5": 0.002366312987459298,
+      "15": 0.002026574393960553,
+      "60": 0.0007204872874622083
+     },
+     "clock_hour_max_ugm3": 0.0005429145150918324,
+     "from_hourly_page_ugm3": 0.0005443370157558154,
+     "dose_ugm3_h": 0.0007206005292330315,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 113.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 2.2256942945196005,
+      "5": 2.1571213408031737,
+      "15": 1.7095117813085683,
+      "60": 0.5581404841964971
+     },
+     "clock_hour_max_ugm3": 0.5273375698094928,
+     "from_hourly_page_ugm3": 0.5158013331388079,
+     "dose_ugm3_h": 0.5582116490859658,
+     "minutes_over_5min_limit": 51.0,
+     "first_over_min_after_blast": 90.0,
+     "peak_min_after_blast": 105.0
+    }
+   }
+  },
+  "five_hrrr_251": {
+   "weather": "five_hrrr",
+   "turned_to": "five",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 38.42963189864687,
+      "5": 12.58294987522739,
+      "15": 4.194718171188005,
+      "60": 1.048679542797011
+     },
+     "clock_hour_max_ugm3": 1.0486795427970115,
+     "from_hourly_page_ugm3": 1.0383404240924146,
+     "dose_ugm3_h": 1.0486795427970115,
+     "minutes_over_5min_limit": 5.0,
+     "first_over_min_after_blast": 14.0,
+     "peak_min_after_blast": 15.0,
+     "five_min_around_ugm3": [
+      0.6018093377396238,
+      71.54989112452473
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 3.047024175678602e-05,
+      "5": 2.7665860878323353e-05,
+      "15": 1.623736502402212e-05,
+      "60": 4.438869241349253e-06
+     },
+     "clock_hour_max_ugm3": 2.721387442210328e-06,
+     "from_hourly_page_ugm3": 2.737070772932486e-06,
+     "dose_ugm3_h": 4.4388692900669615e-06,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 60.0,
+     "five_min_around_ugm3": [
+      1.077166664993202e-05,
+      7.130187292151158e-05
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.0035309022439982056,
+      "5": 0.0034077089476031337,
+      "15": 0.0026431758966325098,
+      "60": 0.0007996720599847867
+     },
+     "clock_hour_max_ugm3": 0.0007996216104869763,
+     "from_hourly_page_ugm3": 0.0008035465813869112,
+     "dose_ugm3_h": 0.000799675448502826,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 86.0,
+     "five_min_around_ugm3": [
+      0.002112501032165818,
+      0.005490651526072011
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.006752298608559036,
+      "5": 0.006630649248499679,
+      "15": 0.005742220366632393,
+      "60": 0.0021051469435509423
+     },
+     "clock_hour_max_ugm3": 0.0013126627361363934,
+     "from_hourly_page_ugm3": 0.0013198605385614935,
+     "dose_ugm3_h": 0.0021059677637710657,
+     "minutes_over_5min_limit": 5.0,
+     "first_over_min_after_blast": 114.0,
+     "peak_min_after_blast": 116.0,
+     "five_min_around_ugm3": [
+      0.004981332236583956,
+      0.008829650888323732
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 256.6924526897123,
+      "5": 151.70666657458517,
+      "15": 53.18280785606251,
+      "60": 13.29570231207221
+     },
+     "clock_hour_max_ugm3": 13.295702312072208,
+     "from_hourly_page_ugm3": 12.993484322078801,
+     "dose_ugm3_h": 13.295702312072208,
+     "minutes_over_5min_limit": 13.0,
+     "first_over_min_after_blast": 24.0,
+     "peak_min_after_blast": 29.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 19.24790495678641,
+      "5": 12.925495831620331,
+      "15": 4.97508627678082,
+      "60": 1.2438655158673542
+     },
+     "clock_hour_max_ugm3": 1.2438654973701102,
+     "from_hourly_page_ugm3": 1.232805728627439,
+     "dose_ugm3_h": 1.2438655158673542,
+     "minutes_over_5min_limit": 14.0,
+     "first_over_min_after_blast": 38.0,
+     "peak_min_after_blast": 42.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 41.32287221202317,
+      "5": 32.63339070447914,
+      "15": 17.028676023997278,
+      "60": 4.280232521370962
+     },
+     "clock_hour_max_ugm3": 3.9163288359478745,
+     "from_hourly_page_ugm3": 3.842130068874693,
+     "dose_ugm3_h": 4.280232521382582,
+     "minutes_over_5min_limit": 24.0,
+     "first_over_min_after_blast": 49.0,
+     "peak_min_after_blast": 53.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 17.25118784536537,
+      "5": 16.34386194394954,
+      "15": 11.318991679113902,
+      "60": 3.099569120579876
+     },
+     "clock_hour_max_ugm3": 3.0995544656927243,
+     "from_hourly_page_ugm3": 3.1870485170600142,
+     "dose_ugm3_h": 3.0995697043797406,
+     "minutes_over_5min_limit": 39.0,
+     "first_over_min_after_blast": 73.0,
+     "peak_min_after_blast": 85.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 6.972867034423948,
+      "5": 6.733317900625537,
+      "15": 5.222330591157421,
+      "60": 1.5821035668941872
+     },
+     "clock_hour_max_ugm3": 1.5704305036282753,
+     "from_hourly_page_ugm3": 1.5649309189428953,
+     "dose_ugm3_h": 1.5821184626383165,
+     "minutes_over_5min_limit": 46.0,
+     "first_over_min_after_blast": 86.0,
+     "peak_min_after_blast": 101.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 0.00028732933284712173,
+      "5": 0.0002623645652489007,
+      "15": 0.00015865828635553572,
+      "60": 4.1073961430374784e-05
+     },
+     "clock_hour_max_ugm3": 3.967355926563421e-05,
+     "from_hourly_page_ugm3": 3.867303350497513e-05,
+     "dose_ugm3_h": 4.107396158508136e-05,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 64.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.3000105950645006,
+      "5": 0.2940285112976629,
+      "15": 0.25268223915252364,
+      "60": 0.09120722332992601
+     },
+     "clock_hour_max_ugm3": 0.045783846632991836,
+     "from_hourly_page_ugm3": 0.04669558944210089,
+     "dose_ugm3_h": 0.0912393236039991,
+     "minutes_over_5min_limit": 42.0,
+     "first_over_min_after_blast": 103.0,
+     "peak_min_after_blast": 118.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 4.101789749098195,
+      "5": 4.016088789563993,
+      "15": 3.4198353224313482,
+      "60": 1.2064359537832516
+     },
+     "clock_hour_max_ugm3": 0.7942987732304594,
+     "from_hourly_page_ugm3": 0.7869571874943254,
+     "dose_ugm3_h": 1.206690586624541,
+     "minutes_over_5min_limit": 56.0,
+     "first_over_min_after_blast": 103.0,
+     "peak_min_after_blast": 121.0
+    }
+   }
+  },
+  "five_rap_251": {
+   "weather": "five_rap",
+   "turned_to": "five",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 6.0811789078325145,
+      "5": 2.315746217896239,
+      "15": 0.7746478528718365,
+      "60": 0.1936619632744313
+     },
+     "clock_hour_max_ugm3": 0.19366196327443133,
+     "from_hourly_page_ugm3": 0.19391616578269655,
+     "dose_ugm3_h": 0.19366196327443136,
+     "minutes_over_5min_limit": 6.0,
+     "first_over_min_after_blast": 12.0,
+     "peak_min_after_blast": 14.0,
+     "five_min_around_ugm3": [
+      0.09020890224676129,
+      22.069619447958964
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 0.0009383040974625133,
+      "5": 0.0008863118193429927,
+      "15": 0.0005909011258439328,
+      "60": 0.00015655610558424626
+     },
+     "clock_hour_max_ugm3": 0.00011213242797068801,
+     "from_hourly_page_ugm3": 0.00011383582603834563,
+     "dose_ugm3_h": 0.00015655610764099575,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 56.0,
+     "five_min_around_ugm3": [
+      0.0003676842662142784,
+      0.0021658798340460444
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.015882611468780627,
+      "5": 0.015338662749734909,
+      "15": 0.011961224290497743,
+      "60": 0.0036683204990403486
+     },
+     "clock_hour_max_ugm3": 0.003668138878930306,
+     "from_hourly_page_ugm3": 0.003582039142748152,
+     "dose_ugm3_h": 0.003668364534330243,
+     "minutes_over_5min_limit": 15.0,
+     "first_over_min_after_blast": 77.0,
+     "peak_min_after_blast": 83.0,
+     "five_min_around_ugm3": [
+      0.009853230891192364,
+      0.02360779433320816
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.011527362348202739,
+      "5": 0.011341460138582282,
+      "15": 0.010056911456126048,
+      "60": 0.003963218106933112
+     },
+     "clock_hour_max_ugm3": 0.002415792308538425,
+     "from_hourly_page_ugm3": 0.0024231511454630103,
+     "dose_ugm3_h": 0.003967724945299185,
+     "minutes_over_5min_limit": 18.0,
+     "first_over_min_after_blast": 108.0,
+     "peak_min_after_blast": 115.0,
+     "five_min_around_ugm3": [
+      0.008709396305266867,
+      0.014784570647342175
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 122.99468906250779,
+      "5": 79.3115548309059,
+      "15": 29.635587074637016,
+      "60": 7.408919465163008
+     },
+     "clock_hour_max_ugm3": 7.4089194651630095,
+     "from_hourly_page_ugm3": 7.461824221120333,
+     "dose_ugm3_h": 7.4089194651630095,
+     "minutes_over_5min_limit": 14.0,
+     "first_over_min_after_blast": 22.0,
+     "peak_min_after_blast": 28.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 3.692109307508151,
+      "5": 3.4656891771118814,
+      "15": 1.8527450353777715,
+      "60": 0.4642840356340326
+     },
+     "clock_hour_max_ugm3": 0.4642837156794087,
+     "from_hourly_page_ugm3": 0.46906116727905933,
+     "dose_ugm3_h": 0.4642840356340385,
+     "minutes_over_5min_limit": 18.0,
+     "first_over_min_after_blast": 35.0,
+     "peak_min_after_blast": 43.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 43.67430998506061,
+      "5": 39.3396296336557,
+      "15": 25.16150981521677,
+      "60": 6.39696939892261
+     },
+     "clock_hour_max_ugm3": 6.139413702227387,
+     "from_hourly_page_ugm3": 6.079308820685657,
+     "dose_ugm3_h": 6.3969693993385865,
+     "minutes_over_5min_limit": 29.0,
+     "first_over_min_after_blast": 45.0,
+     "peak_min_after_blast": 50.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 16.678148152462057,
+      "5": 15.998712871616299,
+      "15": 11.94140043845314,
+      "60": 3.4566949505323117
+     },
+     "clock_hour_max_ugm3": 3.456656085992091,
+     "from_hourly_page_ugm3": 3.3801018056074916,
+     "dose_ugm3_h": 3.456700445933286,
+     "minutes_over_5min_limit": 44.0,
+     "first_over_min_after_blast": 70.0,
+     "peak_min_after_blast": 83.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 6.928788387325509,
+      "5": 6.7435783572002475,
+      "15": 5.492127298849135,
+      "60": 1.7823195932337403
+     },
+     "clock_hour_max_ugm3": 1.7639632860941676,
+     "from_hourly_page_ugm3": 1.7598932795696933,
+     "dose_ugm3_h": 1.782391356278041,
+     "minutes_over_5min_limit": 52.0,
+     "first_over_min_after_blast": 83.0,
+     "peak_min_after_blast": 100.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 0.0007108164740226542,
+      "5": 0.0006663064701268344,
+      "15": 0.00043546339898282153,
+      "60": 0.00011593945040877365
+     },
+     "clock_hour_max_ugm3": 0.00010619581362408314,
+     "from_hourly_page_ugm3": 0.00010359385820150908,
+     "dose_ugm3_h": 0.00011593945357584579,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 64.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.3347204273232331,
+      "5": 0.32905353626736433,
+      "15": 0.2892775854543231,
+      "60": 0.11026082851236625
+     },
+     "clock_hour_max_ugm3": 0.056222760888509506,
+     "from_hourly_page_ugm3": 0.055739557508463426,
+     "dose_ugm3_h": 0.11033429854325039,
+     "minutes_over_5min_limit": 47.0,
+     "first_over_min_after_blast": 101.0,
+     "peak_min_after_blast": 118.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 4.008476397448536,
+      "5": 3.943911806057158,
+      "15": 3.4787905575718234,
+      "60": 1.3344471331698413
+     },
+     "clock_hour_max_ugm3": 0.8931222688111707,
+     "from_hourly_page_ugm3": 0.8964382782401361,
+     "dose_ugm3_h": 1.335365757059067,
+     "minutes_over_5min_limit": 62.0,
+     "first_over_min_after_blast": 101.0,
+     "peak_min_after_blast": 121.0
+    }
+   }
+  },
+  "five_era5_251": {
+   "weather": "five_era5",
+   "turned_to": "five",
+   "top_m": 250.9,
+   "sites": {
+    "AS01": {
+     "running_max_ugm3": {
+      "1": 0.6565884312703043,
+      "5": 0.18410848141638383,
+      "15": 0.06140021542779701,
+      "60": 0.015350053856968917
+     },
+     "clock_hour_max_ugm3": 0.01535005385696891,
+     "from_hourly_page_ugm3": 0.015071413620970649,
+     "dose_ugm3_h": 0.015350053856968913,
+     "minutes_over_5min_limit": 3.0,
+     "first_over_min_after_blast": 11.0,
+     "peak_min_after_blast": 12.0,
+     "five_min_around_ugm3": [
+      0.0022407959587642857,
+      4.7501378700743935
+     ]
+    },
+    "AS02": {
+     "running_max_ugm3": {
+      "1": 1.9207025294565383e-06,
+      "5": 1.7410491364635035e-06,
+      "15": 9.9651259181452e-07,
+      "60": 2.598891715872345e-07
+     },
+     "clock_hour_max_ugm3": 2.02740953663838e-07,
+     "from_hourly_page_ugm3": 1.382262020339551e-07,
+     "dose_ugm3_h": 2.5988917193431884e-07,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 57.0,
+     "five_min_around_ugm3": [
+      6.19614025611505e-07,
+      4.857040670522956e-06
+     ]
+    },
+    "AS03": {
+     "running_max_ugm3": {
+      "1": 0.002553705859168218,
+      "5": 0.002321541177205693,
+      "15": 0.0013849031167451457,
+      "60": 0.00037735671972297173
+     },
+     "clock_hour_max_ugm3": 0.0003773567188707869,
+     "from_hourly_page_ugm3": 0.0003763574971395009,
+     "dose_ugm3_h": 0.0003773569955270877,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 72.0,
+     "five_min_around_ugm3": [
+      0.001264705590050742,
+      0.004211137997910973
+     ]
+    },
+    "AS04": {
+     "running_max_ugm3": {
+      "1": 0.009204956582933244,
+      "5": 0.00886424347185385,
+      "15": 0.006832291083855676,
+      "60": 0.002089141727299034
+     },
+     "clock_hour_max_ugm3": 0.00207068301158661,
+     "from_hourly_page_ugm3": 0.0020459497847461375,
+     "dose_ugm3_h": 0.002089304472713263,
+     "minutes_over_5min_limit": 8.0,
+     "first_over_min_after_blast": 95.0,
+     "peak_min_after_blast": 98.0,
+     "five_min_around_ugm3": [
+      0.006267933595467122,
+      0.012482977434589093
+     ]
+    },
+    "AS06": {
+     "running_max_ugm3": {
+      "1": 210.36442750799907,
+      "5": 126.71547788297971,
+      "15": 45.79234618993018,
+      "60": 11.448099939195641
+     },
+     "clock_hour_max_ugm3": 11.44809993919564,
+     "from_hourly_page_ugm3": 11.407514084745097,
+     "dose_ugm3_h": 11.44809993919564,
+     "minutes_over_5min_limit": 13.0,
+     "first_over_min_after_blast": 20.0,
+     "peak_min_after_blast": 25.0
+    },
+    "AS12": {
+     "running_max_ugm3": {
+      "1": 9.239122565836098,
+      "5": 6.677690366217984,
+      "15": 3.517611135128698,
+      "60": 0.8795944193195854
+     },
+     "clock_hour_max_ugm3": 0.879594419303707,
+     "from_hourly_page_ugm3": 0.878149526662327,
+     "dose_ugm3_h": 0.8795944193195857,
+     "minutes_over_5min_limit": 15.0,
+     "first_over_min_after_blast": 32.0,
+     "peak_min_after_blast": 36.0
+    },
+    "AS13": {
+     "running_max_ugm3": {
+      "1": 33.51559974416799,
+      "5": 18.772375104985212,
+      "15": 10.253316224855654,
+      "60": 2.5858682834386926
+     },
+     "clock_hour_max_ugm3": 2.5810424433415258,
+     "from_hourly_page_ugm3": 2.54342558424147,
+     "dose_ugm3_h": 2.585868283439341,
+     "minutes_over_5min_limit": 26.0,
+     "first_over_min_after_blast": 40.0,
+     "peak_min_after_blast": 43.0
+    },
+    "AS14": {
+     "running_max_ugm3": {
+      "1": 17.685868837627176,
+      "5": 16.084393942787177,
+      "15": 9.791724226919134,
+      "60": 2.601053369386133
+     },
+     "clock_hour_max_ugm3": 2.601053068683286,
+     "from_hourly_page_ugm3": 2.572791194954997,
+     "dose_ugm3_h": 2.6010535443553593,
+     "minutes_over_5min_limit": 40.0,
+     "first_over_min_after_blast": 61.0,
+     "peak_min_after_blast": 72.0
+    },
+    "AS18": {
+     "running_max_ugm3": {
+      "1": 2.6908325012649215,
+      "5": 2.538026533192275,
+      "15": 1.7873558342530926,
+      "60": 0.5402734260598702
+     },
+     "clock_hour_max_ugm3": 0.5400851012327568,
+     "from_hourly_page_ugm3": 0.5336554028911776,
+     "dose_ugm3_h": 0.5402774673015124,
+     "minutes_over_5min_limit": 43.0,
+     "first_over_min_after_blast": 75.0,
+     "peak_min_after_blast": 86.0
+    },
+    "AS35": {
+     "running_max_ugm3": {
+      "1": 0.0001638358009621064,
+      "5": 0.00014925818757761678,
+      "15": 8.51944091889816e-05,
+      "60": 2.1742384791393135e-05
+     },
+     "clock_hour_max_ugm3": 1.2337580905674138e-05,
+     "from_hourly_page_ugm3": 1.247625264773031e-05,
+     "dose_ugm3_h": 2.174238479189661e-05,
+     "minutes_over_5min_limit": 0.0,
+     "first_over_min_after_blast": null,
+     "peak_min_after_blast": 60.0
+    },
+    "AS36": {
+     "running_max_ugm3": {
+      "1": 0.03751459970246337,
+      "5": 0.03682338488233575,
+      "15": 0.03191894022670012,
+      "60": 0.011821375522164784
+     },
+     "clock_hour_max_ugm3": 0.009704227108463734,
+     "from_hourly_page_ugm3": 0.009795811924823901,
+     "dose_ugm3_h": 0.011823796392891094,
+     "minutes_over_5min_limit": 28.0,
+     "first_over_min_after_blast": 99.0,
+     "peak_min_after_blast": 112.0
+    },
+    "AS37": {
+     "running_max_ugm3": {
+      "1": 6.47819531732969,
+      "5": 6.278937159901261,
+      "15": 4.975521683765972,
+      "60": 1.5552370411608265
+     },
+     "clock_hour_max_ugm3": 1.5203688591403492,
+     "from_hourly_page_ugm3": 1.505549695188653,
+     "dose_ugm3_h": 1.5553282566944848,
+     "minutes_over_5min_limit": 52.0,
+     "first_over_min_after_blast": 88.0,
+     "peak_min_after_blast": 104.0
+    }
+   }
+  }
+ },
+ "wind_at_plant": {
+  "hrrr": {
+   "15": {
+    "from": 26.0,
+    "ms": 3.77
+   },
+   "16": {
+    "from": 29.0,
+    "ms": 4.97
+   }
+  },
+  "rap": {
+   "15": {
+    "from": 38.9,
+    "ms": 4.05
+   },
+   "16": {
+    "from": 39.1,
+    "ms": 4.07
+   }
+  },
+  "era5": {
+   "15": {
+    "from": 33.0,
+    "ms": 4.01
+   },
+   "16": {
+    "from": 41.0,
+    "ms": 4.25
+   }
+  },
+  "airports_hrrr": {
+   "15": {
+    "from": 36.08,
+    "ms": 3.77
+   },
+   "16": {
+    "from": 39.69,
+    "ms": 4.97
+   }
+  },
+  "airports_rap": {
+   "15": {
+    "from": 36.08,
+    "ms": 4.05
+   },
+   "16": {
+    "from": 39.69,
+    "ms": 4.07
+   }
+  },
+  "airports_era5": {
+   "15": {
+    "from": 36.08,
+    "ms": 4.01
+   },
+   "16": {
+    "from": 39.69,
+    "ms": 4.25
+   }
+  },
+  "five_hrrr": {
+   "15": {
+    "from": 30.79,
+    "ms": 3.77
+   },
+   "16": {
+    "from": 35.93,
+    "ms": 4.97
+   }
+  },
+  "five_rap": {
+   "15": {
+    "from": 30.79,
+    "ms": 4.05
+   },
+   "16": {
+    "from": 35.93,
+    "ms": 4.07
+   }
+  },
+  "five_era5": {
+   "15": {
+    "from": 30.79,
+    "ms": 4.01
+   },
+   "16": {
+    "from": 35.93,
+    "ms": 4.25
+   }
+  }
+ }
+}

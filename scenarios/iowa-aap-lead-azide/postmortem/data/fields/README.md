@@ -1,14 +1,18 @@
 # Fields of the tracker's sensitivity runs, for drawing maps
 
-One file per run, written by `../../scripts/save_fields.py` from runs `step_run.py` made.
+`../../scripts/save_fields.py` wrote one file for each run that `step_run.py` made.
 **These tracker files are on the tracker's own map cells, about 0.66 km, which cover the
-whole cloud.** The brief's tables use cells of 0.17 km near the plant, so values close to
-the source and at a cloud's edge differ from them: AS01 on analyzed weather is 1.3 µg/m³
-here and 0.064 in the brief. Use these for the shape and reach of the cloud, not for a
-value at one site.
+whole cloud.** The brief's tables use cells of 0.17 km near the plant. So values close to
+the source and at a cloud's edge differ from them. For example, AS01 on analyzed weather
+is 0.053 µg/m³ here and 0.0002 in the brief. Use these for the shape and reach of the
+cloud, not for a value at one site.
 
-All are the tracker's lowest case (7% of the lead airborne as fine dust), blast at 9 a.m.
-CST Nov. 25, 2026, released from the two magazines. Model estimates, not measurements.
+All are the tracker's lowest case (7% of the lead airborne as fine dust). The blast is at
+9 a.m. CST Nov. 25, 2026, and the release is from the two magazines. The forecast runs
+(`fc_*`) use the code that the site ran at 9 a.m. that day. That code started the cloud
+with a horizontal spread of a quarter of its top. The runs on analyzed weather (`an_*`)
+use the model as of Dec. 8, 2026, which starts it with a tenth. These are model
+estimates, not measurements.
 
 | File | Weather | Cloud top | Starting spread |
 |---|---|---|---|
@@ -17,9 +21,9 @@ CST Nov. 25, 2026, released from the two magazines. Model estimates, not measure
 | `fc_61.npz` | 9 a.m. forecast | 61 m | 15 m |
 | `fc_251w35.npz` | 9 a.m. forecast | 251 m | 35 m (as in news video) |
 | `fc_115w35.npz` | 9 a.m. forecast | 115 m | 35 m |
-| `an_251.npz` | analyzed afterward | 251 m | 63 m |
-| `an_115.npz` | analyzed afterward | 115 m | 29 m |
-| `an_61.npz` | analyzed afterward | 61 m | 15 m |
+| `an_251.npz` | analyzed afterward | 251 m | 25 m (the tracker's own) |
+| `an_115.npz` | analyzed afterward | 115 m | 12 m |
+| `an_61.npz` | analyzed afterward | 61 m | 6 m |
 | `an_251w35.npz` | analyzed afterward | 251 m | 35 m |
 | `an_115w35.npz` | analyzed afterward | 115 m | 35 m |
 
@@ -33,16 +37,18 @@ Arrays in each file (read with `numpy.load`):
   animation, already in µg/m³ and kept to three figures (values under 0.0001 are zero).
 - `ground`: lead on the ground eight hours after the blast, kg/m².
 
-Multiply the other air fields by 1e9 for µg/m³. Divide ground by 1.0764e-8 for µg/ft². The model is linear
-in the share airborne, so multiply by 0.26 / 0.07 for the Army's 26% case. Each file is
-cut to where its run puts anything, so the grids differ from file to file.
+Multiply the other air fields by 1e9 for µg/m³. Divide ground by 1.0764e-8 for µg/ft².
+The model is linear in the share airborne, so multiply by 0.26 / 0.07 for the Army's 26%
+case. `save_fields.py` cuts each file to where its run puts anything, so the grids differ
+from file to file.
 
 ## HYSPLIT's runs
 
-Written by `../../scripts/save_hysplit_fields.py` from HYSPLIT runs with 5-minute output
-(`blast-day/*-5min.CONTROL`: the hourly inputs with only the main grid's averaging time
-changed, the same 200,000 particles). The same case and release as above: 7% of the lead
-airborne, two magazines, 9 a.m. CST. Model estimates, not measurements.
+`../../scripts/save_hysplit_fields.py` wrote these files from HYSPLIT runs with 5-minute
+output (`blast-day/*-5min.CONTROL`). These runs have the hourly inputs with only the main
+grid's averaging time changed, and the same 200,000 particles. They have the same case
+and release as above: 7% of the lead airborne, two magazines, 9 a.m. CST. These are model
+estimates, not measurements.
 
 | File | Weather | Cloud top | Cells |
 |---|---|---|---|
@@ -73,27 +79,28 @@ airborne, two magazines, 9 a.m. CST. Model estimates, not measurements.
 | `hy_an_kblt1_top115.npz` | NOAA ARL's archived HRRR | a run with two changes to the published case: KBLT=1 together with the cloud top at 115 m | the same |
 | `hy_an_kblt3_top115.npz` (in two parts) | NOAA ARL's archived HRRR | a run with two changes to the published case: KBLT=3 together with the cloud top at 115 m | the same |
 
-Every run listed in `sens_control.py` is saved.
+This folder has every run that `sens_control.py` lists.
 
 The arrays have the tracker files' names, units and orientation, on HYSPLIT's own cells
-(not regridded), each file cut to where its run puts anything by the same thresholds.
-What differs from the tracker's files:
+(not regridded). `save_hysplit_fields.py` cuts each file to where its run puts anything,
+with the same thresholds. What differs from the tracker's files:
 
 - `air_hourly` is the mean lead in air in HYSPLIT's 0 to 10 m layer, where the tracker's
   is at the ground. Each hour is the mean of twelve 5-minute fields.
 - `air_5min_max` and `air_15min_max` are over fixed 5-minute spans counted from the blast
   (the highest one, and the highest mean of three in a row). The tracker's are over any 5
-  and any 15 minutes on its one-minute steps, so HYSPLIT's can be somewhat lower for the
+  and any 15 minutes on its one-minute steps. So HYSPLIT's can be somewhat lower for the
   same cloud.
 - `air_10min_ugm3` is each pair of 5-minute fields averaged.
 - `ground` is HYSPLIT's deposition summed over the eight hours.
-- Nothing is rounded beyond the arrays' own types. The repository takes files up to
-  4,000 KB, so the larger files are stored in parts (`hy_fc_251.npz.part1`, `.part2`):
-  `cat hy_fc_251.npz.part* > hy_fc_251.npz` joins them, and `load` in
-  `save_hysplit_fields.py` reads either form. `hysplit_check.json` lists each run's files.
+- `save_hysplit_fields.py` rounds nothing beyond the arrays' own types. The repository
+  takes files up to 4,000 KB, so the larger files are in parts (`hy_fc_251.npz.part1`,
+  `.part2`). `cat hy_fc_251.npz.part* > hy_fc_251.npz` joins them, and `load` in
+  `save_hysplit_fields.py` reads either form. `hysplit_check.json` lists each run's
+  files.
 - The fields are not smoothed. HYSPLIT counts particles in cells, so its short averages
-  are noisier than its hourly ones, most of all at the cloud's edges and late in the run,
-  where a cell may hold a few particles or none. Read single cells with care.
+  are noisier than its hourly ones. This is most true at the cloud's edges and late in
+  the run, where a cell may hold a few particles or none. Read single cells with care.
 
 ### The 5-minute record
 
@@ -101,20 +108,26 @@ The files above keep each run's highest 5-minute mean and its 10-minute frames, 
 minutes. `../../scripts/save_hysplit_5min.py` keeps the rest:
 
 - `hy_sites_5min.npz`: for every run above, the 5-minute series in the nine cells around
-  each of seven EPA sites (AS01 to AS04, AS06, AS12, AS13). `sites`, `site_lat`,
-  `site_lon`; `cell_lat` and `cell_lon` (site, 3), the centers of the three rows and three
-  columns of cells around each site; and for each run `NAME_air` (steps, site, row,
-  column; kg/m³, the 0 to 10 m layer; `[:, s, 1, 1]` is the cell nearest site `s`),
-  `NAME_ground` (lead on the ground at the end of each 5 minutes, kg/m²) and `NAME_end_min`
-  (when each 5 minutes ends, in minutes after 9:00 a.m. CST). The runs with the blast at
-  8:50 and 9:10 start ten minutes off, and the 9:10 run has 84 steps, not 96.
+  each of seven EPA sites (AS01 to AS04, AS06, AS12, AS13). It holds these arrays:
+  - `sites`, `site_lat`, `site_lon`;
+  - `cell_lat` and `cell_lon` (site, 3): the centers of the three rows and three columns
+    of cells around each site;
+  - for each run, `NAME_air` (steps, site, row, column; kg/m³, the 0 to 10 m layer;
+    `[:, s, 1, 1]` is the cell nearest site `s`);
+  - for each run, `NAME_ground` (lead on the ground at the end of each 5 minutes, kg/m²);
+  - for each run, `NAME_end_min` (when each 5 minutes ends, in minutes after 9:00 a.m.
+    CST).
+
+  The runs with the blast at 8:50 and 9:10 start ten minutes off, and the 9:10 run has 84
+  steps, not 96.
 
 - `NAME_5min.npz`, one for every run above (`hy_an_251_5min.npz` and so on): every
-  5-minute frame, on the same cells as `NAME.npz`. `lat`, `lon`, `end_min` (as in the site
-  file) and `air_5min_ugm3` (steps, rows, columns) float16: the mean of each 5 minutes in
-  µg/m³, values under 0.0001 set to zero. There are 96 frames (84 for the 9:10 run).
-  Averaging them in pairs gives the 10-minute frames of `NAME.npz`.
+  5-minute frame, on the same cells as `NAME.npz`. Its arrays are `lat`, `lon`, `end_min`
+  (as in the site file) and `air_5min_ugm3` (steps, rows, columns). `air_5min_ugm3` is
+  float16: the mean of each 5 minutes in µg/m³, with values under 0.0001 set to zero.
+  There are 96 frames (84 for the 9:10 run). The mean of each pair of frames gives the
+  10-minute frames of `NAME.npz`.
 
-`hysplit_check.json` has, for each file, its size and highest values, and a check: each
+`hysplit_check.json` has each file's size and highest values. It also has a check: each
 hour's mean of twelve 5-minute fields against the same case run with hourly output. The
 largest difference in any hour is under 0.005% of that hour's highest value.

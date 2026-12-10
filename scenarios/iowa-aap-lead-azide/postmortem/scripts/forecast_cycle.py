@@ -5,25 +5,26 @@ Usage::
     HYSPLIT_DIR=/path/to/hysplit python forecast_cycle.py MET_CACHE ARL_DIR ARL_FILE... \
         [--pull LABEL=MET_CACHE ...] > ../data/forecast_cycle.json
 
-MET_CACHE is the tracker's saved forecast at the commit the site showed at 9 a.m.
+MET_CACHE is the tracker's saved forecast at the commit that the site showed at 9 a.m.
 (``met_cache/map_met_all.json`` at ``c9f8e59``, pulled from Open-Meteo at 8:36 a.m. CST).
 Open-Meteo doesn't say which HRRR cycle it served. Each ARL_FILE is one cycle of NOAA's
 archived HRRR forecast, converted by ``blast-day/forecast_hrrr.sh``
-(``hrrr_forecast_20261125_tCCz.arl``). For each, the wind at the plant at 10 m and on the
-pressure levels below 1 km is compared with the saved forecast, hour by hour from 9 a.m.
-to 5 p.m. CST, with ``forecast_vs_analysis.py``'s readers. The cycle with the smaller
-differences is the one to run HYSPLIT on.
+(``hrrr_forecast_20261125_tCCz.arl``). For each file, the script compares the wind at the
+plant at 10 m and on the pressure levels below 1 km with the saved forecast. It does this
+hour by hour from 9 a.m. to 5 p.m. CST, with ``forecast_vs_analysis.py``'s readers. The
+cycle with the smaller differences is the one to run HYSPLIT on.
 
-The two can't agree exactly even for the right cycle: Open-Meteo serves values
-interpolated to the point and rounded, and HYSPLIT's ``profile`` gives the nearest grid
-point of the converted file.
+The two can't agree exactly, even for the right cycle. Open-Meteo serves values
+interpolated to the point and rounded. HYSPLIT's ``profile`` gives the nearest grid point
+of the converted file.
 
-The differences are pooled over hours and levels, and also given level by level
-(``by_level``, ``closest_by_level``), since Open-Meteo can serve one variable from a newer
-cycle than the rest while it is taking a cycle in. Each ``--pull LABEL=MET_CACHE`` adds the
-same comparison for another saved pull, under ``pulls`` (for example the 9:05 a.m. pull at
-``182e5e9``, whose 950 hPa wind alone differs from the 8:36 a.m. pull's). The 80 m wind has
-no counterpart in the converted files and is left out.
+The script pools the differences over hours and levels. It also gives them level by level
+(``by_level``, ``closest_by_level``). This is because Open-Meteo can serve one variable
+from a newer cycle than the rest while it takes a cycle in. Each
+``--pull LABEL=MET_CACHE`` adds the same comparison for another saved pull, under
+``pulls``. An example is the 9:05 a.m. pull at ``182e5e9``: only its 950 hPa wind is
+different from the 8:36 a.m. pull's. The 80 m wind has no counterpart in the converted
+files, so the script leaves it out.
 """
 
 from __future__ import annotations

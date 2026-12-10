@@ -5,15 +5,15 @@ Usage (from the repository root, ``HYSPLIT_DIR`` set)::
     python snapshots.py FORECAST_CACHE ANALYSIS_CACHE HYSPLIT_ARCHIVE HYSPLIT_PRESSURE > out.json
 
 The Army's final air map marks the cloud 0.5, 2, 3 and 5 hours after the detonation.
-For each time this gives each model's cloud at that moment for the 26% case: where air
-at the ground is 0.18 µg/m³ or more (nearest and farthest distance, area) and the
-air-weighted center.
+For each time, this script gives each model's cloud at that moment for the 26% case. It
+gives where air at the ground is 0.18 µg/m³ or more (nearest and farthest distance,
+area), and the air-weighted center.
 
-- Tracker: the model is rerun here (HRRR only, the site's settings) on the saved forecast
-  (FORECAST_CACHE, ``met_cache/map_met_all.json`` at the 9 a.m. commit) and on the saved
-  analyzed weather (ANALYSIS_CACHE). The map pages keep a snapshot only on the hour; this
-  script takes the model's own time steps and grids the one that ends at each mark, so it
-  also covers the half hour.
+- Tracker: this script reruns the model (HRRR only, the site's settings) on the saved
+  forecast (FORECAST_CACHE, ``met_cache/map_met_all.json`` at the 9 a.m. commit) and on
+  the saved analyzed weather (ANALYSIS_CACHE). The map pages keep a snapshot only on the
+  hour. This script takes the model's own time steps and grids the one that ends at each
+  mark. Thus it also covers the half hour.
 - HYSPLIT: the 0-10 m snapshot grid (``csnap``, every 30 minutes) of the run on NOAA ARL's
   archived weather and of the run on the pressure-level analyses, for the times each
   covers.

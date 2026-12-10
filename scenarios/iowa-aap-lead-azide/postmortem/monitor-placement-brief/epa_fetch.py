@@ -4,12 +4,13 @@ Usage::
 
     python epa_fetch.py OUT_DIR
 
-Writes ``epa_xact_public_viewer.csv`` (every record of the real-time "Xact" layer) and
-``epa_air_stations.csv`` (the 43 sampling sites and the instruments EPA lists at each),
-with distance and bearing from the plant added, and prints the download time (UTC).
-The viewer is https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6,
-linked from EPA's Nov. 25, 2026 news release. The data are EPA's preliminary real-time
-values as posted; the layer does not name the substance or give a detection limit.
+The script writes ``epa_xact_public_viewer.csv`` (every record of the real-time "Xact"
+layer) and ``epa_air_stations.csv`` (the 43 sampling sites and the instruments that EPA
+lists at each). It adds the distance and bearing from the plant, and prints the download
+time (UTC). The viewer is
+https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6, linked from
+EPA's Nov. 25, 2026 news release. The data are EPA's preliminary real-time values as
+posted. The layer does not name the substance or give a detection limit.
 """
 
 from __future__ import annotations

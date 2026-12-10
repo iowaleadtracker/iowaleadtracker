@@ -1,11 +1,11 @@
 """Site icons for iowaleadtracker.com: "Pb", the chemical symbol for lead.
 
-The symbol is drawn in amber on the site's dark slate. The tab icon is the bare symbol,
-which stays readable at 16 px; the 180 px home-screen icon adds lead's atomic number, 82,
-so it reads as a periodic-table cell.
+The icons show the symbol in amber on the site's dark slate. The tab icon is the bare
+symbol, which stays readable at 16 px. The 180 px home-screen icon adds lead's atomic
+number, 82, so it reads as a periodic-table cell.
 
-Letters are stroked paths, not text, so they look the same everywhere. PNGs are rendered
-with headless Google Chrome (no Python imaging library needed).
+Letters are stroked paths, not text, so they look the same everywhere. Headless Google
+Chrome renders the PNGs (no Python imaging library needed).
 
     python3 make_icons.py
 
@@ -114,7 +114,7 @@ def render_png(svg_text: str, size: int, out: Path) -> None:
 
 
 def write_ico(pngs: list[tuple[Path, int]], out: Path) -> None:
-    """Write an ICO file holding PNG images (supported by every current browser).
+    """Write an ICO file that holds PNG images (every current browser supports these).
 
     Parameters
     ----------

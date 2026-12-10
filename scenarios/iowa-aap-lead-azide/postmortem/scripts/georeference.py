@@ -5,15 +5,15 @@ Usage (from the repository root; needs the network for the county boundaries)::
     python georeference.py ARMY_DIR > army_georef.json
 
 The Army's maps are small pictures, about 0.6 mile per pixel, with the plume drawn over a
-base map that shows county lines. The plume's upwind end is hidden under the plant marker,
-so the plume itself can't say where the source is. This script finds where each picture
-sits instead: it picks out the county lines in the picture and fits a Mercator scale and
+base map that shows county lines. The plant marker hides the plume's upwind end, so the
+plume itself can't say where the source is. This script finds where each picture sits
+instead. It picks out the county lines in the picture. Then it fits a Mercator scale and
 an offset so that public county boundaries (Esri's generalized layer of the Census
 Bureau's counties) fall on them. The fit is good to about a pixel.
 
-For each map the output gives ``k`` (pixels per degree of longitude) and the pixel
-``x0``, ``y0`` of the reference point ``ref_lon``, ``ref_lat``, and the share of boundary
-points that land within 1.5 px of a line in the picture.
+For each map, the output gives ``k`` (pixels per degree of longitude) and the pixel
+``x0``, ``y0`` of the reference point ``ref_lon``, ``ref_lat``. It also gives the share of
+boundary points that land within 1.5 px of a line in the picture.
 """
 
 from __future__ import annotations

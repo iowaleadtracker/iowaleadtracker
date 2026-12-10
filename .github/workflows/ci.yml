@@ -1,16 +1,18 @@
-# Checks every branch push: the same hooks as `pre-commit run --all-files`, the full test
-# suite (including the slow model runs), and an offline build of the site. A pull request
-# shows the checks of its head commit, so there's no `pull_request` trigger: it ran CI a
-# second time on every pull request, and on the forecast refresh pull requests (opened by
-# github-actions[bot]) GitHub held that run for a maintainer to approve. The refresh
-# workflows start CI on their branches themselves (`gh workflow run ci.yml`), because
-# pushes made with the workflow token don't start other workflows. A pull request from a
-# fork gets no automatic CI; run this workflow on its branch by hand.
+# This workflow checks every branch push. It runs the same hooks as
+# `pre-commit run --all-files`, the full test suite (with the slow model runs), and an
+# offline build of the site. A pull request shows the checks of its head commit, so
+# there's no `pull_request` trigger. That trigger ran CI a second time on every pull
+# request. On the forecast refresh pull requests (opened by github-actions[bot]), GitHub
+# held that run for a maintainer to approve.
 #
-# The front-end lint and the browser tests run on every branch push except main, so
-# a pull request shows them but the merge to main doesn't run them again. A merge that
-# resolves conflicts in the pages isn't checked before it deploys: run `pnpm lint`,
-# `pnpm test:map` and `pnpm test:site` first.
+# The refresh workflows start CI on their branches themselves (`gh workflow run ci.yml`),
+# because pushes made with the workflow token don't start other workflows. A pull request
+# from a fork gets no automatic CI. Run this workflow on its branch by hand.
+#
+# The front-end lint and the browser tests run on every branch push except main. Thus a
+# pull request shows them, but the merge to main doesn't run them again. If a merge
+# resolves conflicts in the pages, these checks don't run on it before it deploys. Before
+# that merge, run `pnpm lint`, `pnpm test:map` and `pnpm test:site`.
 name: CI
 
 on:
@@ -35,7 +37,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
-      - name: pre-commit (ruff, ruff format, mypy, fast tests, file checks)
+      - name: pre-commit (ruff, ruff format, mypy, references, fast tests, file checks)
         run: pre-commit run --all-files --show-diff-on-failure
 
   lint-frontend:
@@ -144,7 +146,7 @@ jobs:
         run: echo "key=$(python tools/site_key.py)" >> "$GITHUB_OUTPUT"
       - name: Save the site for the deploy
         # deploy.yml reuses this build when main has the same files (the same key), so
-        # merging doesn't build the site a second time.
+        # a merge doesn't build the site a second time.
         uses: actions/upload-artifact@v7
         with:
           name: site-${{ steps.key.outputs.key }}

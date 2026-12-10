@@ -275,7 +275,7 @@ body.embedded > header { display: none; }
     <dl id="bins"></dl>
     <div class="note" id="sizenote" style="margin-top:4px"></div>
     <h2>Cross-check with HYSPLIT</h2>
-    <div class="note" style="margin-top:0">Same release as NOAA HYSPLIT inputs (vertical line source, one pollutant per particle size). Download, add the listed ARL meteorology files, run <code>hycs_std</code>.</div>
+    <div class="note" style="margin-top:0">These files give the same lead, particle sizes, time and place as NOAA HYSPLIT inputs, with one pollutant for each particle size. For an explosion, HYSPLIT starts the lead evenly along a vertical line from 10 m to the cloud top. This map starts it at five heights, as LLNL's HotSpot does. To run HYSPLIT, download the files. Add the listed ARL meteorology files. Then run <code>hycs_std</code>.</div>
     <div class="btnrow" id="hysplit"></div>
     <div class="note" id="note"></div>
     </details>
@@ -426,7 +426,7 @@ const nextState = (d) => SHEET_STATES[Math.max(0, Math.min(2, SHEET_STATES.index
     const d = drag; drag = null;
     if (!d || !d.moved) return;
     sheet.classList.remove("dragging"); dragged = true;
-    // settle at the height nearest where a flick was heading
+    // stop at the height nearest to where a flick points
     const H = sheetHeights(), aim = sheet.getBoundingClientRect().height + d.v * 200;
     setSheet(SHEET_STATES.reduce((a, k) => (Math.abs(H[k] - aim) < Math.abs(H[a] - aim) ? k : a), "peek"));
   };
@@ -448,15 +448,16 @@ window.addEventListener("keydown", (e) => {
   if (!sheet.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
   setSheet("peek"); handle.focus();
 });
-// Tabbing to a control the peek hides raises the sheet all the way, so focus is never out of
-// sight. (At the peek only the time controls show, and the sheet doesn't scroll; higher up it
-// scrolls, and the browser brings a focused control into view itself.)
+// When the Tab key moves focus to a control that the peek hides, the sheet goes up all the
+// way, so focus is never out of sight. (At the peek, only the time controls show, and the
+// sheet doesn't scroll. Higher up, it scrolls, and the browser brings a focused control into
+// view itself.)
 sheetScroll.addEventListener("focusin", (e) => {
   if (sheetState === "peek" && !e.target.closest(".timebox")) setSheet("full");
 });
 $("techdetails").open = !narrowMQ.matches;
-// Unit choice from the page around it: in the URL (#u=us) and by message. The listener is
-// set up before the data is decoded so an early message isn't lost.
+// Unit choice from the page around it: in the URL (#u=us) and by message. This code sets up
+// the listener before it decodes the data, so that the page doesn't lose an early message.
 let pendingSys = null, sysReady = false;
 const hu = /(?:^#|&)u=(us|metric)\b/.exec(location.hash);
 const fromParentOk = (e) => e.source === window.parent && e.origin === location.origin;
@@ -487,8 +488,9 @@ function fmt(v, digits = 2) {
   return (mm === 1 ? "" : mm + "×") + "10" + String(e).split("").map((c) => SUP[c]).join("");
 }
 // Unit system for everything but air/deposition levels (those follow the Units menu):
-// "metric" or "us" (U.S. customary). Shared with the picker page through localStorage.
-// Default: U.S. when the map was built with µg/ft² deposition (--units ugft2), else metric.
+// "metric" or "us" (U.S. customary). The map shares it with the picker page through
+// localStorage. Default: U.S. when the build used µg/ft² deposition (--units ugft2), else
+// metric.
 let SYS = M.units === "ugft2" ? "us" : "metric";
 // Saved choices (basemap, unit system), read once.
 const PREFS = (() => { try { return Object(JSON.parse(localStorage.getItem("puffmap.prefs") || "{}")); } catch (e) { return {}; } })();
@@ -627,7 +629,7 @@ const qToLog = (F, q) => F.lo + (q - 1) / 254 * (F.hi - F.lo);
 $("title").textContent = M.title;
 const BINS = M.bins, EX = M.explosion;
 const ENS = M.ensemble;
-// One weather source and no wind turning: the spread is only the dry-deposition schemes.
+// One weather source and no turned winds: the spread comes only from the dry-deposition schemes.
 const ENS_DEP_ONLY = !!ENS && !ENS.models && !ENS.spread && !!ENS.deposition;
 const ENS_TEXT = !ENS ? "" : ENS_DEP_ONLY ? `${ENS.deposition.length} dry-deposition schemes` : ENS.models
   ? `${ENS.models.length} weather models (${esc(ENS.models.join(", "))}; shown: ${esc(ENS.shown)})` +
@@ -656,7 +658,9 @@ if (EX) {
     ["Charges", (EX.shots || 1) > 1 ? `${esc(EX.shots)} × ${fmtMass(EX.mass / EX.shots)}` : "1"],
     ["Confinement", esc(EX.confinement || "open")],
     ["Cloud top (Church)", fmtLen(EX.cloudTop) + (EX.churchFactor && EX.churchFactor !== 1 ? ` (× ${esc(EX.churchFactor)})` : "")],
-    ["Initial cloud", `${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}`],
+    ["Initial cloud", o.layerShares
+      ? `HotSpot's ${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}, σ<sub>z</sub> ${fmtLen(o.sigmaZFrac * EX.cloudTop)}`
+      : `${esc(o.layers)} layers, σ<sub>y</sub> ${fmtLen(o.radiusFrac * EX.cloudTop)}`],
   ].concat(TN ? [[`${esc(Cap(TN))} in the material`, `${fmt(M.trackedFraction * 100, 3)}%`]] : [],
     [[`Share of ${esc(TN || "material")} lofted`, `${fmt(o.airborneFraction * 100, 3)}%`]]));
 }
@@ -690,10 +694,11 @@ $("note").innerHTML =
   (EX && EX.confinement && EX.confinement !== "open" ? `${esc(EX.confinementNote)}, ` : "") +
   (M.ensemble ? `uncertainty view from ${ENS_TEXT}, ` : "") +
   `dry deposition by ${esc(usText(M.deposition) || "settling plus a fixed speed")}, wet deposition, both with source depletion, ` +
-  (M.residualLayer ? `a residual layer that holds the cloud above a falling mixing height off the ground, ` : "") +
+  (M.residualLayer && !M.particleLayer ? `a residual layer that keeps the cloud above the top of the mixed layer aloft until it settles out or the layer grows back into it, ` : "") +
+  (M.vertical ? `${esc(M.vertical)}, ` : "") +
   `${GR.nx}×${GR.ny} grid of ${fmtDist(GR.dx / 1000)} cells. ` +
-  `Air concentration is at ground level, as the hourly mean, the highest ${M.dt / 60}-minute value within the hour, or the cloud as it stands at the end of the hour; deposition is cumulative since release. ` +
-  `Screening estimate only. Weather: ${esc(M.weather)} via Open-Meteo. Generated ${esc(M.generated.replace("T", " ").replace("+00:00", " UTC"))}.`;
+  (M.particleLayer ? `Air concentration is the mean over the bottom ${fmtLen(M.particleLayer)}` : `Air concentration is at ground level`) + `, as the hourly mean, the highest ${M.dt / 60}-minute value within the hour, or the cloud as it stands at the end of the hour. Deposition is cumulative since release. ` +
+  `This is a screening estimate only. Weather: ${esc(M.weather)} via Open-Meteo. Generated ${esc(M.generated.replace("T", " ").replace("+00:00", " UTC"))}.`;
 }
 $("hour").max = HRS.length;
 renderStatic();
@@ -713,7 +718,7 @@ const RAMPS = {
   conc: { light: ["#fde3d4", "#f9b896", "#f28c5c", "#eb6834", "#c94e1f", "#9c3913", "#6e270b"],
           dark:  ["#5a200a", "#8a3412", "#bd4a1d", "#d95926", "#f0814f", "#f7ad85", "#fdd9c4"] },
   // brown, a color the radar scale of the weather layer doesn't use (its light rain is blue
-  // to violet, so a blue or purple deposition ramp could be mistaken for rain)
+  // to violet, so a reader could mistake a blue or purple deposition ramp for rain)
   dep:  { light: ["#f1e4d3", "#dfc4a2", "#c9a173", "#ad7f4c", "#8b5f31", "#68431f", "#452b12"],
           dark:  ["#452b12", "#68431f", "#8b5f31", "#ad7f4c", "#c9a173", "#dfc4a2", "#f1e4d3"] },
 };
@@ -749,8 +754,8 @@ function unitInfo() {
 
 const UGFT2 = 1e9 * 0.09290304;          // kg/m2 -> µg/ft2
 // The fixed units of the Units menu: [factor from kg/m3 (air) or kg/m2 (deposition), label].
-// "mass" (no entry) picks g, mg, µg ... by the size of the values; where a fixed unit is
-// needed for it (or for "count"), mg is used: FIXED_MASS.
+// "mass" (no entry) picks g, mg, µg ... by the size of the values. Where "mass" (or "count")
+// needs a fixed unit, the code uses mg: FIXED_MASS.
 const UNITS = {
   ugm3: { air: [1e9, "µg/m³"], dep: [1e9, "µg/m²"] },
   ugft2: { air: [1e9, "µg/m³"], dep: [UGFT2, "µg/ft²"] },
@@ -759,7 +764,7 @@ const UNITS = {
 const FIXED_MASS = { air: [1e6, "mg/m³"], dep: [1e6, "mg/m²"] };
 const fixedUnit = (kind) => (UNITS[S.units] || FIXED_MASS)[kind];   // kind: "air" or "dep"
 const unitText = (v, [factor, label]) => `${fmt(v * factor, 3)} ${label}`;
-// With the uncertainty view on, use the field holding the highest value of any ensemble member.
+// With the uncertainty view on, use the field that holds the highest value of any ensemble member.
 const eKey = (f) => (S.env && FIELDS["env_" + f] ? "env_" + f : f);
 const fkey = (f) => (S.units === "count" && FIELDS[f + "_n"] ? f + "_n" : eKey(f));
 // value in kg/m3 (air) or kg/m2 (deposition) -> text in the selected units (or in `units`)
@@ -773,8 +778,8 @@ const locText = (v) => unitText(v, fixedUnit("air"));
 const depText = (v) => unitText(v, fixedUnit("dep"));
 
 // ---------- overlay image ----------
-// The model grid is evenly spaced in latitude; re-sample its rows onto an evenly
-// spaced Web-Mercator axis once per frame so the map can draw it in one image.
+// The model grid is evenly spaced in latitude. Re-sample its rows onto an evenly spaced
+// Web-Mercator axis once per frame, so that the map can draw it in one image.
 const NW = Math.min(2048, NY * 3);
 const warp = document.createElement("canvas"); warp.width = NX; warp.height = NW;
 const offCtx = warp.getContext("2d");
@@ -829,13 +834,14 @@ function buildZones() {
 }
 // ---------- NOAA HYSPLIT view (--hysplit-overlay) ----------
 // A saved HYSPLIT run for the same release, on the map's grid: hy_conc is its hourly mean in
-// the lowest 10 m of air, hy_dep its deposition since the release. The "NOAA HYSPLIT" button
-// shows it in place of this model's result, between the same lowest and highest levels, so the
-// two can be compared by switching. It is drawn the way HYSPLIT's own plots are: four bands,
-// cyan, green, blue and yellow from lowest to highest (the fixed contour colors in HYSPLIT's
-// CLRTBL.CFG), with a line where one band meets the next. The saved file holds hourly means and
-// deposition, so the peak, end-of-hour and levels-of-concern views are off while it shows,
-// and so is everything that belongs to this model: puffs, path, wind, and the spread of runs.
+// the lowest 10 m of air, and hy_dep is its deposition since the release. The "NOAA HYSPLIT"
+// button shows it in place of this model's result, between the same lowest and highest
+// levels, so that a reader can switch between the two to compare them. The map draws it as
+// HYSPLIT's own plots do: four bands, cyan, green, blue and yellow from lowest to highest (the
+// fixed contour colors in HYSPLIT's CLRTBL.CFG), with a line where one band meets the next.
+// The saved file holds hourly means and deposition, so the peak, end-of-hour and
+// levels-of-concern views are off while it shows. Everything that belongs to this model is
+// also off: puffs, path, wind, and the spread of runs.
 const HY_BANDS = [[0, 255, 255], [0, 255, 0], [0, 0, 255], [255, 255, 0]], HY_ALPHA = 0.6;
 const OWN = M.homeName || "This model";   // the button beside "NOAA HYSPLIT" (--home-name)
 const hyName = () => (S.field === "dep" ? "hy_dep" : "hy_conc");
@@ -894,17 +900,18 @@ function drawHysplitEdges() {
   for (let k = 0; k < segs.length; k += 4) { ctx.moveTo(xs[segs[k]], ys[segs[k + 1]]); ctx.lineTo(xs[segs[k + 2]], ys[segs[k + 3]]); }
   ctx.stroke();
 }
-// The lowest value the map shows, when one is set and its box is ticked: --scale-min for the
-// air views, --dep-scale-min for deposition (kg/m3 or kg/m2). Lower values are hidden, not zero.
+// The lowest value the map shows, when the build sets one and its box is ticked: --scale-min
+// for the air views, --dep-scale-min for deposition (kg/m3 or kg/m2). The map hides lower
+// values, but they are not zero.
 const shownMin = () => (S.units === "count" || S.field === "zones" ? 0
   : S.field === "dep" ? (S.fixDepMin && M.depScaleMin) || 0 : (S.fixMin && M.scaleMin) || 0);
 // ---------- zones from another source (--reference-outlines) ----------
 // Zones traced from someone else's published map, for example an agency's, as lines of
-// [latitude, longitude]: M.outlines.air goes with the air views, .dep with deposition. A box
-// under the map shades them green over either model's result, each zone a little darker
-// than the one it sits in, with its edge drawn; "marks" are short labeled lines (times
-// along a path). A zone's line may stop short of closing (where the source map hides it):
-// the shading closes straight across the gap, and no edge is drawn there.
+// [latitude, longitude]: M.outlines.air goes with the air views, and .dep goes with
+// deposition. A box under the map shades them green over either model's result, each zone a
+// little darker than the one it sits in, and draws each zone's edge. "Marks" are short labeled
+// lines (times along a path). A zone's line may stop short of closing (where the source map
+// hides it): the shading closes straight across the gap, and the code draws no edge there.
 const REF_RGB = "0,184,148", REF_COLOR = `rgb(${REF_RGB})`, REF_INK = "#00735a";
 const refKind = () => (S.field === "dep" || (S.field === "zones" && S.zoneMetric === "dep") ? "dep" : "air");
 const refLayer = () => (S.ref && M.outlines && M.outlines[refKind()]) || null;
@@ -941,8 +948,9 @@ function drawReference() {
 }
 // ---------- the release site's grounds (--site-boundary) ----------
 // An outline of the plant from another source (for example the Department of Defense's), as
-// closed lines of [latitude, longitude]: drawn as a thin purple line with a halo, on from the
-// start, with a box to hide it. Context for where the grounds end, not a property line.
+// closed lines of [latitude, longitude]. The map draws it as a thin purple line with a halo.
+// It is on from the start, and a box hides it. It gives context for where the grounds end; it
+// is not a property line.
 const BOUNDARY = M.boundary || null;
 // The line's colors follow the basemap under it (a light map can sit under a dark page).
 const bndOnDark = () => { const b = baseStyle(); return b === "dark" || b === "imagery" || (b === "none" && isDark()); };
@@ -971,7 +979,8 @@ function boundaryLegend() {
 // ---------- measurement sites from another source (--reference-sites) ----------
 // For example an agency's sampling sites: a symbol for each kind of site (M.sites.kinds),
 // labels with the highest reading where a site posts readings, and a tap or click on one
-// opens its details in the legend. Measurements as the source posted them, not this model's.
+// opens its details in the legend. These are measurements as the source posted them, not
+// this model's values.
 const SITES = M.sites || null;
 if (SITES) SITES.sites.forEach((s, k) => { s.key = s.id || `${s.kind}-${k}`; });
 let siteSel = null;                               // the site whose details are open
@@ -988,9 +997,10 @@ function shapePath(c, shape, x, y, r) {
   else if (shape === "circle") c.arc(x, y, r, 0, 7);
   else c.rect(x - r, y - r, 2 * r, 2 * r);
 }
-// A site's symbol is filled, in its kind's color (EPA's), only once results have been posted
-// from it since the blast; until then it is outlined. A kind with breaks (lead: EPA colors
-// each reading by 32 µg/m³) takes the color of the first break its highest result is below.
+// The map fills a site's symbol, in its kind's color (EPA's), only when the site has results
+// posted since the blast. Until then, the symbol is only an outline. A kind with breaks (lead:
+// EPA colors each reading by 32 µg/m³) takes the color of the first break above its highest
+// result.
 const sinceBlast = (r) => !!(r && r.posted > 0);
 function siteFill(s) {
   const F = SITES.kinds[s.kind].fill, rs = Object.values(s.readings || {}).filter(sinceBlast);
@@ -999,8 +1009,8 @@ function siteFill(s) {
   const r = sinceBlast(headline(s)) ? headline(s) : rs[0], v = r.max ? r.max.v : 0;
   return (F.breaks.find((b) => b.below != null && v < b.below) || F.breaks[F.breaks.length - 1]).color;
 }
-// A site with a result still pending (EPA's "Pending"; a water sample not yet collected) is
-// outlined with dots, on the map, beside its name and in the key, whatever its fill.
+// A site with a result still pending (EPA's "Pending"; a water sample not yet collected) gets
+// a dotted outline on the map, beside its name and in the key, whatever its fill.
 const sitePending = (s) => Object.values(s.readings || {}).some((r) => !!(r && r.pending > 0));
 const PENDING_DASH = [2, 2];
 function shapeSvg(shape, fill = "#fff", dotted = false) {
@@ -1028,25 +1038,30 @@ function fromSource(s) {
   return `${fmtDist(km)} ${compass(brg)} (${Math.round(brg)}°) of the map's source`;
 }
 const whereShort = (s) => { const [km, brg] = fromSourceKm(s); return `${fmtDist(km)} ${compass(brg)}`; };
-// EPA's note about its data (when it was saved, which sites have results, EPA's totals, what a
-// near-zero reading can't show) and its sources: closed under a line that says what it is.
+// EPA's note about its data (when this site saved it, which sites have results, EPA's totals,
+// what a near-zero reading can't show) and its sources. They stay closed under a line that
+// says what they are.
 const siteNote = (extra = "", style = "") => `<details class="legnote sitenote"${style}><summary>About EPA&rsquo;s data: preliminary, as posted</summary>${esc(SITES.note || "")}${siteLinks()}${extra}</details>`;
 const siteLinks = () => ((SITES.links || []).length ? " Source: " + SITES.links.map((l) =>
   /^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>` : esc(l.text)).join(", ") + "." : "");
-// A site's results, by instrument: s.readings[instrument] is a summary, or null until some are
-// posted. The kind's own instrument (the sample that says something about lead) is described
-// in full and its highest result labels the site; the others are named.
+// A site's results, by instrument: s.readings[instrument] is a summary, or null until EPA
+// posts some. The details describe the kind's own instrument (the sample that says something
+// about lead) in full, and its highest result labels the site. They only name the others.
 const mainInst = (s) => { const K = SITES.kinds[s.kind], ids = s.instruments || []; return K.instrument && ids.includes(K.instrument) ? K.instrument : ids[0]; };
 const resultOf = (s, id) => (s.readings && s.readings[id]) || null;
 const headline = (s) => resultOf(s, mainInst(s));
 // Lab results posted one per sample (EPA's water, air cassette and soil layers): counts, then each
-// sample as posted, with its text result ("NON DETECT") as EPA wrote it. No detection limit is
-// published for them. Air cassette results come without a time ("during" counts them): each
-// says what EPA labels it instead. Soil and water have EPA's tables of lab results (r.lab): a
-// number for each sample, EPA's flag as posted (EPA doesn't define the flags; water's can be
-// blank), a date without a time, whether EPA counts the sample as before or after the blast,
-// and for water EPA's word for it ("raw" or "finished"). r.flagNames lists the flags counted
-// in r.flagged; r.labMax is the highest post-detonation result without one of them.
+// sample as posted, with its text result ("NON DETECT") as EPA wrote it. EPA publishes no
+// detection limit for them. Air cassette results come without a time ("during" counts them):
+// each says what EPA labels it instead. Soil and water have EPA's tables of lab results
+// (r.lab). Each row has:
+//   - a number for the sample;
+//   - EPA's flag as posted (EPA doesn't define the flags; water's can be blank);
+//   - a date without a time;
+//   - whether EPA counts the sample as before or after the blast;
+//   - for water, EPA's word for it ("raw" or "finished").
+// r.flagNames lists the flags counted in r.flagged. r.labMax is the highest post-detonation
+// result without one of them.
 function labResultsDl(r) {
   const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
   const lab = Array.isArray(r.lab) && r.lab.length ? r.lab : null;
@@ -1054,7 +1069,7 @@ function labResultsDl(r) {
   const flags = (Array.isArray(r.flagNames) && r.flagNames.length ? r.flagNames : ["U", "UJ"]).map(esc);
   const flagWords = flags.length > 1 ? `${flags.slice(0, -1).join(", ")} or ${flags[flags.length - 1]}` : flags[0];
   const labCounts = lab ? `${plural(lab.length, "lab result")}: ${esc(r.posted)} labeled post-detonation by EPA, ${esc(r.before || 0)} pre-detonation, with dates and no times` : "";
-  // soil results come with no time and no word on which were taken before or after the blast ("untimed")
+  // soil results come with no time and no word on which samples EPA took before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
     : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet") +
@@ -1079,12 +1094,12 @@ function labResultsDl(r) {
 }
 function resultsDl(r, inst) {
   if (Array.isArray(r.samples)) return labResultsDl(r);
-  const L = inst && inst.limit;                   // a detection limit for this kind of result, if one is published
+  const L = inst && inst.limit;                   // a detection limit for this kind of result, if a source publishes one
   const u = esc(r.unit || ""), when = (p) => (p ? `${fmtReading(p.v)} ${u}<br><span class="muted">${fmtWhen(p.t)}</span>` : "none posted");
   const age = SITES.retrieved && r.last ? hoursBetween(r.last.t, SITES.retrieved) : 0;
   return `<dl><dt>Highest since the blast</dt><dd>${when(r.max)}</dd>` +
     `<dt>Highest before it</dt><dd>${when(r.maxBefore)}</dd>` +
-    `<dt>Latest</dt><dd>${when(r.last)}${age >= 2 ? `<br><span class="muted">${Math.round(age)} h before this copy was saved</span>` : ""}</dd>` +
+    `<dt>Latest</dt><dd>${when(r.last)}${age >= 2 ? `<br><span class="muted">${Math.round(age)} h before this site saved this copy</span>` : ""}</dd>` +
     // where they are posted: EPA's map, filtered to this site's results (a new tab)
     `<dt>${r.url && /^https:\/\//i.test(r.url) ? `<a class="srclink" href="${esc(r.url)}" target="_blank" rel="noopener" title="Open EPA's map with this layer filtered to this site's results">Measurements collected<span class="via"><span class="dot"> ·</span> on EPA's map<span aria-hidden="true"> ↗</span></span></a>` : "Measurements collected"}</dt><dd>${esc(r.posted)} since the blast, <span class="nowrap">${esc(r.zero)} posted as 0</span></dd>` +
     // the number links to where its source is listed; whose limit it is shows on hover
@@ -1177,9 +1192,9 @@ $("legsite").addEventListener("click", (e) => {
   e.preventDefault();
   window.parent.postMessage({ puffOpen: "references" }, location.origin);
 });
-// Center the map on a site in the part of the map the legend doesn't cover: on wide screens
-// the legend sits over the map's right side, so the site goes midway across the rest; on
-// phones, the sheet covers the map's bottom, so the site goes midway down the part above it.
+// Center the map on a site in the part of the map that the legend doesn't cover. On wide
+// screens, the legend sits over the map's right side, so the site goes midway across the rest.
+// On phones, the sheet covers the map's bottom, so the site goes midway down the part above it.
 const viewMidY = () => (sheet.hidden ? H / 2 : Math.max(40, (H - sheetHeights()[sheetState]) / 2));
 function siteSpot() {
   const lg = document.querySelector(".legend");
@@ -1193,13 +1208,14 @@ function centerOnSite(s) {
   cv.dataset.siteSpot = `${Math.round(x)},${Math.round(y)}`;   // where the site is now, for the browser tests
 }
 function selectSite(s) { siteSel = s; siteLegend(); schedule(); }
-// Closing the details (the × or Escape): the key comes back, focus goes to its "Details for"
-// list (the × is gone, and the next site is picked there), and on narrow screens, where the
-// legend is in the sheet and shrinks, the sheet scrolls only if the key would be out of view.
+// When the details close (the × or Escape), the key comes back, and focus goes to its
+// "Details for" list. (The × is gone, and the reader picks the next site there.) On narrow
+// screens, the legend is in the sheet and shrinks, so the sheet scrolls only if the key goes
+// out of view.
 function closeSite() {
   selectSite(null);
-  // phones, sheet down at the peek (focus on its handle): leave focus there, or moving it to
-  // the list below the peek would raise the sheet all the way
+  // phones, with the sheet down at the peek (focus on its handle): leave focus there. If
+  // focus moves to the list below the peek, the sheet goes up all the way.
   if (!sheet.hidden && sheetState === "peek") return;
   $("sitepick").focus({ preventScroll: true });
   // (the list itself: the whole key can be taller than the sheet, where browsers differ on "nearest")
@@ -1222,12 +1238,14 @@ function drawSites() {
     ctx.stroke(); ctx.setLineDash([]);
     if (shape === "square-dot") { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill(); }
   }
-  // Labels: the highest result where there is one, and the open site's name. Other sites are
-  // named on hover (desktop) and in their details (a tap or click): their names crowded the map
-  // once zoomed in, and they say nothing about lead. Where sites crowd, labels go in order (the
-  // open site, then the highest results),
-  // each right of its symbol or else left of it, and one that would overlap a label already
-  // placed is left out; zooming in spreads the sites and brings them back.
+  // Labels: the highest result where there is one, and the open site's name. The map names
+  // other sites on hover (desktop) and in their details (a tap or click). Their names crowded
+  // the map when the reader zoomed in, and they say nothing about lead.
+  //
+  // Where sites crowd, the labels go in order (the open site, then the highest results). Each
+  // goes right of its symbol, or else left of it. The map leaves out a label that overlaps a
+  // label already placed. When the reader zooms in, the sites spread out and the labels come
+  // back.
   ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   const cands = [];
   for (const { s, shape, p: [x, y] } of pts) {
@@ -1236,8 +1254,8 @@ function drawSites() {
     const a = v == null && r && r.aboveMax && Number.isFinite(r.aboveMax.v) ? r.aboveMax : null;
     if (a) { cands.push({ s, x, y, text: `${s.id && s === siteSel ? `${s.id} · ` : ""}${a.v} ${r.unit || ""}${a.when === "pre" ? " before" : ""}`, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : 1e6 + a.v }); continue; }
     const text = v != null ? (s.id ? `${s.id} · ` : "") + fmtReading(v) : s.id && s === siteSel ? s.id : "";
-    // results in air (µg/m³) first, then other units (water, µg/L): values in different units
-    // can't be ranked against each other
+    // results in air (µg/m³) first, then other units (water, µg/L): the code can't rank
+    // values in different units against each other
     const air = v != null && ((r && r.unit) || "").endsWith("/m³");
     if (text) cands.push({ s, x, y, text, gap: siteR(shape) + 4, rank: s === siteSel ? Infinity : v != null ? (air ? 1e9 : 1e6) + v : 0 });
   }
@@ -1307,7 +1325,7 @@ function buildOverlay() {
     const kind = S.field === "dep" ? "dep" : "conc";
     const [what, vmax] = { peak: ["short-term peak", h.pmax], snap: ["end-of-hour value", h.smax], dep: ["amount on the ground", h.dmax] }[S.field] || ["hourly mean", h.cmax];   // exact, not color-quantized
     nd.innerHTML = `<b>Nothing reaches the ${fmtVal(minV, kind)} minimum this hour.</b> ` +
-      (vmax > 0 ? `Highest ${what}: ${fmtVal(vmax, kind)} (${fmt(vmax / minV * 100, 2)}% of the minimum).` : kind === "dep" ? "Nothing on the ground on the map." : "No airborne material on the map.");
+      (vmax > 0 ? `Highest ${what}: ${fmtVal(vmax, kind)} (${fmt(vmax / minV * 100, 2)}% of the minimum).` : kind === "dep" ? "There is nothing on the ground on the map." : "There is no airborne material on the map.");
   }
 }
 function putWarped(px) {
@@ -1355,8 +1373,8 @@ const toScreen = (lat, lon) => [wx(lon, S.z) - wx(S.lon, S.z) + W / 2, wy(lat, S
 const toLatLon = (x, y) => [ylat(wy(S.lat, S.z) + y - H / 2, S.z), xlon(wx(S.lon, S.z) + x - W / 2, S.z)];
 const mPerPx = (lat) => 156543.034 * Math.cos(lat * Math.PI / 180) / 2 ** S.z;
 
-// After anything that can change the layout (a render, a <details> opening, the fonts
-// loading), size the canvas to its box and the phone sheet's peek to the key, if either
+// After anything that can change the layout (a render, a <details> that opens, the fonts when
+// they load), size the canvas to its box and the phone sheet's peek to the key, if either
 // changed. (No ResizeObserver: WebKit could report a "ResizeObserver loop" error for one.)
 function fitCanvas() {
   const r = cv.getBoundingClientRect();
@@ -1379,7 +1397,7 @@ function viewBox() {
   } else y1 = Math.max(80, H - peekH);
   return { x1, y1 };
 }
-// The opening view (and the fit button): the blast site in the middle of the map in view,
+// The first view (and the fit button): the blast site in the middle of the map in view,
 // zoomed out just enough that the plume's first couple of hours (bounds) fit around it.
 function fit(bounds) {
   const [n, s, w, e] = bounds, V = viewBox();
@@ -1462,19 +1480,20 @@ function drawOverlay() {
   ctx.restore();
 }
 // Forecast sky cover and precipitation from the weather model, at the wind points (a coarse
-// grid), blended smoothly between points and drawn under the lead layer so the lead stays on top.
-// Styled like a weather map: clouds white (gray on light basemaps, where white wouldn't show),
-// precipitation as radar reflectivity.
+// grid). The code blends them smoothly between points and draws them under the lead layer, so
+// the lead stays on top. The style is that of a weather map: white clouds (gray on light
+// basemaps, where white doesn't show), and precipitation as radar reflectivity.
 //
-// The forecast gives a rain rate R (mm/h, the hour's total), not reflectivity. It is turned into
-// the reflectivity a radar would see with Z = 300 R^1.4, "the primary default Z-R relationship
-// for the WSR-88D radar network" (Fournier 1999), so dBZ = 10 log10(300) + 14 log10(R): 1 mm/h
-// is 24.8 dBZ. Snow is shown as if it were rain. The colors, one per 5 dBZ step, are sampled
-// from the middle of each step of the reflectivity scale in NOAA (2025), "Radar images:
-// Reflectivity"; 65 dBZ and up stay that scale's 65-70 pink (its 70+ purple would look like
-// lead deposition). The legend marks rain intensity as the AMS Glossary of Meteorology defines
-// it (AMS 2026, "Rain"): light to 0.25 cm (0.10 in) an hour, moderate to 0.76 cm (0.30 in),
-// heavy above.
+// The forecast gives a rain rate R (mm/h, the hour's total), not reflectivity. The code
+// changes it into the matching radar reflectivity with Z = 300 R^1.4, "the primary default Z-R
+// relationship for the WSR-88D radar network" (Fournier 1999). Thus dBZ = 10 log10(300) +
+// 14 log10(R), and 1 mm/h is 24.8 dBZ. The code shows snow as if it were rain.
+//
+// The colors, one per 5 dBZ step, are samples from the middle of each step of the
+// reflectivity scale in NOAA (2025), "Radar images: Reflectivity". At 65 dBZ and up, the
+// color stays that scale's 65-70 pink (its 70+ purple can look like lead deposition). The
+// legend marks rain intensity as the AMS Glossary of Meteorology defines it (AMS 2026,
+// "Rain"): light to 0.25 cm (0.10 in) an hour, moderate to 0.76 cm (0.30 in), heavy above.
 const SKY_DBZ = [   // [lowest dBZ of the step, color] (NOAA 2025)
   [5, [48, 48, 141]], [10, [80, 80, 186]], [15, [112, 112, 231]], [20, [93, 233, 93]],
   [25, [66, 182, 66]], [30, [37, 132, 37]], [35, [10, 82, 10]], [40, [255, 222, 81]],
@@ -1523,11 +1542,11 @@ function drawSky(h) {
       const o = (ny - 1 - j + SKY_PAD) * gx + i + SKY_PAD;
       cl[o] = Math.min(100, Math.max(0, c)) / 100; pr[o] = Math.max(0, p);
     });
-    // Blend between points here (not in the browser's image scaling) so the rain color comes
-    // from the blended rate, the way a radar scale reads. Cubic (Catmull-Rom) interpolation
-    // passes through every point's value and curves between them (straight-line blending on a
-    // coarse grid draws boxes); it is clamped to the four surrounding points, so the layer
-    // never shows rain heavier or lighter than the forecast around it.
+    // Blend between points here (not in the browser's image scaling), so that the rain color
+    // comes from the blended rate, the way a radar scale reads. Cubic (Catmull-Rom)
+    // interpolation passes through every point's value and curves between them (straight-line
+    // blends on a coarse grid draw boxes). The code clamps it to the four points around it, so
+    // the layer never shows rain heavier or lighter than the forecast around it.
     const pw = (gx - 1) * px, ph = (gy - 1) * px;
     for (const c of [sky.cloud, sky.rain]) { c.width = pw; c.height = ph; }
     const cImg = sky.cloud.getContext("2d").createImageData(pw, ph), rImg = sky.rain.getContext("2d").createImageData(pw, ph);
@@ -1542,9 +1561,9 @@ function drawSky(h) {
       const q = [node(A, j, i), node(A, j, i + 1), node(A, j + 1, i), node(A, j + 1, i + 1)];
       return Math.min(Math.max(...q), Math.max(Math.min(...q), v));
     };
-    // Image rows are spaced as the map spaces latitude (Web Mercator), so stretching the image
-    // between its corners puts every row at the right latitude. Its edges are the outer
-    // padding points.
+    // The image rows have the spacing that the map gives latitude (Web Mercator). So when the
+    // map stretches the image between its corners, each row is at the right latitude. The
+    // image edges are the outer padding points.
     const latN = G.lats[ny - 1] + SKY_PAD * G.dlat, latS = G.lats[0] - SKY_PAD * G.dlat;
     const yN = wy(latN, 0), yS = wy(latS, 0);
     // The finer grid covers only a box: fade it out over its outer points (meta.skyGrid.fade),
@@ -1591,12 +1610,13 @@ function drawSky(h) {
     const km = Math.round(G.dlat * 111.2), apart = US() ? Math.round(km / 1.609) + " mi" : km + " km";
     // the legend keeps one line; the explanation is in the side panel's "Weather layer"
     $("legskynote").textContent = "Forecast, not radar or satellite. More under \u201cWeather layer\u201d.";
-    const zr = "Rain or snow is shown as radar reflectivity: the forecast's rain for the hour, " +
-      "converted with Z = 300R^1.4, the National Weather Service's default for its radars " +
-      "(Fournier 1999), with snow shown as if it were rain, and colored as on NOAA's reflectivity " +
-      "scale (NOAA 2025). It is not a radar measurement, and an hour's total runs lower than a " +
-      "radar's instant peaks. Light, moderate and heavy rain are as the American Meteorological " +
-      "Society defines them (AMS 2026). Sources are listed under References on the main page.";
+    const zr = "The map shows rain or snow as radar reflectivity. It converts the forecast's " +
+      "rain for the hour with Z = 300R^1.4, the National Weather Service's default for its " +
+      "radars (Fournier 1999). It shows snow as if it were rain, and it uses the colors of " +
+      "NOAA's reflectivity scale (NOAA 2025). This is not a radar measurement, and an hour's " +
+      "total runs lower than a radar's instant peaks. Light, moderate and heavy rain are as the " +
+      "American Meteorological Society defines them (AMS 2026). The sources are under References " +
+      "on the main page.";
     let src;
     if (G.fine) {
       const SG = M.skyGrid, name = SKY_MODEL_NAMES[SG.model] || SG.model;
@@ -1822,7 +1842,7 @@ let downXY = null;
 let downInDetails = false;                        // read before the press takes focus off the ×
 cv.addEventListener("pointerdown", (e) => { downXY = [e.offsetX, e.offsetY]; downInDetails = $("legsite").contains(document.activeElement); }, true);
 // A second tap on the site just opened, within a double tap's time, keeps it open (a double
-// tap zooms the map); later, a tap on the open site closes it.
+// tap zooms the map). Later, a tap on the open site closes it.
 let openedAt = 0;
 cv.addEventListener("click", (e) => {
   if (!S.sites || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
@@ -1903,8 +1923,8 @@ function hover(x, y) {
     lines.push(`${{ conc: "Air, hourly mean", peak: "Air, peak", snap: "Air, end of hour", dep: "Deposited" }[f]}: <b>${val}</b>`);
   }
   // Ranges, not error bars: the model has no error statistics. One range is the spread
-  // across weather forecasts, the other the spread across release cases (exact, because
-  // the model is linear in the mass released).
+  // across weather forecasts, and the other is the spread across release cases (exact,
+  // because the model is linear in the mass released).
   if (S.units !== "count") {
     const pf = S.field === "zones" ? S.zoneMetric : S.field, kind = pf === "dep" ? "dep" : "conc";
     const cell = (name) => {
@@ -1972,14 +1992,14 @@ $("showSky").addEventListener("change", (e) => { S.sky = e.target.checked; $("le
 if (!HRS.length || (!HRS[0].sky && !HRS[0].skyGrid)) $("skywrap").hidden = true;   // maps built before the weather layer
 $("showTrack").addEventListener("change", (e) => { S.track = e.target.checked; schedule(); });
 $("basemap").value = S.base;
-// The model choice is kept only from a map that offers both, so a map without a HYSPLIT
-// run doesn't overwrite it.
+// The page keeps the model choice only from a map that offers both, so that a map without a
+// HYSPLIT run doesn't overwrite it.
 const savePrefs = () => { try {
   localStorage.setItem("puffmap.prefs", JSON.stringify({ base: S.base, sys: SYS, model: FIELDS.hy_conc ? (S.hy ? "hysplit" : "own") : PREFS.model }));
 } catch (err) {} };
 $("basemap").addEventListener("change", (e) => { S.base = e.target.value; savePrefs(); schedule(); });
-// U.S. / metric: lengths, speeds, masses and areas everywhere; the air and deposition
-// levels move with it (µg/ft² for deposition in U.S. units) unless set by hand.
+// U.S. / metric: lengths, speeds, masses and areas everywhere. The air and deposition levels
+// move with it (µg/ft² for deposition in U.S. units), unless the reader sets them by hand.
 function setSystem(sys, fromParent) {
   SYS = sys === "us" ? "us" : "metric";
   for (const x of $("sysseg").children) x.setAttribute("aria-pressed", x.dataset.v === SYS);
@@ -2013,10 +2033,10 @@ function syncLocInputs() {
   const [f, name] = locUnit();
   for (let k = 0; k < 3; k++) $("loc" + k).value = +(curLocs()[k] * f).toPrecision(4);
   $("zonenote").textContent = `Levels in ${name}. ` + (S.zoneMetric === "dep" && M.material === "lead-azide"
-    ? "EPA's dust-lead action levels (40 CFR 745.227) are for indoor surfaces, measured by wipe tests. Lead falling outdoors is only a rough comparison."
+    ? "EPA's dust-lead action levels (40 CFR 745.227) are for indoor surfaces, measured by wipe tests. Lead that falls outdoors is only a rough comparison."
     : M.material
-    ? "These benchmarks were set for different averaging times and settings; read each label before comparing."
-    : "Defaults are generic references with different averaging times; replace them with the material's own values.");
+    ? "These benchmarks are for different averaging times and settings. Read each label before you compare them."
+    : "The defaults are generic references with different averaging times. Replace them with the material's own values.");
 }
 for (let k = 0; k < 3; k++) {
   const el = $("loc" + k);
@@ -2046,7 +2066,7 @@ if (SITES) {                                      // measurement sites from anot
 if (FIELDS.hy_conc) {                             // a saved HYSPLIT run came with this map
   $("modelseg").hidden = false;
   $("ownbtn").textContent = OWN;
-  $("hynote").textContent = `The map is showing NOAA’s HYSPLIT model. “Peak on map” is HYSPLIT’s. The weather and the model details in this panel are ${M.homeName ? M.homeName + "’s" : "this model’s"}.`;
+  $("hynote").textContent = `The map shows NOAA’s HYSPLIT model. “Peak on map” is HYSPLIT’s. The weather and the model details in this panel are ${M.homeName ? M.homeName + "’s" : "this model’s"}.`;
 }
 if (M.ensemble) {
   $("envwrap").hidden = false;
@@ -2092,7 +2112,7 @@ fit(plumeBounds());
 render();
 sysReady = true;
 if (pendingSys && pendingSys !== SYS) setSystem(pendingSys, true);   // arrived while decoding
-})().catch((e) => { const l = document.getElementById("loading"); if (l) l.textContent = "Could not load: " + e.message; console.error(e); });
+})().catch((e) => { const l = document.getElementById("loading"); if (l) l.textContent = "The map could not load: " + e.message; console.error(e); });
 </script>
 </body>
 </html>
