@@ -270,16 +270,13 @@ def test_the_saved_epa_areas_are_epas_counts_as_posted() -> None:
     assert areas["NE"]["rows"] == []  # an outline, and no results
     assert sum(len(x["rows"]) for x in areas.values()) == 29
     rows = {(k, r["sample"]): r for k, x in areas.items() for r in x["rows"]}
-    dust = rows["SW_R5", "Dust, inside"]
-    assert [(dust[p]["detect"], dust[p]["locations"]) for p in ("pre", "post")] == [
-        (6, 26),
-        (15, 19),
-    ]
     assert rows["SW_R5", "Spigot water"]["pre"] is None
     assert rows["SW_R15UP", "Outdoor spigot"]["post"] is None
-    assert all(r[p]["exceed"] == 0 for (_, s), r in rows.items() if "oil" in s for p in ("total",))
-    # one kind of sample is in EPA's table and not in its one-page summary
-    assert [k for k, r in rows.items() if "amounts" not in r] == [("SW_R15UP", "Garden soil")]
+    # one kind of sample is in EPA's table and not in its one-page summary. The refresh leaves
+    # out other amounts only where EPA's counts changed after the summary, and the note says so
+    without = {k for k, r in rows.items() if "amounts" not in r}
+    assert ("SW_R15UP", "Garden soil") in without
+    assert len(without) == 1 or "counts changed after that summary" in out["areas"]["note"]
     assert "safe" not in out["areas"]["note"].lower()
 
 

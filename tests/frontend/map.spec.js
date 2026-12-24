@@ -280,7 +280,8 @@ function withAreas(data) {
 
 test("results by area: on at first, and the list or a tap opens an area's counts as posted", async ({ page, isMobile }) => {
   const data = withAreas(fixture("forecast"));
-  data.meta.sites.sites.forEach((s) => { s.lat += 20; });   // no site under the taps below
+  data.meta.sites.sites = data.meta.sites.sites.slice(0, 1);
+  data.meta.sites.sites[0].lat += 4;   // in the large area, but not under the taps below
   const errors = await openMap(page, data);
   const key = page.locator("#legareas"), detail = page.locator("#areadetail");
   await sheetTo(page, "full");
@@ -309,16 +310,32 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   await sheetTo(page, "peek");
   await page.locator("#map").scrollIntoViewIfNeeded();
   const map = await page.locator("#map").boundingBox(), x = map.x + map.width * 0.3, y = map.y + map.height * 0.3;
-  const tap = async () => {
+  const press = () => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  const tap = async (times = 1) => {
     // on a phone, the sheet can still be on its way down: wait until the map is under the tap
     await expect.poll(() => page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName, [x, y])).toBe("CANVAS");
-    await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    for (let i = 0; i < times; i++) await press();
   };
   await tap();
   await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");
   await page.waitForTimeout(400);                 // later than a double tap
   if (isMobile) await sheetTo(page, "peek");
   await tap();
+  await expect(detail).toBeEmpty();
+  // a double tap zooms the map: it opens no area, and leaves the sheet down
+  await page.waitForTimeout(400);
+  await tap(2);
+  await page.waitForTimeout(600);
+  await expect(detail).toBeEmpty();
+  if (isMobile) await expect(page.locator("#sheet")).toHaveAttribute("data-state", "peek");
+  // also when its first tap closes a site's details
+  await sheetTo(page, "full");
+  await page.selectOption("#sitepick", { index: 1 });
+  await expect(page.locator("#legsite")).toBeVisible();
+  await sheetTo(page, "peek");
+  await tap(2);
+  await page.waitForTimeout(600);
+  await expect(page.locator("#legsite")).toBeHidden();
   await expect(detail).toBeEmpty();
   await sheetTo(page, "full");
   await page.locator("#showAreas").uncheck();

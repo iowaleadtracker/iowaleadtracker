@@ -987,12 +987,20 @@ RESIDENTIAL = [
 ]
 
 
-def test_residential_areas_give_epas_counts_as_posted(tmp_path: Path) -> None:
+def test_residential_areas_give_epas_counts_as_posted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The counts are numbers, a phase without samples stays empty, and the PDF's amounts join."""
     amount = {"average": 2, "min": 0.25, "max": 9.5}
     row = {"area": "SW_R5", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2"}
-    summary = {"rows": [{**row, "pre": amount, "post": None, "total": amount}]}
-    areas = epa.area_sites([_outline("NE"), _outline("SW_R5")], RESIDENTIAL, summary)
+    outlines = [_outline("NE"), _outline("SW_R5")]
+    counts = [
+        {"area": a["id"], **{k: r[k] for k in ("sample", "pre", "post", "total")}}
+        for a in epa.area_sites(outlines, RESIDENTIAL)
+        for r in a["rows"]
+    ]
+    summary = {"rows": [{**row, "pre": amount, "post": None, "total": amount}], "counts": counts}
+    areas = epa.area_sites(outlines, RESIDENTIAL, summary)
     assert [(x["id"], len(x["rows"])) for x in areas] == [("SW_R5", 2), ("NE", 0)]
     assert areas[0]["label"] == "Southwest of Detonation <5 miles"  # EPA's label
     assert areas[0]["lines"][0][0] == [40.8, -91.3]
@@ -1010,6 +1018,39 @@ def test_residential_areas_give_epas_counts_as_posted(tmp_path: Path) -> None:
     assert loaded["areas"]["areas"] == areas
     assert "doesn't name the levels" in out["areas"]["note"]
     assert "areas" not in epa.summarize(SITES, READINGS, SOIL, NOW)
+    # the date and the limits in the note fit the counts
+    note = epa.area_note(areas, summary, "Jan. 5")
+    assert "in each area, as posted Dec. 23: " in note
+    assert "The table counts no soil exceedances, yet the release says" in note
+    assert capsys.readouterr().err == ""
+    # EPA changes a count: the PDF's amounts are older than it, so that row leaves them out
+    changed = [RESIDENTIAL[0], _residential("SW_R5", "Dust Wipe", "Interior", "2/9", None)]
+    changed[0] = _residential("SW_R5", "Soil", "Soil", "3/9", "5/8")
+    changed[0]["attributes"]["total_exc_locations"] = 1
+    areas = epa.area_sites(outlines, changed, summary)
+    assert all("amounts" not in r for r in areas[0]["rows"])
+    err = capsys.readouterr().err
+    assert "EPA's counts for SW_R5, Dust, inside changed since its one-page PDF" in err
+    note = epa.area_note(areas, summary, "Jan. 5")
+    assert "as posted when this site saved them, Jan. 5: " in note
+    assert "rows with new counts don't have them" in note
+    assert "no soil exceedances" not in note
+
+
+def test_a_soil_result_above_background_stops_the_refresh() -> None:
+    """EPA's December layer doesn't flag one, so the lab's value is compared."""
+    lab = _soil_lab("SS-01-A", "L-09", 38.2, "D", "Post", "11/25/2026")
+    assert epa.soil_lab_sample(lab["attributes"])[1]["v"] == 38.2
+    lab["attributes"]["Result"] = 38.3
+    with pytest.raises(ValueError, match=r"38\.3 mg/kg is above EPA's background"):
+        epa.soil_lab_sample(lab["attributes"])
+
+
+def test_the_note_says_which_public_soil_results_the_map_leaves_out() -> None:
+    out = epa.summarize(SITES, READINGS, [], NOW)
+    assert "soil results for 27 community properties" in out["note"]
+    assert "leaves them out for privacy" in out["note"]
+    assert epa.COMMUNITY_PDF in [x["url"] for x in out["links"]]
 
 
 def test_residential_rows_the_map_has_no_words_for_stop_the_refresh() -> None:
@@ -1040,6 +1081,11 @@ def test_the_transcribed_residential_summary_is_consistent() -> None:
     assert data["source"]["created"] == "2026-12-23T21:56:19Z"  # 3:56 p.m. CST
     rows = {(r["area"], r["sub"]): r for r in data["rows"]}
     assert len(rows) == len(data["rows"]) == 28
+    # each row has the counts that went with it; the 29th, garden soil, isn't in the PDF
+    counts = epa.pdf_counts(data)
+    samples = {(r["area"], epa.AREA_SAMPLES[r["matrix"], r["sub"]]) for r in data["rows"]}
+    assert set(counts) - samples == {("SW_R15UP", "Garden soil")}
+    assert len(counts) == len(data["counts"]) == 29
     assert {r["area"] for r in data["rows"]} == set(epa.AREA_LABELS) - {"NE"}
     assert {(r["matrix"], r["sub"]) for r in data["rows"]} <= set(epa.AREA_SAMPLES)
     units = {"Soil": "mg/kg", "Tap Water": "ug/L", "Dust Wipe": "ug/ft2"}

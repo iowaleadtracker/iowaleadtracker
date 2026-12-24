@@ -843,6 +843,13 @@ EPA_RESIDENTIAL_URL = (
     "Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf"
 )
 EPA_RESIDENTIAL_CITE = "EPA residential summary, Dec. 23"
+# EPA's PDF "Community Property Data", read in full Dec. 23 (EPA Region 7 2026c in
+# works_cited.py): one lead result for each of 27 properties (PH-01 to PH-27), 6.79 to 270 mg/kg,
+# all sampled Nov. 26. For PH-03, the only one above 200, EPA says that the location (28.9 miles
+# from the blast), the age of the structure and paint chips make lead paint "and/or other
+# anthropogenic sources" most likely. The PDF gives no address or position.
+EPA_COMMUNITY_URL = "https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf"
+EPA_COMMUNITY_CITE = "EPA community property data"
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
 EPA_DEC23_FOUND = (
     "EPA released results for soil, dust and tap water at homes. It gives them as counts and "
@@ -861,6 +868,13 @@ EPA_DEC23_FOUND = (
     "in the northwest area. Water from a hose more than 15 miles southwest had 551 parts per "
     "billion before the blast and 116 after it "
     f"({EPA_RESIDENTIAL_CITE}). "
+    "The release says that two homes\u2019 tap water was not below EPA\u2019s action level of 15 "
+    "parts per billion, and that both had lead before the blast. "
+    "EPA also posts soil results for 27 community properties, all from Nov. 26. Lead was 6.79 "
+    "to 270 mg/kg, and one property was above 200. EPA says the lead there most likely came "
+    "from lead paint or other human sources. EPA\u2019s PDF lists the properties by number, "
+    "without places. This site doesn\u2019t map them, for privacy "
+    f"({EPA_COMMUNITY_CITE}). "
     "EPA\u2019s table doesn\u2019t state the levels for its exceedances. Its counts for dust "
     "agree with the screening levels in the release: 5 \u00b5g/ft\u00b2 inside and 100 "
     "outside. "
@@ -947,7 +961,7 @@ EARLY_AIR_READINGS = (
 # says that it sampled again at locations above its screening levels, and gives no results
 # from that (EPA Press Office 2026h, checked Dec. 23).
 STILL_PENDING = (
-    "EPA has not posted its residential results by location, or the results of its repeat "
+    "EPA has not posted its results for homes by location, or the results of its repeat "
     "sampling. Both are needed before anyone knows where lead settled."
 )
 EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
@@ -1034,6 +1048,7 @@ NAMED_SOURCES = (
     (EPA_DEC5_CITE, EPA_DEC5_URL),
     (EPA_DEC23_CITE, EPA_DEC23_URL),
     (EPA_RESIDENTIAL_CITE, EPA_RESIDENTIAL_URL),
+    (EPA_COMMUNITY_CITE, EPA_COMMUNITY_URL),
     (ILLINOIS_EPA_CITE, ILLINOIS_EPA_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
@@ -1488,11 +1503,13 @@ ABOUT_WHEN = (
     "The Army carried out the controlled detonation at 9:00 a.m. CST on Nov. 25. At 3 p.m., "
     f"it said that air sensors reported no lead detection ({ARMY_3PM_CITE}). That evening, "
     "Middletown\u2019s city clerk said agencies confirmed that normal activities can resume "
-    f"({CBS2_RESUME_CITE}). Since then, EPA reported non-detects on all 61 air filters "
-    f"({EPA_CASSETTE_CITE}), soil within background at 57 locations ({EPA_SOIL_DATA_CITE}) "
-    "and water under its action level. It said the blast was not a lead deposition event "
-    f"({EPA_DEC5_CITE}). It gives results for homes only by area "
-    f"({EPA_DEC23_CITE}). Follow official instructions."
+    f"({CBS2_RESUME_CITE}). EPA reported non-detects on all 61 air filters "
+    f"({EPA_CASSETTE_CITE}). By Dec. 2, soil away from structures was within background at 57 "
+    f"locations ({EPA_SOIL_DATA_CITE}). By Dec. 5, public and surface water was under its "
+    "action level, and it said the blast was not a lead deposition event "
+    f"({EPA_DEC5_CITE}). On Dec. 23, it said 51 locations had soil at or near structures above "
+    "its screening level, before or after the blast, and two homes\u2019 tap water was not "
+    f"below its action level ({EPA_DEC23_CITE}). Follow official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
 ANALYSIS_SHORT = (

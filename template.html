@@ -1920,16 +1920,24 @@ cv.addEventListener("pointerdown", (e) => { downXY = [e.offsetX, e.offsetY]; dow
 // A second tap on the site just opened, within a double tap's time, keeps it open (a double
 // tap zooms the map). Later, a tap on the open site closes it.
 let openedAt = 0;
+// The areas cover most of the map, and are on from the start. So a tap picks one only once a
+// double tap's time has passed: a double tap zooms, and picks nothing.
+let clickedAt = -1e9, areaTimer = 0;
 cv.addEventListener("click", (e) => {
   if ((!S.sites && !S.areas) || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
+  const again = e.timeStamp - clickedAt < 350;
+  clickedAt = e.timeStamp;
+  clearTimeout(areaTimer);
   const s = siteAt(e.offsetX, e.offsetY);
   if (s && s === siteSel && e.timeStamp - openedAt < 350) return;
   if (!s && !siteSel) {                           // no site there: the area under it, or none
+    if (!S.areas || again) return;
     const a = areaAt(e.offsetX, e.offsetY);
-    if (!S.areas || (a === areaSel && e.timeStamp - openedAt < 350)) return;
-    areaSel = a === areaSel ? null : a; areaDetail(); schedule();
-    openedAt = e.timeStamp;
-    if (areaSel) showSiteDetails(false, $("legareas"));
+    areaTimer = setTimeout(() => {
+      if (!S.areas || siteSel) return;            // turned off, or a site picked from the list, since
+      areaSel = a === areaSel ? null : a; areaDetail(); schedule();
+      if (areaSel) showSiteDetails(false, $("legareas"));
+    }, 350);
     return;
   }
   // focus in the details (on the × after a pick from the list) stays somewhere useful:
@@ -1960,7 +1968,7 @@ function zoomAt(x, y, dz) {
   schedule();
 }
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
-cv.addEventListener("dblclick", (e) => zoomAt(e.offsetX, e.offsetY, 1));
+cv.addEventListener("dblclick", (e) => { clearTimeout(areaTimer); zoomAt(e.offsetX, e.offsetY, 1); });
 // the buttons zoom about the middle of the map in view (left of the legend on wide screens,
 // above the sheet on phones)
 const viewMid = () => (sheet.hidden ? [viewBox().x1 / 2, H / 2] : [W / 2, viewMidY()]);

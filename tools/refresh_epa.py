@@ -340,8 +340,14 @@ EPA_TOTALS = (
     "the detonation and 1,743 after it, as of 5:30 p.m. Dec. 1 (EPA, Dec. 2). Since Dec. 23, "
     "it gives results for homes as counts by area, not by home (EPA, Dec. 23)."
 )
+#: EPA's PDF of its soil results at 27 community properties (PH-01 to PH-27). It gives no
+#: address or position for any of them.
+COMMUNITY_PDF = "https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf"
 NOTE = (
-    "EPA's preliminary data as posted, saved {when}. {which} {totals} A reading near zero "
+    "EPA's preliminary data as posted, saved {when}. {which} {totals} EPA also posts "
+    "soil results for 27 community properties, all from Nov. 26, after the blast. Its data give "
+    "each property's position, so this map leaves them out for privacy. EPA's PDF lists them by "
+    "number, without places. A reading near zero "
     "doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not "
     "model estimates."
 )
@@ -1153,7 +1159,8 @@ def cassette_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
 #: and Below_Background ("Yes"/"Pending"). EPA's map pops up "Yes" as "Within or below
 #: background." and "Pending" as "Result is pending.". It gives no value, unit, time,
 #: background level, method or detection limit. Any other value stops the refresh. A "No"
-#: means above background, and the map must not show that until its wording is decided.
+#: means above background, and the map must not show that until its wording is decided. The
+#: lab's results have the same limit: see SOIL_BACKGROUND_MAX.
 #:
 #: EPA's v8 web map has Non_Structures_Soils_Locations_v3 in its place (read Dec. 23), with
 #: the same 61 locations. Below_Background is empty for each one, and Result_Available is
@@ -1309,9 +1316,25 @@ def lab_row(
     }
 
 
+#: The highest lead in Iowa's soil that EPA calls background, in mg/kg (EPA, Nov. 30). The
+#: map's words are for results within it. EPA's December layer no longer says "No" for a result
+#: above it, so soil_lab_sample compares each result.
+SOIL_BACKGROUND_MAX = 38.2
+
+
 def soil_lab_sample(a: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Return one row of EPA's soil table as (location ID, the sample as the map lists it)."""
-    return lab_row(a, "soil", SOIL_LAB_UNIT, SOIL_LAB_FLAGS)
+    """Return one row of EPA's soil table as (location ID, the sample as the map lists it).
+
+    A result above background stops the refresh, until someone decides the map's wording.
+    """
+    loc, x = lab_row(a, "soil", SOIL_LAB_UNIT, SOIL_LAB_FLAGS)
+    if x["v"] > SOIL_BACKGROUND_MAX:
+        msg = (
+            f"soil lab result {x['id']} at {loc}: {x['v']:g} mg/kg is above EPA's background "
+            f"({SOIL_BACKGROUND_MAX:g} mg/kg). Decide the map's wording first: see SOIL_RESULT"
+        )
+        raise ValueError(msg)
+    return loc, x
 
 
 def lab_counts(lab: list[dict[str, Any]], flags: tuple[str, ...], seen: str) -> dict[str, Any]:
@@ -1513,13 +1536,13 @@ AREA_COUNTS = {
 #: EPA's one-page PDF of the lowest, highest and average results in each area, transcribed.
 RES_SUMMARY = SCENARIO / "epa_residential_summary.json"
 AREA_NOTE = (
-    "EPA's counts for the residential locations it sampled in each area, as posted Dec. 23: "
+    "EPA's counts for the residential locations it sampled in each area, {when}: "
     "locations where the lab detected lead, and locations above a level "
-    "(\u201cexceedances\u201d). EPA's table doesn't name the levels. Its news release gives "
-    "screening levels of 5 µg/ft² for dust inside, 100 µg/ft² for dust outside and 200 mg/kg for "
-    "soil. The table counts no soil exceedances, yet the release says 51 locations had soil "
-    "above 200 mg/kg. The averages and ranges are from EPA's one-page summary, which counts a "
-    "non-detect as the lab's reporting limit. EPA did not sample every location both before and "
+    "(\u201cexceedances\u201d). EPA's table doesn't name the levels. Its Dec. 23 news "
+    "release gives screening levels of 5 µg/ft² for dust inside, 100 µg/ft² for dust outside and "
+    "200 mg/kg for soil. {soil} says 51 locations had soil above 200 mg/kg. The averages and "
+    "ranges are from EPA's one-page summary of Dec. 23, which counts a non-detect as the lab's "
+    "reporting limit.{changed} EPA did not sample every location both before and "
     "after the blast, and one high result can come from old paint. An area is too wide to show "
     "where the cloud went. Measurements, not model estimates."
 )
@@ -1550,6 +1573,28 @@ def area_count(row: dict[str, Any], phase: str) -> dict[str, int] | None:
     return n
 
 
+def pdf_counts(summary: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
+    """Return EPA's counts from when its PDF was transcribed, by area and kind of sample."""
+    return {
+        (x["area"], x["sample"]): {p: x[p] for p in AREA_PHASES} for x in summary.get("counts", [])
+    }
+
+
+def area_note(areas: list[dict[str, Any]], summary: dict[str, Any], when: str) -> str:
+    """Return the note for the areas, with the date and the limits that fit these counts."""
+    now = {(a["id"], r["sample"]): {p: r[p] for p in AREA_PHASES} for a in areas for r in a["rows"]}
+    same = now == pdf_counts(summary)
+    soil = [r["total"] for a in areas for r in a["rows"] if "soil" in r["sample"].lower()]
+    none = bool(soil) and not any(n and n["exceed"] for n in soil)
+    return AREA_NOTE.format(
+        when="as posted Dec. 23" if same else f"as posted when this site saved them, {when}",
+        soil="The table counts no soil exceedances, yet the release" if none else "The release",
+        changed=""
+        if same
+        else " EPA's counts changed after that summary, so rows with new counts don't have them.",
+    )
+
+
 def area_sites(
     outlines: list[dict[str, Any]],
     rows: list[dict[str, Any]],
@@ -1559,7 +1604,9 @@ def area_sites(
 
     ``summary`` is the transcription of EPA's PDF (RES_SUMMARY). Its amounts go with the
     counts for the same area and sample. An area or a kind of sample that the map has no name
-    for stops the refresh. So does an amount that has no row in the table.
+    for stops the refresh. So does an amount that has no row in the table. The amounts are
+    only as new as the PDF. Thus, if EPA's counts for a row are not the ones that the PDF was
+    transcribed with, the row has no amounts, and the refresh warns.
     """
     lines: dict[str, list[list[list[float]]]] = {}
     for ft in outlines:
@@ -1571,6 +1618,7 @@ def area_sites(
             [[round(y, 5), round(x, 5)] for x, y, *_ in ring] for ring in ft["geometry"]["rings"]
         ]
     amounts = {(x["area"], x["matrix"], x["sub"]): x for x in (summary or {}).get("rows", [])}
+    counts = pdf_counts(summary or {})
     found: dict[str, dict[tuple[str, str], dict[str, Any]]] = {q: {} for q in lines}
     for ft in rows:
         a = ft["attributes"]
@@ -1582,7 +1630,12 @@ def area_sites(
         row: dict[str, Any] = {"sample": AREA_SAMPLES[key]}
         row |= {phase: area_count(a, phase) for phase in AREA_PHASES}
         got = amounts.pop((quad, *key), None)
-        if got:
+        if got and counts.get((quad, row["sample"])) != {p: row[p] for p in AREA_PHASES}:
+            warn(
+                f"EPA's counts for {quad}, {row['sample']} changed since its one-page PDF: left "
+                f"out the averages and ranges. See if EPA posted a new PDF ({RES_SUMMARY.name})"
+            )
+        elif got:
             row["amounts"] = {"unit": got["unit"].replace("ug/", "µg/").replace("ft2", "ft²")} | {
                 phase: got[phase] for phase in AREA_PHASES
             }
@@ -1602,15 +1655,19 @@ def area_sites(
     ]
 
 
-def areas_layer(areas: list[dict[str, Any]]) -> dict[str, Any]:
-    """Return the map's ``areas`` entry for the areas (area_sites), or nothing without them."""
+def areas_layer(areas: list[dict[str, Any]], when: str) -> dict[str, Any]:
+    """Return the map's ``areas`` entry for the areas (area_sites), or nothing without them.
+
+    ``when`` is the time of the download, in words.
+    """
     if not areas:
         return {}
-    pdf = json.loads(RES_SUMMARY.read_text(encoding="utf-8"))["source"]["url"]
+    summary = json.loads(RES_SUMMARY.read_text(encoding="utf-8"))
+    pdf = summary["source"]["url"]
     return {
         "areas": {
             "name": "EPA residential results by area",
-            "note": AREA_NOTE,
+            "note": area_note(areas, summary, when),
             "links": [
                 {"text": "EPA's one-page summary (PDF)", "url": pdf},
                 {"text": "EPA's response data viewer", "url": VIEWER},
@@ -1707,7 +1764,7 @@ def summarize(  # noqa: PLR0913, PLR0917 - one argument per EPA layer
     instruments["soil"]["text"] += text
     when = retrieved.astimezone(dt.timezone(dt.timedelta(hours=-6)))
     when_text = f"{when:%b. %-d, %Y, %-I:%M} {'a.m.' if when.hour < 12 else 'p.m.'} CST"
-    return areas_layer(areas or []) | {
+    return areas_layer(areas or [], when_text) | {
         "name": "EPA sampling sites",
         "note": NOTE.format(
             when=when_text,
@@ -1716,6 +1773,7 @@ def summarize(  # noqa: PLR0913, PLR0917 - one argument per EPA layer
         ),
         "links": [
             {"text": "EPA's response data viewer", "url": VIEWER},
+            {"text": "EPA's soil results for community properties (PDF)", "url": COMMUNITY_PDF},
             {"text": "the monitor-placement analysis", "url": BRIEF_URL},
         ],
         "retrieved": retrieved.astimezone(UTC).strftime("%Y-%m-%dT%H:%MZ"),
@@ -1770,7 +1828,8 @@ SKIPPED = {
     "Prioirty_Water_Sample_Results",
     # soil at 27 community properties (PH-01 to PH-27, Nov. 26, all after the blast): lead and
     # five other substances. Its lead results agree with EPA's PDF "Community Property Data".
-    # The map leaves it out, because it gives the coordinates of each property
+    # The map leaves it out, because it gives the coordinates of each property. The map's note
+    # says so and links the PDF (COMMUNITY_PDF)
     "Priority_Community_Soil_Results",
 }
 #: The ArcGIS search for EPA Region 7's items about the plant.

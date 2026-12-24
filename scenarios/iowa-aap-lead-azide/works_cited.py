@@ -369,6 +369,12 @@ REFERENCES = [
         "https://response.epa.gov/sites/17211/files/Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf"
     )
     + ".",
+    # soil at 27 properties (PH-01 to PH-27), all sampled Nov. 26; no addresses or positions
+    "EPA Region 7, 2026c: Community property data (summary of US EPA sampling results, Iowa "
+    "Army Ammunition Plant response). U.S. Environmental Protection Agency, accessed 23 "
+    "December 2026, "
+    + _a("https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf")
+    + ".",
     (
         "EPA, 1978: National ambient air quality standards for lead. <i>Fed. Regist.</i>, "
         "<b>43</b>, "
@@ -1120,7 +1126,8 @@ CHANGES = [
             "longer show a result as pending, because EPA has posted their lab results. EPA made "
             "its list of soil sampling times private, so the maps keep the times saved on Dec. "
             "6. Links to one monitor&rsquo;s readings open EPA&rsquo;s new viewer. The modeled "
-            "lead doesn&rsquo;t change."
+            "lead doesn&rsquo;t change. EPA also posts soil results for 27 community properties "
+            "(EPA Region 7 2026c). The maps leave them out for privacy, and link EPA&rsquo;s PDF."
         ),
     ),
     (

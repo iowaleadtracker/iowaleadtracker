@@ -1158,17 +1158,19 @@ def test_about_box_leads_with_official_links() -> None:
     assert fs.CBS2_RESUME_URL in lead
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
-    # short: the details are in Methodology (120 since EPA's Dec. 5 conclusion)
-    assert len(lead.split()) < 120
+    # short: the details are in Methodology (145 since EPA's Dec. 23 release:
+    # its high results are here too, beside the earlier ones)
+    assert len(lead.split()) < 145
     # each of EPA's reports since the blast, in a clause, and what is still to come
     # (water and EPA's conclusion: its Dec. 5 release, after its Dec. 3 and Nov. 28 ones)
     for url in (fs.EPA_DEC23_URL, fs.EPA_DEC5_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
         assert url in lead
-    assert "water under its action level" in lead
+    assert "By Dec. 5, public and surface water was under its action level" in lead
+    assert "51 locations had soil at or near structures above its screening level" in lead
+    assert "two homes\u2019 tap water was not below its action level (" in lead
     assert "said the blast was not a lead deposition event (" in lead
     assert "non-detects on all 61 air filters" in lead
-    assert "soil within background at 57 locations" in lead
-    assert "It gives results for homes only by area (" in lead
+    assert "By Dec. 2, soil away from structures was within background at 57 locations (" in lead
     assert "safe" not in fs.ABOUT_WHEN.lower()
     moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):
@@ -1270,7 +1272,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     # the header: the first wipes are in (one site on the path), more points are needed
     assert "are still needed</b> before anyone knows where lead settled" in fs.EARLY_AIR_HTML
     # since Dec. 23 EPA gives results for homes by area, so what is missing is their places
-    assert "has not posted its residential results by location" in fs.EARLY_AIR
+    assert "has not posted its results for homes by location" in fs.EARLY_AIR
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
@@ -1407,9 +1409,21 @@ def test_epas_residential_results_are_given_as_posted() -> None:
     found = fs.EPA_DEC23_FOUND
     assert ("Dec. 23", found) in fs.AFTER_BLAST_ITEMS
     assert found in fs.EPA_WATER
-    saved = json.loads((site.HERE / "epa_sites.json").read_text())
-    areas = {x["id"]: {r["sample"]: r for r in x["rows"]} for x in saved["areas"]["areas"]}
-    assert sum(bool(rows) for rows in areas.values()) == 6  # "each of six areas"
+    # the text is of Dec. 23, so it is checked against the counts of that day, which the
+    # transcription keeps. epa_sites.json can have newer ones
+    pdf = json.loads((site.HERE / "epa_residential_summary.json").read_text())
+    areas: dict[str, dict[str, dict]] = {}
+    for x in pdf["counts"]:
+        areas.setdefault(x["area"], {})[x["sample"]] = dict(x)
+    names = {
+        ("Dust Wipe", "Exterior"): "Dust, outside",
+        ("Soil", "Soil"): "Soil",
+        ("Tap Water", "Hose Water"): "Hose water",
+    }
+    for x in pdf["rows"]:
+        if (x["matrix"], x["sub"]) in names:
+            areas[x["area"]][names[x["matrix"], x["sub"]]]["amounts"] = x
+    assert len(areas) == 6  # "each of six areas"
 
     def share(area: str, sample: str, phase: str) -> tuple[int, int]:
         n = areas[area][sample][phase]
@@ -1458,9 +1472,13 @@ def test_epas_residential_results_are_given_as_posted() -> None:
     ):
         assert part in found
     assert "safe" not in found.lower()
+    # public results that the maps leave out are named, with the reason
+    assert "soil results for 27 community properties" in found
+    assert "This site doesn\u2019t map them, for privacy" in found
     for cite, url, ref in (
         (fs.EPA_DEC23_CITE, fs.EPA_DEC23_URL, "EPA Press Office, 2026h:"),
         (fs.EPA_RESIDENTIAL_CITE, fs.EPA_RESIDENTIAL_URL, "EPA Region 7, 2026b:"),
+        (fs.EPA_COMMUNITY_CITE, fs.EPA_COMMUNITY_URL, "EPA Region 7, 2026c:"),
     ):
         assert (cite, url) in fs.NAMED_SOURCES
         assert f"({cite})" in found  # alone in its parentheses, so the page links it
