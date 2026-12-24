@@ -1165,12 +1165,12 @@ def test_about_box_leads_with_official_links() -> None:
     # (water and EPA's conclusion: its Dec. 5 release, after its Dec. 3 and Nov. 28 ones)
     for url in (fs.EPA_DEC23_URL, fs.EPA_DEC5_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
         assert url in lead
-    assert "By Dec. 5, public and surface water was under its action level" in lead
-    assert "51 locations had soil at or near structures above its screening level" in lead
+    assert "public and surface water under its action level" in lead
+    assert "51 locations had soil above its screening level, before or after the blast" in lead
     assert "two homes\u2019 tap water was not below its action level (" in lead
     assert "said the blast was not a lead deposition event (" in lead
     assert "non-detects on all 61 air filters" in lead
-    assert "By Dec. 2, soil away from structures was within background at 57 locations (" in lead
+    assert "soil away from structures within background at 57 locations (" in lead
     assert "safe" not in fs.ABOUT_WHEN.lower()
     moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):

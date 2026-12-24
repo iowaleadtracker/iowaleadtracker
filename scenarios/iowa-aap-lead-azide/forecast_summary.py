@@ -1504,12 +1504,12 @@ ABOUT_WHEN = (
     f"it said that air sensors reported no lead detection ({ARMY_3PM_CITE}). That evening, "
     "Middletown\u2019s city clerk said agencies confirmed that normal activities can resume "
     f"({CBS2_RESUME_CITE}). EPA reported non-detects on all 61 air filters "
-    f"({EPA_CASSETTE_CITE}). By Dec. 2, soil away from structures was within background at 57 "
-    f"locations ({EPA_SOIL_DATA_CITE}). By Dec. 5, public and surface water was under its "
-    "action level, and it said the blast was not a lead deposition event "
-    f"({EPA_DEC5_CITE}). On Dec. 23, it said 51 locations had soil at or near structures above "
-    "its screening level, before or after the blast, and two homes\u2019 tap water was not "
-    f"below its action level ({EPA_DEC23_CITE}). Follow official instructions."
+    f"({EPA_CASSETTE_CITE}), soil away from structures within background at 57 locations "
+    f"({EPA_SOIL_DATA_CITE}), and public and surface water under its action level. It said the "
+    f"blast was not a lead deposition event ({EPA_DEC5_CITE}). On Dec. 23, it said 51 "
+    "locations had soil above its screening level, before or after the blast, and two "
+    f"homes\u2019 tap water was not below its action level ({EPA_DEC23_CITE}). Follow "
+    "official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
 ANALYSIS_SHORT = (
