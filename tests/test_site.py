@@ -100,6 +100,17 @@ def one_paragraph(text: str) -> str:
 
 
 @pytest.mark.slow
+def epa_tables(name: str) -> list[dict[str, Any]]:
+    """Return EPA's soil or water results as posted on Dec. 23, one dict for each row.
+
+    The page's text is dated, so it is checked against this frozen copy. epa_sites.json gets
+    newer results with each refresh, and a new row there must not fail the refresh's tests.
+    """
+    path = Path(__file__).parent / "data" / "epa_tables_dec23.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    return [dict(zip(saved[f"{name}_columns"], row, strict=True)) for row in saved[name]]
+
+
 def test_summary_carries_the_warnings(rendered: tuple[str, list, str]) -> None:
     summary, _, _ = rendered
     assert fs.CAVEAT in summary
@@ -1321,8 +1332,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     found = fs.EPA_SOIL_DATA_FOUND
     assert ("Dec. 2", found) in fs.AFTER_BLAST_ITEMS
     assert found in fs.EPA_WATER
-    saved = json.loads((site.HERE / "epa_sites.json").read_text())
-    lab = [x for s in saved["sites"] for x in (s["readings"].get("soil") or {}).get("lab", [])]
+    lab = epa_tables("soil")
     # EPA added 13 results by Dec. 9. The text is of its Dec. 2 table, so count without them
     added = {
         *("2600621-54", "2600622-54", "2600621-55", "2600621-56", "2600622-55", "2600636-15"),
@@ -1359,7 +1369,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
 
 def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     """EPA's Dec. 3 and Dec. 5 water data: its words attributed, the counts from its table."""
-    saved = json.loads((site.HERE / "epa_sites.json").read_text())
+    water = epa_tables("water")
     dec3 = fs.EPA_WATER_DATA_FOUND
     assert ("Dec. 3", dec3) in fs.AFTER_BLAST_ITEMS
     assert dec3 in fs.EPA_WATER
@@ -1377,20 +1387,20 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     # last, after the release's citation: it isn't from the release
     assert found.endswith("had a page for a new version that the public couldn\u2019t open.")
     assert "17 public water systems and 13 recreational water locations" in found
-    waters = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
-    above = [x for r in waters for x in r["lab"] if x["v"] > r["floor"]]
+    above = [x for x in water if x["place"] and x["v"] > 1]  # 1 ug/L: what U and UJ get
     at = {x["at"] for x in above}
     post = [x for x in above if x["when"] == "post"]
     counts = (len(above), len(at), len(post), len({x["at"] for x in post}))
     assert counts == fs.EPA_WATER_DATA_COUNTS
     n, places, after, _ = counts
     assert (
-        f"On this site\u2019s map, {n} results at {places} locations are above 1 part per" in found
+        f"{n} of its results for places on this site\u2019s map were above that, at {places} "
+        "locations." in found
     )
-    assert f"Of these, {after} are from after the blast" in found
-    assert f"All {after} are in water that EPA labels \u201craw.\u201d" in found
+    assert f"Of these, {after} were from after the blast" in found
+    assert f"All {after} were in water that EPA labels \u201craw.\u201d" in found
     assert all(x["activity"] == "raw" for x in post)
-    names = [s["id"] for s in saved["sites"] if s["kind"] == "water"]
+    names = {x["place"] for x in water if x["place"]}
     towns = (
         ("IL0670400", "Hamilton"),
         ("IA5640019", "Keokuk"),
@@ -1404,7 +1414,9 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
         assert town in found
     top = max(post, key=lambda x: x["v"])
     assert (top["at"], top["v"], top["date"]) == ("IL0670400", 7.47, "2026-11-26")
-    assert "The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26" in found
+    assert "The highest of those was 7.47 parts per billion, at Hamilton on Nov. 26" in found
+    # the release names no place: these counts are from EPA's table
+    assert f"at Hamilton on Nov. 26 ({fs.EPA_TABLES_CITE})." in found
     for text in (dec3, found):
         assert "safe" not in text.lower()
     for cite, url, ref in (
@@ -1513,25 +1525,24 @@ def test_epas_residential_results_are_given_as_posted() -> None:
 
 def test_epas_newer_soil_and_water_results_are_given_too() -> None:
     """The results that EPA added by Dec. 23, also the water results that it doesn't place."""
-    saved = json.loads((site.HERE / "epa_sites.json").read_text())
-    lab = [x for s in saved["sites"] for x in (s["readings"].get("soil") or {}).get("lab", [])]
+    lab = epa_tables("soil")
     top = max(lab, key=lambda x: x["v"])
     n, places, most, unplaced, at, above, after, post, pre = fs.EPA_TABLES_COUNTS
     assert (len(lab), len({x["at"] for x in lab}), top["v"]) == (n, places, most)
     assert top["when"] == "post"
     assert 8.4 <= most <= 38.2  # "inside" EPA's background
-    # the map's note has the counts of the results that it can't show
-    note = saved["instruments"]["water"]["text"]
-    assert f"{unplaced} results for {at} other locations" in note
-    assert f"{above} are above 1 µg/L, the highest {pre} µg/L, from before the blast." in note
-    assert f"Of these, {after} are from after the blast, the highest {post} µg/L." in note
-    assert above - after == 1  # "there is one"
+    water = [x for x in epa_tables("water") if not x["place"]]
+    high = [x for x in water if x["v"] > 1]
+    since = [x["v"] for x in high if x["when"] == "post"]
+    before = [x["v"] for x in high if x["when"] == "pre"]
+    assert (len(water), len({x["at"] for x in water}), len(high)) == (unplaced, at, above)
+    assert (len(since), max(since), before) == (after, post, [pre])
     found = fs.EPA_DEC23_FOUND
-    assert f"now has {n} results from {places} locations. The highest is {most} mg/kg" in found
-    assert f"now has {unplaced} results at {at} locations that its list" in found
-    assert f"Of these, {above} are above 1 part per billion." in found
-    assert f"there are {after}, and the highest is {post} parts per billion" in found
-    assert f"there is one, {pre} parts per billion" in found
+    assert f"had {n} results from {places} locations. The highest was {most} mg/kg" in found
+    assert f"had {unplaced} results at {at} locations that its list" in found
+    assert f"Of these, {above} were above 1 part per billion." in found
+    assert f"there were {after}, and the highest was {post} parts per billion" in found
+    assert f"there was one, {pre} parts per billion" in found
     assert (fs.EPA_TABLES_CITE, fs.EPA_VIEWER_URL) in fs.NAMED_SOURCES
     # EPA's PDF has amounts and no counts: the counts for homes cite the viewer's table
     assert f"and some fell ({fs.EPA_TABLES_CITE})." in found

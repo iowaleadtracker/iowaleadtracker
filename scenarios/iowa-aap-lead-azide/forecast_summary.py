@@ -764,7 +764,7 @@ EPA_WATER_DATA_FOUND = (
 # The counts below are from EPA's table itself (Priority_Water_Sample_Results_V2 since
 # December; Prioirty_Water_Sample_Results, read Dec. 6, has the same results at these places,
 # by tools/refresh_epa.py), where every result flagged U or UJ is given as 1 ug/L (= ppb);
-# tests/test_site.py checks them against the saved epa_sites.json. EPA's table also has
+# tests/test_site.py checks them against EPA's table of Dec. 23 (tests/data/). It also has
 # results at two systems already on its map before Dec. 5, Hamilton and Nauvoo; Hamilton's
 # include 7.47 ug/L in raw water on Nov. 26, the highest after the blast in the table. The
 # release's description of its 17 systems doesn't say whether they are among them.
@@ -773,6 +773,8 @@ EPA_DEC5_URL = (
     "epa-scientists-conclude-controlled-detonation-iowa-army-ammunition-plant-was-not-lead"
 )
 EPA_DEC5_CITE = "EPA, Dec. 5"
+#: EPA's own tables, behind its public viewer (EPA_VIEWER_URL), as posted on Dec. 23.
+EPA_TABLES_CITE = "EPA response data viewer, Dec. 23"
 #: The numbers in EPA_DEC5_FOUND from EPA's table: results above 1 µg/L, the locations
 #: they are at, those from after the blast, and the locations of those.
 EPA_WATER_DATA_COUNTS = (15, 10, 8, 5)
@@ -794,13 +796,12 @@ EPA_DEC5_PARAGRAPHS = (
     ),
     (
         "EPA\u2019s table gives every result that it flags U or UJ the value of 1 part per "
-        "billion. On this site\u2019s map, 15 results at 10 locations are above 1 part per "
-        "billion. Of these, 8 are from after the blast, at the Hamilton, Keokuk, Nauvoo, "
-        "Warsaw and Macomb water systems. All 8 are in water that EPA labels "
-        "\u201craw.\u201d The highest of those "
-        f"is 7.47 parts per billion, at Hamilton on Nov. 26 ({EPA_DEC5_CITE}). "
-        "On Dec. 6, EPA\u2019s viewer had a page for a new version that the public "
-        "couldn\u2019t open."
+        "billion. By Dec. 23, 15 of its results for places on this site\u2019s map were above "
+        "that, at 10 locations. Of these, 8 were from after the blast, at the Hamilton, Keokuk, "
+        "Nauvoo, Warsaw and Macomb water systems. All 8 were in water that EPA labels "
+        "\u201craw.\u201d The highest of those was 7.47 parts per billion, at Hamilton on Nov. 26 "
+        f"({EPA_TABLES_CITE}). On Dec. 6, EPA\u2019s viewer had a page for a new version that the "
+        "public couldn\u2019t open."
     ),
 )
 EPA_DEC5_FOUND = " ".join(EPA_DEC5_PARAGRAPHS)
@@ -869,10 +870,10 @@ EPA_COMMUNITY_URL = "https://response.epa.gov/sites/17211/files/Community%20Prop
 EPA_COMMUNITY_CITE = "EPA community property data"
 # EPA's soil and water tables behind its public viewer (Non_Structures_Soils_Table_v4 and
 # Priority_Water_Sample_Results_V2, read Dec. 23 by tools/refresh_epa.py). The texts of Dec. 2
-# and Dec. 5 above give the tables of those days. EPA_TABLES_COUNTS: soil results, their
+# and Dec. 3 above give the tables of those days. EPA_TABLES_COUNTS: soil results, their
 # locations and the highest (mg/kg); then unplaced water results, their locations, those
 # above 1 ug/L, those of them from after the blast, and the highest after it and before it.
-EPA_TABLES_CITE = "EPA response data viewer, Dec. 23"
+# tests/test_site.py checks them against a frozen copy, tests/data/epa_tables_dec23.json.
 EPA_TABLES_COUNTS = (130, 61, 37.7, 125, 100, 14, 13, 6.36, 7.54)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
 EPA_DEC23_PARAGRAPHS = (
@@ -915,16 +916,16 @@ EPA_DEC23_PARAGRAPHS = (
         f"({EPA_COMMUNITY_CITE})."
     ),
     (
-        "EPA also added results to its earlier tables. Its table of soil away from structures "
-        "now has 130 results from 61 locations. The highest is 37.7 mg/kg, from after the "
-        "blast. That is inside the 8.4 to 38.2 mg/kg that EPA gives as the region\u2019s "
+        "EPA also added results to its earlier tables. On Dec. 23, its table of soil away from "
+        "structures had 130 results from 61 locations. The highest was 37.7 mg/kg, from after "
+        "the blast. That is inside the 8.4 to 38.2 mg/kg that EPA gives as the region\u2019s "
         f"background ({EPA_TABLES_CITE})."
     ),
     (
-        "EPA\u2019s water table now has 125 results at 100 locations that its list doesn\u2019t "
-        "place, so this site can\u2019t map them. Of these, 14 are above 1 part per billion. "
-        "After the blast there are 13, and the highest is 6.36 parts per billion. Before the "
-        f"blast there is one, 7.54 parts per billion ({EPA_TABLES_CITE})."
+        "On Dec. 23, EPA\u2019s water table had 125 results at 100 locations that its list "
+        "didn\u2019t place, so this site couldn\u2019t map them. Of these, 14 were above 1 part "
+        "per billion. After the blast there were 13, and the highest was 6.36 parts per billion. "
+        f"Before the blast there was one, 7.54 parts per billion ({EPA_TABLES_CITE})."
     ),
     (
         "EPA\u2019s table for homes doesn\u2019t state the levels for its exceedances. Its counts "
