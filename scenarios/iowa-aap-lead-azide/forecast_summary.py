@@ -851,6 +851,13 @@ ILLINOIS_EPA_FOUND = (
 # works_cited.py, transcribed in epa_residential_summary.json). tests/test_site.py checks the
 # text against both files. The table does not say which level its "exceedances" are above.
 # Its counts for dust agree with the release's levels, and its counts for soil do not.
+#
+# The release's title has "Lead and Non-Lead in Air, Soil, Dust, and Water". Its text gives
+# non-lead results for soil only: "Nearly all sample results for each of these non-lead
+# contaminants resulted in a 'non-detect'". Checked Dec. 24: the layers of the v8 web map, EPA
+# Region 7's public items and the documents on response.epa.gov (site 17211) have no DustTrak,
+# AreaRAE or Summa results. The site's profile says only that the Summa samples were tested for
+# volatile organic compounds with method TO-15.
 EPA_DEC23_URL = (
     "https://www.epa.gov/newsreleases/"
     "new-lab-results-epa-releases-additional-data-sample-results-lead-and-non-lead-air-soil"
@@ -939,6 +946,12 @@ EPA_DEC23_PARAGRAPHS = (
         "didn\u2019t place, so this site couldn\u2019t map them. Of these, 14 were above 1 part "
         "per billion. After the blast there were 13, and the highest was 6.36 parts per billion. "
         f"Before the blast there was one, 7.54 parts per billion ({EPA_TABLES_CITE})."
+    ),
+    (
+        "The release also gives soil results for five other substances, and says that nearly all "
+        f"were non-detect ({EPA_DEC23_CITE}). Its title names air, but it gives no new air "
+        "results. On Dec. 24, this site found no results from EPA\u2019s DustTrak, AreaRAE or "
+        "Summa instruments in EPA\u2019s viewer or on its response site."
     ),
     (
         "EPA\u2019s table for homes doesn\u2019t state the levels for its exceedances. Its counts "

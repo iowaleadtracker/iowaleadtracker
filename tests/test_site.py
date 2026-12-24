@@ -1542,6 +1542,8 @@ def test_dust_counts_outside_the_southwest_are_given_too() -> None:
     # the distances are EPA's names for its areas, and its outlines don't agree with them
     assert "about twice as far out, to 10, 20 and 30 miles" in found
     assert found.index("The distances below are from") < found.index("Within 5 miles southwest")
+    # what the release's title names and its text doesn't give, with the day of the check
+    assert "Its title names air, but it gives no new air results. On Dec. 24, this site" in found
     assert "With so few locations, one result changes a share a lot." in found
     assert not [k for k in rows if k[0] == "NE"]  # "no results for the northeast"
 

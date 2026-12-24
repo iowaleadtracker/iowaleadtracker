@@ -1716,11 +1716,13 @@ def area_sites(
 SOIL_SCREENING = 200
 
 
-def area_cautions(area: dict[str, Any], reach: list[int]) -> list[str]:
+def area_cautions(area: dict[str, Any], reach: list[int], summary: dict[str, Any]) -> list[str]:
     """Return what a reader must know to read this area's table, to show beside it.
 
     They are where EPA draws the area, if that isn't the distance in its name (``reach``, from
-    area_reach), and a high soil result that EPA's count of exceedances doesn't include.
+    area_reach), and a high soil result that EPA's count of exceedances doesn't include. That
+    result is from the transcription of EPA's PDF (``summary``). Thus it stays when EPA's
+    counts change and the row has no amounts (area_sites).
     """
     out = []
     if reach not in ([], [5, 10, 15]):
@@ -1733,13 +1735,18 @@ def area_cautions(area: dict[str, Any], reach: list[int]) -> list[str]:
         }.get(area["id"])
         if drawn:
             out.append(f"EPA draws this area {drawn}, not at the distance in its name.")
-    for r in area["rows"]:
-        top = ((r.get("amounts") or {}).get("total") or {}).get("max")
-        if r["sample"] == "Soil" and top and top > SOIL_SCREENING and not r["total"]["exceed"]:
-            out.append(
-                f"EPA's table counts no soil exceedances here, but its highest soil result here "
-                f"is {top:,g} mg/kg. EPA's release gives a screening level of {SOIL_SCREENING}."
-            )
+    soils = [
+        x["total"]["max"]
+        for x in summary["rows"]
+        if (x["area"], x["matrix"], x["sub"]) == (area["id"], "Soil", "Soil")
+    ]
+    exceed = [r["total"]["exceed"] for r in area["rows"] if r["sample"] == "Soil" and r["total"]]
+    if soils and max(soils) > SOIL_SCREENING and exceed == [0]:
+        out.append(
+            "EPA's table counts no soil exceedances here, but its one-page summary of "
+            f"{summary_days(summary)[0]} gives a soil result here of {max(soils):,g} mg/kg. "
+            f"EPA's release gives a screening level of {SOIL_SCREENING}."
+        )
     return out
 
 
@@ -1753,7 +1760,7 @@ def areas_layer(areas: list[dict[str, Any]], when: str) -> dict[str, Any]:
     summary = json.loads(RES_SUMMARY.read_text(encoding="utf-8"))
     pdf = summary["source"]["url"]
     reach = area_reach(areas)
-    cautions = [area_cautions(a, reach) for a in areas]
+    cautions = [area_cautions(a, reach, summary) for a in areas]
     return {
         "areas": {
             "name": "EPA residential results by area",
