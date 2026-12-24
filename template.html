@@ -1183,8 +1183,10 @@ const AREA_PHASES = ["pre", "post", "total"];
 function areaTable(a) {
   if (!a.rows.length) return `<table><caption>${esc(a.label)}</caption></table><p class="legnote" style="border-top:0;padding-top:0;margin-top:0">EPA&rsquo;s table has no results for this area.</p>`;
   const cells = (f) => AREA_PHASES.map((p) => `<td>${f(p)}</td>`).join("");
-  // where the lab detected no lead, EPA's amounts are only the lab's reporting limits
-  const amount = (r, p, f) => (!r.amounts[p] ? "–" : r[p] && r[p].detect === 0 ? "none detected" : f(r.amounts[p])), num = (v) => (v == null ? "not given" : esc(v));
+  // Where the lab detected no lead and EPA gives one amount, that amount is only the lab's
+  // reporting limit. EPA gives a range for some areas with no detections: that shows as posted.
+  const onlyLimit = (r, p) => r[p] && r[p].detect === 0 && r.amounts[p].min === r.amounts[p].max;
+  const amount = (r, p, f) => (!r.amounts[p] ? "–" : onlyLimit(r, p) ? "none detected" : f(r.amounts[p])), num = (v) => (v == null ? "not given" : esc(v));
   return `<table><caption>${esc(a.label)}</caption><thead><tr><th scope="col">Counts of locations</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Total</th></tr></thead><tbody>` +
     a.rows.map((r) => `<tr><th scope="rowgroup" colspan="4">${esc(r.sample)}</th></tr>` +
       `<tr><th scope="row">Lead detected</th>${cells((p) => (r[p] ? `${esc(r[p].detect)} of ${esc(r[p].locations)}` : "–"))}</tr>` +

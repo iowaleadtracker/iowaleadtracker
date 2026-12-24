@@ -274,7 +274,9 @@ function withAreas(data) {
       { sample: "Dust, <b>inside</b>", pre: n(26, 6, 0), post: n(19, 15, 1), total: n(26, 16, 1),
         amounts: { unit: "µg/ft²", pre: { average: 2, min: 0.25, max: 4.27 }, post: { average: null, min: 0.25, max: 9.53 }, total: { average: 1.57, min: 0.25, max: 9.53 } } },
       { sample: "Spigot water", pre: null, post: n(1, 0, 0), total: n(1, 0, 0),
-        amounts: { unit: "ug/L", pre: null, post: { average: 2, min: 2, max: 2 }, total: { average: 2, min: 2, max: 2 } } }] },
+        amounts: { unit: "ug/L", pre: null, post: { average: 2, min: 2, max: 2 }, total: { average: 2, min: 2, max: 2 } } },
+      { sample: "Dust, limits", pre: n(3, 0, 0), post: null, total: n(3, 0, 0),
+        amounts: { unit: "mg", pre: { average: 2, min: 0.25, max: 2.32 }, post: null, total: { average: 2, min: 0.25, max: 2.32 } } }] },
     { id: "NE", label: "Northeast", lines: [box(0.1)], rows: [] }] };
   return data;
 }
@@ -349,6 +351,9 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   // no lead detected: EPA's amounts are only reporting limits, so the table doesn't show them
   await expect(row("Average, ug/L")).toHaveText(["–", "none detected", "none detected"]);
   await expect(detail.locator("tr", { hasText: "Lowest to highest" }).nth(1).locator("td")).toHaveText(["–", "none detected", "none detected"]);
+  // but a range that EPA gives with no detections shows as posted
+  await expect(row("Average, mg")).toHaveText(["2", "–", "2"]);
+  await expect(detail.locator("tr", { hasText: "Lowest to highest" }).nth(2).locator("td")).toHaveText(["0.25 to 2.32", "–", "0.25 to 2.32"]);
   await expect(detail).toContainText("EPA counts the lab’s reporting limit");
   const { violations } = await new AxeBuilder({ page }).include("#legareas").analyze();
   expect(violations).toEqual([]);

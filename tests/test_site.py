@@ -1174,9 +1174,9 @@ def test_about_box_leads_with_official_links() -> None:
     assert fs.CBS2_RESUME_URL in lead
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
-    # short: the details are in Methodology (150 since EPA's Dec. 23 release:
-    # its high results are here too, beside the earlier ones, in short sentences)
-    assert len(lead.split()) < 150
+    # short: the details are in Methodology (165 since EPA's Dec. 23 release: its high
+    # results, and what it has not posted, are here too, in short sentences)
+    assert len(lead.split()) < 165
     # each of EPA's reports since the blast, in a clause, and what is still to come
     # (water and EPA's conclusion: its Dec. 5 release, after its Dec. 3 and Nov. 28 ones)
     for url in (fs.EPA_DEC23_URL, fs.EPA_DEC5_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
@@ -1184,6 +1184,7 @@ def test_about_box_leads_with_official_links() -> None:
     assert "public and surface water under its action level" in lead
     assert "51 locations had soil above its screening level, before or after the blast" in lead
     assert "tap water at two locations was not below its action level (" in lead
+    assert "not posted homes\u2019 results by location, or its repeat sampling." in lead
     assert "said the blast was not a lead deposition event (" in lead
     assert "non-detects on all 61 air filters" in lead
     assert "soil away from structures within background at 57 locations (" in lead
@@ -1521,6 +1522,25 @@ def test_epas_residential_results_are_given_as_posted() -> None:
         assert (cite, url) in fs.NAMED_SOURCES
         assert f"({cite})" in found  # alone in its parentheses, so the page links it
         assert any(r.startswith(ref) and url in r for r in works_cited.REFERENCES)
+
+
+def test_dust_counts_outside_the_southwest_are_given_too() -> None:
+    """The text gives every dust count of the areas that aren't southwest, and says they're few."""
+    saved = json.loads((site.HERE / "epa_residential_summary.json").read_text())
+    rows = {(x["area"], x["sample"]): x for x in saved["counts"]}
+    found = fs.EPA_DEC23_FOUND
+    for area, sample, words in (
+        ("SE", "Dust, inside", "at {} of {} locations before the blast and {} of {} after it"),
+        ("SE", "Dust, outside", "the counts were {} of {} and {} of {}."),
+        ("NW", "Dust, inside", "the counts inside were {} of {} and {} of {}"),
+        ("NW", "Dust, outside", "outside {} of {} and {} of {}."),
+    ):
+        x = rows[area, sample]
+        n = [x[p][k] for p in ("pre", "post") for k in ("detect", "locations")]
+        assert words.format(*n) in found
+        assert max(n) < 10
+    assert "With so few locations, one result changes a share a lot." in found
+    assert not [k for k in rows if k[0] == "NE"]  # "no results for the northeast"
 
 
 def test_epas_newer_soil_and_water_results_are_given_too() -> None:

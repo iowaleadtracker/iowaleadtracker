@@ -892,6 +892,13 @@ EPA_DEC23_PARAGRAPHS = (
         f"after the blast and 11.6 before it ({EPA_RESIDENTIAL_CITE})."
     ),
     (
+        "In the other areas, EPA sampled dust at few homes. In the southeast, it detected lead in "
+        "dust inside at 0 of 3 locations before the blast and 3 of 5 after it. For dust outside, "
+        "the counts were 2 of 3 and 4 of 5. In the northwest, the counts inside were 5 of 7 and 3 "
+        "of 5, and outside 7 of 8 and 8 of 8. With so few locations, one result changes a share a "
+        f"lot. EPA\u2019s table has no results for the northeast ({EPA_TABLES_CITE})."
+    ),
+    (
         "The highest soil result at 10 to 15 miles southwest was 1,300 mg/kg after the blast and "
         "199 before it. EPA\u2019s summary gives no soil result above 200 from before the blast "
         f"in any area ({EPA_RESIDENTIAL_CITE}). EPA\u2019s table counts no soil exceedances in any "
@@ -922,7 +929,7 @@ EPA_DEC23_PARAGRAPHS = (
         f"background ({EPA_TABLES_CITE})."
     ),
     (
-        "On Dec. 23, EPA\u2019s water table had 125 results at 100 locations that its list "
+        "That day, EPA\u2019s water table had 125 results at 100 locations that its list "
         "didn\u2019t place, so this site couldn\u2019t map them. Of these, 14 were above 1 part "
         "per billion. After the blast there were 13, and the highest was 6.36 parts per billion. "
         f"Before the blast there was one, 7.54 parts per billion ({EPA_TABLES_CITE})."
@@ -1597,9 +1604,13 @@ ABOUT_WHEN_PARAGRAPHS = (
         f"EPA reported non-detects on all 61 air filters ({EPA_CASSETTE_CITE}). It reported soil "
         f"away from structures within background at 57 locations ({EPA_SOIL_DATA_CITE}), and "
         "public and surface water under its action level. It said the blast was not a lead "
-        f"deposition event ({EPA_DEC5_CITE}). On Dec. 23, it said 51 locations had soil above its "
-        "screening level, before or after the blast. It said tap water at two locations was not "
-        f"below its action level ({EPA_DEC23_CITE}). Follow official instructions."
+        f"deposition event ({EPA_DEC5_CITE})."
+    ),
+    (
+        "On Dec. 23, EPA said 51 locations had soil above its screening level, before or after "
+        "the blast. It said tap water at two locations was not below its action level "
+        f"({EPA_DEC23_CITE}). It has not posted homes\u2019 results by "
+        "location, or its repeat sampling. Follow official instructions."
     ),
 )
 ABOUT_WHEN = " ".join(ABOUT_WHEN_PARAGRAPHS)
