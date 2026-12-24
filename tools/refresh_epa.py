@@ -727,6 +727,13 @@ def water_text(
                 f"the highest {top['v']:g} µg/L, from "
                 f"{'after' if top['when'] == 'post' else 'before'} the blast{flag}."
             )
+            # a higher result from before the blast never hides the ones from after it
+            post = [x["v"] for x in above if x["when"] == "post"]
+            if post and top["when"] != "post":
+                text += (
+                    f" Of these, {len(post)} {'is' if len(post) == 1 else 'are'} from after the "
+                    f"blast, the highest {max(post):g} µg/L."
+                )
         else:
             text += "."
     rounded = all(

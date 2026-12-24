@@ -695,9 +695,9 @@ EPA_SOIL_DATA_COUNTS = (117, 57, 58, 59, 29.4)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
 EPA_SOIL_DATA_PARAGRAPHS = (
     (
-        "EPA released the lab's lead result for each of those soil samples. There are 117 "
+        "EPA released the lab's lead result for each of those soil samples. There were 117 "
         "results from 57 locations, 58 from before the blast and 59 from after it. The highest "
-        "is 29.4 mg/kg, inside the 8.4 to 38.2 mg/kg that EPA gives as the region's background "
+        "was 29.4 mg/kg, inside the 8.4 to 38.2 mg/kg that EPA gives as the region's background "
         f"({EPA_SOIL_DATA_CITE})."
     ),
     (
@@ -794,9 +794,10 @@ EPA_DEC5_PARAGRAPHS = (
     ),
     (
         "EPA\u2019s table gives every result that it flags U or UJ the value of 1 part per "
-        "billion. In that table, 15 results at 10 locations are above 1 part per billion. Of "
-        "these, 8 are from after the blast, at the Hamilton, Keokuk, Nauvoo, Warsaw and Macomb "
-        "water systems. All 8 are in water that EPA labels \u201craw.\u201d The highest of those "
+        "billion. On this site\u2019s map, 15 results at 10 locations are above 1 part per "
+        "billion. Of these, 8 are from after the blast, at the Hamilton, Keokuk, Nauvoo, "
+        "Warsaw and Macomb water systems. All 8 are in water that EPA labels "
+        "\u201craw.\u201d The highest of those "
         f"is 7.47 parts per billion, at Hamilton on Nov. 26 ({EPA_DEC5_CITE}). "
         "On Dec. 6, EPA\u2019s viewer had a page for a new version that the public "
         "couldn\u2019t open."
@@ -866,6 +867,13 @@ EPA_RESIDENTIAL_CITE = "EPA residential summary, Dec. 23"
 # anthropogenic sources" most likely. The PDF gives no address or position.
 EPA_COMMUNITY_URL = "https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf"
 EPA_COMMUNITY_CITE = "EPA community property data"
+# EPA's soil and water tables behind its public viewer (Non_Structures_Soils_Table_v4 and
+# Priority_Water_Sample_Results_V2, read Dec. 23 by tools/refresh_epa.py). The texts of Dec. 2
+# and Dec. 5 above give the tables of those days. EPA_TABLES_COUNTS: soil results, their
+# locations and the highest (mg/kg); then unplaced water results, their locations, those
+# above 1 ug/L, those of them from after the blast, and the highest after it and before it.
+EPA_TABLES_CITE = "EPA response data viewer, Dec. 23"
+EPA_TABLES_COUNTS = (130, 61, 37.7, 125, 100, 14, 13, 6.36, 7.54)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
 EPA_DEC23_PARAGRAPHS = (
     (
@@ -905,12 +913,24 @@ EPA_DEC23_PARAGRAPHS = (
         f"({EPA_COMMUNITY_CITE})."
     ),
     (
-        "EPA\u2019s table doesn\u2019t state the levels for its exceedances. Its counts for dust "
-        "agree with the screening levels in the release: 5 \u00b5g/ft\u00b2 inside and 100 "
-        "outside. EPA didn\u2019t sample every location both before and after the blast. A single "
-        "high result can come from old paint. The southwest areas run from due south to due west, "
-        "so they can\u2019t show which of the modeled paths the cloud took. These numbers "
-        "don\u2019t show by themselves whether the blast caused a change."
+        "EPA also added results to its earlier tables. Its table of soil away from structures "
+        "now has 130 results from 61 locations. The highest is 37.7 mg/kg, from after the "
+        "blast. That is inside the 8.4 to 38.2 mg/kg that EPA gives as the region\u2019s "
+        f"background ({EPA_TABLES_CITE})."
+    ),
+    (
+        "EPA\u2019s water table now has 125 results at 100 locations that its list doesn\u2019t "
+        "place, so this site can\u2019t map them. Of these, 14 are above 1 part per billion. "
+        "After the blast there are 13, and the highest is 6.36 parts per billion. Before the "
+        f"blast there is one, 7.54 parts per billion ({EPA_TABLES_CITE})."
+    ),
+    (
+        "EPA\u2019s table for homes doesn\u2019t state the levels for its exceedances. Its counts "
+        "for dust agree with the screening levels in the release: 5 \u00b5g/ft\u00b2 inside "
+        "and 100 outside. EPA didn\u2019t sample every location both before and after the blast. "
+        "A single high result can come from old paint. The southwest areas run from due south "
+        "to due west, so they can\u2019t show which of the modeled paths the cloud took. These "
+        "numbers don\u2019t show by themselves whether the blast caused a change."
     ),
 )
 EPA_DEC23_FOUND = " ".join(EPA_DEC23_PARAGRAPHS)
@@ -1097,6 +1117,7 @@ NAMED_SOURCES = (
     (NYT_BLAST_CITE, NYT_BLAST_URL),
     (ARMY_NOV25_CITE, ARMY_NOV25_URL),
     (EPA_VIEWER_CITE, EPA_VIEWER_URL),
+    (EPA_TABLES_CITE, EPA_VIEWER_URL),
     (ARMY_3PM_CITE, ARMY_3PM_URL),
     (CBS2_RESUME_CITE, CBS2_RESUME_URL),
     (EPA_WATER_CITE, EPA_WATER_URL),

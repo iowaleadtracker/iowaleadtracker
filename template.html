@@ -1918,7 +1918,8 @@ cv.addEventListener("pointermove", (e) => {
 // A tap or click that didn't move the map opens the site under it (or closes the details).
 let downXY = null;
 let downInDetails = false;                        // read before the press takes focus off the ×
-cv.addEventListener("pointerdown", (e) => { downXY = [e.offsetX, e.offsetY]; downInDetails = $("legsite").contains(document.activeElement); }, true);
+// A new press also cancels an area pick that still waits, so no area opens during a drag.
+cv.addEventListener("pointerdown", (e) => { clearTimeout(areaTimer); downXY = [e.offsetX, e.offsetY]; downInDetails = $("legsite").contains(document.activeElement); }, true);
 // A second tap on the site just opened, within a double tap's time, keeps it open (a double
 // tap zooms the map). Later, a tap on the open site closes it.
 let openedAt = 0;
@@ -1973,7 +1974,7 @@ function zoomAt(x, y, dz) {
   S.lon = xlon(wx(lo, S.z) - (x - W / 2), S.z); S.lat = ylat(wy(la, S.z) - (y - H / 2), S.z);
   schedule();
 }
-cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
+cv.addEventListener("wheel", (e) => { e.preventDefault(); clearTimeout(areaTimer); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
 cv.addEventListener("dblclick", (e) => {
   clearTimeout(areaTimer);
   if (S.areas && areaSel !== areaBefore) { areaSel = areaBefore; areaDetail(); }

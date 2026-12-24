@@ -1339,7 +1339,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     ) == fs.EPA_SOIL_DATA_COUNTS
     n, places, before, after, top = fs.EPA_SOIL_DATA_COUNTS
     assert f"{n} results from {places} locations, {before} from before the blast" in found
-    assert f"{after} from after it. The highest is {top} mg/kg" in found
+    assert f"{after} from after it. The highest was {top} mg/kg" in found
     assert "no lead was deposited in soil" in found  # EPA's words, attributed to EPA
     assert "It didn't say what method the lab used." in found
     assert "put on the ground add less than 0.1 mg/kg to soil" in found
@@ -1384,7 +1384,9 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     counts = (len(above), len(at), len(post), len({x["at"] for x in post}))
     assert counts == fs.EPA_WATER_DATA_COUNTS
     n, places, after, _ = counts
-    assert f"In that table, {n} results at {places} locations are above 1 part per" in found
+    assert (
+        f"On this site\u2019s map, {n} results at {places} locations are above 1 part per" in found
+    )
     assert f"Of these, {after} are from after the blast" in found
     assert f"All {after} are in water that EPA labels \u201craw.\u201d" in found
     assert all(x["activity"] == "raw" for x in post)
@@ -1507,6 +1509,30 @@ def test_epas_residential_results_are_given_as_posted() -> None:
         assert (cite, url) in fs.NAMED_SOURCES
         assert f"({cite})" in found  # alone in its parentheses, so the page links it
         assert any(r.startswith(ref) and url in r for r in works_cited.REFERENCES)
+
+
+def test_epas_newer_soil_and_water_results_are_given_too() -> None:
+    """The results that EPA added by Dec. 23, also the water results that it doesn't place."""
+    saved = json.loads((site.HERE / "epa_sites.json").read_text())
+    lab = [x for s in saved["sites"] for x in (s["readings"].get("soil") or {}).get("lab", [])]
+    top = max(lab, key=lambda x: x["v"])
+    n, places, most, unplaced, at, above, after, post, pre = fs.EPA_TABLES_COUNTS
+    assert (len(lab), len({x["at"] for x in lab}), top["v"]) == (n, places, most)
+    assert top["when"] == "post"
+    assert 8.4 <= most <= 38.2  # "inside" EPA's background
+    # the map's note has the counts of the results that it can't show
+    note = saved["instruments"]["water"]["text"]
+    assert f"{unplaced} results for {at} other locations" in note
+    assert f"{above} are above 1 µg/L, the highest {pre} µg/L, from before the blast." in note
+    assert f"Of these, {after} are from after the blast, the highest {post} µg/L." in note
+    assert above - after == 1  # "there is one"
+    found = fs.EPA_DEC23_FOUND
+    assert f"now has {n} results from {places} locations. The highest is {most} mg/kg" in found
+    assert f"now has {unplaced} results at {at} locations that its list" in found
+    assert f"Of these, {above} are above 1 part per billion." in found
+    assert f"there are {after}, and the highest is {post} parts per billion" in found
+    assert f"there is one, {pre} parts per billion" in found
+    assert (fs.EPA_TABLES_CITE, fs.EPA_VIEWER_URL) in fs.NAMED_SOURCES
 
 
 def test_illinois_epas_statement_is_quoted_whole_and_attributed() -> None:

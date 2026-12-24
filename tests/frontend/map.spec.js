@@ -378,6 +378,15 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   await page.waitForTimeout(600);
   await expect(detail).toBeEmpty();
   if (isMobile) await expect(page.locator("#sheet")).toHaveAttribute("data-state", "peek");
+  // a tap, then at once a drag: the map moves, and no area opens
+  await page.waitForTimeout(400);
+  await press();
+  await page.mouse.move(x, y); await page.mouse.down();
+  await page.mouse.move(x + 60, y + 20, { steps: 4 });
+  await page.waitForTimeout(500);
+  await expect(detail).toBeEmpty();
+  await page.mouse.up();
+  await expect(detail).toBeEmpty();
   // also when its first tap closes a site's details
   await sheetTo(page, "full");
   await page.selectOption("#sitepick", { index: 1 });
