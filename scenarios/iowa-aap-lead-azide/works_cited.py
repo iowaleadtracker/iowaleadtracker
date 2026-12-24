@@ -153,6 +153,22 @@ MENTIONS = [
         "Dec. 2, 2026",
         "https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results",
     ),
+    # M. Price, "Scientists who built EPA's air detection system say its sensors likely
+    # missed Iowa lead plume," CBS News Chicago, published Dec. 22, 2026, updated Dec. 23,
+    # 12:56 p.m. CST; read in full Dec. 24. It links the site
+    # (https://iowaleadtracker.com/#0900-mid) and interviews its author. It says:
+    # "Kroutil's analysis pulls from the Iowa Lead Tracker, an open-source modeling map and
+    # analysis tool that uses the federal government's weather data and scientifically backed
+    # plume models to track potential lead dispersal from the detonation." Its other claims
+    # (the sensors, the samples, the ASPECT plane) are its own and its sources'.
+    (
+        "CBS News Chicago",
+        "Dec. 22, 2026",
+        (
+            "https://www.cbsnews.com/chicago/news/"
+            "scientists-question-epa-sensor-placement-iowa-lead-azide-detonation/"
+        ),
+    ),
 ]
 #: A bulleted list, one mention per line, in the order of MENTIONS.
 MENTIONS_HTML = (
