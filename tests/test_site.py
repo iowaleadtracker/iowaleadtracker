@@ -94,6 +94,11 @@ def rendered_two_days(facts_ctx: tuple[dict[str, Any], dict[str, Any]]) -> tuple
     return fs.render(facts, ctx, [thursday])
 
 
+def one_paragraph(text: str) -> str:
+    """Join the paragraphs that forecast_summary.new_paragraphs splits a text into."""
+    return text.replace("</p>\n  <p>", " ")
+
+
 @pytest.mark.slow
 def test_summary_carries_the_warnings(rendered: tuple[str, list, str]) -> None:
     summary, _, _ = rendered
@@ -134,7 +139,7 @@ def test_analysis_after_the_blast_is_reported_with_its_caveat(
     assert "preliminary, unofficial analysis" in fs.ANALYSIS
     assert "safe" not in fs.ANALYSIS.lower()
     shown = html.escape(fs.ANALYSIS, quote=False)
-    assert f"<h3>{fs.ANALYSIS_QUESTION}</h3>\n  <p>{shown}" in summary
+    assert f"<h3>{fs.ANALYSIS_QUESTION}</h3>\n  <p>{shown}" in one_paragraph(summary)
     assert f'<a href="{works_cited.ANALYSIS_PATH}">Read the preliminary analysis</a>' in summary
     assert f'<a href="{works_cited.PLUME_PATH}">plume-direction report</a>' in summary
     assert summary.index(fs.ANALYSIS_QUESTION) < summary.index("How sure is this?")
@@ -201,7 +206,7 @@ def test_summary_questions_and_llms_describe_the_default_view(
     facts, ctx = facts_ctx
     summary, faq, llms = fs.render(facts, {**ctx, "archived": facts})
     view = fs.default_view(ctx["pct"]["mid"])
-    assert f"<h3>{fs.DEFAULT_VIEW_HEAD}</h3>\n  <p>{view}</p>" in summary
+    assert f"<h3>{fs.DEFAULT_VIEW_HEAD}</h3>\n  <p>{view}</p>" in one_paragraph(summary)
     order = [
         fs.DEFAULT_VIEW_HEAD,
         fs.ARCHIVED_HEAD,
@@ -1158,16 +1163,16 @@ def test_about_box_leads_with_official_links() -> None:
     assert fs.CBS2_RESUME_URL in lead
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
-    # short: the details are in Methodology (145 since EPA's Dec. 23 release:
-    # its high results are here too, beside the earlier ones)
-    assert len(lead.split()) < 145
+    # short: the details are in Methodology (150 since EPA's Dec. 23 release:
+    # its high results are here too, beside the earlier ones, in short sentences)
+    assert len(lead.split()) < 150
     # each of EPA's reports since the blast, in a clause, and what is still to come
     # (water and EPA's conclusion: its Dec. 5 release, after its Dec. 3 and Nov. 28 ones)
     for url in (fs.EPA_DEC23_URL, fs.EPA_DEC5_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
         assert url in lead
     assert "public and surface water under its action level" in lead
     assert "51 locations had soil above its screening level, before or after the blast" in lead
-    assert "two homes\u2019 tap water was not below its action level (" in lead
+    assert "tap water at two locations was not below its action level (" in lead
     assert "said the blast was not a lead deposition event (" in lead
     assert "non-detects on all 61 air filters" in lead
     assert "soil away from structures within background at 57 locations (" in lead
@@ -1202,8 +1207,9 @@ def test_about_box_leads_with_official_links() -> None:
     order = [
         "Before the blast",
         "At 3 p.m. CST that day",
-        fs.EARLY_AIR,
+        fs.EARLY_AIR_READINGS,
         "That evening",
+        fs.STILL_PENDING,  # after EPA's newest results
         "latest maps",
         "1-800-621-3362",
         "(As of X.)",
@@ -1212,8 +1218,11 @@ def test_about_box_leads_with_official_links() -> None:
     assert "Follow official instructions." not in note  # said in the header, caveat and FAQ
     assert "As of this update" not in note
     paras = fs.time_note_paragraphs_html("X")
-    assert len(paras) == 3
+    assert " ".join(paras) == fs.time_note_html("X")  # the same words, a paragraph per topic
     assert paras[1].startswith("At 3 p.m. CST that day")
+    assert paras[2].startswith("That evening")
+    for day in ("Nov. 28", "Nov. 29", "Nov. 30", "Dec. 2", "Dec. 3", "Dec. 5", "Dec. 23"):
+        assert sum(x.startswith(f"On {day}, ") for x in paras) == 1, day
 
 
 def test_blast_status_says_to_wait_for_the_army() -> None:
@@ -1265,14 +1274,14 @@ def test_observed_weather_at_blast_time() -> None:
 
 def test_early_air_readings_say_lab_results_are_pending() -> None:
     """Early EPA readings are attributed, linked, and say more results are still needed."""
-    assert "early readings only" in fs.EARLY_AIR.lower()
-    for text in (fs.EARLY_AIR, fs.EARLY_AIR_HTML):
+    assert "early readings only" in fs.EARLY_AIR_READINGS.lower()
+    for text in (fs.EARLY_AIR_READINGS, fs.STILL_PENDING, fs.EARLY_AIR_HTML):
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert "Both are needed before anyone knows where lead settled." in fs.EARLY_AIR
+    assert "Both are needed before anyone knows where lead settled." in fs.STILL_PENDING
     # the header: the first wipes are in (one site on the path), more points are needed
     assert "are still needed</b> before anyone knows where lead settled" in fs.EARLY_AIR_HTML
     # since Dec. 23 EPA gives results for homes by area, so what is missing is their places
-    assert "has not posted its results for homes by location" in fs.EARLY_AIR
+    assert "has not posted its results for homes by location" in fs.STILL_PENDING
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
@@ -1341,7 +1350,8 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         r.startswith("EPA Press Office, 2026e:") and fs.EPA_SOIL_DATA_URL in r
         for r in works_cited.REFERENCES
     )
-    assert fs.EARLY_AIR in fs.time_note("X")
+    assert fs.EARLY_AIR_READINGS in fs.time_note("X")
+    assert fs.STILL_PENDING in fs.time_note("X")
     assert fs.EPA_VIEWER_URL in fs.time_note_html("X")
     assert any(r.startswith("EPA Region 7, 2026a:") for r in works_cited.REFERENCES)
     assert any(r.startswith("New York Times, 2026:") for r in works_cited.REFERENCES)
@@ -1435,7 +1445,9 @@ def test_epas_residential_results_are_given_as_posted() -> None:
     assert "at {} of {} locations before the blast and {} of {} after it".format(
         *inside[0], *inside[1]
     ) in (found)
-    assert "it was {} of {} before and {} of {} after".format(*outside[0], *outside[1]) in found
+    assert "counts were {} of {} before and {} of {} after".format(*outside[0], *outside[1]) in (
+        found
+    )
 
     def rise(area: str, sample: str) -> float:
         (a, b), (c, d) = (share(area, sample, p) for p in ("pre", "post"))
@@ -1452,7 +1464,7 @@ def test_epas_residential_results_are_given_as_posted() -> None:
     }
     assert top == {"Dust, outside": [255, 11.6], "Soil": [1300, 199]}
     assert "255 \u00b5g/ft\u00b2 after the blast and 11.6 before it" in found
-    assert "1,300 mg/kg after and 199 before" in found
+    assert "1,300 mg/kg after the blast and 199 before it" in found
     soils = [r for rows in areas.values() for s, r in rows.items() if "oil" in s]
     assert sum(r["total"]["exceed"] for r in soils) == 0
     assert "counts no soil exceedances in any area" in found
@@ -1463,6 +1475,17 @@ def test_epas_residential_results_are_given_as_posted() -> None:
     hose = areas["SW_R15UP"]["Hose water"]["amounts"]
     assert (hose["pre"]["max"], hose["post"]["max"]) == (551, 116)
     assert "551 parts per billion before the blast and 116 after it" in found
+    # the two locations the release puts at EPA's action level or above it: in the PDF, only
+    # the hose and one outdoor spigot are that high
+    high = {
+        (x["area"], x["sub"])
+        for x in pdf["rows"]
+        if x["matrix"] == "Tap Water" and max(x[p]["max"] for p in ("pre", "post") if x[p]) >= 15
+    }
+    assert high == {("SW_R15UP", "Hose Water"), ("SW_R15UP", "Outdoor Spigot")}
+    spigot = next(x for x in pdf["rows"] if x["sub"] == "Outdoor Spigot")
+    assert (spigot["pre"]["max"], spigot["post"]) == (16, None)
+    assert "The spigot had 16 before the blast and no result after it" in found
     # EPA's conclusion is attributed; the limits are there; no verdict
     assert "It said they reaffirm its conclusion" in found
     for part in (

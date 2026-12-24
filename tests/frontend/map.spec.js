@@ -273,10 +273,56 @@ function withAreas(data) {
     areas: [{ id: "SW", label: "Southwest <5 miles", lines: [box(8)], rows: [
       { sample: "Dust, <b>inside</b>", pre: n(26, 6, 0), post: n(19, 15, 1), total: n(26, 16, 1),
         amounts: { unit: "µg/ft²", pre: { average: 2, min: 0.25, max: 4.27 }, post: { average: null, min: 0.25, max: 9.53 }, total: { average: 1.57, min: 0.25, max: 9.53 } } },
-      { sample: "Spigot water", pre: null, post: n(1, 0, 0), total: n(1, 0, 0) }] },
+      { sample: "Spigot water", pre: null, post: n(1, 0, 0), total: n(1, 0, 0),
+        amounts: { unit: "ug/L", pre: null, post: { average: 2, min: 2, max: 2 }, total: { average: 2, min: 2, max: 2 } } }] },
     { id: "NE", label: "Northeast", lines: [box(0.1)], rows: [] }] };
   return data;
 }
+
+test("results by area: a slow double click zooms and picks nothing", async ({ page, isMobile }) => {
+  test.skip(isMobile, "for a mouse");
+  const data = withAreas(fixture("forecast"));
+  data.meta.sites.sites = [];
+  const errors = await openMap(page, data);
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  const map = await page.locator("#map").boundingBox(), detail = page.locator("#areadetail");
+  await page.mouse.move(map.x + map.width * 0.3, map.y + map.height * 0.3);
+  for (const picked of [false, true]) {
+    if (picked) await page.selectOption("#areapick", "SW");
+    // the second click comes after the wait for a double tap, as some systems allow
+    await page.mouse.move(map.x + map.width * 0.3, map.y + map.height * 0.3);
+    await page.mouse.down(); await page.mouse.up();
+    await page.waitForTimeout(420);
+    await page.mouse.down({ clickCount: 2 }); await page.mouse.up({ clickCount: 2 });
+    await page.waitForTimeout(600);
+    if (picked) await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");
+    else await expect(detail).toBeEmpty();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("results by area: a site picked under a long area table comes into view", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the sheet has its own scrolling");
+  const data = withAreas(fixture("forecast")), area = data.meta.sites.areas.areas[0];
+  area.rows = Array.from({ length: 8 }, (_, i) => ({ ...area.rows[0], sample: `Sample ${i + 1}` }));
+  const errors = await openMap(page, data);
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  // center the map on a site, close it, and open the area's table
+  await page.selectOption("#sitepick", { index: 1 });
+  const spot = (await page.locator("#map").getAttribute("data-site-spot")).split(",").map(Number);
+  await page.locator("#siteclose").click();
+  await page.selectOption("#areapick", "SW");
+  const legend = page.locator(".legend");
+  await legend.evaluate((el) => { el.scrollTop = 0; });
+  const map = await page.locator("#map").boundingBox();
+  await page.mouse.click(map.x + spot[0], map.y + spot[1]);
+  await expect(page.locator("#legsite")).toBeVisible();
+  await expect.poll(async () => {
+    const box = await legend.boundingBox(), head = await page.locator("#legsite .sitehead").boundingBox();
+    return head.y >= box.y - 1 && head.y + head.height <= box.y + box.height + 1;
+  }).toBe(true);
+  expect(errors).toEqual([]);
+});
 
 test("results by area: on at first, and the list or a tap opens an area's counts as posted", async ({ page, isMobile }) => {
   const data = withAreas(fixture("forecast"));
@@ -300,6 +346,10 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   await expect(row("Lowest to highest")).toHaveText(["0.25 to 4.27", "0.25 to 9.53", "0.25 to 9.53"]);
   await expect(detail).toContainText("Dust, <b>inside</b>");   // text, not markup
   await expect(detail.locator("tr", { hasText: "Lead detected" }).nth(1).locator("td")).toHaveText(["–", "0 of 1", "0 of 1"]);   // no samples: not 0
+  // no lead detected: EPA's amounts are only reporting limits, so the table doesn't show them
+  await expect(row("Average, ug/L")).toHaveText(["–", "none detected", "none detected"]);
+  await expect(detail.locator("tr", { hasText: "Lowest to highest" }).nth(1).locator("td")).toHaveText(["–", "none detected", "none detected"]);
+  await expect(detail).toContainText("EPA counts the lab’s reporting limit");
   const { violations } = await new AxeBuilder({ page }).include("#legareas").analyze();
   expect(violations).toEqual([]);
   await page.selectOption("#areapick", "NE");

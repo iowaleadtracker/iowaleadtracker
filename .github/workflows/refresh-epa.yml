@@ -82,7 +82,7 @@ jobs:
             echo "::warning::$w"
             echo "**Warning:** $w" >> "$GITHUB_STEP_SUMMARY"
           done
-          # Every pull restamps "retrieved" and the note's "saved ..." time. Only a change
+          # Every pull restamps "retrieved" and the "saved ..." time in the notes. Only a change
           # in what EPA posted is worth a commit.
           if python - "$RUNNER_TEMP/before.json" "$FILE" <<'PY'
           import json, sys
@@ -90,6 +90,7 @@ jobs:
           for d in (old, new):
               d.pop("retrieved", None)
               d.pop("note", None)
+              d.get("areas", {}).pop("note", None)
           sys.exit(0 if old == new else 1)
           PY
           then

@@ -1183,14 +1183,16 @@ const AREA_PHASES = ["pre", "post", "total"];
 function areaTable(a) {
   if (!a.rows.length) return `<table><caption>${esc(a.label)}</caption></table><p class="legnote" style="border-top:0;padding-top:0;margin-top:0">EPA&rsquo;s table has no results for this area.</p>`;
   const cells = (f) => AREA_PHASES.map((p) => `<td>${f(p)}</td>`).join("");
-  const amount = (r, p, f) => (r.amounts[p] ? f(r.amounts[p]) : "–"), num = (v) => (v == null ? "not given" : esc(v));
+  // where the lab detected no lead, EPA's amounts are only the lab's reporting limits
+  const amount = (r, p, f) => (!r.amounts[p] ? "–" : r[p] && r[p].detect === 0 ? "none detected" : f(r.amounts[p])), num = (v) => (v == null ? "not given" : esc(v));
   return `<table><caption>${esc(a.label)}</caption><thead><tr><th scope="col">Counts of locations</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Total</th></tr></thead><tbody>` +
     a.rows.map((r) => `<tr><th scope="rowgroup" colspan="4">${esc(r.sample)}</th></tr>` +
       `<tr><th scope="row">Lead detected</th>${cells((p) => (r[p] ? `${esc(r[p].detect)} of ${esc(r[p].locations)}` : "–"))}</tr>` +
       `<tr><th scope="row">Exceedances</th>${cells((p) => (r[p] ? esc(r[p].exceed) : "–"))}</tr>` +
       (r.amounts ? `<tr><th scope="row">Average, ${esc(r.amounts.unit)}</th>${cells((p) => amount(r, p, (v) => num(v.average)))}</tr>` +
         `<tr><th scope="row">Lowest to highest</th>${cells((p) => amount(r, p, (v) => `${num(v.min)} to ${num(v.max)}`))}</tr>` : "")).join("") +
-    "</tbody></table>";
+    "</tbody></table>" +
+    (a.rows.some((r) => r.amounts) ? `<p class="legnote" style="border-top:0;padding-top:0;margin-top:0">Where the lab detected no lead in a sample, EPA counts the lab&rsquo;s reporting limit. So an average, lowest or highest amount can be only that limit.</p>` : "");
 }
 function areaDetail() {                           // the picked area's table; the key around it stays
   $("areapick").value = areaSel ? areaSel.id : "";
@@ -1921,11 +1923,13 @@ cv.addEventListener("pointerdown", (e) => { downXY = [e.offsetX, e.offsetY]; dow
 // tap zooms the map). Later, a tap on the open site closes it.
 let openedAt = 0;
 // The areas cover most of the map, and are on from the start. So a tap picks one only once a
-// double tap's time has passed: a double tap zooms, and picks nothing.
-let clickedAt = -1e9, areaTimer = 0;
+// double tap's time has passed: a double tap zooms, and picks nothing. Some systems accept a
+// slower double click than this waits for. Then the double click brings back the earlier pick.
+let clickedAt = -1e9, areaTimer = 0, areaBefore = null;
 cv.addEventListener("click", (e) => {
   if ((!S.sites && !S.areas) || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
-  const again = e.timeStamp - clickedAt < 350;
+  const again = e.detail > 1 || e.timeStamp - clickedAt < 350;
+  if (!again) areaBefore = areaSel;
   clickedAt = e.timeStamp;
   clearTimeout(areaTimer);
   const s = siteAt(e.offsetX, e.offsetY);
@@ -1949,12 +1953,14 @@ cv.addEventListener("click", (e) => {
   openedAt = e.timeStamp; showSiteDetails();
 });
 // On narrow screens the details are in the sheet: after a tap, raise it to half the screen
-// (if lower) and scroll the sheet so the details' heading is at its top.
+// (if lower) and scroll the sheet so the details' heading is at its top. On wide screens the
+// legend scrolls the same way, but only if the details aren't all in view.
 function showSiteDetails(instant, el = $("legsite")) {
-  if (sheet.hidden) return;
-  if (sheetState === "peek") setSheet("half");
-  const d = el.getBoundingClientRect().top - sheetScroll.getBoundingClientRect().top;
-  sheetScroll.scrollTo({ top: sheetScroll.scrollTop + d - 4, behavior: instant || reducedMotion() ? "auto" : "smooth" });
+  const box = sheet.hidden ? document.querySelector(".legend") : sheetScroll;
+  if (!sheet.hidden && sheetState === "peek") setSheet("half");
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (sheet.hidden && r.top >= b.top && r.bottom <= b.bottom) return;
+  box.scrollTo({ top: box.scrollTop + r.top - b.top - 4, behavior: instant || reducedMotion() ? "auto" : "smooth" });
 }
 const up = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) cv.classList.remove("dragging"); };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
@@ -1968,7 +1974,11 @@ function zoomAt(x, y, dz) {
   schedule();
 }
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
-cv.addEventListener("dblclick", (e) => { clearTimeout(areaTimer); zoomAt(e.offsetX, e.offsetY, 1); });
+cv.addEventListener("dblclick", (e) => {
+  clearTimeout(areaTimer);
+  if (S.areas && areaSel !== areaBefore) { areaSel = areaBefore; areaDetail(); }
+  zoomAt(e.offsetX, e.offsetY, 1);
+});
 // the buttons zoom about the middle of the map in view (left of the legend on wide screens,
 // above the sheet on phones)
 const viewMid = () => (sheet.hidden ? [viewBox().x1 / 2, H / 2] : [W / 2, viewMidY()]);
