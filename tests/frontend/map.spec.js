@@ -360,7 +360,7 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   await sheetTo(page, "peek");
   await page.locator("#map").scrollIntoViewIfNeeded();
   const map = await page.locator("#map").boundingBox(), x = map.x + map.width * 0.3, y = map.y + map.height * 0.3;
-  const press = () => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  const press = (dx = 0, dy = 0) => (isMobile ? page.touchscreen.tap(x + dx, y + dy) : page.mouse.click(x + dx, y + dy));
   const tap = async (times = 1) => {
     // on a phone, the sheet can still be on its way down: wait until the map is under the tap
     await expect.poll(() => page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName, [x, y])).toBe("CANVAS");
@@ -386,6 +386,13 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   await page.waitForTimeout(500);
   await expect(detail).toBeEmpty();
   await page.mouse.up();
+  await expect(detail).toBeEmpty();
+  // two quick taps far apart aren't a double tap: the second one opens its area
+  await page.waitForTimeout(400);
+  await press();
+  await press(60, 20);                            // the same place as before the drag
+  await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");
+  await page.selectOption("#areapick", "");
   await expect(detail).toBeEmpty();
   // also when its first tap closes a site's details
   await sheetTo(page, "full");

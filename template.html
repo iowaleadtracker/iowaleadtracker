@@ -1926,12 +1926,14 @@ let openedAt = 0;
 // The areas cover most of the map, and are on from the start. So a tap picks one only once a
 // double tap's time has passed: a double tap zooms, and picks nothing. Some systems accept a
 // slower double click than this waits for. Then the double click brings back the earlier pick.
-let clickedAt = -1e9, areaTimer = 0, areaBefore = null;
+let clickedAt = -1e9, clickedXY = [0, 0], areaTimer = 0, areaBefore = null;
 cv.addEventListener("click", (e) => {
   if ((!S.sites && !S.areas) || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
-  const again = e.detail > 1 || e.timeStamp - clickedAt < 350;
+  // two quick taps far apart are two taps, not a double tap: the second picks its own area
+  const near = Math.hypot(e.offsetX - clickedXY[0], e.offsetY - clickedXY[1]) < 30;
+  const again = e.detail > 1 || (near && e.timeStamp - clickedAt < 350);
   if (!again) areaBefore = areaSel;
-  clickedAt = e.timeStamp;
+  clickedAt = e.timeStamp; clickedXY = [e.offsetX, e.offsetY];
   clearTimeout(areaTimer);
   const s = siteAt(e.offsetX, e.offsetY);
   if (s && s === siteSel && e.timeStamp - openedAt < 350) return;

@@ -885,25 +885,27 @@ EPA_DEC23_PARAGRAPHS = (
         "Within 5 miles southwest, EPA detected lead in dust inside homes at 6 of 26 locations "
         "before the blast and 15 of 19 after it. For dust outside, the counts were 17 of 28 "
         "before and 26 of 28 after. The share of locations with lead in dust also rose 5 to 10 "
-        "miles southwest, but by less. Farther southwest, the shares changed less, and some fell. "
+        "miles southwest, but by less. Farther southwest, the shares changed less, and some fell "
+        f"({EPA_TABLES_CITE}). "
         "At 10 to 15 miles southwest, the highest dust result outside was 255 \u00b5g/ft\u00b2 "
         f"after the blast and 11.6 before it ({EPA_RESIDENTIAL_CITE})."
     ),
     (
         "The highest soil result at 10 to 15 miles southwest was 1,300 mg/kg after the blast and "
-        "199 before it. EPA\u2019s table still counts no soil exceedances in any area "
-        f"({EPA_RESIDENTIAL_CITE}). "
+        f"199 before it ({EPA_RESIDENTIAL_CITE}). "
+        "EPA\u2019s table still counts no soil exceedances in any area "
+        f"({EPA_TABLES_CITE}). "
         "But its release says 51 locations had soil above its screening level of 200 mg/kg, "
         f"before the blast, after it or both ({EPA_DEC23_CITE})."
     ),
     (
         "One home\u2019s tap water had detectable lead after the blast: 2.28 parts per billion, "
-        "in the northwest area. The release says that tap water at two locations was not below "
-        "EPA\u2019s action level of 15 parts per billion. It says that both had lead before the "
-        f"blast ({EPA_DEC23_CITE}). In EPA\u2019s summary, only a hose and an outdoor spigot had "
-        "results that high, both more than 15 miles southwest. The hose had 551 parts per billion "
-        "before the blast and 116 after it. The spigot had 16 before the blast and no result "
-        f"after it ({EPA_RESIDENTIAL_CITE})."
+        f"in the northwest area ({EPA_RESIDENTIAL_CITE}). The release says that tap water at "
+        "two locations was not below EPA\u2019s action level of 15 parts per billion. It says "
+        f"that both had lead before the blast ({EPA_DEC23_CITE}). In EPA\u2019s summary, only a "
+        "hose and an outdoor spigot had results that high, both more than 15 miles southwest. "
+        "The hose had 551 parts per billion before the blast and 116 after it. The spigot had 16 "
+        f"before the blast and no result after it ({EPA_RESIDENTIAL_CITE})."
     ),
     (
         "EPA also posts soil results for 27 community properties, all sampled on Nov. 26. Lead was "

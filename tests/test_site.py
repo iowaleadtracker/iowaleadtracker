@@ -1533,6 +1533,10 @@ def test_epas_newer_soil_and_water_results_are_given_too() -> None:
     assert f"there are {after}, and the highest is {post} parts per billion" in found
     assert f"there is one, {pre} parts per billion" in found
     assert (fs.EPA_TABLES_CITE, fs.EPA_VIEWER_URL) in fs.NAMED_SOURCES
+    # EPA's PDF has amounts and no counts: the counts for homes cite the viewer's table
+    assert f"and some fell ({fs.EPA_TABLES_CITE})." in found
+    assert f"no soil exceedances in any area ({fs.EPA_TABLES_CITE})." in found
+    assert f"199 before it ({fs.EPA_RESIDENTIAL_CITE})." in found
 
 
 def test_illinois_epas_statement_is_quoted_whole_and_attributed() -> None:
