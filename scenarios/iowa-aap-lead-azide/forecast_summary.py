@@ -664,7 +664,7 @@ EPA_SOIL_CITE = "EPA, Nov. 30"
 EPA_SOIL_FOUND = (
     "EPA said its first soil results were all within or below background lead levels for the "
     "area. The results came from 114 samples taken before and after the blast at 57 locations "
-    "away from structures. EPA said that soil results from next to the plant are not "
+    "away from structures. EPA said that soil results from next to the plant were not "
     f"available yet ({EPA_SOIL_CITE})."
 )
 # EPA's news release of Dec. 2, 2026, "NEW DATA SET: EPA Affirms Commitment to Transparency,
@@ -693,18 +693,26 @@ EPA_SOIL_DATA_CITE = "EPA, Dec. 2"
 #: the blast, after it, and the highest (mg/kg).
 EPA_SOIL_DATA_COUNTS = (117, 57, 58, 59, 29.4)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
-EPA_SOIL_DATA_FOUND = (
-    "EPA released the lab's lead result for each of those soil samples. There are 117 "
-    "results from 57 locations, 58 from before the blast and 59 from after it. The highest "
-    "is 29.4 mg/kg, inside the 8.4 to 38.2 mg/kg that EPA gives as the region's background. "
-    "EPA says the data indicate no lead was deposited in soil. It says that at 28 locations, "
-    "the lab found no lead at or above its reporting limit. It says that small rises or falls "
-    "at a location are likely differences between samples. It didn't say what method the "
-    "lab used. The amounts that this site's models put on the ground add less than 0.1 mg/kg "
-    "to soil. That is too little for these results to confirm or rule out. EPA says people "
-    "in the six Iowa counties in FEMA's declaration can ask for free soil lead sampling at "
-    f"R7-IAAAP@epa.gov ({EPA_SOIL_DATA_CITE})."
+EPA_SOIL_DATA_PARAGRAPHS = (
+    (
+        "EPA released the lab's lead result for each of those soil samples. There were 117 "
+        "results from 57 locations, 58 from before the blast and 59 from after it. The highest "
+        "was 29.4 mg/kg, inside the 8.4 to 38.2 mg/kg that EPA gives as the region's background "
+        f"({EPA_SOIL_DATA_CITE})."
+    ),
+    (
+        "EPA says the data indicate no lead was deposited in soil. It says that at 28 locations, "
+        "the lab found no lead at or above its reporting limit. It says that small rises or falls "
+        "at a location are likely differences between samples. It didn't say what method the "
+        "lab used. The amounts that this site's models put on the ground add less than 0.1 mg/kg "
+        "to soil. That is too little for these results to confirm or rule out."
+    ),
+    (
+        "EPA says people in the six Iowa counties in FEMA's declaration can ask for free soil "
+        f"lead sampling at R7-IAAAP@epa.gov ({EPA_SOIL_DATA_CITE})."
+    ),
 )
+EPA_SOIL_DATA_FOUND = " ".join(EPA_SOIL_DATA_PARAGRAPHS)
 # EPA's news release of Dec. 3, 2026, "NEW DATA SET: EPA Releases Robust Water Data Set
 # Following Army's Controlled Detonation of Lead Azide in Iowa", read in full Dec. 4 (EPA
 # Press Office 2026f in works_cited.py): it adds "more than 40 additional samples" to the 64
@@ -753,9 +761,10 @@ EPA_WATER_DATA_FOUND = (
 # Its viewer at epa.gov/IowaData (EPA_VIEWER_URL, updated Dec. 4) has a page named "Sample
 # Viewer v7" that embeds another viewer (item 0052497d33584e2da7aa3875e6145483) the public
 # can't open. EPA didn't say what it will show.
-# The counts below are from EPA's table itself (Prioirty_Water_Sample_Results, read Dec. 6
+# The counts below are from EPA's table itself (Priority_Water_Sample_Results_V2 since
+# December; Prioirty_Water_Sample_Results, read Dec. 6, has the same results at these places,
 # by tools/refresh_epa.py), where every result flagged U or UJ is given as 1 ug/L (= ppb);
-# tests/test_site.py checks them against the saved epa_sites.json. EPA's table also has
+# tests/test_site.py checks them against EPA's table of Dec. 23 (tests/data/). It also has
 # results at two systems already on its map before Dec. 5, Hamilton and Nauvoo; Hamilton's
 # include 7.47 ug/L in raw water on Nov. 26, the highest after the blast in the table. The
 # release's description of its 17 systems doesn't say whether they are among them.
@@ -764,28 +773,38 @@ EPA_DEC5_URL = (
     "epa-scientists-conclude-controlled-detonation-iowa-army-ammunition-plant-was-not-lead"
 )
 EPA_DEC5_CITE = "EPA, Dec. 5"
+#: EPA's own tables, behind its public viewer (EPA_VIEWER_URL), as posted on Dec. 23.
+EPA_TABLES_CITE = "EPA response data viewer, Dec. 23"
 #: The numbers in EPA_DEC5_FOUND from EPA's table: results above 1 µg/L, the locations
 #: they are at, those from after the blast, and the locations of those.
 EPA_WATER_DATA_COUNTS = (15, 10, 8, 5)
 #: The finding alone, for the Questions' list of reports since the blast (_when_answer).
-EPA_DEC5_FOUND = (
-    "EPA said its scientists concluded the blast was not a lead deposition event. They "
-    "concluded this after they reviewed all of EPA\u2019s air monitoring and sampling data. "
-    "EPA said this means the blast did not raise lead in air, soil, water or dust outside "
-    "the plant. It said all its air monitoring and sampling results were non-detect for "
-    "lead. It published no results from its particulate monitors (DustTrak), gas monitors "
-    "(AreaRAE) or air canisters for volatile organic compounds (Summa). Its viewer has a "
-    "page for a new version that the public can\u2019t open yet. It added water results "
-    "from 17 public water systems and 13 recreational water locations. All were non-detect "
-    "or well below its action level. It said normal variation in sampling explains the few "
-    "results above non-detect. EPA\u2019s table gives every result that it flags U or UJ "
-    "the value of 1 part per billion. In its own table, 15 results at 10 locations are above "
-    "1 part per billion. Of these, 8 are from after the blast, at the Hamilton, Keokuk, "
-    "Nauvoo, Warsaw and Macomb water systems. All 8 are in water that EPA labels "
-    "\u201craw.\u201d "
-    "The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26 "
-    f"({EPA_DEC5_CITE})."
+EPA_DEC5_PARAGRAPHS = (
+    (
+        "EPA said its scientists concluded the blast was not a lead deposition event. They "
+        "concluded this after they reviewed all of EPA\u2019s air monitoring and sampling data. "
+        "EPA said this means the blast did not raise lead in air, soil, water or dust outside "
+        "the plant. It said all its air monitoring and sampling results were non-detect for "
+        f"lead ({EPA_DEC5_CITE}). It published no results from its particulate monitors "
+        "(DustTrak), gas monitors (AreaRAE) or air canisters for volatile organic compounds "
+        "(Summa)."
+    ),
+    (
+        "EPA also added water results from 17 public water systems and 13 recreational water "
+        "locations. All were non-detect or well below its action level. It said normal variation "
+        f"in sampling explains the few results above non-detect ({EPA_DEC5_CITE})."
+    ),
+    (
+        "EPA\u2019s table gives every result that it flags U or UJ the value of 1 part per "
+        "billion. By Dec. 23, 15 of its results for places on this site\u2019s map were above "
+        "that, at 10 locations. Of these, 8 were from after the blast, at the Hamilton, Keokuk, "
+        "Nauvoo, Warsaw and Macomb water systems. All 8 were in water that EPA labels "
+        "\u201craw.\u201d The highest of those was 7.47 parts per billion, at Hamilton on Nov. 26 "
+        f"({EPA_TABLES_CITE}). On Dec. 6, EPA\u2019s viewer had a page for a new version that the "
+        "public couldn\u2019t open."
+    ),
 )
+EPA_DEC5_FOUND = " ".join(EPA_DEC5_PARAGRAPHS)
 # Illinois EPA's news release of Dec. 2, 2026, "Illinois Continues to Push Federal Officials
 # for Sampling Data After Lead Azide Detonation in Iowa", read in full Dec. 6 (Illinois EPA
 # 2026 in works_cited.py): "the Illinois EPA has obtained little numeric sampling data or lab
@@ -813,13 +832,152 @@ ILLINOIS_EPA_FOUND = (
     "EPA until EPA shares the complete data and lab results with the state. It said EPA did "
     f"not announce when sampling will end ({ILLINOIS_EPA_CITE})."
 )
-EPA_WATER = (
-    f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
-    f"{EPA_SOIL_FOUND} On Dec. 2, {EPA_SOIL_DATA_FOUND} {ILLINOIS_EPA_FOUND} "
-    f"On Dec. 3, {EPA_WATER_DATA_FOUND} "
-    f"On Dec. 5, {EPA_DEC5_FOUND} "
-    "Results for tap water, more soil, dust and other air samples are still to come."
+# EPA's news release of Dec. 23, 2026, "NEW LAB RESULTS: EPA Releases Additional Data Sample
+# Results for Lead and Non-Lead in Air, Soil, Dust, and Water Regarding Army's Controlled
+# Detonation in Iowa", read in full Dec. 23 (EPA Press Office 2026h in works_cited.py): "These
+# results reaffirm the conclusion of EPA career scientists that the controlled detonation at
+# IAAAP was not a lead deposition event"; "51 unique locations had pre- and/or post-detonation
+# samples above EPA's residential soil screening level of 200 mg/kg, including 67
+# pre-detonation samples above 200 mg/kg and 64 post-detonation samples above 200 mg/kg";
+# "The vast majority of both interior and exterior dust sample results were below the 5
+# micrograms per square feet (ug/ft2) and 100 ug/ft2 screening level for lead, respectively";
+# "All but two previously released residential tap water locations were below EPA's current
+# lead action level of 15 parts per billion", both with lead before the blast; it "deployed
+# resampling" at locations above those levels.
+#
+# The other numbers are EPA's own. The counts are from its service IA_AAP_Res_Quad (saved in
+# epa_sites.json, "areas"). The amounts are from its one-page PDF, "Summary of US EPA
+# Residential Sampling Results", created Dec. 23, 3:56 p.m. CST (EPA Region 7 2026b in
+# works_cited.py, transcribed in epa_residential_summary.json). tests/test_site.py checks the
+# text against both files. The table does not say which level its "exceedances" are above.
+# Its counts for dust agree with the release's levels, and its counts for soil do not.
+#
+# The release's title has "Lead and Non-Lead in Air, Soil, Dust, and Water". Its text gives
+# non-lead results for soil only: "Nearly all sample results for each of these non-lead
+# contaminants resulted in a 'non-detect'". Checked Dec. 24: the layers of the v8 web map, EPA
+# Region 7's public items and the documents on response.epa.gov (site 17211) have no DustTrak,
+# AreaRAE or Summa results. The site's profile says only that the Summa samples were tested for
+# volatile organic compounds with method TO-15.
+EPA_DEC23_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-lab-results-epa-releases-additional-data-sample-results-lead-and-non-lead-air-soil"
 )
+EPA_DEC23_CITE = "EPA, Dec. 23"
+EPA_RESIDENTIAL_URL = (
+    "https://response.epa.gov/sites/17211/files/"
+    "Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf"
+)
+EPA_RESIDENTIAL_CITE = "EPA residential summary, Dec. 23"
+# EPA's PDF "Community Property Data", read in full Dec. 23 (EPA Region 7 2026c in
+# works_cited.py): one lead result for each of 27 properties (PH-01 to PH-27), 6.79 to 270 mg/kg,
+# all sampled Nov. 26. For PH-03, the only one above 200, EPA says that the location (28.9 miles
+# from the blast), the age of the structure and paint chips make lead paint "and/or other
+# anthropogenic sources" most likely. The PDF gives no address or position.
+EPA_COMMUNITY_URL = "https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf"
+EPA_COMMUNITY_CITE = "EPA community property data"
+# EPA's soil and water tables behind its public viewer (Non_Structures_Soils_Table_v4 and
+# Priority_Water_Sample_Results_V2, read Dec. 23 by tools/refresh_epa.py). The texts of Dec. 2
+# and Dec. 3 above give the tables of those days. EPA_TABLES_COUNTS: soil results, their
+# locations and the highest (mg/kg); then unplaced water results, their locations, those
+# above 1 ug/L, those of them from after the blast, and the highest after it and before it.
+# tests/test_site.py checks them against a frozen copy, tests/data/epa_tables_dec23.json.
+EPA_TABLES_COUNTS = (130, 61, 37.7, 125, 100, 14, 13, 6.36, 7.54)
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_DEC23_PARAGRAPHS = (
+    (
+        "EPA released results for soil, dust and tap water at homes. It gives them as counts and "
+        "ranges for each of six areas, not for each home. It said they reaffirm its conclusion "
+        f"that the blast was not a lead deposition event ({EPA_DEC23_CITE})."
+    ),
+    (
+        "EPA\u2019s names for its southwest areas give distances of 5, 10 and 15 miles. But its "
+        "map draws those areas about twice as far out, to 10, 20 and 30 miles from the center "
+        "of its areas. EPA doesn\u2019t say which is right. The distances below are from "
+        f"EPA\u2019s names ({EPA_TABLES_CITE})."
+    ),
+    (
+        "Within 5 miles southwest, EPA detected lead in dust inside homes at 6 of 26 locations "
+        "before the blast and 15 of 19 after it. For dust outside, the counts were 17 of 28 "
+        "before and 26 of 28 after. The share of locations with lead in dust also rose 5 to 10 "
+        "miles southwest, but by less. Farther southwest, the shares changed less, and some fell "
+        f"({EPA_TABLES_CITE}). "
+        "At 10 to 15 miles southwest, the highest dust result outside was 255 \u00b5g/ft\u00b2 "
+        f"after the blast and 11.6 before it ({EPA_RESIDENTIAL_CITE})."
+    ),
+    (
+        "In the other areas, EPA sampled dust at few homes. In the southeast, it detected lead in "
+        "dust inside at 0 of 3 locations before the blast and 3 of 5 after it. For dust outside, "
+        "the counts were 2 of 3 and 4 of 5. In the northwest, the counts inside were 5 of 7 and 3 "
+        "of 5, and outside 7 of 8 and 8 of 8. With so few locations, one result changes a share a "
+        f"lot. EPA\u2019s table has no results for the northeast ({EPA_TABLES_CITE})."
+    ),
+    (
+        "The highest soil result at 10 to 15 miles southwest was 1,300 mg/kg after the blast and "
+        "199 before it. EPA\u2019s summary gives no soil result above 200 from before the blast "
+        f"in any area ({EPA_RESIDENTIAL_CITE}). EPA\u2019s table counts no soil exceedances in any "
+        f"area ({EPA_TABLES_CITE}). But its release says 51 locations had soil above its screening "
+        "level of 200 mg/kg. It counts 67 samples above that level from before the blast and 64 "
+        f"from after it. It doesn\u2019t explain the difference ({EPA_DEC23_CITE})."
+    ),
+    (
+        "One home\u2019s tap water had detectable lead after the blast: 2.28 parts per billion, "
+        f"in the northwest area ({EPA_RESIDENTIAL_CITE}). The release says that tap water at "
+        "two locations was not below EPA\u2019s action level of 15 parts per billion. It says "
+        f"that both had lead before the blast ({EPA_DEC23_CITE}). In EPA\u2019s summary, only a "
+        "hose and an outdoor spigot had results that high, both more than 15 miles southwest. "
+        "The hose had 551 parts per billion before the blast and 116 after it. The spigot had 16 "
+        f"before the blast and no result after it ({EPA_RESIDENTIAL_CITE})."
+    ),
+    (
+        "EPA also posts soil results for 27 community properties, all sampled on Nov. 26. Lead was "
+        "6.79 to 270 mg/kg, and one property was above 200. EPA says the lead there most likely "
+        "came from lead paint or other human sources. EPA\u2019s PDF lists the properties by "
+        "number, without places. This site doesn\u2019t map them, for privacy "
+        f"({EPA_COMMUNITY_CITE})."
+    ),
+    (
+        "EPA also added results to its earlier tables. On Dec. 23, its table of soil away from "
+        "structures had 130 results from 61 locations. The highest was 37.7 mg/kg, from after "
+        "the blast. That is inside the 8.4 to 38.2 mg/kg that EPA gives as the region\u2019s "
+        f"background ({EPA_TABLES_CITE})."
+    ),
+    (
+        "That day, EPA\u2019s water table had 125 results at 100 locations that its list "
+        "didn\u2019t place, so this site couldn\u2019t map them. Of these, 14 were above 1 part "
+        "per billion. After the blast there were 13, and the highest was 6.36 parts per billion. "
+        f"Before the blast there was one, 7.54 parts per billion ({EPA_TABLES_CITE})."
+    ),
+    (
+        "The release also gives soil results for five other substances, and says that nearly all "
+        f"were non-detect ({EPA_DEC23_CITE}). Its title names air, but it gives no new air "
+        "results. On Dec. 24, this site found no results from EPA\u2019s DustTrak, AreaRAE or "
+        "Summa instruments in EPA\u2019s viewer or on its response site."
+    ),
+    (
+        "EPA\u2019s table for homes doesn\u2019t state the levels for its exceedances. Its counts "
+        "for dust agree with the screening levels in the release: 5 \u00b5g/ft\u00b2 inside "
+        "and 100 outside. EPA didn\u2019t sample every location both before and after the blast. "
+        "A single high result can come from old paint. The southwest areas run from due south "
+        "to due west, so they can\u2019t show which of the modeled paths the cloud took. These "
+        "numbers don\u2019t show by themselves whether the blast caused a change."
+    ),
+)
+EPA_DEC23_FOUND = " ".join(EPA_DEC23_PARAGRAPHS)
+#: EPA's and Illinois EPA's reports since Nov. 28, a paragraph for each topic.
+EPA_REPORTS = (
+    f"On Nov. 28, {EPA_WATER_FOUND}",
+    f"On Nov. 29, {EPA_CASSETTE_FOUND}",
+    f"On Nov. 30, {EPA_SOIL_FOUND}",
+    f"On Dec. 2, {EPA_SOIL_DATA_PARAGRAPHS[0]}",
+    *EPA_SOIL_DATA_PARAGRAPHS[1:],
+    ILLINOIS_EPA_FOUND,
+    f"On Dec. 3, {EPA_WATER_DATA_FOUND}",
+    f"On Dec. 5, {EPA_DEC5_PARAGRAPHS[0]}",
+    *EPA_DEC5_PARAGRAPHS[1:],
+    f"On Dec. 23, {EPA_DEC23_PARAGRAPHS[0]}",
+    *EPA_DEC23_PARAGRAPHS[1:],
+)
+EPA_WATER = " ".join(EPA_REPORTS)
 # Airport observations at blast time (OBSERVED_WX).
 IEM_URL = "https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS"
 IEM_CITE = "Iowa Environmental Mesonet, Nov. 25"
@@ -832,6 +990,21 @@ ARMY_3PM_CITE = "Army maps, Nov. 25, 3 p.m."
 # AS-40) collect samples for lab analysis, none posted yet.
 EPA_VIEWER_URL = "https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6"
 EPA_VIEWER_CITE = "EPA response data viewer, Nov. 25"
+
+
+def new_paragraphs(text: str, *starts: str) -> str:
+    """Start a new HTML paragraph in ``text`` at each sentence that begins with ``starts``.
+
+    The page splits a long text this way. The Questions and llms.txt use the same words whole.
+    """
+    for s in starts:
+        if text.count(f" {s}") != 1:
+            msg = f"no single sentence starts with {s!r}"
+            raise ValueError(msg)
+        text = text.replace(f" {s}", f"</p>\n  <p>{s}")
+    return text
+
+
 # What this site's analysis after the blast found (the page at ANALYSIS_PATH, built by
 # brief_page.py from the brief's README; the numbers are in that brief's tables). Every
 # place that reports it uses these words, with the caveat that it is unofficial.
@@ -868,8 +1041,10 @@ PLUME_HTML = html.escape(PLUME_NOTE, quote=False).replace(
     "plume-direction report", f'<a href="{PLUME_PATH}">plume-direction report</a>', 1
 )
 ANALYSIS_TEXT = f"{ANALYSIS} The analysis: {ANALYSIS_URL} {PLUME_NOTE} The report: {PLUME_URL}"
+#: Where the summary starts a new paragraph in ANALYSIS.
+ANALYSIS_BREAKS = ("The forecasts, the Army", "So the near-zero", "This is a preliminary")
 ANALYSIS_HTML = (
-    html.escape(ANALYSIS, quote=False)
+    new_paragraphs(html.escape(ANALYSIS, quote=False), *ANALYSIS_BREAKS)
     + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>. {PLUME_HTML}'
 )
 # Where readers find the agencies' own updates: a line in the header of the analysis page,
@@ -886,15 +1061,13 @@ EARLY_AIR_READINGS = (
     "that the Army cites: 0.18 micrograms per cubic meter "
     f"({EPA_VIEWER_CITE}). These are early readings only."
 )
-# EPA's first soil results (Nov. 30, Non_Structures_Soils_Locations) say only "within or
-# below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 30 release
-# (EPA Press Office 2026d) lists soil at structures and elsewhere, and soil next to the
-# plant, as still to come. So soil stays on this list, as "more soil sampling".
+# Since Dec. 23, EPA gives results for soil, dust and tap water at homes, but only by area. It
+# says that it sampled again at locations above its screening levels, and gives no results
+# from that (EPA Press Office 2026h, checked Dec. 23).
 STILL_PENDING = (
-    "Lab results from more soil sampling, and from dust and tap-water sampling, are still "
-    "pending and are needed before anyone knows where lead settled."
+    "EPA has not posted its results for homes by location, or the results of its repeat "
+    "sampling. Both are needed before anyone knows where lead settled."
 )
-EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
 # When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the
 # detonation's date-time group, "DTG: 25NOV2026 0900 CST". Consistent with Iowa Public Radio
 # ("at approximately 9 a.m. Wednesday", read in full Nov. 25), the Army's post quoted by news
@@ -915,11 +1088,16 @@ CLERK_SAID = (
     "Middletown\u2019s city clerk said the Army, CDC, EPA and FEMA confirmed that normal "
     f"activities can resume ({CBS2_RESUME_CITE})."
 )
-AFTER_BLAST = (
-    f"At 3 p.m. CST that day, {ARMY_3PM_SAID} {EARLY_AIR} That evening, {CLERK_SAID} {EPA_WATER}"
+#: What officials reported after the blast, a paragraph for each topic, then what is pending.
+AFTER_PARAGRAPHS = (
+    f"At 3 p.m. CST that day, {ARMY_3PM_SAID} {EARLY_AIR_READINGS}",
+    f"That evening, {CLERK_SAID}",
+    *EPA_REPORTS,
+    STILL_PENDING,
 )
+AFTER_BLAST = " ".join(AFTER_PARAGRAPHS)
 #: The same reports as AFTER_BLAST, one per line, for the Questions (_when_answer). The
-#: Questions follow them with STILL_PENDING, so the water line leaves out EPA's "still to come".
+#: Questions follow them with STILL_PENDING, so the water line leaves out what is still to come.
 AFTER_BLAST_ITEMS = (
     ("Nov. 25, 3 p.m.", ARMY_3PM_SAID[0].upper() + ARMY_3PM_SAID[1:]),
     ("Nov. 25", EARLY_AIR_READINGS),
@@ -931,6 +1109,7 @@ AFTER_BLAST_ITEMS = (
     ("Dec. 2", ILLINOIS_EPA_FOUND),
     ("Dec. 3", EPA_WATER_DATA_FOUND),
     ("Dec. 5", EPA_DEC5_FOUND),
+    ("Dec. 23", EPA_DEC23_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 # The page header's official line: only where the Army and EPA post their updates (Dec. 2).
@@ -967,6 +1146,7 @@ NAMED_SOURCES = (
     (NYT_BLAST_CITE, NYT_BLAST_URL),
     (ARMY_NOV25_CITE, ARMY_NOV25_URL),
     (EPA_VIEWER_CITE, EPA_VIEWER_URL),
+    (EPA_TABLES_CITE, EPA_VIEWER_URL),
     (ARMY_3PM_CITE, ARMY_3PM_URL),
     (CBS2_RESUME_CITE, CBS2_RESUME_URL),
     (EPA_WATER_CITE, EPA_WATER_URL),
@@ -975,6 +1155,9 @@ NAMED_SOURCES = (
     (EPA_SOIL_DATA_CITE, EPA_SOIL_DATA_URL),
     (EPA_WATER_DATA_CITE, EPA_WATER_DATA_URL),
     (EPA_DEC5_CITE, EPA_DEC5_URL),
+    (EPA_DEC23_CITE, EPA_DEC23_URL),
+    (EPA_RESIDENTIAL_CITE, EPA_RESIDENTIAL_URL),
+    (EPA_COMMUNITY_CITE, EPA_COMMUNITY_URL),
     (ILLINOIS_EPA_CITE, ILLINOIS_EPA_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
@@ -1036,7 +1219,7 @@ HYSPLIT_WHAT = (
     "ground. To do this, it follows a great many imaginary particles as the wind moves and "
     "spreads them. NOAA calls it one of the most widely used models of its kind. People use "
     "it to track wildfire smoke, volcanic ash, windblown dust, and releases of radioactive "
-    f"material, and NOAA\u2019s weather offices use it in emergencies ({HYSPLIT_CITE})."
+    f"material. NOAA\u2019s weather offices use it in emergencies ({HYSPLIT_CITE})."
 )
 HYSPLIT_HOW = (
     "NOAA did not run it for this blast. This site ran NOAA\u2019s public copy of HYSPLIT "
@@ -1360,7 +1543,8 @@ def _time_parts(built_txt: str) -> dict[str, str]:
             "The Army\u2019s latest maps still show its model estimate for the mitigated "
             "blast, with an emission factor of 0.26. They show lead on surfaces above "
             "100 \u00b5g/ft\u00b2 over 27 square miles, and above 5 \u00b5g/ft\u00b2 over 191 "
-            "square miles. Ground sampling is underway to check this estimate "
+            "square miles. At 3 p.m. on Nov. 25, ground sampling was underway to check this "
+            "estimate "
             f"({ARMY_3PM_CITE}). Its earlier maps used the "
             f"same 0.26 ({ARMY_MAPS_CITE}). The Army\u2019s maps and updates are at "
             f"{ARMY_MAPS_URL}."
@@ -1377,8 +1561,8 @@ def _time_parts(built_txt: str) -> dict[str, str]:
 
 
 #: The When section's paragraphs: the blast and the advice before it, what officials
-#: reported after it, then the Army's maps and where to get help.
-TIME_PARAGRAPHS = (("when", "evacuation"), ("after",), ("maps", "help", "window"))
+#: reported after it (AFTER_PARAGRAPHS), the Army's maps, then where to get help.
+TIME_PARAGRAPHS = (("when", "evacuation"), ("after",), ("maps",), ("help", "window"))
 
 
 def time_note(built_txt: str) -> str:
@@ -1394,7 +1578,10 @@ def time_note(built_txt: str) -> str:
 def time_note_paragraphs_html(built_txt: str) -> list[str]:
     """Return the When section as linked paragraphs, for the summary."""
     p = _time_parts(built_txt)
-    return [_link_sources(" ".join(p[k] for k in para)) for para in TIME_PARAGRAPHS]
+    out: list[str] = []
+    for para in TIME_PARAGRAPHS:
+        out += AFTER_PARAGRAPHS if para == ("after",) else [" ".join(p[k] for k in para)]
+    return [_link_sources(x) for x in out]
 
 
 def _link_sources(text: str) -> str:
@@ -1425,16 +1612,27 @@ ARMY_MAPS_HEAD = "The Army\u2019s maps."
 #: EPA_SOIL_DATA_FOUND, which give what each report leaves out. time_note (summary,
 #: questions, llms.txt) and Methodology and References (methodology_time_html) give the
 #: 4 p.m. readings, the evacuation and the Army's maps.
-ABOUT_WHEN = (
-    "The Army carried out the controlled detonation at 9:00 a.m. CST on Nov. 25. At 3 p.m., "
-    f"it said that air sensors reported no lead detection ({ARMY_3PM_CITE}). That evening, "
-    "Middletown\u2019s city clerk said agencies confirmed that normal activities can resume "
-    f"({CBS2_RESUME_CITE}). Since then, EPA reported non-detects on all 61 air filters "
-    f"({EPA_CASSETTE_CITE}), soil within background at 57 locations ({EPA_SOIL_DATA_CITE}) "
-    "and water under its action level. It said the blast was not a lead deposition event "
-    f"({EPA_DEC5_CITE}). Results for tap water, dust and soil at structures are still to "
-    "come. Follow official instructions."
+ABOUT_WHEN_PARAGRAPHS = (
+    (
+        "The Army carried out the controlled detonation at 9:00 a.m. CST on Nov. 25. At 3 p.m., "
+        f"it said that air sensors reported no lead detection ({ARMY_3PM_CITE}). That evening, "
+        "Middletown\u2019s city clerk said agencies confirmed that normal activities can resume "
+        f"({CBS2_RESUME_CITE})."
+    ),
+    (
+        f"EPA reported non-detects on all 61 air filters ({EPA_CASSETTE_CITE}). It reported soil "
+        f"away from structures within background at 57 locations ({EPA_SOIL_DATA_CITE}), and "
+        "public and surface water under its action level. It said the blast was not a lead "
+        f"deposition event ({EPA_DEC5_CITE})."
+    ),
+    (
+        "On Dec. 23, EPA said 51 locations had soil above its screening level, before or after "
+        "the blast. It said tap water at two locations was not below its action level "
+        f"({EPA_DEC23_CITE}). It has not posted homes\u2019 results by "
+        "location, or its repeat sampling. Follow official instructions."
+    ),
 )
+ABOUT_WHEN = " ".join(ABOUT_WHEN_PARAGRAPHS)
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
 ANALYSIS_SHORT = (
     "The forecasts, the Army\u2019s among them, pointed the cloud southwest, along EPA\u2019s "
@@ -1442,7 +1640,7 @@ ANALYSIS_SHORT = (
     "which measure lead directly as air passes through. They are not the air-sample "
     "cassettes at EPA\u2019s other stations, such as AS-06 and AS-12, whose lead results "
     "need lab analysis. Models rerun on the weather of NOAA\u2019s HRRR model for that "
-    "morning put the cloud farther south, where three of the monitors were outside the "
+    "morning put the cloud farther south. Three of the monitors were outside that "
     "modeled cloud. Two other models\u2019 analyses also put the cloud\u2019s path south of "
     "the monitors, but nearer them. "
     "So their near-zero readings can\u2019t show by themselves whether little lead got out. "
@@ -1454,16 +1652,21 @@ ANALYSIS_SHORT = (
 )
 
 
+#: Where the About box starts a new paragraph in ANALYSIS_SHORT.
+ANALYSIS_SHORT_BREAKS = ("Models rerun", "EPA says its air-sample", "This is a preliminary")
+
+
 def about_time_html(built_txt: str) -> str:
     """Return the About box's When paragraph: the official word, briefly, linked."""
-    return f"<p><b>{TIME_HEAD}</b> {_link_sources(ABOUT_WHEN)} (Updated {built_txt}.)</p>"
+    when = "</p>\n  <p>".join(ABOUT_WHEN_PARAGRAPHS)
+    return f"<p><b>{TIME_HEAD}</b> {_link_sources(when)} (Updated {built_txt}.)</p>"
 
 
 def analysis_short_html() -> str:
     """Return the About box's short form of the analysis, linked to the full one."""
     return (
-        f"{html.escape(ANALYSIS_SHORT, quote=False)} "
-        f'<a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>. {PLUME_HTML}'
+        new_paragraphs(html.escape(ANALYSIS_SHORT, quote=False), *ANALYSIS_SHORT_BREAKS)
+        + f' <a href="{ANALYSIS_PATH}">Read the preliminary analysis</a>. {PLUME_HTML}'
     )
 
 
@@ -1700,6 +1903,9 @@ ARMY_BOX = (
     "their county lines, to about 0.6 mile (1 km). The Army\u2019s plant marker hides about "
     "their first 8 miles (13 km)."
 )
+#: Where the summary starts a new paragraph in HYSPLIT_BOX and ARMY_BOX.
+HYSPLIT_BOX_BREAK = "The cloud\u2019s path, the distances"
+ARMY_BOX_BREAK = "The Army\u2019s maps are a forecast"
 #: Where the Army posted its final maps (DVIDS, Nov. 25, 2026; the pages were read Nov. 26).
 ARMY_AIR_MAP_URL = "https://www.dvidshub.net/image/10118629/deposition-map-2-800-am-cst"
 ARMY_GROUND_MAP_URL = "https://www.dvidshub.net/image/10118630/deposition-map-1-800-am-cst"
@@ -1717,6 +1923,10 @@ FORECAST_NOTE = (
 #: The start of the two answers that describe the forecast maps when the page opens on
 #: archived weather.
 FORECAST_PREFIX = "With the forecast from before the blast: "
+
+
+#: Where the summary starts a new paragraph in default_view().
+DEFAULT_VIEW_BREAKS = ("At first, the map shows", "The \u201cLead in the air\u201d menu")
 
 
 def default_view(pct_mid: str) -> str:
@@ -1864,11 +2074,12 @@ def _archived_html(fa: Facts | None, pct: dict[str, str]) -> str:
         return ""
     rows, _ = _archived_rows(fa, pct)
     return f"""<h3>{DEFAULT_VIEW_HEAD}</h3>
-  <p>{default_view(pct["mid"])}</p>
+  <p>{new_paragraphs(default_view(pct["mid"]), *DEFAULT_VIEW_BREAKS)}</p>
   <h3>{ARCHIVED_HEAD}</h3>
-  <p>{archived_wind_sentence(fa)} {path_sentence(fa)} {OBSERVED_WX}</p>
-  <p>{HYSPLIT_BOX}</p>
-  <p>{ARMY_BOX} {ARMY_BOX_LINKS_HTML}</p>
+  <p>{archived_wind_sentence(fa)} {path_sentence(fa)}</p>
+  <p>{OBSERVED_WX}</p>
+  <p>{new_paragraphs(HYSPLIT_BOX, HYSPLIT_BOX_BREAK)}</p>
+  <p>{new_paragraphs(ARMY_BOX, ARMY_BOX_BREAK)} {ARMY_BOX_LINKS_HTML}</p>
   <p>The table gives the farthest distance from the plant where lead on the ground reaches
     each EPA dust-lead action level. The distances are at the end of the 8-hour run, for a
     blast at {BLAST_TIME} The smaller number, where there is one, is the farther of the two
@@ -1908,8 +2119,9 @@ def _hysplit_result(fa: Facts, pct: dict[str, str], *, html: bool) -> tuple[str,
     along = "nearly the same line" if same else "different lines"
     line = (
         f"Both models put the lead on the ground along {along} from the plant, toward the "
-        f"{WORDS[compass(ours)]}: {ours:.0f}\u00b0 for this site\u2019s model and "
-        f"{theirs:.0f}\u00b0 for HYSPLIT, measured to the middle of the lead on the ground. "
+        f"{WORDS[compass(ours)]}. Measured to the middle of the lead on the ground, the "
+        f"directions are {ours:.0f}\u00b0 for this site\u2019s model and {theirs:.0f}\u00b0 for "
+        "HYSPLIT. "
         "They differ more on how far it reaches. Farthest distance from the plant where lead "
         "on the ground reaches 5 \u00b5g/ft\u00b2 by the end of the 8 hours:"
     )
@@ -1946,7 +2158,8 @@ def hysplit_compare_html(fa: Facts | None, pct: dict[str, str]) -> str:
     )
     return f"""
   <h3>{HYSPLIT_HEAD}</h3>
-  <p>{NOAA_WHAT} {what}</p>
+  <p>{NOAA_WHAT}</p>
+  <p>{what}</p>
   <p>{HYSPLIT_HOW}</p>
   <p>{line}</p>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
@@ -2068,6 +2281,7 @@ def _summary_html(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) ->
     note = window_note(lead)
     no_time = "</p>\n  <p>".join(time_note_paragraphs_html(built))
     pending = _esc(ctx.get("pending_note") or "")
+    weather = new_paragraphs(t.weather, "For ") if " For " in t.weather else t.weather
     return f"""<section id="summary" aria-labelledby="summary-h">
   <h2 id="summary-h">What the maps show</h2>
   <p class="caveat"><b>{CAVEAT}</b></p>
@@ -2085,7 +2299,7 @@ def _summary_html(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) ->
 {t.model or "main"} forecast
     shown on the map. The smaller number below it is the farthest that any of the \
 {ctx["n_models"]}
-    weather forecasts reaches, with either of two dry-deposition schemes (Zhang et al. 2001 and
+    weather forecasts reaches. It covers two dry-deposition schemes (Zhang et al. 2001 and
     its revision by Emerson et al. 2020). The map shows this when &ldquo;weather-model
     spread&rdquo; is on.</p>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
@@ -2096,9 +2310,11 @@ def _summary_html(f: Facts, ctx: dict[str, Any], t: _Text, more: list[Facts]) ->
   <h3>Lead in the air{on}</h3>
   <p>{t.air_html}</p>
   <h3>How this compares with the Army\u2019s maps</h3>
-  <p>{ARMY_COMPARE} Sources: <a href="{PERMIT_URL}" rel="noopener">{PERMIT_CITE}</a>; \
+  <p>{ARMY_COMPARE_PERMIT}</p>
+  <p>{ARMY_COMPARE_MITIGATED}</p>
+  <p>{ARMY_COMPARE_LEVELS} Sources: <a href="{PERMIT_URL}" rel="noopener">{PERMIT_CITE}</a>; \
 <a href="{ARMY_MAPS_PDF}" rel="noopener">{ARMY_MAPS_CITE}</a>.</p>
-  <p>{t.weather}</p>{hysplit_compare_html(ctx.get("archived"), ctx["pct"])}\
+  <p>{weather}</p>{hysplit_compare_html(ctx.get("archived"), ctx["pct"])}\
 {"".join(_day_html(m, ctx, lead) for m in more)}
   <h3>{ANALYSIS_QUESTION}</h3>
   <p>{ANALYSIS_HTML}</p>

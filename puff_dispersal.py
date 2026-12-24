@@ -638,7 +638,9 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         "instrument has a name, a description and, optionally, a shape and a detection "
         "limit. Each site has a kind, a latitude and longitude, its instruments and, "
         'optionally, an id and "readings". The readings give, for each instrument there, a '
-        "summary of its results or null",
+        'summary of its results or null. An optional "areas" gives results by area: a name, a '
+        "note, links and the areas, each with a label, closed lines, rows of counts and, "
+        "optionally, cautions to show with them",
     )
     p.add_argument(
         "--hysplit-overlay-note",
@@ -1362,7 +1364,7 @@ def _is_number(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-SAMPLE_STATUS = ("nd", "pending", "value", "background")
+SAMPLE_STATUS = ("nd", "pending", "value", "background", "available")
 
 
 def _sample_ok(x: object) -> bool:
@@ -1408,7 +1410,16 @@ def _site_result(r: Json) -> Json:
         # lab results, one per sample (EPA's water layer): optional counts and a list
         and all(
             k not in r or (isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0)
-            for k in ("before", "nondetect", "pending", "during", "untimed", "background", "above")
+            for k in (
+                "before",
+                "nondetect",
+                "pending",
+                "during",
+                "untimed",
+                "background",
+                "available",
+                "above",
+            )
         )
         # water: the line above which results count, and the highest result above it
         and ("floor" not in r or _is_number(r["floor"]))
@@ -1495,6 +1506,76 @@ def _site_layers(data: Json) -> Json:
     return {"kinds": kinds, "instruments": instruments, "sites": data["sites"]}
 
 
+AREA_PHASES = ("pre", "post", "total")
+
+
+def _area_row(row: Json) -> Json:
+    """Check one kind of sample in an area: counts and amounts for each phase, or null."""
+
+    def whole(v: object) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+    out: Json = {"sample": str(row["sample"])}
+    for phase in AREA_PHASES:
+        n = row[phase]
+        if n is not None and not (
+            all(whole(n[k]) for k in ("locations", "detect", "exceed"))
+            and all(whole(v) for v in n.values())
+            and max(n["detect"], n["exceed"]) <= n["locations"]
+        ):
+            msg = "an area's counts must be whole numbers, no more than its locations"
+            raise ValueError(msg)
+        out[phase] = n
+    if "amounts" in row:
+        amounts = {"unit": str(row["amounts"]["unit"])}
+        for phase in AREA_PHASES:
+            v = row["amounts"][phase]
+            if v is not None and not all(
+                v[k] is None or _is_number(v[k]) for k in ("average", "min", "max")
+            ):
+                msg = "an area's amounts must be numbers or null"
+                raise ValueError(msg)
+            amounts[phase] = v
+        out["amounts"] = amounts
+    return out
+
+
+def _site_areas(data: Json) -> Json:
+    """Return the areas of a file of sites (optional), checked: results by area, not by place.
+
+    Each area has an ID, a label, closed lines and rows. A row gives one kind of sample, its
+    counts before and after the event and in total, and optionally its amounts. The optional
+    "cautions" are sentences that the page shows with the area's table.
+    """
+    if "areas" not in data:
+        return {}
+    layer = data["areas"]
+    areas = [
+        {
+            "id": str(x["id"]),
+            "label": str(x["label"]),
+            "lines": _closed_lines(x["lines"]),
+            "rows": [_area_row(r) for r in x["rows"]],
+        }
+        | ({"cautions": [str(c) for c in x["cautions"]]} if x.get("cautions") else {})
+        for x in layer["areas"]
+    ]
+    if len({x["id"] for x in areas}) != len(areas):
+        msg = "areas repeat an ID"
+        raise ValueError(msg)
+    return {
+        "areas": {
+            "name": str(layer["name"]),
+            "note": str(layer.get("note", "")),
+            "links": [
+                {"text": str(ln["text"]), "url": _https(str(ln["url"]))}
+                for ln in layer.get("links", [])
+            ],
+            "areas": areas,
+        }
+    }
+
+
 def _reference_sites(a: argparse.Namespace) -> Json | None:
     """Return the sites of ``--reference-sites`` for the page, or nothing without it."""
     path = getattr(a, "reference_sites", None)
@@ -1510,6 +1591,7 @@ def _reference_sites(a: argparse.Namespace) -> Json | None:
             "links": [{"text": t, "url": _https(u)} for t, u in links],
             **{k: str(data[k]) for k in keep if k in data},
             **_site_layers(data),
+            **_site_areas(data),
         }
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         raise SystemExit(f"--reference-sites: {e!r}") from None

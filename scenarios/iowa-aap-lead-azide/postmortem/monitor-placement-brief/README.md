@@ -8,7 +8,7 @@ azide stockpile at the Iowa Army Ammunition Plant. The air filter results, and t
 column of Table 4, are as EPA had posted them by Nov. 30, 6:49 a.m. CST. The model runs
 and the text changed after those dates. See the line below.
 
-*Last updated Dec. 10, 2026, 8:23 a.m. CST. Every change since the first version is in the
+*Last updated Dec. 24, 2026, 10:01 a.m. CST. Every change since the first version is in the
 [revision history](#revision-history) at the end.*
 
 > **Unofficial.** This is a screening analysis by a private citizen and independent
@@ -318,14 +318,17 @@ what the highest amount would add to soil. Model estimates, not measurements.*
   deposition event," EPA said on Dec. 5. It said that they reached this conclusion after
   all air monitoring and sampling results came back non-detect for lead. It also said that
   this means the blast "did not produce an increase of lead in air, soil, water, or dust
-  outside of IAAAP" (EPA 2026i). It has not posted results for dust or tap water. On its
-  map those layers are still empty.
+  outside of IAAAP" (EPA 2026i). It had not posted results for dust or tap water then. On
+  Dec. 23, it posted them for homes, as counts and ranges for each area (EPA 2026n). They
+  are not by location, so this brief does not compare them with the cloud's path.
 - EPA also did not publish any result from the other air instruments that it lists at its
   sites. These are the DustTrak particulate monitors, the AreaRAE gas monitors and the
   Summa canisters, which sample air for volatile organic compounds. On Dec. 6 this brief
   checked all of EPA Region 7's public map layers and viewers, epa.gov/IowaData and EPA's
   response site. The documents on that response site are permit materials, and Missouri's
-  Department of Natural Resources posts no air data of its own. The only particle
+  Department of Natural Resources posts no air data of its own. On Dec. 24, after EPA's
+  release of Dec. 23, this brief checked EPA's map layers, viewer and response site again.
+  They still had no results from these instruments. The only particle
   measurements published are the University of Iowa team's, which measure all dust, not
   lead alone ("What an independent team's surface samples show").
 - EPA's viewer at epa.gov/IowaData, updated Dec. 4, has a page named "Sample Viewer v7"
@@ -2182,6 +2185,11 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
   (retrieved Dec. 2, 2026). Source of the release of "the data set for over 100 pre- and
   post-detonation soil samples." EPA's posted results are saved for the site's map in
   `scenarios/iowa-aap-lead-azide/epa_sites.json`.
+- EPA, 2026n: Summary of US EPA residential sampling results, Iowa Army Ammunition Plant
+  response. One page, created Dec. 23, 2026,
+  https://response.epa.gov/sites/17211/files/Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf
+  (retrieved Dec. 23, 2026). It gives the average, lowest and highest result for each area
+  and kind of sample, before and after the blast.
 - Esri: World Imagery (Esri, Maxar, Earthstar Geographics), and USA Counties Generalized
   Boundaries, from the Census Bureau's county boundaries.
 - Google Research, 2026: ARCO-ERA5, the analysis-ready copy of ERA5 on Google Cloud, Zarr
@@ -2280,6 +2288,14 @@ Iowa Lead Tracker, an unofficial public project by a private citizen
 ## Revision history
 
 Newest first. Times are Central.
+
+*Updated Dec. 24, 2026, 10:01 a.m. CST: "What is needed now" says that EPA still had no
+results from its DustTrak, AreaRAE and Summa instruments on its public pages on Dec. 24. No
+model was rerun, and no number changed.*
+
+*Updated Dec. 23, 2026, 9:35 p.m. CST: "What is needed now" says that EPA posted its results
+for dust and tap water at homes on Dec. 23, by area and not by location. No model was
+rerun, and no number changed.*
 
 *Updated Dec. 10, 2026, 8:23 a.m. CST: the brief now states that every rerun on the records
 puts the path south of the monitors. It also says that a wide cloud can still cover a

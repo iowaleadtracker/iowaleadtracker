@@ -94,6 +94,10 @@ scan the map page. CI runs it on the build job's site.
   published map. If you want a change to alter the maps, regenerate the file with
   `python -m tests.test_regression`. Then say why in the commit. If you don't, a failure
   here is a bug.
+- **Check dated text against saved data of that date.** `data/epa_tables_dec23.json` is a
+  frozen copy of EPA's soil and water tables, as posted on Dec. 23. Don't refresh it. Each
+  EPA refresh runs these tests on newer data, so a test of `epa_sites.json` must also pass
+  when EPA adds results.
 - **Don't weaken `test_site.py`.** It guards the warnings that tell readers that the site
   is not an official safety map. Change the wording on the site and in the test together.
   Never change only the test.

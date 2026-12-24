@@ -94,6 +94,22 @@ def rendered_two_days(facts_ctx: tuple[dict[str, Any], dict[str, Any]]) -> tuple
     return fs.render(facts, ctx, [thursday])
 
 
+def one_paragraph(text: str) -> str:
+    """Join the paragraphs that forecast_summary.new_paragraphs splits a text into."""
+    return text.replace("</p>\n  <p>", " ")
+
+
+def epa_tables(name: str) -> list[dict[str, Any]]:
+    """Return EPA's soil or water results as posted on Dec. 23, one dict for each row.
+
+    The page's text is dated, so it is checked against this frozen copy. epa_sites.json gets
+    newer results with each refresh, and a new row there must not fail the refresh's tests.
+    """
+    path = Path(__file__).parent / "data" / "epa_tables_dec23.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    return [dict(zip(saved[f"{name}_columns"], row, strict=True)) for row in saved[name]]
+
+
 @pytest.mark.slow
 def test_summary_carries_the_warnings(rendered: tuple[str, list, str]) -> None:
     summary, _, _ = rendered
@@ -134,7 +150,7 @@ def test_analysis_after_the_blast_is_reported_with_its_caveat(
     assert "preliminary, unofficial analysis" in fs.ANALYSIS
     assert "safe" not in fs.ANALYSIS.lower()
     shown = html.escape(fs.ANALYSIS, quote=False)
-    assert f"<h3>{fs.ANALYSIS_QUESTION}</h3>\n  <p>{shown}" in summary
+    assert f"<h3>{fs.ANALYSIS_QUESTION}</h3>\n  <p>{shown}" in one_paragraph(summary)
     assert f'<a href="{works_cited.ANALYSIS_PATH}">Read the preliminary analysis</a>' in summary
     assert f'<a href="{works_cited.PLUME_PATH}">plume-direction report</a>' in summary
     assert summary.index(fs.ANALYSIS_QUESTION) < summary.index("How sure is this?")
@@ -201,7 +217,7 @@ def test_summary_questions_and_llms_describe_the_default_view(
     facts, ctx = facts_ctx
     summary, faq, llms = fs.render(facts, {**ctx, "archived": facts})
     view = fs.default_view(ctx["pct"]["mid"])
-    assert f"<h3>{fs.DEFAULT_VIEW_HEAD}</h3>\n  <p>{view}</p>" in summary
+    assert f"<h3>{fs.DEFAULT_VIEW_HEAD}</h3>\n  <p>{view}</p>" in one_paragraph(summary)
     order = [
         fs.DEFAULT_VIEW_HEAD,
         fs.ARCHIVED_HEAD,
@@ -1158,17 +1174,20 @@ def test_about_box_leads_with_official_links() -> None:
     assert fs.CBS2_RESUME_URL in lead
     assert "Follow official instructions." in lead
     assert "(Updated X.)" in lead
-    # short: the details are in Methodology (120 since EPA's Dec. 5 conclusion)
-    assert len(lead.split()) < 120
+    # short: the details are in Methodology (165 since EPA's Dec. 23 release: its high
+    # results, and what it has not posted, are here too, in short sentences)
+    assert len(lead.split()) < 165
     # each of EPA's reports since the blast, in a clause, and what is still to come
     # (water and EPA's conclusion: its Dec. 5 release, after its Dec. 3 and Nov. 28 ones)
-    for url in (fs.EPA_DEC5_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
+    for url in (fs.EPA_DEC23_URL, fs.EPA_DEC5_URL, fs.EPA_CASSETTE_URL, fs.EPA_SOIL_DATA_URL):
         assert url in lead
-    assert "water under its action level" in lead
+    assert "public and surface water under its action level" in lead
+    assert "51 locations had soil above its screening level, before or after the blast" in lead
+    assert "tap water at two locations was not below its action level (" in lead
+    assert "not posted homes\u2019 results by location, or its repeat sampling." in lead
     assert "said the blast was not a lead deposition event (" in lead
     assert "non-detects on all 61 air filters" in lead
-    assert "soil within background at 57 locations" in lead
-    assert "tap water, dust and soil at structures are still to come" in lead
+    assert "soil away from structures within background at 57 locations (" in lead
     assert "safe" not in fs.ABOUT_WHEN.lower()
     moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):
@@ -1200,8 +1219,9 @@ def test_about_box_leads_with_official_links() -> None:
     order = [
         "Before the blast",
         "At 3 p.m. CST that day",
-        fs.EARLY_AIR,
+        fs.EARLY_AIR_READINGS,
         "That evening",
+        fs.STILL_PENDING,  # after EPA's newest results
         "latest maps",
         "1-800-621-3362",
         "(As of X.)",
@@ -1210,8 +1230,11 @@ def test_about_box_leads_with_official_links() -> None:
     assert "Follow official instructions." not in note  # said in the header, caveat and FAQ
     assert "As of this update" not in note
     paras = fs.time_note_paragraphs_html("X")
-    assert len(paras) == 3
+    assert " ".join(paras) == fs.time_note_html("X")  # the same words, a paragraph per topic
     assert paras[1].startswith("At 3 p.m. CST that day")
+    assert paras[2].startswith("That evening")
+    for day in ("Nov. 28", "Nov. 29", "Nov. 30", "Dec. 2", "Dec. 3", "Dec. 5", "Dec. 23"):
+        assert sum(x.startswith(f"On {day}, ") for x in paras) == 1, day
 
 
 def test_blast_status_says_to_wait_for_the_army() -> None:
@@ -1262,15 +1285,15 @@ def test_observed_weather_at_blast_time() -> None:
 
 
 def test_early_air_readings_say_lab_results_are_pending() -> None:
-    """Early EPA readings are attributed, linked, and say more sampling is still needed."""
-    assert "early readings only" in fs.EARLY_AIR.lower()
-    for text in (fs.EARLY_AIR, fs.EARLY_AIR_HTML):
+    """Early EPA readings are attributed, linked, and say more results are still needed."""
+    assert "early readings only" in fs.EARLY_AIR_READINGS.lower()
+    for text in (fs.EARLY_AIR_READINGS, fs.STILL_PENDING, fs.EARLY_AIR_HTML):
         assert "safe" not in text.lower()  # no verdicts about anyone's safety
-    assert "still pending and are needed" in fs.EARLY_AIR
+    assert "Both are needed before anyone knows where lead settled." in fs.STILL_PENDING
     # the header: the first wipes are in (one site on the path), more points are needed
     assert "are still needed</b> before anyone knows where lead settled" in fs.EARLY_AIR_HTML
-    # some soil results are out (EPA, Nov. 30), so what is pending is "more" of it
-    assert "more soil sampling, and from dust and tap-water sampling" in fs.EARLY_AIR
+    # since Dec. 23 EPA gives results for homes by area, so what is missing is their places
+    assert "has not posted its results for homes by location" in fs.STILL_PENDING
     # EPA's Nov. 28 water results: attributed and linked wherever the official word is given
     assert "no lead in the 38 water samples" in fs.EPA_WATER
     assert "safe" not in fs.EPA_WATER.lower()
@@ -1310,8 +1333,14 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     found = fs.EPA_SOIL_DATA_FOUND
     assert ("Dec. 2", found) in fs.AFTER_BLAST_ITEMS
     assert found in fs.EPA_WATER
-    saved = json.loads((site.HERE / "epa_sites.json").read_text())
-    lab = [x for s in saved["sites"] for x in (s["readings"].get("soil") or {}).get("lab", [])]
+    lab = epa_tables("soil")
+    # EPA added 13 results by Dec. 9. The text is of its Dec. 2 table, so count without them
+    added = {
+        *("2600621-54", "2600622-54", "2600621-55", "2600621-56", "2600622-55", "2600636-15"),
+        *("2600621-25", "2600622-25", "2600636-12", "2600636-14", "2600621-12", "2600622-12"),
+        "2600636-13",
+    }
+    lab = [x for x in lab if x["id"] not in added]
     assert (
         len(lab),
         len({x["at"] for x in lab}),
@@ -1321,7 +1350,7 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
     ) == fs.EPA_SOIL_DATA_COUNTS
     n, places, before, after, top = fs.EPA_SOIL_DATA_COUNTS
     assert f"{n} results from {places} locations, {before} from before the blast" in found
-    assert f"{after} from after it. The highest is {top} mg/kg" in found
+    assert f"{after} from after it. The highest was {top} mg/kg" in found
     assert "no lead was deposited in soil" in found  # EPA's words, attributed to EPA
     assert "It didn't say what method the lab used." in found
     assert "put on the ground add less than 0.1 mg/kg to soil" in found
@@ -1332,15 +1361,16 @@ def test_early_air_readings_say_lab_results_are_pending() -> None:
         r.startswith("EPA Press Office, 2026e:") and fs.EPA_SOIL_DATA_URL in r
         for r in works_cited.REFERENCES
     )
-    assert fs.EARLY_AIR in fs.time_note("X")
+    assert fs.EARLY_AIR_READINGS in fs.time_note("X")
+    assert fs.STILL_PENDING in fs.time_note("X")
     assert fs.EPA_VIEWER_URL in fs.time_note_html("X")
-    assert any(r.startswith("EPA Region 7, 2026:") for r in works_cited.REFERENCES)
+    assert any(r.startswith("EPA Region 7, 2026a:") for r in works_cited.REFERENCES)
     assert any(r.startswith("New York Times, 2026:") for r in works_cited.REFERENCES)
 
 
 def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     """EPA's Dec. 3 and Dec. 5 water data: its words attributed, the counts from its table."""
-    saved = json.loads((site.HERE / "epa_sites.json").read_text())
+    water = epa_tables("water")
     dec3 = fs.EPA_WATER_DATA_FOUND
     assert ("Dec. 3", dec3) in fs.AFTER_BLAST_ITEMS
     assert dec3 in fs.EPA_WATER
@@ -1355,20 +1385,23 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     # nothing from its other air instruments (checked Dec. 6), and its private v7 viewer
     for word in ("(DustTrak)", "(AreaRAE)", "(Summa)"):
         assert word in found
-    assert "a new version that the public can\u2019t open yet" in found
+    # last, after the release's citation: it isn't from the release
+    assert found.endswith("had a page for a new version that the public couldn\u2019t open.")
     assert "17 public water systems and 13 recreational water locations" in found
-    waters = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
-    above = [x for r in waters for x in r["lab"] if x["v"] > r["floor"]]
+    above = [x for x in water if x["place"] and x["v"] > 1]  # 1 ug/L: what U and UJ get
     at = {x["at"] for x in above}
     post = [x for x in above if x["when"] == "post"]
     counts = (len(above), len(at), len(post), len({x["at"] for x in post}))
     assert counts == fs.EPA_WATER_DATA_COUNTS
     n, places, after, _ = counts
-    assert f"In its own table, {n} results at {places} locations are above 1 part per" in found
-    assert f"Of these, {after} are from after the blast" in found
-    assert f"All {after} are in water that EPA labels \u201craw.\u201d" in found
+    assert (
+        f"{n} of its results for places on this site\u2019s map were above that, at {places} "
+        "locations." in found
+    )
+    assert f"Of these, {after} were from after the blast" in found
+    assert f"All {after} were in water that EPA labels \u201craw.\u201d" in found
     assert all(x["activity"] == "raw" for x in post)
-    names = [s["id"] for s in saved["sites"] if s["kind"] == "water"]
+    names = {x["place"] for x in water if x["place"]}
     towns = (
         ("IL0670400", "Hamilton"),
         ("IA5640019", "Keokuk"),
@@ -1382,7 +1415,9 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
         assert town in found
     top = max(post, key=lambda x: x["v"])
     assert (top["at"], top["v"], top["date"]) == ("IL0670400", 7.47, "2026-11-26")
-    assert "The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26" in found
+    assert "The highest of those was 7.47 parts per billion, at Hamilton on Nov. 26" in found
+    # the release names no place: these counts are from EPA's table
+    assert f"at Hamilton on Nov. 26 ({fs.EPA_TABLES_CITE})." in found
     for text in (dec3, found):
         assert "safe" not in text.lower()
     for cite, url, ref in (
@@ -1393,6 +1428,156 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
         assert any(
             r.startswith(f"EPA Press Office, {ref}:") and url in r for r in works_cited.REFERENCES
         )
+
+
+def test_epas_residential_results_are_given_as_posted() -> None:
+    """EPA's Dec. 23 release: the text's numbers are its table's and PDF's, with the limits."""
+    found = fs.EPA_DEC23_FOUND
+    assert ("Dec. 23", found) in fs.AFTER_BLAST_ITEMS
+    assert found in fs.EPA_WATER
+    # the text is of Dec. 23, so it is checked against the counts of that day, which the
+    # transcription keeps. epa_sites.json can have newer ones
+    pdf = json.loads((site.HERE / "epa_residential_summary.json").read_text())
+    areas: dict[str, dict[str, dict]] = {}
+    for x in pdf["counts"]:
+        areas.setdefault(x["area"], {})[x["sample"]] = dict(x)
+    names = {
+        ("Dust Wipe", "Exterior"): "Dust, outside",
+        ("Soil", "Soil"): "Soil",
+        ("Tap Water", "Hose Water"): "Hose water",
+    }
+    for x in pdf["rows"]:
+        if (x["matrix"], x["sub"]) in names:
+            areas[x["area"]][names[x["matrix"], x["sub"]]]["amounts"] = x
+    assert len(areas) == 6  # "each of six areas"
+
+    def share(area: str, sample: str, phase: str) -> tuple[int, int]:
+        n = areas[area][sample][phase]
+        return n["detect"], n["locations"]
+
+    inside = [share("SW_R5", "Dust, inside", p) for p in ("pre", "post")]
+    outside = [share("SW_R5", "Dust, outside", p) for p in ("pre", "post")]
+    assert "at {} of {} locations before the blast and {} of {} after it".format(
+        *inside[0], *inside[1]
+    ) in (found)
+    assert "counts were {} of {} before and {} of {} after".format(*outside[0], *outside[1]) in (
+        found
+    )
+
+    def rise(area: str, sample: str) -> float:
+        (a, b), (c, d) = (share(area, sample, p) for p in ("pre", "post"))
+        return c / d - a / b
+
+    # 5 to 10 miles southwest rose too, by less; farther out changed less than that, and some fell
+    for sample in ("Dust, inside", "Dust, outside"):
+        far = [rise(a, sample) for a in ("SW_R15", "SW_R15UP")]
+        assert rise("SW_R5", sample) > rise("SW_R10", sample) > max(map(abs, far))
+        assert min(far) < 0
+    top = {
+        s: [areas["SW_R15"][s]["amounts"][p]["max"] for p in ("post", "pre")]
+        for s in ("Dust, outside", "Soil")
+    }
+    assert top == {"Dust, outside": [255, 11.6], "Soil": [1300, 199]}
+    assert "255 \u00b5g/ft\u00b2 after the blast and 11.6 before it" in found
+    assert "1,300 mg/kg after the blast and 199 before it" in found
+    soils = [r for rows in areas.values() for s, r in rows.items() if "oil" in s]
+    assert sum(r["total"]["exceed"] for r in soils) == 0
+    assert "counts no soil exceedances in any area" in found
+    assert "51 locations had soil above its screening level of 200 mg/kg" in found
+    taps = {a: rows["Tap water"]["post"]["detect"] for a, rows in areas.items() if rows}
+    assert taps == {"NW": 1, "SE": 0, "SW_R5": 0, "SW_R10": 0, "SW_R15": 0, "SW_R15UP": 0}
+    assert "2.28 parts per billion, in the northwest area" in found
+    hose = areas["SW_R15UP"]["Hose water"]["amounts"]
+    assert (hose["pre"]["max"], hose["post"]["max"]) == (551, 116)
+    assert "551 parts per billion before the blast and 116 after it" in found
+    # the two locations the release puts at EPA's action level or above it: in the PDF, only
+    # the hose and one outdoor spigot are that high
+    high = {
+        (x["area"], x["sub"])
+        for x in pdf["rows"]
+        if x["matrix"] == "Tap Water" and max(x[p]["max"] for p in ("pre", "post") if x[p]) >= 15
+    }
+    assert high == {("SW_R15UP", "Hose Water"), ("SW_R15UP", "Outdoor Spigot")}
+    spigot = next(x for x in pdf["rows"] if x["sub"] == "Outdoor Spigot")
+    assert (spigot["pre"]["max"], spigot["post"]) == (16, None)
+    assert "The spigot had 16 before the blast and no result after it" in found
+    # EPA's conclusion is attributed; the limits are there; no verdict
+    assert "It said they reaffirm its conclusion" in found
+    for part in (
+        "didn\u2019t sample every location both before and after",
+        "can come from old paint",
+        "from due south to due west",
+        "don\u2019t show by themselves whether the blast caused a change",
+    ):
+        assert part in found
+    assert "safe" not in found.lower()
+    # public results that the maps leave out are named, with the reason
+    assert "soil results for 27 community properties" in found
+    assert "This site doesn\u2019t map them, for privacy" in found
+    for cite, url, ref in (
+        (fs.EPA_DEC23_CITE, fs.EPA_DEC23_URL, "EPA Press Office, 2026h:"),
+        (fs.EPA_RESIDENTIAL_CITE, fs.EPA_RESIDENTIAL_URL, "EPA Region 7, 2026b:"),
+        (fs.EPA_COMMUNITY_CITE, fs.EPA_COMMUNITY_URL, "EPA Region 7, 2026c:"),
+    ):
+        assert (cite, url) in fs.NAMED_SOURCES
+        assert f"({cite})" in found  # alone in its parentheses, so the page links it
+        assert any(r.startswith(ref) and url in r for r in works_cited.REFERENCES)
+
+
+def test_dust_counts_outside_the_southwest_are_given_too() -> None:
+    """The text gives every dust count of the areas that aren't southwest, and says they're few."""
+    saved = json.loads((site.HERE / "epa_residential_summary.json").read_text())
+    rows = {(x["area"], x["sample"]): x for x in saved["counts"]}
+    found = fs.EPA_DEC23_FOUND
+    for area, sample, words in (
+        ("SE", "Dust, inside", "at {} of {} locations before the blast and {} of {} after it"),
+        ("SE", "Dust, outside", "the counts were {} of {} and {} of {}."),
+        ("NW", "Dust, inside", "the counts inside were {} of {} and {} of {}"),
+        ("NW", "Dust, outside", "outside {} of {} and {} of {}."),
+    ):
+        x = rows[area, sample]
+        n = [x[p][k] for p in ("pre", "post") for k in ("detect", "locations")]
+        assert words.format(*n) in found
+        assert max(n) < 10
+    # the distances are EPA's names for its areas, and its outlines don't agree with them
+    assert "about twice as far out, to 10, 20 and 30 miles" in found
+    assert found.index("The distances below are from") < found.index("Within 5 miles southwest")
+    # what the release's title names and its text doesn't give, with the day of the check
+    assert "Its title names air, but it gives no new air results. On Dec. 24, this site" in found
+    assert "With so few locations, one result changes a share a lot." in found
+    assert not [k for k in rows if k[0] == "NE"]  # "no results for the northeast"
+
+
+def test_epas_newer_soil_and_water_results_are_given_too() -> None:
+    """The results that EPA added by Dec. 23, also the water results that it doesn't place."""
+    lab = epa_tables("soil")
+    top = max(lab, key=lambda x: x["v"])
+    n, places, most, unplaced, at, above, after, post, pre = fs.EPA_TABLES_COUNTS
+    assert (len(lab), len({x["at"] for x in lab}), top["v"]) == (n, places, most)
+    assert top["when"] == "post"
+    assert 8.4 <= most <= 38.2  # "inside" EPA's background
+    water = [x for x in epa_tables("water") if not x["place"]]
+    high = [x for x in water if x["v"] > 1]
+    since = [x["v"] for x in high if x["when"] == "post"]
+    before = [x["v"] for x in high if x["when"] == "pre"]
+    assert (len(water), len({x["at"] for x in water}), len(high)) == (unplaced, at, above)
+    assert (len(since), max(since), before) == (after, post, [pre])
+    found = fs.EPA_DEC23_FOUND
+    assert f"had {n} results from {places} locations. The highest was {most} mg/kg" in found
+    assert f"had {unplaced} results at {at} locations that its list" in found
+    assert f"Of these, {above} were above 1 part per billion." in found
+    assert f"there were {after}, and the highest was {post} parts per billion" in found
+    assert f"there was one, {pre} parts per billion" in found
+    # the release's samples above 200 from before the blast aren't in the PDF's ranges
+    assert "counts 67 samples above that level from before the blast and 64 from after" in found
+    pdf = json.loads((site.HERE / "epa_residential_summary.json").read_text())
+    assert max(x["pre"]["max"] for x in pdf["rows"] if x["matrix"] == "Soil" and x["pre"]) < 200
+    assert "no soil result above 200 from before the blast in any area" in found
+    assert (fs.EPA_TABLES_CITE, fs.EPA_VIEWER_URL) in fs.NAMED_SOURCES
+    # EPA's PDF has amounts and no counts: the counts for homes cite the viewer's table
+    assert f"and some fell ({fs.EPA_TABLES_CITE})." in found
+    assert f"no soil exceedances in any area ({fs.EPA_TABLES_CITE})." in found
+    assert f"before the blast in any area ({fs.EPA_RESIDENTIAL_CITE})." in found
 
 
 def test_illinois_epas_statement_is_quoted_whole_and_attributed() -> None:

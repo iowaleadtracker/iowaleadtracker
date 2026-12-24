@@ -8,19 +8,19 @@
 :root {
   --bg: #f6f5f2; --surface: #ffffff; --ink: #1d1d1b; --ink-2: #55544f; --ink-3: #6b6a64;
   --line: #e3e1db; --accent: #2a78d6; --map-bg: #e9e7e1; --chip: #f0efec;
-  --c-air: #eb6834; --c-dry: #8b5f31; --c-wet: #1baf7a; --c-bnd: #6a3fb5;
+  --c-air: #eb6834; --c-dry: #8b5f31; --c-wet: #1baf7a; --c-bnd: #6a3fb5; --c-area: #a3246f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161615; --surface: #1f1f1d; --ink: #f0efea; --ink-2: #b9b8b1; --ink-3: #9a9993;
     --line: #34332f; --accent: #3987e5; --map-bg: #262624; --chip: #2a2a27;
-    --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2;
+    --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2; --c-area: #f3a6d8;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --surface: #1f1f1d; --ink: #f0efea; --ink-2: #b9b8b1; --ink-3: #9a9993;
   --line: #34332f; --accent: #3987e5; --map-bg: #262624; --chip: #2a2a27;
-  --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2;
+  --c-air: #d95926; --c-dry: #ad7f4c; --c-wet: #199e70; --c-bnd: #b99cf2; --c-area: #f3a6d8;
 }
 * { box-sizing: border-box; }
 /* eslint-disable-next-line css/no-important -- hidden must win over any display rule */
@@ -189,6 +189,15 @@ body.embedded > header { display: none; }
 #legsite dd .muted { font-size: 11px; }
 #legsite .inst { margin: 5px 0 0; padding: 0; list-style: none; color: var(--ink-2); }
 #legsite .inst b { color: var(--ink); font-weight: 600; }
+/* results by area (the "areas" of --reference-sites): the key, and the picked area's table */
+#legareas { width: 0; min-width: max(270px, 100%); }
+.legend.below #legareas { width: auto; min-width: 0; }
+#areapick { max-width: 190px; font: inherit; font-size: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 4px; }
+#areadetail table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin: 4px 0; }
+#areadetail caption { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink); padding: 2px 0; }
+#areadetail th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 1px 4px 1px 0; vertical-align: top; }
+#areadetail tbody th[colspan] { color: var(--ink); font-weight: 600; padding-top: 5px; border-top: 1px solid var(--line); }
+#areadetail td { padding: 1px 0 1px 4px; vertical-align: top; }
 #map.onsite { cursor: pointer; }
 </style>
 </head>
@@ -216,6 +225,7 @@ body.embedded > header { display: none; }
       <div class="lz" id="legenv" hidden></div>
       <div id="legref" hidden></div>
       <div id="legbnd" hidden></div>
+      <div id="legareas" hidden></div>
       <div id="legsites" hidden></div>
       <div id="legsite" hidden></div>
       <div class="lz lpath" id="legpath" style="margin-top:4px"><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Path of the cloud's center, labeled with the local time it passes</div>
@@ -311,6 +321,7 @@ body.embedded > header { display: none; }
   <label class="opt" id="bndwrap" hidden><input type="checkbox" id="showBnd" checked autocomplete="off"> <span id="bndlabel"></span></label>
   <label class="opt" id="refwrap" hidden><input type="checkbox" id="showRef"> <span id="reflabel"></span></label>
   <label class="opt" id="siteswrap" hidden><input type="checkbox" id="showSites" checked autocomplete="off"> <span id="siteslabel"></span></label>
+  <label class="opt" id="areaswrap" hidden><input type="checkbox" id="showAreas" checked autocomplete="off"> <span id="areaslabel"></span></label>
   <label class="opt"><input type="checkbox" id="showPuffs" checked> puffs</label>
   <label class="opt"><input type="checkbox" id="showWind" checked> wind</label>
   <label class="opt" id="skywrap"><input type="checkbox" id="showSky"> sky cover &amp; rain</label>
@@ -705,7 +716,7 @@ renderStatic();
 
 // ---------- state ----------
 const S = {
-  hour: 1, field: "conc", units: M.units || "mass", puffs: true, wind: true, sky: false, hy: false, ref: false, bnd: false, sites: false, base: "auto", playing: false,
+  hour: 1, field: "conc", units: M.units || "mass", puffs: true, wind: true, sky: false, hy: false, ref: false, bnd: false, sites: false, areas: false, base: "auto", playing: false,
   lat: M.lat, lon: M.lon, z: 8,
   zoneMetric: M.zoneMetric || "m60", locs: M.loc.map((l) => l.value), track: true, env: false,
   dlocs: M.depLoc ? M.depLoc.map((l) => l.value) : [1e-6, 1e-5, 1e-4],
@@ -1064,6 +1075,9 @@ const headline = (s) => resultOf(s, mainInst(s));
 // result without one of them.
 function labResultsDl(r) {
   const u = esc(r.unit || ""), done = r.samples.filter((x) => x.status !== "pending");
+  // "available": EPA says only that it has lab results there. The table (r.lab) lists them, so
+  // the page doesn't also list these.
+  const listed = r.samples.filter((x) => !(x.status === "available" && r.lab && r.lab.length));
   const lab = Array.isArray(r.lab) && r.lab.length ? r.lab : null;
   const plural = (n, w) => `${esc(n)} ${w}${n === 1 ? "" : "s"}`;
   const flags = (Array.isArray(r.flagNames) && r.flagNames.length ? r.flagNames : ["U", "UJ"]).map(esc);
@@ -1072,6 +1086,7 @@ function labResultsDl(r) {
   // soil results come with no time and no word on which samples EPA took before or after the blast ("untimed")
   const counts = r.during ? `${esc(r.during)} labeled &ldquo;during event&rdquo; by EPA, with no sampling time` +
     (r.posted > r.during || r.before ? `; ${esc(r.posted - r.during)} more since the blast, ${esc(r.before || 0)} before it` : "")
+    : lab && r.available && r.available === r.untimed ? labCounts
     : r.untimed != null ? (r.untimed ? `${esc(r.untimed)} posted by EPA, with no sampling time` : "none yet") +
       (lab ? `<br>${labCounts}` : "")
     : lab ? labCounts : `${esc(r.posted)} collected since the blast, ${esc(r.before || 0)} before it`;
@@ -1089,7 +1104,7 @@ function labResultsDl(r) {
     // with the lab's results EPA cites a range for the region (in the description above)
     (r.background ? `<dt>Background level</dt><dd>${lab ? "EPA gives a range for the region, none for this location" : "not published by EPA"}</dd>` : "") +
     "<dt>Detection limit</dt><dd>not published by EPA</dd></dl>" +
-    (r.samples.length ? `<p class="inst samples">${r.samples.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>` : "") +
+    (listed.length ? `<p class="inst samples">${listed.map((x) => `${esc(x.id || "Sample")} <span class="muted">${x.t ? fmtWhen(x.t) : x.when ? esc(x.when) : "not yet collected"}</span>: ${esc(x.result || "–")}${x.status === "value" ? " " + u : ""}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ""}`).join("<br>")}</p>` : "") +
     (lab ? `<p class="inst samples lab">${lab.map((x) => `${esc(x.id || "Sample")} <span class="muted">${esc(x.at || "")}, ${fmtDay(x.date)}, ${x.activity ? `${esc(x.activity)} water, ` : ""}${x.when === "post" ? "post-detonation" : "pre-detonation"} per EPA</span>: ${esc(x.v)} ${u}, ${x.flag ? `flagged ${esc(x.flag)}` : "no flag"}`).join("<br>")}</p>` : "");
 }
 function resultsDl(r, inst) {
@@ -1132,6 +1147,71 @@ function pendingKey() {
   if (!sites.length) return "";
   const shapes = kindsInOrder().filter(([k]) => sites.some((s) => s.kind === k)).map(([, v]) => shapeSvg(v.shape, "#fff", true)).join("");
   return `<div class="lz">${shapes}<span>Dotted outline: a result still pending (${sites.length} site${sites.length > 1 ? "s" : ""})</span></div>`;
+}
+// ---------- results by area (the "areas" of --reference-sites) ----------
+// For example an agency's residential results, which it posts as counts for each area and not
+// for each home. The box is off at first, because the areas cover most of the map. The map
+// draws only their outlines, and shades the picked one. A tap or click on an area (not on a
+// site), or the list in the key, opens its table: the counts as posted, with the source's
+// words for them.
+const AREAS = (SITES && SITES.areas) || null;
+let areaSel = null;
+const areaColor = () => (bndOnDark() ? "#f3a6d8" : "#a3246f");
+function drawAreas() {
+  if (!S.areas) return;
+  const trace = (line) => { line.forEach(([la, lo], i) => { const [x, y] = toScreen(la, lo); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); };
+  if (areaSel) { ctx.beginPath(); areaSel.lines.forEach(trace); ctx.fillStyle = "rgba(226,120,190,0.28)"; ctx.fill("evenodd"); }
+  ctx.lineJoin = "round";
+  for (const [color, width] of [[bndOnDark() ? "rgba(22,22,21,0.8)" : "rgba(255,255,255,0.85)", 3.5], [areaColor(), 1.5]]) {
+    ctx.strokeStyle = color;
+    for (const a of AREAS.areas) { ctx.lineWidth = width + (a === areaSel ? 1 : 0); ctx.beginPath(); a.lines.forEach(trace); ctx.stroke(); }
+  }
+  ctx.lineJoin = "miter";
+}
+function areaAt(x, y) {                           // the area under a point of the map (even-odd rule)
+  if (!S.areas) return null;
+  const [la, lo] = toLatLon(x, y);
+  return AREAS.areas.find((a) => a.lines.reduce((inside, line) => {
+    for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
+      const [yi, xi] = line[i], [yj, xj] = line[j];
+      if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }, false)) || null;
+}
+const AREA_PHASES = ["pre", "post", "total"];
+function areaTable(a) {
+  if (!a.rows.length) return `<table><caption>${esc(a.label)}</caption></table><p class="legnote" style="border-top:0;padding-top:0;margin-top:0">EPA&rsquo;s table has no results for this area.</p>`;
+  const cells = (f) => AREA_PHASES.map((p) => `<td>${f(p)}</td>`).join("");
+  // Where the lab detected no lead and EPA gives one amount, that amount is only the lab's
+  // reporting limit. EPA gives a range for some areas with no detections: that shows as posted.
+  const onlyLimit = (r, p) => r[p] && r[p].detect === 0 && r.amounts[p].min === r.amounts[p].max;
+  const amount = (r, p, f) => (!r.amounts[p] ? "–" : onlyLimit(r, p) ? "none detected" : f(r.amounts[p])), num = (v) => (v == null ? "not given" : esc(v));
+  const cautions = (a.cautions || []).map((c) => `<p class="legnote" style="border-top:0;padding-top:0;margin:4px 0 0">${esc(c)}</p>`).join("");
+  return `${cautions}<table><caption>${esc(a.label)}</caption><thead><tr><th scope="col">Counts of locations</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Total</th></tr></thead><tbody>` +
+    a.rows.map((r) => `<tr><th scope="rowgroup" colspan="4">${esc(r.sample)}</th></tr>` +
+      `<tr><th scope="row">Lead detected</th>${cells((p) => (r[p] ? `${esc(r[p].detect)} of ${esc(r[p].locations)}` : "–"))}</tr>` +
+      `<tr><th scope="row">Exceedances</th>${cells((p) => (r[p] ? esc(r[p].exceed) : "–"))}</tr>` +
+      (r.amounts ? `<tr><th scope="row">Average, ${esc(r.amounts.unit)}</th>${cells((p) => amount(r, p, (v) => num(v.average)))}</tr>` +
+        `<tr><th scope="row">Lowest to highest</th>${cells((p) => amount(r, p, (v) => `${num(v.min)} to ${num(v.max)}`))}</tr>` : "")).join("") +
+    "</tbody></table>" +
+    (a.rows.some((r) => r.amounts) ? `<p class="legnote" style="border-top:0;padding-top:0;margin-top:0">Where the lab detected no lead in a sample, EPA counts the lab&rsquo;s reporting limit. So an average, lowest or highest amount can be only that limit.</p>` : "");
+}
+function areaDetail() {                           // the picked area's table; the key around it stays
+  $("areapick").value = areaSel ? areaSel.id : "";
+  $("areadetail").innerHTML = areaSel ? areaTable(areaSel) : "";
+}
+function areaLegend() {
+  $("legareas").hidden = !S.areas;
+  if (!S.areas) return;
+  const links = AREAS.links.filter((l) => /^https:\/\//i.test(l.url))
+    .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join(", ");
+  $("legareas").innerHTML = `<div class="lz"><svg width="26" height="10" aria-hidden="true"><rect x="2" y="1.5" width="22" height="7" rx="1" fill="none" style="stroke:var(--c-area)" stroke-width="1.75"/></svg><span>${esc(AREAS.name)}</span></div>` +
+    `<label class="lz">Results for <select id="areapick"><option value="">an area…</option>${AREAS.areas.map((a) => `<option value="${esc(a.id)}">${esc(a.label)}</option>`).join("")}</select></label>` +
+    `<div id="areadetail"></div>` +
+    `<details class="legnote sitenote" style="border-top:0;padding-top:0;margin-top:3px"><summary>About these counts</summary>${esc(AREAS.note)}${links ? " Source: " + links + "." : ""}</details>`;
+  $("areapick").addEventListener("change", (e) => { areaSel = AREAS.areas.find((a) => a.id === e.target.value) || null; areaDetail(); schedule(); });
+  areaDetail();
 }
 function siteLegend() {
   $("legsites").hidden = !S.sites || !!siteSel;
@@ -1657,6 +1737,7 @@ function draw() {
   drawOverlay();
   drawHysplitEdges();
   drawReference();
+  drawAreas();
   drawBoundary();
   if (S.hy) drawSource(); else drawOwn(h);       // HYSPLIT: the source alone, without this model's wind, path and puffs
   drawSites();
@@ -1840,15 +1921,35 @@ cv.addEventListener("pointermove", (e) => {
 // A tap or click that didn't move the map opens the site under it (or closes the details).
 let downXY = null;
 let downInDetails = false;                        // read before the press takes focus off the ×
-cv.addEventListener("pointerdown", (e) => { downXY = [e.offsetX, e.offsetY]; downInDetails = $("legsite").contains(document.activeElement); }, true);
+// A new press also cancels an area pick that still waits, so no area opens during a drag.
+cv.addEventListener("pointerdown", (e) => { clearTimeout(areaTimer); downXY = [e.offsetX, e.offsetY]; downInDetails = $("legsite").contains(document.activeElement); }, true);
 // A second tap on the site just opened, within a double tap's time, keeps it open (a double
 // tap zooms the map). Later, a tap on the open site closes it.
 let openedAt = 0;
+// The areas cover most of the map, and are on from the start. So a tap picks one only once a
+// double tap's time has passed: a double tap zooms, and picks nothing. Some systems accept a
+// slower double click than this waits for. Then the double click brings back the earlier pick.
+let clickedAt = -1e9, clickedXY = [0, 0], areaTimer = 0, areaBefore = null;
 cv.addEventListener("click", (e) => {
-  if (!S.sites || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
+  if ((!S.sites && !S.areas) || (downXY && Math.hypot(e.offsetX - downXY[0], e.offsetY - downXY[1]) > 6)) return;
+  // two quick taps far apart are two taps, not a double tap: the second picks its own area
+  const near = Math.hypot(e.offsetX - clickedXY[0], e.offsetY - clickedXY[1]) < 30;
+  const again = e.detail > 1 || (near && e.timeStamp - clickedAt < 350);
+  if (!again) areaBefore = areaSel;
+  clickedAt = e.timeStamp; clickedXY = [e.offsetX, e.offsetY];
+  clearTimeout(areaTimer);
   const s = siteAt(e.offsetX, e.offsetY);
   if (s && s === siteSel && e.timeStamp - openedAt < 350) return;
-  if (!s && !siteSel) return;
+  if (!s && !siteSel) {                           // no site there: the area under it, or none
+    if (!S.areas || again) return;
+    const a = areaAt(e.offsetX, e.offsetY);
+    areaTimer = setTimeout(() => {
+      if (!S.areas || siteSel) return;            // turned off, or a site picked from the list, since
+      areaSel = a === areaSel ? null : a; areaDetail(); schedule();
+      if (areaSel) showSiteDetails(false, $("legareas"));
+    }, 350);
+    return;
+  }
   // focus in the details (on the × after a pick from the list) stays somewhere useful:
   // in the key when they close, on the new site's × when another opens
   const hadFocus = downInDetails || $("legsite").contains(document.activeElement);
@@ -1858,12 +1959,14 @@ cv.addEventListener("click", (e) => {
   openedAt = e.timeStamp; showSiteDetails();
 });
 // On narrow screens the details are in the sheet: after a tap, raise it to half the screen
-// (if lower) and scroll the sheet so the details' heading is at its top.
-function showSiteDetails(instant) {
-  if (sheet.hidden) return;
-  if (sheetState === "peek") setSheet("half");
-  const d = $("legsite").getBoundingClientRect().top - sheetScroll.getBoundingClientRect().top;
-  sheetScroll.scrollTo({ top: sheetScroll.scrollTop + d - 4, behavior: instant || reducedMotion() ? "auto" : "smooth" });
+// (if lower) and scroll the sheet so the details' heading is at its top. On wide screens the
+// legend scrolls the same way, but only if the details aren't all in view.
+function showSiteDetails(instant, el = $("legsite")) {
+  const box = sheet.hidden ? document.querySelector(".legend") : sheetScroll;
+  if (!sheet.hidden && sheetState === "peek") setSheet("half");
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (sheet.hidden && r.top >= b.top && r.bottom <= b.bottom) return;
+  box.scrollTo({ top: box.scrollTop + r.top - b.top - 4, behavior: instant || reducedMotion() ? "auto" : "smooth" });
 }
 const up = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) cv.classList.remove("dragging"); };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
@@ -1876,8 +1979,12 @@ function zoomAt(x, y, dz) {
   S.lon = xlon(wx(lo, S.z) - (x - W / 2), S.z); S.lat = ylat(wy(la, S.z) - (y - H / 2), S.z);
   schedule();
 }
-cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
-cv.addEventListener("dblclick", (e) => zoomAt(e.offsetX, e.offsetY, 1));
+cv.addEventListener("wheel", (e) => { e.preventDefault(); clearTimeout(areaTimer); zoomAt(e.offsetX, e.offsetY, -e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); }, { passive: false });
+cv.addEventListener("dblclick", (e) => {
+  clearTimeout(areaTimer);
+  if (S.areas && areaSel !== areaBefore) { areaSel = areaBefore; areaDetail(); }
+  zoomAt(e.offsetX, e.offsetY, 1);
+});
 // the buttons zoom about the middle of the map in view (left of the legend on wide screens,
 // above the sheet on phones)
 const viewMid = () => (sheet.hidden ? [viewBox().x1 / 2, H / 2] : [W / 2, viewMidY()]);
@@ -2062,6 +2169,13 @@ if (SITES) {                                      // measurement sites from anot
   S.sites = $("showSites").checked = true;        // on from the start (no restored state); the box turns them off
   siteLegend();
   $("showSites").addEventListener("change", (e) => { S.sites = e.target.checked; if (!S.sites) siteSel = null; siteLegend(); schedule(); });
+}
+if (AREAS) {                                      // so did results by area
+  $("areaswrap").hidden = false;
+  $("areaslabel").textContent = AREAS.name;
+  S.areas = $("showAreas").checked = true;        // on from the start too: the outlines, with no area picked
+  areaLegend();
+  $("showAreas").addEventListener("change", (e) => { S.areas = e.target.checked; if (!S.areas) areaSel = null; areaLegend(); schedule(); });
 }
 if (FIELDS.hy_conc) {                             // a saved HYSPLIT run came with this map
   $("modelseg").hidden = false;

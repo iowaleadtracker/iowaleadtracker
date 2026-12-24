@@ -106,7 +106,9 @@ def test_sites_get_a_kind_by_what_they_can_say_about_lead() -> None:
 def test_readings_split_at_the_blast() -> None:
     r = epa.summarize(SITES, READINGS, [], NOW)["sites"][0]["readings"]["xact"]
     # a link to EPA's viewer with its lead layer filtered to this station, as EPA spells it
-    assert r["url"] == (f"{epa.VIEWER}/?data_filter={epa.XACT_SOURCE}:Air_Station_ID%3D%27AS01%27")
+    assert r["url"] == (
+        f"{epa.VIEWER_MAP}/?data_filter={epa.XACT_SOURCE}:Air_Station_ID%3D%27AS01%27"
+    )
     assert r["posted"] == 4  # from 9 a.m. CST on
     assert r["zero"] == 1
     assert r["max"] == {"v": 0.004, "t": "2026-11-25T16:00Z"}  # the first time it got there
@@ -162,7 +164,7 @@ def _water_lab(
     flag: str = "U",
     activity: str = "Raw",
 ) -> dict:
-    """Return a row of EPA's water lab table (Prioirty_Water_Sample_Results)."""
+    """Return a row of EPA's water lab table (Priority_Water_Sample_Results_V2)."""
     return {
         "attributes": {
             "Location_ID": loc,
@@ -334,6 +336,30 @@ def test_water_results_for_a_location_epa_doesnt_list_are_left_off_and_counted(
     assert "the highest 0.5" not in text
     out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=WATER_LAB)
     assert "doesn't place" not in out["instruments"]["water"]["text"]
+
+
+def test_many_unplaced_water_results_are_counted_not_named(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """EPA's December table has results for 100 locations that its locations layer lacks."""
+    lab = [
+        *WATER_LAB,
+        *(_water_lab(f"9{k}", f"W-9{k}", "11/25/2026", "Post", 2 + k, "") for k in range(6)),
+    ]
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=lab)
+    err = capsys.readouterr().err
+    assert "left out 6 water lab results: their 6 locations aren't on EPA's list" in err
+    assert "W-90" not in err
+    text = out["instruments"]["water"]["text"]
+    assert "6 results for 6 other locations, which its list of locations doesn't place" in text
+    assert "the highest 7 µg/L, from after the blast." in text
+    # "the highest" is the highest of all of them, also when it is from before the blast
+    lab.append(_water_lab("47", "W-47", "11/22/2026", "Pre", 7.54, ""))
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=lab)
+    text = out["instruments"]["water"]["text"]
+    assert "the highest 7.54 µg/L, from before the blast." in text
+    # but it doesn't hide the ones from after it
+    assert "Of these, 6 are from after the blast, the highest 7 µg/L." in text
 
 
 def test_the_saved_file_passes_the_maps_checks_with_water_results(tmp_path: Path) -> None:
@@ -530,7 +556,7 @@ def test_the_layer_check_only_warns(
         raise OSError("offline")
 
     monkeypatch.setattr(epa.urllib.request, "urlopen", offline)
-    epa.check_layers_safely(object())  # no exception
+    epa.check_layers_safely()  # no exception
     assert "warning: couldn't check EPA's list of layers" in capsys.readouterr().err
 
 
@@ -632,14 +658,13 @@ def test_air_cassette_results_the_map_cant_place_or_show_stop_the_refresh() -> N
         epa.summarize([_site("AS-01", "Dust Trak")], [], [], NOW, None, CASSETTES[:1])
 
 
-def test_the_note_gives_epas_totals_and_what_is_still_to_come() -> None:
-    """EPA's own totals (its Dec. 2 release) and the results it hasn't released yet."""
+def test_the_note_gives_epas_totals_and_how_it_gives_results_for_homes() -> None:
+    """EPA's own totals (its Dec. 2 release), and what its Dec. 23 release gives by area."""
     note = epa.summarize(SITES, READINGS, [], NOW)["note"]
     assert "over 3,300 samples" in note
     assert "1,634 before the detonation and 1,743 after it, as of 5:30 p.m. Dec. 1" in note
     assert "(EPA, Dec. 2)" in note
-    for still in ("tap water", "soil from structures", "dust inside and outside", "other air"):
-        assert still in note
+    assert "it gives results for homes as counts by area, not by home (EPA, Dec. 23)" in note
     assert note.endswith("Measurements, not model estimates.")
 
 
@@ -667,7 +692,7 @@ def test_the_air_cassette_layer_is_read() -> None:
 
 
 def _soil_result(name: str, lat: float, lon: float, flag: str = "Yes") -> dict:
-    """Return a record of EPA's soil results layer (Non_Structures_Soils_Locations)."""
+    """Return a record of EPA's soil results layer (Non_Structures_Soils_Locations_v3)."""
     available = "No" if flag == "Pending" else "Yes"
     return {
         "attributes": {
@@ -731,7 +756,7 @@ def test_soil_results_change_what_the_soil_details_say() -> None:
 
 
 def _soil_lab(loc: str, sample: str, result: float, flag: str, when: str, date: str) -> dict:
-    """Return a row of EPA's table of lab results for soil (Non_Structures_Soils_Table2)."""
+    """Return a row of EPA's table of lab results for soil (Non_Structures_Soils_Table_v4)."""
     return {
         "attributes": {
             "Location_ID": loc,
@@ -817,7 +842,12 @@ def test_a_soil_lab_row_the_wording_was_not_written_for_stops_the_refresh() -> N
         rows = [{"attributes": {**good, **change}}]
         with pytest.raises(ValueError, match=match):
             epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS, rows)
-    assert "Non_Structures_Soils_Table2" in epa.READ
+    # labeled "Pre" on the day of the blast: it can be from before 9 a.m., so it stays as posted
+    _, x = epa.soil_lab_sample({**good, "Date": "11/25/2026", "Pre_Post_Detonation": "Pre"})
+    assert (x["date"], x["when"]) == ("2026-11-25", "pre")
+    with pytest.raises(ValueError, match="labeled Pre"):
+        epa.soil_lab_sample({**good, "Date": "11/26/2026", "Pre_Post_Detonation": "Pre"})
+    assert "Non_Structures_Soils_Table_v4" in epa.READ
     with pytest.raises(SystemExit, match="soil lab results layer came back empty"):
         epa.require_records({"soil lab results": []})
     # without results, as before
@@ -828,7 +858,7 @@ def test_a_soil_lab_row_the_wording_was_not_written_for_stops_the_refresh() -> N
 
 def test_soil_results_the_map_cant_show_stop_the_refresh() -> None:
     """A result above background ("No"), or one that contradicts itself, is read first."""
-    for flag in ("No", "Above", ""):
+    for flag in ("No", "Above"):
         with pytest.raises(ValueError, match="unknown soil result"):
             epa.summarize(
                 SITES, READINGS, SOIL, NOW, None, None, [_soil_result("S", 40.8, -91.2, flag)]
@@ -855,7 +885,7 @@ def test_the_saved_file_passes_the_maps_checks_with_soil_results(tmp_path: Path)
 
 
 def test_the_soil_results_layer_is_read() -> None:
-    assert "Non_Structures_Soils_Locations" in epa.READ
+    assert "Non_Structures_Soils_Locations_v3" in epa.READ
     with pytest.raises(SystemExit, match="soil results layer came back empty"):
         epa.require_records({"soil results": []})
 
@@ -867,3 +897,295 @@ def test_soil_results_away_from_listed_spots_share_a_spot_within_50_m() -> None:
     soil = [s for s in out["sites"] if s["kind"] == "soil" and s["readings"].get("soil")]
     assert [s["id"] for s in soil] == ["SS-X-03, SS-X-T5"]
     assert soil[0]["readings"]["soil"]["untimed"] == 2
+
+
+def test_soil_locations_that_only_have_results_available() -> None:
+    """EPA's December layer says only that results are available: the lab's results say more."""
+    results = [_soil_result("SS-01-A", 40.8, -91.2), _soil_result("SS-D-1-03", 40.9, -91.2)]
+    for ft in results:
+        ft["attributes"]["Below_Background"] = None
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, results, SOIL_LAB)
+    soil = {s.get("id"): s["readings"]["soil"] for s in out["sites"] if s["kind"] == "soil"}
+    r = soil["SS-01-A"]
+    assert (r["untimed"], r["available"], r["background"], r["pending"]) == (1, 1, 0, 0)
+    assert (r["posted"], r["before"]) == (2, 1)
+    text = out["instruments"]["soil"]["text"]
+    assert "It now gives the lab's results instead." in text
+    assert "8.4 to 38.2 mg/kg, from the U.S. Geological Survey" in text
+    assert "safe" not in text.lower()
+    # a location that still waits for its result is pending, and doesn't stop the refresh
+    results[1]["attributes"]["Result_Available"] = "No"
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, results, SOIL_LAB)
+    soil = {s.get("id"): s["readings"]["soil"] for s in out["sites"] if s["kind"] == "soil"}
+    assert (soil["SS-D-1-03"]["pending"], soil["SS-D-1-03"]["available"]) == (1, 0)
+    results[0]["attributes"]["Result_Available"] = None  # says nothing at all
+    with pytest.raises(ValueError, match="unknown soil result"):
+        epa.summarize(SITES, READINGS, SOIL, NOW, None, None, results, SOIL_LAB)
+
+
+def test_soil_start_times_are_kept_as_saved_once_epa_makes_the_layer_private(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The spots keep their places and start times, and take the results EPA posts now."""
+    before = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS, SOIL_LAB)
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(before), encoding="utf-8")
+    saved = epa.saved_soil_spots(path)
+    assert saved == epa.sample_spots(SOIL, "soil")  # no results, and no spot without a time
+    out = epa.summarize(
+        SITES, READINGS, [], NOW, None, None, SOIL_RESULTS, SOIL_LAB, soil_saved=saved
+    )
+    assert out["sites"] == before["sites"]
+    text = out["instruments"]["soil"]["text"]
+    assert "the start times are the ones this site saved on Dec. 6" in text
+    assert "saved on Dec. 6" not in before["instruments"]["soil"]["text"]
+    assert epa.keep_earlier(saved, private=True, layer=epa.SOIL_STARTS, what="soil start times")
+    assert "EPA's soil start times layer is private: kept" in capsys.readouterr().err
+    with pytest.raises(SystemExit, match="IAAAP_Soil_Sampling_Location layer came back empty"):
+        epa.keep_earlier(saved, private=False, layer=epa.SOIL_STARTS)
+    assert epa.saved_soil_spots(tmp_path / "missing.json") == []
+
+
+def test_the_viewer_must_still_have_the_lead_layer_that_the_links_filter() -> None:
+    """The links name EPA's map app, its data source and a layer: each is checked."""
+    viewer = {"widgets": {"w": {"config": {"url": epa.VIEWER_MAP}}}}
+    app = {
+        "dataSources": {"dataSource_8": {"itemId": epa.WEB_MAP}},
+        "widgets": {"m": {"useDataSources": [{"dataSourceId": "dataSource_8"}]}, "t": {}},
+    }
+    url = "https://services.arcgis.com/x/arcgis/rest/services/{}/FeatureServer/0"
+    layer = {"id": epa.XACT_LAYER, "url": url.format(epa.XACT_SERVICE)}
+    web_map = {"operationalLayers": [layer]}
+    assert epa.viewer_problem(viewer, app, web_map) == ""
+    assert "no longer shows the app" in epa.viewer_problem({"widgets": {}}, app, web_map)
+    for bad_app, bad_map in (
+        ({**app, "dataSources": {}}, web_map),
+        ({**app, "dataSources": {"dataSource_8": {"itemId": "another"}}}, web_map),
+        ({**app, "widgets": {}}, web_map),
+        (app, {"operationalLayers": []}),
+        (app, {"operationalLayers": [{**layer, "url": url.format("Water_Sampling_Locations")}]}),
+    ):
+        assert "no longer uses" in epa.viewer_problem(viewer, bad_app, bad_map)
+
+
+def _outline(quad: str) -> dict:
+    """Return one of EPA's residential sampling areas (IA_AAP_Res_Quad, layer 1)."""
+    ring = [[-91.3, 40.8], [-91.2, 40.8], [-91.2, 40.7], [-91.3, 40.8]]
+    return {"attributes": {"Quad": quad}, "geometry": {"rings": [ring]}}
+
+
+def _residential(quad: str, matrix: str, sub: str, pre: str | None, post: str | None) -> dict:
+    """Return a row of EPA's residential table: "detected/tested" for each phase, or None."""
+    a: dict[str, object] = {"Location": quad, "Matrix": matrix, "Sub_Location": sub}
+    for phase, text in (("pre", pre), ("post", post), ("total", "4/9")):
+        detect, tested = text.split("/") if text else (None, None)
+        for what in ("locations", "samples"):
+            # EPA gives the totals as numbers and the phases as text
+            total = phase == "total"
+            a[f"{phase}_total_{what}"] = int(tested or 0) if total else tested
+            a[f"{phase}_detect_{what}"] = int(detect or 0) if total else detect
+            a[f"{phase}_exc_{what}"] = 0 if total else (None if text is None else "0")
+    return {"attributes": a}
+
+
+RESIDENTIAL = [
+    _residential("SW_R5", "Soil", "Soil", "3/9", "4/8"),
+    _residential("SW_R5", "Dust Wipe", "Interior", "1/9", None),
+]
+
+
+def test_residential_areas_give_epas_counts_as_posted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The counts are numbers, a phase without samples stays empty, and the PDF's amounts join."""
+    amount = {"average": 2, "min": 0.25, "max": 9.5}
+    row = {"area": "SW_R5", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2"}
+    outlines = [_outline("NE"), _outline("SW_R5")]
+    counts = [
+        {"area": a["id"], **{k: r[k] for k in ("sample", "pre", "post", "total")}}
+        for a in epa.area_sites(outlines, RESIDENTIAL)
+        for r in a["rows"]
+    ]
+    summary = {
+        "source": {"created": "2026-12-23T21:56:19Z"},
+        "rows": [{**row, "pre": amount, "post": None, "total": amount}],
+        "counts_date": "2026-12-23",
+        "counts": counts,
+    }
+    areas = epa.area_sites(outlines, RESIDENTIAL, summary)
+    assert [(x["id"], len(x["rows"])) for x in areas] == [("SW_R5", 2), ("NE", 0)]
+    assert areas[0]["label"] == "Southwest of Detonation <5 miles"  # EPA's label
+    assert areas[0]["lines"][0][0] == [40.8, -91.3]
+    dust, soil = areas[0]["rows"]
+    assert (dust["sample"], soil["sample"]) == ("Dust, inside", "Soil")
+    assert dust["post"] is None  # EPA has no samples: not 0
+    assert (soil["pre"]["detect"], soil["pre"]["locations"], soil["pre"]["exceed"]) == (3, 9, 0)
+    assert dust["amounts"] == {"unit": "µg/ft²", "pre": amount, "post": None, "total": amount}
+    assert "amounts" not in soil
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, areas=areas)
+    path = tmp_path / "sites.json"
+    path.write_text(epa.dumps(out), encoding="utf-8")
+    loaded = puff._reference_sites(argparse.Namespace(reference_sites=str(path)))
+    assert loaded is not None
+    assert loaded["areas"]["areas"] == areas
+    assert "doesn't name the levels" in out["areas"]["note"]
+    assert "areas" not in epa.summarize(SITES, READINGS, SOIL, NOW)
+    # the date and the limits in the note fit the counts
+    note = epa.area_note(areas, summary, "Jan. 5")
+    assert "in each area, as posted Dec. 23: " in note
+    assert "The table counts no soil exceedances, yet the release says" in note
+    assert "67 samples above that from before the blast and 64 from after it" in note
+    assert "one-page summary of Dec. 23, which" in note
+    assert "soil ranges" not in note  # this summary has none
+    # a newer PDF, transcribed: the note has its dates, and its soil ranges if they are low
+    soils = [{**row, "matrix": "Soil", "sub": "Soil", "pre": {**amount, "max": 199}}]
+    newer = {
+        "source": {"created": "2027-01-08T03:00:00Z"},  # Jan. 7 in Iowa
+        "rows": soils,
+        "counts_date": "2027-01-08",
+        "counts": counts,
+    }
+    note = epa.area_note(areas, newer, "Jan. 9")
+    assert "in each area, as posted Jan. 8: " in note
+    assert "one-page summary of Jan. 7, which" in note
+    assert "soil ranges from before the blast all end below 200 mg/kg" in note
+    soils[0]["pre"] = {**amount, "max": 201}
+    assert "soil ranges" not in epa.area_note(areas, newer, "Jan. 9")
+    assert capsys.readouterr().err == ""
+    # EPA changes a count: the PDF's amounts are older than it, so that row leaves them out
+    changed = [RESIDENTIAL[0], _residential("SW_R5", "Dust Wipe", "Interior", "2/9", None)]
+    changed[0] = _residential("SW_R5", "Soil", "Soil", "3/9", "5/8")
+    changed[0]["attributes"]["total_exc_locations"] = 1
+    areas = epa.area_sites(outlines, changed, summary)
+    assert all("amounts" not in r for r in areas[0]["rows"])
+    err = capsys.readouterr().err
+    assert "EPA's counts for SW_R5, Dust, inside changed since its one-page PDF" in err
+    note = epa.area_note(areas, summary, "Jan. 5")
+    assert "as posted when this site saved them, Jan. 5: " in note
+    assert "rows with new counts don't have them" in note
+    assert "no soil exceedances" not in note
+
+
+def test_an_area_has_cautions_beside_its_table() -> None:
+    """Where EPA draws an area, if not as named, and soil results that its count leaves out."""
+    count = {"locations": 9, "detect": 9, "exceed": 0}
+    # no "amounts": the high result stays when EPA's counts change after its PDF
+    soil = {"sample": "Soil", "total": count}
+    area: dict = {"id": "SW_R15", "rows": [soil]}
+    summary = json.loads(epa.RES_SUMMARY.read_text(encoding="utf-8"))
+    drawn, high = epa.area_cautions(area, [10, 20, 30], summary)
+    assert "from about 20 to 30 miles out, not at the distance in its name" in drawn
+    assert "counts no soil exceedances here, but its one-page summary of Dec. 23" in high
+    assert "gives a soil result here of 1,300 mg/kg" in high
+    assert "screening level of 200." in high
+    assert epa.area_cautions(area, [5, 10, 15], summary) == [high]
+    assert epa.area_cautions({**area, "id": "NW"}, [10, 20, 30], summary) == []
+    soil["total"] = {**count, "exceed": 1}  # EPA counts it
+    assert epa.area_cautions(area, [5, 10, 15], summary) == []
+    # the saved file has them for each southwest area
+    saved = json.loads(epa.OUT.read_text(encoding="utf-8"))["areas"]["areas"]
+    reach = epa.area_reach(saved)
+    assert all(a.get("cautions", []) == epa.area_cautions(a, reach, summary) for a in saved)
+
+
+def test_the_areas_note_says_when_epas_outlines_and_names_disagree() -> None:
+    """EPA draws the areas that it names to 5, 10 and 15 miles about twice as far out."""
+
+    def note(scale: float) -> str:
+        areas = []
+        for quad, miles in (("SW_R5", 5), ("SW_R10", 10), ("SW_R15", 15)):
+            south = 40.8 - scale * miles * 1609.344 / 111_195.0
+            # the corner at the center, 40.8, -91.2, is cut off, as in EPA's outline
+            line = [[40.79, -91.2], [south, -91.2], [40.8, -91.25], [40.8, -91.21], [40.79, -91.2]]
+            areas.append({"id": quad, "lines": [line], "rows": []})
+        source = {"created": "2026-12-23T21:56:19Z"}
+        summary = {"source": source, "rows": [], "counts_date": "2026-12-23"}
+        return epa.area_note(areas, summary, "Jan. 5")
+
+    assert "draws them out to about 10, 20 and 30 miles from the center of its areas" in note(2)
+    assert "It doesn't say which is right" in note(2)
+    assert "draws them" not in note(1)  # if EPA corrects them
+
+
+def test_a_soil_result_above_background_stops_the_refresh() -> None:
+    """EPA's December layer doesn't flag one, so the lab's value is compared."""
+    lab = _soil_lab("SS-01-A", "L-09", 38.2, "D", "Post", "11/25/2026")
+    assert epa.soil_lab_sample(lab["attributes"])[1]["v"] == 38.2
+    lab["attributes"]["Result"] = 38.3
+    with pytest.raises(ValueError, match=r"38\.3 mg/kg is above EPA's background"):
+        epa.soil_lab_sample(lab["attributes"])
+
+
+def test_the_note_says_which_public_soil_results_the_map_leaves_out() -> None:
+    out = epa.summarize(SITES, READINGS, [], NOW)
+    assert "soil results for 27 community properties" in out["note"]
+    assert "leaves them out for privacy" in out["note"]
+    assert epa.COMMUNITY_PDF in [x["url"] for x in out["links"]]
+
+
+def test_residential_rows_the_map_has_no_words_for_stop_the_refresh() -> None:
+    outlines = [_outline("SW_R5")]
+    odd = _residential("SW_R5", "Soil", "Soil", "3/9", "4/8")
+    odd["attributes"]["pre_detect_locations"] = None  # only some of the counts
+    for rows, match in (
+        ([_residential("SW_R5", "Paint", "Interior", "1/2", "1/2")], "unknown or repeated"),
+        ([_residential("NW", "Soil", "Soil", "1/2", "1/2")], "unknown or repeated"),
+        ([RESIDENTIAL[0], RESIDENTIAL[0]], "unknown or repeated"),
+        ([_residential("SW_R5", "Soil", "Soil", "9/3", "1/2")], "counts for SW_R5"),
+        ([_residential("SW_R5", "Soil", "Soil", "x/3", "1/2")], "counts for SW_R5"),
+        ([odd], "counts for SW_R5"),
+    ):
+        with pytest.raises(ValueError, match=match):
+            epa.area_sites(outlines, rows)
+    with pytest.raises(ValueError, match="unknown or repeated residential area"):
+        epa.area_sites([_outline("SW_R20")], [])
+    lost = {"rows": [{"area": "SW_R5", "matrix": "Soil", "sub": "Garden"}]}
+    with pytest.raises(ValueError, match="no counts in EPA's table"):
+        epa.area_sites(outlines, RESIDENTIAL, lost)
+
+
+def test_the_transcribed_residential_summary_is_consistent() -> None:
+    """EPA's one-page PDF, transcribed: 28 rows whose own numbers agree with each other."""
+    data = json.loads(epa.RES_SUMMARY.read_text(encoding="utf-8"))
+    assert data["source"]["url"].startswith("https://response.epa.gov/sites/17211/files/")
+    assert data["source"]["created"] == "2026-12-23T21:56:19Z"  # 3:56 p.m. CST
+    rows = {(r["area"], r["sub"]): r for r in data["rows"]}
+    assert len(rows) == len(data["rows"]) == 28
+    # each row has the counts that went with it; the 29th, garden soil, isn't in the PDF
+    counts = epa.pdf_counts(data)
+    samples = {(r["area"], epa.AREA_SAMPLES[r["matrix"], r["sub"]]) for r in data["rows"]}
+    assert set(counts) - samples == {("SW_R15UP", "Garden soil")}
+    assert len(counts) == len(data["counts"]) == 29
+    assert {r["area"] for r in data["rows"]} == set(epa.AREA_LABELS) - {"NE"}
+    assert {(r["matrix"], r["sub"]) for r in data["rows"]} <= set(epa.AREA_SAMPLES)
+    units = {"Soil": "mg/kg", "Tap Water": "ug/L", "Dust Wipe": "ug/ft2"}
+    for key, r in rows.items():
+        assert r["unit"] == units[r["matrix"]], key
+        there = [r[p] for p in ("pre", "post") if r[p]]
+        assert there, key
+        if key != ("SW_R15UP", "Hose Water"):
+            assert r["total"]["min"] == min(p["min"] for p in there), key
+        assert r["total"]["max"] == max(p["max"] for p in there), key
+        for p in (*there, r["total"]):
+            # the averages before and after the blast are rounded to whole numbers
+            assert p["average"] is None or p["min"] - 0.5 <= p["average"] <= p["max"] + 0.5, key
+    # as in the PDF: blank after the blast, though the lowest and highest are there
+    assert rows["SE", "Interior"]["post"] == {"average": None, "min": 0.25, "max": 1.4}
+    assert [k for k, r in rows.items() if r["post"] and r["post"]["average"] is None] == [
+        ("SE", "Interior")
+    ]
+    # the values that the page's text gives
+    assert (
+        rows["SW_R15", "Exterior"]["pre"]["max"],
+        rows["SW_R15", "Exterior"]["post"]["max"],
+    ) == (
+        11.6,
+        255,
+    )
+    assert (rows["SW_R15", "Soil"]["pre"]["max"], rows["SW_R15", "Soil"]["post"]["max"]) == (
+        199,
+        1300,
+    )
+    hose = rows["SW_R15UP", "Hose Water"]
+    assert (hose["pre"]["max"], hose["post"]["max"]) == (551, 116)
+    assert rows["NW", "Tap Water"]["post"]["max"] == 2.28

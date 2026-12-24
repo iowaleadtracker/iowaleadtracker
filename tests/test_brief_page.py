@@ -1017,13 +1017,15 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     assert works_cited_has("new-lab-results-epa-provides-public-update")
     assert "HYSPLIT 5.4.2" in readme
     assert "HYSPLIT 5.4," not in readme
-    # EPA's Dec. 3 water data set: what EPA says, and its posted table's numbers, which
-    # are the saved epa_sites.json's
+    # EPA's Dec. 3 water data set: what EPA says, and its posted table's numbers. The brief is
+    # dated, so they are checked against a frozen copy of the table (at these places, EPA's
+    # results of Dec. 23 are those of Dec. 6)
     assert "only four samples from three locations had detectable lead" in readme
     assert "- EPA, 2026g: New data set: EPA releases robust water data set" in readme
-    saved = json.loads((brief_page.README.parents[2] / "epa_sites.json").read_text())
-    rs = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
-    above = [x for r in rs for x in r["lab"] if x["v"] > r["floor"]]
+    path = Path(__file__).parent / "data" / "epa_tables_dec23.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    water = [dict(zip(saved["water_columns"], row, strict=True)) for row in saved["water"]]
+    above = [x for x in water if x["place"] and x["v"] > 1]
     post = sorted(x["v"] for x in above if x["when"] == "post")
     assert (len(above), len({x["at"] for x in above}), len(post)) == (15, 10, 8)
     assert post == [1.02, 1.09, 1.1, 1.1, 1.59, 1.81, 2.54, 7.47]
@@ -1035,7 +1037,7 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     )
     # EPA's Dec. 5 release: its conclusion quoted and attributed, what it hasn't posted
     assert '"was not a lead deposition event,"' in readme
-    assert "It has not posted results for dust or tap water" in readme
+    assert "On Dec. 23, it posted them for homes, as counts and ranges for each area" in readme
     assert "- EPA, 2026i: EPA scientists conclude controlled detonation" in readme
 
 

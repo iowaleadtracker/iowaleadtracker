@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -177,7 +178,11 @@ def test_reference_sites_are_checked(tmp_path: Path) -> None:
 
 
 def test_the_saved_epa_sites_load() -> None:
-    """The site build's file of EPA sites passes the same checks."""
+    """The site build's file of EPA sites passes the same checks.
+
+    Each refresh runs this test on EPA's newest data, so the counts here are minimums: more
+    results from EPA must not stop a refresh.
+    """
     root = Path(__file__).resolve().parent.parent
     path = root / "scenarios" / "iowa-aap-lead-azide" / "epa_sites.json"
     out = puff._reference_sites(argparse.Namespace(reference_sites=str(path)))
@@ -191,7 +196,7 @@ def test_the_saved_epa_sites_load() -> None:
     assert out["instruments"]["xact"]["limit"]["unit"] == "µg/m³"
     for s in lead:  # "Measurements collected" links to EPA's viewer, filtered to the station
         url = s["readings"]["xact"]["url"]
-        assert url.startswith("https://experience.arcgis.com/experience/00329268")
+        assert url.startswith("https://experience.arcgis.com/experience/098661ee")
         assert f"Air_Station_ID%3D%27{s['id']}%27" in url
     posted = {"xact", "water", "water_earlier", "cassette", "soil"}
     for s in out["sites"]:  # each instrument has an entry; only the posted kinds have results
@@ -201,18 +206,18 @@ def test_the_saved_epa_sites_load() -> None:
     # EPA's air cassette results (Nov. 29): one per location, each a non-detect with no time
     cassettes = [s["readings"]["cassette"] for s in out["sites"] if s["readings"].get("cassette")]
     samples = [x for r in cassettes for x in r["samples"]]
-    assert len(samples) == 39
+    assert len(samples) >= 39
     assert all(x["status"] == "nd" and x["t"] is None and x["when"] for x in samples)
     # EPA's soil results (Nov. 30): within or below background, or pending, with no time
     soil = [s["readings"]["soil"] for s in out["sites"] if s["readings"].get("soil")]
     samples = [x for r in soil for x in r["samples"]]
-    assert len(samples) == 61
-    assert {x["status"] for x in samples} <= {"background", "pending"}
+    assert len(samples) >= 61
+    assert {x["status"] for x in samples} <= {"background", "pending", "available"}
     assert all(x["t"] is None and x["when"] for x in samples)
     # EPA's lab results for soil (Dec. 2): a number, a flag, a date and Pre or Post for each
     # sample. The ones that EPA labels post-detonation count as since the blast.
     lab = [x for r in soil for x in r.get("lab", [])]
-    assert len(lab) == 117
+    assert len(lab) >= 130  # 117 on Dec. 2, and 13 more by Dec. 9
     assert {x["flag"] for x in lab} <= {"D", "U", "UJ"}
     assert {x["when"] for x in lab} == {"pre", "post"}
     assert all(r["posted"] == sum(x["when"] == "post" for x in r.get("lab", [])) for r in soil)
@@ -256,6 +261,68 @@ def test_the_saved_epa_sites_keep_epas_earlier_water_results() -> None:
     samples = [x for r in earlier for x in r["samples"]]
     assert all(x["t"] >= "2026-11-25T15:00Z" and x["result"] for x in samples)
     assert out["kinds"]["water_earlier"]["note"]
+
+
+def test_the_saved_epa_areas_are_epas_counts_as_posted() -> None:
+    """EPA's residential results by area: its counts, and a phase that it lacks stays empty.
+
+    As above, EPA can add results: the test is that they load, not how many there are.
+    """
+    root = Path(__file__).resolve().parent.parent
+    path = root / "scenarios" / "iowa-aap-lead-azide" / "epa_sites.json"
+    out = puff._reference_sites(argparse.Namespace(reference_sites=str(path)))
+    assert out is not None
+    areas = {x["id"]: x for x in out["areas"]["areas"]}
+    assert set(areas) == {"SW_R5", "SW_R10", "SW_R15", "SW_R15UP", "NW", "SE", "NE"}
+    assert sum(len(x["rows"]) for x in areas.values()) >= 29
+    rows = {(k, r["sample"]): r for k, x in areas.items() for r in x["rows"]}
+    for r in rows.values():  # empty, not 0, where EPA gives no number of locations
+        assert all(r[p] is None or r[p]["locations"] > 0 for p in ("pre", "post", "total"))
+    # one kind of sample is in EPA's table and not in its one-page summary. The refresh leaves
+    # out other amounts only where EPA's counts changed after the summary, and the note says so
+    without = {k for k, r in rows.items() if "amounts" not in r}
+    assert ("SW_R15UP", "Garden soil") in without
+    assert len(without) == 1 or "counts changed after that summary" in out["areas"]["note"]
+    assert "safe" not in out["areas"]["note"].lower()
+
+
+def test_areas_are_checked(tmp_path: Path) -> None:
+    """Areas need closed lines, whole-number counts and amounts that are numbers or null."""
+    count = {"locations": 3, "detect": 2, "exceed": 0}
+    row: dict[str, Any] = {"sample": "Soil", "pre": None, "post": count, "total": count}
+    ring = [[40.8, -91.3], [40.8, -91.2], [40.7, -91.2], [40.8, -91.3]]
+    area: dict[str, Any] = {"id": "A", "label": "Area A", "lines": [ring], "rows": [row]}
+    base = {"name": "Sites", "kinds": {}, "sites": []}
+    path = tmp_path / "sites.json"
+    ns = argparse.Namespace(reference_sites=str(path))
+
+    def load(areas: list[dict[str, Any]], **more: object) -> dict[str, Any] | None:
+        layer = {"name": "By area", "areas": areas, **more}
+        path.write_text(json.dumps({**base, "areas": layer}), encoding="utf-8")
+        return puff._reference_sites(ns)
+
+    out = load([area])
+    assert out is not None
+    assert out["areas"]["areas"][0]["rows"] == [row]
+    assert "cautions" not in out["areas"]["areas"][0]
+    out = load([{**area, "cautions": ["Drawn farther out."]}])
+    assert out is not None
+    assert out["areas"]["areas"][0]["cautions"] == ["Drawn farther out."]
+    amounts = {"unit": "mg/kg", "pre": None, "post": {"average": None, "min": 1, "max": 2.5}}
+    assert load([{**area, "rows": [{**row, "amounts": {**amounts, "total": None}}]}])
+    for bad in (
+        {**area, "lines": [ring[:-1]]},  # not closed
+        {**area, "rows": [{**row, "post": {**count, "detect": 4}}]},  # more than its locations
+        {**area, "rows": [{**row, "post": {**count, "exceed": "<b>"}}]},
+        {**area, "rows": [{k: v for k, v in row.items() if k != "pre"}]},  # a phase left out
+        {**area, "rows": [{**row, "amounts": {**amounts, "total": {"average": "x"}}}]},
+    ):
+        with pytest.raises(SystemExit, match="--reference-sites"):
+            load([bad])
+    with pytest.raises(SystemExit, match="repeat an ID"):
+        load([area, area])
+    with pytest.raises(SystemExit, match="--reference-sites"):
+        load([area], links=[{"text": "x", "url": "javascript:alert(1)"}])
 
 
 def test_site_boundary_is_checked(tmp_path: Path) -> None:
