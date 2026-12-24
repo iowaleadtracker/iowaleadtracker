@@ -353,6 +353,11 @@ def test_many_unplaced_water_results_are_counted_not_named(
     text = out["instruments"]["water"]["text"]
     assert "6 results for 6 other locations, which its list of locations doesn't place" in text
     assert "the highest 7 µg/L, from after the blast." in text
+    # "the highest" is the highest of all of them, also when it is from before the blast
+    lab.append(_water_lab("47", "W-47", "11/22/2026", "Pre", 7.54, ""))
+    out = epa.summarize(SITES, READINGS, [], NOW, WATER, water_lab=lab)
+    text = out["instruments"]["water"]["text"]
+    assert "the highest 7.54 µg/L, from before the blast." in text
 
 
 def test_the_saved_file_passes_the_maps_checks_with_water_results(tmp_path: Path) -> None:

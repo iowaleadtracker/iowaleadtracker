@@ -309,7 +309,11 @@ test("results by area: off at first, then the list or a tap opens an area's coun
   await sheetTo(page, "peek");
   await page.locator("#map").scrollIntoViewIfNeeded();
   const map = await page.locator("#map").boundingBox(), x = map.x + map.width * 0.3, y = map.y + map.height * 0.3;
-  const tap = () => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  const tap = async () => {
+    // on a phone, the sheet can still be on its way down: wait until the map is under the tap
+    await expect.poll(() => page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName, [x, y])).toBe("CANVAS");
+    await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  };
   await tap();
   await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");
   await page.waitForTimeout(400);                 // later than a double tap

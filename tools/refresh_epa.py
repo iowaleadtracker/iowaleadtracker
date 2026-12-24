@@ -714,7 +714,7 @@ def water_text(
         line = rs[0]["floor"] if rs else None
         above = [x for x in unplaced if line is not None and x["v"] > line]
         if above:
-            top = max(above, key=lambda x: (x["when"] == "post", x["v"]))
+            top = max(above, key=lambda x: (x["v"], x["when"] == "post"))
             flag = f", flagged {top['flag']}" if top["flag"] else ""
             text += (
                 f"; {len(above)} {'is' if len(above) == 1 else 'are'} above {line:g} µg/L, "
