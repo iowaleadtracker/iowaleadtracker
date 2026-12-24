@@ -270,7 +270,7 @@ function withAreas(data) {
   const box = (d) => [[lat + d, lon - d], [lat + d, lon + d], [lat - d, lon + d], [lat - d, lon - d], [lat + d, lon - d]];
   data.meta.sites.areas = { name: "EPA residential results by area", note: "Counts as posted. Measurements, not model estimates.",
     links: [{ text: "EPA's one-page summary (PDF)", url: "https://response.epa.gov/x.pdf" }],
-    areas: [{ id: "SW", label: "Southwest <5 miles", lines: [box(8)], rows: [
+    areas: [{ id: "SW", label: "Southwest <5 miles", lines: [box(8)], cautions: ["EPA draws this area <b>out</b> to about 10 miles."], rows: [
       { sample: "Dust, <b>inside</b>", pre: n(26, 6, 0), post: n(19, 15, 1), total: n(26, 16, 1),
         amounts: { unit: "µg/ft²", pre: { average: 2, min: 0.25, max: 4.27 }, post: { average: null, min: 0.25, max: 9.53 }, total: { average: 1.57, min: 0.25, max: 9.53 } } },
       { sample: "Spigot water", pre: null, post: n(1, 0, 0), total: n(1, 0, 0),
@@ -347,6 +347,8 @@ test("results by area: on at first, and the list or a tap opens an area's counts
   await expect(row("Average, µg/ft²")).toHaveText(["2", "not given", "1.57"]);
   await expect(row("Lowest to highest")).toHaveText(["0.25 to 4.27", "0.25 to 9.53", "0.25 to 9.53"]);
   await expect(detail).toContainText("Dust, <b>inside</b>");   // text, not markup
+  // in view with the table, not in the closed note
+  await expect(detail.getByText("EPA draws this area <b>out</b> to about 10 miles.")).toBeVisible();
   await expect(detail.locator("tr", { hasText: "Lead detected" }).nth(1).locator("td")).toHaveText(["–", "0 of 1", "0 of 1"]);   // no samples: not 0
   // no lead detected: EPA's amounts are only reporting limits, so the table doesn't show them
   await expect(row("Average, ug/L")).toHaveText(["–", "none detected", "none detected"]);

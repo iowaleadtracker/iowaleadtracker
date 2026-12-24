@@ -639,7 +639,8 @@ def _add_display_args(p: argparse.ArgumentParser) -> None:
         "limit. Each site has a kind, a latitude and longitude, its instruments and, "
         'optionally, an id and "readings". The readings give, for each instrument there, a '
         'summary of its results or null. An optional "areas" gives results by area: a name, a '
-        "note, links and the areas, each with a label, closed lines and rows of counts",
+        "note, links and the areas, each with a label, closed lines, rows of counts and, "
+        "optionally, cautions to show with them",
     )
     p.add_argument(
         "--hysplit-overlay-note",
@@ -1543,7 +1544,8 @@ def _site_areas(data: Json) -> Json:
     """Return the areas of a file of sites (optional), checked: results by area, not by place.
 
     Each area has an ID, a label, closed lines and rows. A row gives one kind of sample, its
-    counts before and after the event and in total, and optionally its amounts.
+    counts before and after the event and in total, and optionally its amounts. The optional
+    "cautions" are sentences that the page shows with the area's table.
     """
     if "areas" not in data:
         return {}
@@ -1555,6 +1557,7 @@ def _site_areas(data: Json) -> Json:
             "lines": _closed_lines(x["lines"]),
             "rows": [_area_row(r) for r in x["rows"]],
         }
+        | ({"cautions": [str(c) for c in x["cautions"]]} if x.get("cautions") else {})
         for x in layer["areas"]
     ]
     if len({x["id"] for x in areas}) != len(areas):

@@ -1066,6 +1066,24 @@ def test_residential_areas_give_epas_counts_as_posted(
     assert "no soil exceedances" not in note
 
 
+def test_an_area_has_cautions_beside_its_table() -> None:
+    """Where EPA draws an area, if not as named, and soil results that its count leaves out."""
+    count = {"locations": 9, "detect": 9, "exceed": 0}
+    soil = {"sample": "Soil", "total": count, "amounts": {"total": {"max": 1300}}}
+    area: dict = {"id": "SW_R15", "rows": [soil]}
+    drawn, high = epa.area_cautions(area, [10, 20, 30])
+    assert "from about 20 to 30 miles out, not at the distance in its name" in drawn
+    assert "counts no soil exceedances here, but its highest soil result here is 1,300" in high
+    assert "screening level of 200." in high
+    assert epa.area_cautions(area, [5, 10, 15]) == [high]
+    soil["amounts"] = {"total": {"max": 199}}
+    assert epa.area_cautions({**area, "id": "NW"}, [10, 20, 30]) == []
+    # the saved file has them for each southwest area
+    saved = json.loads(epa.OUT.read_text(encoding="utf-8"))["areas"]["areas"]
+    reach = epa.area_reach(saved)
+    assert all(a.get("cautions", []) == epa.area_cautions(a, reach) for a in saved)
+
+
 def test_the_areas_note_says_when_epas_outlines_and_names_disagree() -> None:
     """EPA draws the areas that it names to 5, 10 and 15 miles about twice as far out."""
 

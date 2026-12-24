@@ -304,6 +304,10 @@ def test_areas_are_checked(tmp_path: Path) -> None:
     out = load([area])
     assert out is not None
     assert out["areas"]["areas"][0]["rows"] == [row]
+    assert "cautions" not in out["areas"]["areas"][0]
+    out = load([{**area, "cautions": ["Drawn farther out."]}])
+    assert out is not None
+    assert out["areas"]["areas"][0]["cautions"] == ["Drawn farther out."]
     amounts = {"unit": "mg/kg", "pre": None, "post": {"average": None, "min": 1, "max": 2.5}}
     assert load([{**area, "rows": [{**row, "amounts": {**amounts, "total": None}}]}])
     for bad in (

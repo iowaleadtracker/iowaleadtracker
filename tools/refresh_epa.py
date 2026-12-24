@@ -1712,6 +1712,37 @@ def area_sites(
     ]
 
 
+#: EPA's screening level for soil at homes, mg/kg (its Dec. 23 release).
+SOIL_SCREENING = 200
+
+
+def area_cautions(area: dict[str, Any], reach: list[int]) -> list[str]:
+    """Return what a reader must know to read this area's table, to show beside it.
+
+    They are where EPA draws the area, if that isn't the distance in its name (``reach``, from
+    area_reach), and a high soil result that EPA's count of exceedances doesn't include.
+    """
+    out = []
+    if reach not in ([], [5, 10, 15]):
+        near, middle, far = reach
+        drawn = {
+            "SW_R5": f"out to about {near} miles",
+            "SW_R10": f"from about {near} to {middle} miles out",
+            "SW_R15": f"from about {middle} to {far} miles out",
+            "SW_R15UP": f"from about {far} miles out",
+        }.get(area["id"])
+        if drawn:
+            out.append(f"EPA draws this area {drawn}, not at the distance in its name.")
+    for r in area["rows"]:
+        top = ((r.get("amounts") or {}).get("total") or {}).get("max")
+        if r["sample"] == "Soil" and top and top > SOIL_SCREENING and not r["total"]["exceed"]:
+            out.append(
+                f"EPA's table counts no soil exceedances here, but its highest soil result here "
+                f"is {top:,g} mg/kg. EPA's release gives a screening level of {SOIL_SCREENING}."
+            )
+    return out
+
+
 def areas_layer(areas: list[dict[str, Any]], when: str) -> dict[str, Any]:
     """Return the map's ``areas`` entry for the areas (area_sites), or nothing without them.
 
@@ -1721,6 +1752,8 @@ def areas_layer(areas: list[dict[str, Any]], when: str) -> dict[str, Any]:
         return {}
     summary = json.loads(RES_SUMMARY.read_text(encoding="utf-8"))
     pdf = summary["source"]["url"]
+    reach = area_reach(areas)
+    cautions = [area_cautions(a, reach) for a in areas]
     return {
         "areas": {
             "name": "EPA residential results by area",
@@ -1729,7 +1762,9 @@ def areas_layer(areas: list[dict[str, Any]], when: str) -> dict[str, Any]:
                 {"text": "EPA's one-page summary (PDF)", "url": pdf},
                 {"text": "EPA's response data viewer", "url": VIEWER},
             ],
-            "areas": areas,
+            "areas": [
+                {**a, "cautions": c} if c else a for a, c in zip(areas, cautions, strict=True)
+            ],
         }
     }
 
