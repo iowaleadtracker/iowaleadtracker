@@ -913,7 +913,12 @@ def test_soil_locations_that_only_have_results_available() -> None:
     assert "It now gives the lab's results instead." in text
     assert "8.4 to 38.2 mg/kg, from the U.S. Geological Survey" in text
     assert "safe" not in text.lower()
-    results[0]["attributes"]["Result_Available"] = "No"  # says nothing at all
+    # a location that still waits for its result is pending, and doesn't stop the refresh
+    results[1]["attributes"]["Result_Available"] = "No"
+    out = epa.summarize(SITES, READINGS, SOIL, NOW, None, None, results, SOIL_LAB)
+    soil = {s.get("id"): s["readings"]["soil"] for s in out["sites"] if s["kind"] == "soil"}
+    assert (soil["SS-D-1-03"]["pending"], soil["SS-D-1-03"]["available"]) == (1, 0)
+    results[0]["attributes"]["Result_Available"] = None  # says nothing at all
     with pytest.raises(ValueError, match="unknown soil result"):
         epa.summarize(SITES, READINGS, SOIL, NOW, None, None, results, SOIL_LAB)
 
@@ -1039,6 +1044,23 @@ def test_residential_areas_give_epas_counts_as_posted(
     assert "as posted when this site saved them, Jan. 5: " in note
     assert "rows with new counts don't have them" in note
     assert "no soil exceedances" not in note
+
+
+def test_the_areas_note_says_when_epas_outlines_and_names_disagree() -> None:
+    """EPA draws the areas that it names to 5, 10 and 15 miles about twice as far out."""
+
+    def note(scale: float) -> str:
+        areas = []
+        for quad, miles in (("SW_R5", 5), ("SW_R10", 10), ("SW_R15", 15)):
+            south = 40.8 - scale * miles * 1609.344 / 111_195.0
+            # the corner at the center, 40.8, -91.2, is cut off, as in EPA's outline
+            line = [[40.79, -91.2], [south, -91.2], [40.8, -91.25], [40.8, -91.21], [40.79, -91.2]]
+            areas.append({"id": quad, "lines": [line], "rows": []})
+        return epa.area_note(areas, {}, "Jan. 5")
+
+    assert "draws them out to about 10, 20 and 30 miles from the center of its areas" in note(2)
+    assert "It doesn't say which is right" in note(2)
+    assert "draws them" not in note(1)  # if EPA corrects them
 
 
 def test_a_soil_result_above_background_stops_the_refresh() -> None:

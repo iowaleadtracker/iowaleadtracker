@@ -883,6 +883,12 @@ EPA_DEC23_PARAGRAPHS = (
         f"that the blast was not a lead deposition event ({EPA_DEC23_CITE})."
     ),
     (
+        "EPA\u2019s names for its southwest areas give distances of 5, 10 and 15 miles. But its "
+        "map draws those areas about twice as far out, to 10, 20 and 30 miles from the center "
+        "of its areas. EPA doesn\u2019t say which is right. The distances below are from "
+        f"EPA\u2019s names ({EPA_TABLES_CITE})."
+    ),
+    (
         "Within 5 miles southwest, EPA detected lead in dust inside homes at 6 of 26 locations "
         "before the blast and 15 of 19 after it. For dust outside, the counts were 17 of 28 "
         "before and 26 of 28 after. The share of locations with lead in dust also rose 5 to 10 "

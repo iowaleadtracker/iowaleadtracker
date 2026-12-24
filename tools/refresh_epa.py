@@ -1171,7 +1171,8 @@ def cassette_summary(samples: list[dict[str, Any]]) -> dict[str, Any]:
 #: EPA's v8 web map has Non_Structures_Soils_Locations_v3 in its place (read Dec. 23), with
 #: the same 61 locations. Below_Background is empty for each one, and Result_Available is
 #: "Yes". Its popup lists the lab's results instead. Thus an empty Below_Background says only
-#: that EPA has results there ("available").
+#: that EPA has results there ("available"), or, with Result_Available "No", that it doesn't
+#: have them yet ("pending").
 SOIL_RESULT = {
     "": ("available", "Lab results posted"),
     "YES": ("background", "Within or below background"),
@@ -1260,6 +1261,9 @@ def soil_sample(ft: dict[str, Any]) -> tuple[float, float, dict[str, Any]]:
         msg = f"soil result {name!r} has no location"
         raise ValueError(msg)
     flag = (a.get("Below_Background") or "").strip().upper()
+    # the December layer leaves this empty, so there only Result_Available says "pending"
+    if not flag and (a.get("Result_Available") or "").strip().upper() == "NO":
+        flag = "PENDING"
     if flag not in SOIL_RESULT:
         msg = f"unknown soil result {a.get('Below_Background')!r} at {name}: decide how to show it"
         raise ValueError(msg)
@@ -1508,6 +1512,10 @@ def soil_texts(spots: list[dict[str, Any]], *, starts_saved: bool = False) -> tu
 #: as posted and says so.
 RES_AREAS = "IA_AAP_Res_Quad"
 #: EPA's labels for the areas (the popup titles on its map), in the order of the map's list.
+#: The labels and EPA's outlines disagree (read Dec. 23, in the layer's own coordinates).
+#: From the center of the areas (they leave a gap of a few miles around it), the arcs of
+#: SW_R5, SW_R10 and SW_R15 are 10, 20 and 30 miles out, and the labels say 5, 10 and 15.
+#: area_note measures them and says so.
 AREA_LABELS = {
     "SW_R5": "Southwest of Detonation <5 miles",
     "SW_R10": "Southwest of Detonation 5-10 miles",
@@ -1551,8 +1559,8 @@ AREA_NOTE = (
     "from EPA's one-page summary of Dec. 23, which counts a non-detect as the lab's reporting "
     "limit. Its soil ranges from before the blast all end below 200 mg/kg, and the release "
     "doesn't explain why.{changed} EPA did not sample every location both before and "
-    "after the blast, and one high result can come from old paint. An area is too wide to show "
-    "where the cloud went. Measurements, not model estimates."
+    "after the blast, and one high result can come from old paint.{drawn} An area is too wide to "
+    "show where the cloud went. Measurements, not model estimates."
 )
 
 
@@ -1588,11 +1596,26 @@ def pdf_counts(summary: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]
     }
 
 
+def area_reach(areas: list[dict[str, Any]]) -> list[int]:
+    """Return how far out EPA draws the areas it labels to 5, 10 and 15 miles, in whole miles.
+
+    The distance is from the center of the areas: SW_R5's north edge and its east edge point
+    to it, but the outline cuts that corner off. The list is empty if an area is missing.
+    """
+    points = {a["id"]: [p for line in a["lines"] for p in line] for a in areas}
+    rings = ("SW_R5", "SW_R10", "SW_R15")
+    if not all(points.get(k) for k in rings):
+        return []
+    lat, lon = (max(p[i] for p in points["SW_R5"]) for i in (0, 1))
+    return [round(max(meters_between(lat, lon, *p) for p in points[k]) / 1609.344) for k in rings]
+
+
 def area_note(areas: list[dict[str, Any]], summary: dict[str, Any], when: str) -> str:
     """Return the note for the areas, with the date and the limits that fit these counts."""
     now = {(a["id"], r["sample"]): {p: r[p] for p in AREA_PHASES} for a in areas for r in a["rows"]}
     same = now == pdf_counts(summary)
     soil = [r["total"] for a in areas for r in a["rows"] if "soil" in r["sample"].lower()]
+    reach = area_reach(areas)
     none = bool(soil) and not any(n and n["exceed"] for n in soil)
     return AREA_NOTE.format(
         when="as posted Dec. 23" if same else f"as posted when this site saved them, {when}",
@@ -1600,6 +1623,14 @@ def area_note(areas: list[dict[str, Any]], summary: dict[str, Any], when: str) -
         changed=""
         if same
         else " EPA's counts changed after that summary, so rows with new counts don't have them.",
+        drawn=""
+        if reach in ([], [5, 10, 15])
+        else (
+            " EPA's names for the southwest areas give distances of 5, 10 and 15 miles, but EPA "
+            f"draws them out to about {reach[0]}, {reach[1]} and {reach[2]} miles from the "
+            "center of its areas. It doesn't say which is right, so a place can be in a "
+            "different area than its distance suggests."
+        ),
     )
 
 
