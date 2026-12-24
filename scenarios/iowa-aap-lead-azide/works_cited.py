@@ -1114,13 +1114,13 @@ CHANGES = [
             "The summary and the questions now give the results that EPA released on Dec. 23 for "
             "soil, dust and tap water at homes (EPA Press Office 2026h, EPA Region 7 2026b). EPA "
             "gives them by area, not by home. The maps have a new box, &ldquo;EPA residential "
-            "results by area.&rdquo; It outlines EPA&rsquo;s areas, and a tap on one opens "
-            "EPA&rsquo;s counts. EPA changed the services behind its own map, so the maps here "
-            "now read its current soil and water tables. Four soil locations no longer show a "
-            "result as pending, because EPA has posted their lab results. EPA made its list of "
-            "soil sampling times private, so the maps keep the times saved on Dec. 6. Links to "
-            "one monitor&rsquo;s readings open EPA&rsquo;s new viewer. The modeled lead "
-            "doesn&rsquo;t change."
+            "results by area,&rdquo; which is on at first. It outlines EPA&rsquo;s areas, and a "
+            "tap on one opens EPA&rsquo;s counts. EPA changed the services behind its own map, "
+            "so the maps here now read its current soil and water tables. Four soil locations no "
+            "longer show a result as pending, because EPA has posted their lab results. EPA made "
+            "its list of soil sampling times private, so the maps keep the times saved on Dec. "
+            "6. Links to one monitor&rsquo;s readings open EPA&rsquo;s new viewer. The modeled "
+            "lead doesn&rsquo;t change."
         ),
     ),
     (

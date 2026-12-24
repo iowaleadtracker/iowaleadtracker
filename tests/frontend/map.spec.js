@@ -278,15 +278,15 @@ function withAreas(data) {
   return data;
 }
 
-test("results by area: off at first, then the list or a tap opens an area's counts as posted", async ({ page, isMobile }) => {
+test("results by area: on at first, and the list or a tap opens an area's counts as posted", async ({ page, isMobile }) => {
   const data = withAreas(fixture("forecast"));
   data.meta.sites.sites.forEach((s) => { s.lat += 20; });   // no site under the taps below
   const errors = await openMap(page, data);
   const key = page.locator("#legareas"), detail = page.locator("#areadetail");
-  await expect(key).toBeHidden();
   await sheetTo(page, "full");
-  await page.locator("#showAreas").check();
+  await expect(page.locator("#showAreas")).toBeChecked();
   await expect(key).toBeVisible();
+  await expect(detail).toBeEmpty();   // the outlines only, until someone picks an area
   await expect(key).toContainText("EPA residential results by area");
   await expect(key.locator("a")).toHaveAttribute("href", "https://response.epa.gov/x.pdf");
   // without a pointer: the list
@@ -323,6 +323,8 @@ test("results by area: off at first, then the list or a tap opens an area's coun
   await sheetTo(page, "full");
   await page.locator("#showAreas").uncheck();
   await expect(key).toBeHidden();
+  await page.locator("#showAreas").check();
+  await expect(key).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -321,7 +321,7 @@ body.embedded > header { display: none; }
   <label class="opt" id="bndwrap" hidden><input type="checkbox" id="showBnd" checked autocomplete="off"> <span id="bndlabel"></span></label>
   <label class="opt" id="refwrap" hidden><input type="checkbox" id="showRef"> <span id="reflabel"></span></label>
   <label class="opt" id="siteswrap" hidden><input type="checkbox" id="showSites" checked autocomplete="off"> <span id="siteslabel"></span></label>
-  <label class="opt" id="areaswrap" hidden><input type="checkbox" id="showAreas" autocomplete="off"> <span id="areaslabel"></span></label>
+  <label class="opt" id="areaswrap" hidden><input type="checkbox" id="showAreas" checked autocomplete="off"> <span id="areaslabel"></span></label>
   <label class="opt"><input type="checkbox" id="showPuffs" checked> puffs</label>
   <label class="opt"><input type="checkbox" id="showWind" checked> wind</label>
   <label class="opt" id="skywrap"><input type="checkbox" id="showSky"> sky cover &amp; rain</label>
@@ -2149,6 +2149,8 @@ if (SITES) {                                      // measurement sites from anot
 if (AREAS) {                                      // so did results by area
   $("areaswrap").hidden = false;
   $("areaslabel").textContent = AREAS.name;
+  S.areas = $("showAreas").checked = true;        // on from the start too: the outlines, with no area picked
+  areaLegend();
   $("showAreas").addEventListener("change", (e) => { S.areas = e.target.checked; if (!S.areas) areaSel = null; areaLegend(); schedule(); });
 }
 if (FIELDS.hy_conc) {                             // a saved HYSPLIT run came with this map
