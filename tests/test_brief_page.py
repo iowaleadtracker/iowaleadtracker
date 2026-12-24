@@ -1035,7 +1035,7 @@ def test_brief_gives_epas_later_counts_and_its_water_results() -> None:
     )
     # EPA's Dec. 5 release: its conclusion quoted and attributed, what it hasn't posted
     assert '"was not a lead deposition event,"' in readme
-    assert "It has not posted results for dust or tap water" in readme
+    assert "On Dec. 23, it posted them for homes, as counts and ranges for each area" in readme
     assert "- EPA, 2026i: EPA scientists conclude controlled detonation" in readme
 
 

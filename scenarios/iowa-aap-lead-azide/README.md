@@ -616,6 +616,11 @@ pushes them to the `epa-refresh` branch with a pull request only when what EPA p
 changed (not just the download time). To refresh an unmerged branch instead, run it by
 hand (Actions → "Refresh EPA data") with `branch`. The workflow refuses `main`.
 
+`epa_residential_summary.json` is a transcription of EPA's one-page PDF of residential
+results (Dec. 23), because EPA's data service does not have its values. The refresh adds
+these values to EPA's counts for each area. If EPA posts a new PDF, transcribe it again.
+The refresh does not check the PDF for changes.
+
 ### More than one day
 
 `DAYS` in `make_map_picker.py` lists the days that the main site models. Since Nov. 24,

@@ -753,7 +753,8 @@ EPA_WATER_DATA_FOUND = (
 # Its viewer at epa.gov/IowaData (EPA_VIEWER_URL, updated Dec. 4) has a page named "Sample
 # Viewer v7" that embeds another viewer (item 0052497d33584e2da7aa3875e6145483) the public
 # can't open. EPA didn't say what it will show.
-# The counts below are from EPA's table itself (Prioirty_Water_Sample_Results, read Dec. 6
+# The counts below are from EPA's table itself (Priority_Water_Sample_Results_V2 since
+# December; Prioirty_Water_Sample_Results, read Dec. 6, has the same results at these places,
 # by tools/refresh_epa.py), where every result flagged U or UJ is given as 1 ug/L (= ppb);
 # tests/test_site.py checks them against the saved epa_sites.json. EPA's table also has
 # results at two systems already on its map before Dec. 5, Hamilton and Nauvoo; Hamilton's
@@ -774,8 +775,8 @@ EPA_DEC5_FOUND = (
     "EPA said this means the blast did not raise lead in air, soil, water or dust outside "
     "the plant. It said all its air monitoring and sampling results were non-detect for "
     "lead. It published no results from its particulate monitors (DustTrak), gas monitors "
-    "(AreaRAE) or air canisters for volatile organic compounds (Summa). Its viewer has a "
-    "page for a new version that the public can\u2019t open yet. It added water results "
+    "(AreaRAE) or air canisters for volatile organic compounds (Summa). On Dec. 6, its viewer "
+    "had a page for a new version that the public couldn\u2019t open. It added water results "
     "from 17 public water systems and 13 recreational water locations. All were non-detect "
     "or well below its action level. It said normal variation in sampling explains the few "
     "results above non-detect. EPA\u2019s table gives every result that it flags U or UJ "
@@ -813,12 +814,68 @@ ILLINOIS_EPA_FOUND = (
     "EPA until EPA shares the complete data and lab results with the state. It said EPA did "
     f"not announce when sampling will end ({ILLINOIS_EPA_CITE})."
 )
+# EPA's news release of Dec. 23, 2026, "NEW LAB RESULTS: EPA Releases Additional Data Sample
+# Results for Lead and Non-Lead in Air, Soil, Dust, and Water Regarding Army's Controlled
+# Detonation in Iowa", read in full Dec. 23 (EPA Press Office 2026h in works_cited.py): "These
+# results reaffirm the conclusion of EPA career scientists that the controlled detonation at
+# IAAAP was not a lead deposition event"; "51 unique locations had pre- and/or post-detonation
+# samples above EPA's residential soil screening level of 200 mg/kg, including 67
+# pre-detonation samples above 200 mg/kg and 64 post-detonation samples above 200 mg/kg";
+# "The vast majority of both interior and exterior dust sample results were below the 5
+# micrograms per square feet (ug/ft2) and 100 ug/ft2 screening level for lead, respectively";
+# "All but two previously released residential tap water locations were below EPA's current
+# lead action level of 15 parts per billion", both with lead before the blast; it "deployed
+# resampling" at locations above those levels.
+#
+# The other numbers are EPA's own. The counts are from its service IA_AAP_Res_Quad (saved in
+# epa_sites.json, "areas"). The amounts are from its one-page PDF, "Summary of US EPA
+# Residential Sampling Results", created Dec. 23, 3:56 p.m. CST (EPA Region 7 2026b in
+# works_cited.py, transcribed in epa_residential_summary.json). tests/test_site.py checks the
+# text against both files. The table does not say which level its "exceedances" are above.
+# Its counts for dust agree with the release's levels, and its counts for soil do not.
+EPA_DEC23_URL = (
+    "https://www.epa.gov/newsreleases/"
+    "new-lab-results-epa-releases-additional-data-sample-results-lead-and-non-lead-air-soil"
+)
+EPA_DEC23_CITE = "EPA, Dec. 23"
+EPA_RESIDENTIAL_URL = (
+    "https://response.epa.gov/sites/17211/files/"
+    "Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf"
+)
+EPA_RESIDENTIAL_CITE = "EPA residential summary, Dec. 23"
+#: The finding alone, for the Questions' list of reports since the blast (_when_answer).
+EPA_DEC23_FOUND = (
+    "EPA released results for soil, dust and tap water at homes. It gives them as counts and "
+    "ranges for each of six areas, not for each home. It said they reaffirm its conclusion "
+    "that the blast was not a lead deposition event. "
+    "Within 5 miles southwest, EPA detected lead in dust inside at 6 of 26 locations before "
+    "the blast and 15 of 19 after it. For dust outside, it was 17 of 28 before and 26 of 28 "
+    "after. Detections also rose 5 to 10 miles southwest, but by less. Farther southwest, "
+    "the shares changed less, and some fell. "
+    "At 10 to 15 miles southwest, the highest dust result outside was 255 \u00b5g/ft\u00b2 "
+    "after the blast and 11.6 before it. The highest soil result there was 1,300 mg/kg after "
+    "and 199 before. EPA\u2019s table still counts no soil exceedances in any area. "
+    "But its release says 51 locations had soil above its screening level of 200 mg/kg, "
+    "before the blast, after it or both. "
+    "One home\u2019s tap water had detectable lead after the blast: 2.28 parts per billion, "
+    "in the northwest area. Water from a hose more than 15 miles southwest had 551 parts per "
+    "billion before the blast and 116 after it "
+    f"({EPA_RESIDENTIAL_CITE}). "
+    "EPA\u2019s table doesn\u2019t state the levels for its exceedances. Its counts for dust "
+    "agree with the screening levels in the release: 5 \u00b5g/ft\u00b2 inside and 100 "
+    "outside. "
+    "EPA didn\u2019t sample every location both before and after the blast. A single high "
+    "result can come from old paint. The southwest areas run from due south to due west, so "
+    "they can\u2019t show which of the modeled paths the cloud took. These numbers don\u2019t "
+    "show by themselves whether the blast caused a change "
+    f"({EPA_DEC23_CITE})."
+)
 EPA_WATER = (
     f"On Nov. 28, {EPA_WATER_FOUND} On Nov. 29, {EPA_CASSETTE_FOUND} On Nov. 30, "
     f"{EPA_SOIL_FOUND} On Dec. 2, {EPA_SOIL_DATA_FOUND} {ILLINOIS_EPA_FOUND} "
     f"On Dec. 3, {EPA_WATER_DATA_FOUND} "
     f"On Dec. 5, {EPA_DEC5_FOUND} "
-    "Results for tap water, more soil, dust and other air samples are still to come."
+    f"On Dec. 23, {EPA_DEC23_FOUND}"
 )
 # Airport observations at blast time (OBSERVED_WX).
 IEM_URL = "https://mesonet.agron.iastate.edu/request/download.phtml?network=IA_ASOS"
@@ -886,13 +943,12 @@ EARLY_AIR_READINGS = (
     "that the Army cites: 0.18 micrograms per cubic meter "
     f"({EPA_VIEWER_CITE}). These are early readings only."
 )
-# EPA's first soil results (Nov. 30, Non_Structures_Soils_Locations) say only "within or
-# below background" or pending, with no amounts, and 4 of 61 are pending; its Nov. 30 release
-# (EPA Press Office 2026d) lists soil at structures and elsewhere, and soil next to the
-# plant, as still to come. So soil stays on this list, as "more soil sampling".
+# Since Dec. 23, EPA gives results for soil, dust and tap water at homes, but only by area. It
+# says that it sampled again at locations above its screening levels, and gives no results
+# from that (EPA Press Office 2026h, checked Dec. 23).
 STILL_PENDING = (
-    "Lab results from more soil sampling, and from dust and tap-water sampling, are still "
-    "pending and are needed before anyone knows where lead settled."
+    "EPA has not posted its residential results by location, or the results of its repeat "
+    "sampling. Both are needed before anyone knows where lead settled."
 )
 EARLY_AIR = f"{EARLY_AIR_READINGS} {STILL_PENDING}"
 # When the blast happened: the Army's 3 p.m. map slides (ARMY_3PM_URL) give the
@@ -919,7 +975,7 @@ AFTER_BLAST = (
     f"At 3 p.m. CST that day, {ARMY_3PM_SAID} {EARLY_AIR} That evening, {CLERK_SAID} {EPA_WATER}"
 )
 #: The same reports as AFTER_BLAST, one per line, for the Questions (_when_answer). The
-#: Questions follow them with STILL_PENDING, so the water line leaves out EPA's "still to come".
+#: Questions follow them with STILL_PENDING, so the water line leaves out what is still to come.
 AFTER_BLAST_ITEMS = (
     ("Nov. 25, 3 p.m.", ARMY_3PM_SAID[0].upper() + ARMY_3PM_SAID[1:]),
     ("Nov. 25", EARLY_AIR_READINGS),
@@ -931,6 +987,7 @@ AFTER_BLAST_ITEMS = (
     ("Dec. 2", ILLINOIS_EPA_FOUND),
     ("Dec. 3", EPA_WATER_DATA_FOUND),
     ("Dec. 5", EPA_DEC5_FOUND),
+    ("Dec. 23", EPA_DEC23_FOUND),
 )
 BLAST_DONE = f"{BLAST_TIME_SENTENCE} {AFTER_BLAST}"
 # The page header's official line: only where the Army and EPA post their updates (Dec. 2).
@@ -975,6 +1032,8 @@ NAMED_SOURCES = (
     (EPA_SOIL_DATA_CITE, EPA_SOIL_DATA_URL),
     (EPA_WATER_DATA_CITE, EPA_WATER_DATA_URL),
     (EPA_DEC5_CITE, EPA_DEC5_URL),
+    (EPA_DEC23_CITE, EPA_DEC23_URL),
+    (EPA_RESIDENTIAL_CITE, EPA_RESIDENTIAL_URL),
     (ILLINOIS_EPA_CITE, ILLINOIS_EPA_URL),
     (IEM_CITE, IEM_URL),
     (ADVISORY_NOV24_CITE, ADVISORY_NOV24_URL),
@@ -1432,8 +1491,8 @@ ABOUT_WHEN = (
     f"({CBS2_RESUME_CITE}). Since then, EPA reported non-detects on all 61 air filters "
     f"({EPA_CASSETTE_CITE}), soil within background at 57 locations ({EPA_SOIL_DATA_CITE}) "
     "and water under its action level. It said the blast was not a lead deposition event "
-    f"({EPA_DEC5_CITE}). Results for tap water, dust and soil at structures are still to "
-    "come. Follow official instructions."
+    f"({EPA_DEC5_CITE}). Its results for homes are by area, not by location "
+    f"({EPA_DEC23_CITE}). Follow official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
 ANALYSIS_SHORT = (

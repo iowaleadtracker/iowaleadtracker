@@ -1,0 +1,41 @@
+{
+ "about": "The values of EPA's one-page PDF, transcribed by hand on Dec. 23, 2026. EPA's data service does not have them. The names of the areas and samples are the ones in its IA_AAP_Res_Quad service. null: the PDF has no value there (a dash, or, for the SE interior average after the blast, a blank).",
+ "source": {
+  "title": "Summary of US EPA Residential Sampling Results",
+  "publisher": "U.S. Environmental Protection Agency, Region 7",
+  "url": "https://response.epa.gov/sites/17211/files/Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf",
+  "created": "2026-12-23T21:56:19Z",
+  "sha256": "e5c7dacfea6e2f6cae019722bf2d39beecebfd0c43ce25633a6de10d69da56fc",
+  "footnote": "*Reporting limits were used where results came back non-detect"
+ },
+ "rows": [
+  {"area": "NW", "matrix": "Soil", "sub": "Soil", "unit": "mg/kg", "pre": {"average": 33, "min": 11.1, "max": 164}, "post": {"average": 32, "min": 10.4, "max": 135}, "total": {"average": 32.55, "min": 10.4, "max": 164}},
+  {"area": "NW", "matrix": "Tap Water", "sub": "Tap Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2.28}, "total": {"average": 2.02, "min": 2, "max": 2.28}},
+  {"area": "NW", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 6, "min": 1.32, "max": 21.9}, "post": {"average": 4, "min": 0.275, "max": 22.5}, "total": {"average": 4.97, "min": 0.275, "max": 22.5}},
+  {"area": "NW", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 4, "min": 1.24, "max": 12}, "post": {"average": 2, "min": 0.25, "max": 5.99}, "total": {"average": 2.57, "min": 0.25, "max": 12}},
+  {"area": "SE", "matrix": "Soil", "sub": "Soil", "unit": "mg/kg", "pre": {"average": 30, "min": 14.4, "max": 80.6}, "post": {"average": 34, "min": 10.3, "max": 118}, "total": {"average": 32.04, "min": 10.3, "max": 118}},
+  {"area": "SE", "matrix": "Tap Water", "sub": "Tap Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SE", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 2, "min": 1.16, "max": 2.75}, "post": {"average": 6, "min": 0.25, "max": 34.8}, "total": {"average": 3.88, "min": 0.25, "max": 34.8}},
+  {"area": "SE", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 2.32}, "post": {"average": null, "min": 0.25, "max": 1.4}, "total": {"average": 1.04, "min": 0.25, "max": 2.32}},
+  {"area": "SW_R5", "matrix": "Soil", "sub": "Soil", "unit": "mg/kg", "pre": {"average": 30, "min": 8.43, "max": 154}, "post": {"average": 28, "min": 7.71, "max": 172}, "total": {"average": 29.07, "min": 7.71, "max": 172}},
+  {"area": "SW_R5", "matrix": "Tap Water", "sub": "Spigot Water", "unit": "ug/L", "pre": null, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SW_R5", "matrix": "Tap Water", "sub": "Tap Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SW_R5", "matrix": "Tap Water", "sub": "Well Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SW_R5", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 5, "min": 0.25, "max": 42.7}, "post": {"average": 5, "min": 0.25, "max": 64.6}, "total": {"average": 5.12, "min": 0.25, "max": 64.6}},
+  {"area": "SW_R5", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 4.27}, "post": {"average": 1, "min": 0.25, "max": 9.53}, "total": {"average": 1.57, "min": 0.25, "max": 9.53}},
+  {"area": "SW_R10", "matrix": "Soil", "sub": "Soil", "unit": "mg/kg", "pre": {"average": 33, "min": 9.68, "max": 128}, "post": {"average": 36, "min": 8.92, "max": 167}, "total": {"average": 34.7, "min": 8.92, "max": 167}},
+  {"area": "SW_R10", "matrix": "Tap Water", "sub": "Tap Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SW_R10", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 4, "min": 0.25, "max": 44.8}, "post": {"average": 3, "min": 0.25, "max": 16.7}, "total": {"average": 3.43, "min": 0.25, "max": 44.8}},
+  {"area": "SW_R10", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 18.9}, "post": {"average": 1, "min": 0.25, "max": 6.26}, "total": {"average": 1.5, "min": 0.25, "max": 18.9}},
+  {"area": "SW_R15", "matrix": "Soil", "sub": "Soil", "unit": "mg/kg", "pre": {"average": 34, "min": 8.94, "max": 199}, "post": {"average": 57, "min": 10.3, "max": 1300}, "total": {"average": 45.42, "min": 8.94, "max": 1300}},
+  {"area": "SW_R15", "matrix": "Tap Water", "sub": "Tap Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SW_R15", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 11.6}, "post": {"average": 7, "min": 0.25, "max": 255}, "total": {"average": 4.53, "min": 0.25, "max": 255}},
+  {"area": "SW_R15", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 19.3}, "post": {"average": 1, "min": 0.25, "max": 2.52}, "total": {"average": 1.09, "min": 0.25, "max": 19.3}},
+  {"area": "SW_R15UP", "matrix": "Soil", "sub": "Soil", "unit": "mg/kg", "pre": {"average": 35, "min": 5.23, "max": 156}, "post": {"average": 36, "min": 4.19, "max": 142}, "total": {"average": 35.68, "min": 4.19, "max": 156}},
+  {"area": "SW_R15UP", "matrix": "Tap Water", "sub": "Hose Water", "unit": "ug/L", "pre": {"average": 551, "min": 551, "max": 551}, "post": {"average": 116, "min": 116, "max": 116}, "total": {"average": 333.5, "min": 116, "max": 551}},
+  {"area": "SW_R15UP", "matrix": "Tap Water", "sub": "Outdoor Spigot", "unit": "ug/L", "pre": {"average": 16, "min": 16, "max": 16}, "post": null, "total": {"average": 16, "min": 16, "max": 16}},
+  {"area": "SW_R15UP", "matrix": "Tap Water", "sub": "Tap Water", "unit": "ug/L", "pre": {"average": 2, "min": 2, "max": 2}, "post": {"average": 2, "min": 2, "max": 2}, "total": {"average": 2, "min": 2, "max": 2}},
+  {"area": "SW_R15UP", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 19.5}, "post": {"average": 3, "min": 0.25, "max": 17.2}, "total": {"average": 2.57, "min": 0.25, "max": 19.5}},
+  {"area": "SW_R15UP", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 1, "min": 0.25, "max": 7.28}, "post": {"average": 1, "min": 0.25, "max": 10.3}, "total": {"average": 1.09, "min": 0.25, "max": 10.3}}
+ ]
+}

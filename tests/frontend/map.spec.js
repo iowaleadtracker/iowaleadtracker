@@ -263,6 +263,90 @@ test("the sites key's distances follow the U.S./metric switch", async ({ page })
   expect(errors).toEqual([]);
 });
 
+// made-up areas in the shape tools/refresh_epa.py writes for EPA's residential results: one
+// west of the source (over the map's middle), and one with an outline and no results
+function withAreas(data) {
+  const { lat, lon } = data.meta, n = (locations, detect, exceed) => ({ locations, detect, exceed });
+  const box = (s, w) => [[lat + s, lon + w], [lat + s, lon + w + 0.6], [lat + s - 0.6, lon + w + 0.6], [lat + s - 0.6, lon + w], [lat + s, lon + w]];
+  data.meta.sites.areas = { name: "EPA residential results by area", note: "Counts as posted. Measurements, not model estimates.",
+    links: [{ text: "EPA's one-page summary (PDF)", url: "https://response.epa.gov/x.pdf" }],
+    areas: [{ id: "SW", label: "Southwest <5 miles", lines: [box(0, -0.6)], rows: [
+      { sample: "Dust, <b>inside</b>", pre: n(26, 6, 0), post: n(19, 15, 1), total: n(26, 16, 1),
+        amounts: { unit: "µg/ft²", pre: { average: 2, min: 0.25, max: 4.27 }, post: { average: null, min: 0.25, max: 9.53 }, total: { average: 1.57, min: 0.25, max: 9.53 } } },
+      { sample: "Spigot water", pre: null, post: n(1, 0, 0), total: n(1, 0, 0) }] },
+    { id: "NE", label: "Northeast", lines: [box(0.6, 0)], rows: [] }] };
+  return data;
+}
+
+test("results by area: off at first, then the list or a tap opens an area's counts as posted", async ({ page, isMobile }) => {
+  const data = withAreas(fixture("forecast"));
+  data.meta.sites.sites = data.meta.sites.sites.filter((s) => s.lat > data.meta.lat);   // none under the taps below
+  const errors = await openMap(page, data);
+  const key = page.locator("#legareas"), detail = page.locator("#areadetail");
+  await expect(key).toBeHidden();
+  await sheetTo(page, "full");
+  await page.locator("#showAreas").check();
+  await expect(key).toBeVisible();
+  await expect(key).toContainText("EPA residential results by area");
+  await expect(key.locator("a")).toHaveAttribute("href", "https://response.epa.gov/x.pdf");
+  // without a pointer: the list
+  await page.selectOption("#areapick", "SW");
+  await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");
+  const row = (name) => detail.locator("tr", { hasText: name }).first().locator("td");
+  await expect(row("Lead detected")).toHaveText(["6 of 26", "15 of 19", "16 of 26"]);
+  await expect(row("Exceedances")).toHaveText(["0", "1", "1"]);
+  await expect(row("Average, µg/ft²")).toHaveText(["2", "not given", "1.57"]);
+  await expect(row("Lowest to highest")).toHaveText(["0.25 to 4.27", "0.25 to 9.53", "0.25 to 9.53"]);
+  await expect(detail).toContainText("Dust, <b>inside</b>");   // text, not markup
+  await expect(detail.locator("tr", { hasText: "Lead detected" }).nth(1).locator("td")).toHaveText(["–", "0 of 1", "0 of 1"]);   // no samples: not 0
+  const { violations } = await new AxeBuilder({ page }).include("#legareas").analyze();
+  expect(violations).toEqual([]);
+  await page.selectOption("#areapick", "NE");
+  await expect(detail).toContainText("EPA’s table has no results for this area.");
+  // a tap on the map southwest of its middle opens the area there; another closes it
+  await page.selectOption("#areapick", "");
+  await expect(detail).toBeEmpty();
+  await sheetTo(page, "peek");
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  const [x, y] = await page.evaluate(() => {
+    const r = document.getElementById("map").getBoundingClientRect(), [a, b] = toScreen(M.lat - 0.1, M.lon - 0.1);
+    return [r.left + a, r.top + b];
+  });
+  const tap = () => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  await tap();
+  await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");
+  await page.waitForTimeout(400);                 // later than a double tap
+  if (isMobile) await sheetTo(page, "peek");
+  await tap();
+  await expect(detail).toBeEmpty();
+  await sheetTo(page, "full");
+  await page.locator("#showAreas").uncheck();
+  await expect(key).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("a soil site whose results EPA only calls available shows the lab's results alone", async ({ page }) => {
+  // the shape tools/refresh_epa.py writes since EPA's December soil layer
+  const data = fixture("forecast"), sites = data.meta.sites;
+  const spot = sites.sites.find((s) => s.kind === "soil");
+  spot.id = "SS-01-A";
+  spot.readings.soil = { unit: "mg/kg", posted: 1, untimed: 1, available: 1, zero: 0, before: 1, background: 0, pending: 0, flagged: 0, max: null, maxBefore: null, last: null,
+    labMax: { v: 9.5, date: "2026-11-25" },
+    samples: [{ id: "SS-01-A", t: null, when: "no time given", result: "Lab results posted", status: "available" }],
+    lab: [{ id: "L-01", at: "SS-01-A", date: "2026-11-23", when: "pre", v: 8.25, flag: "D" },
+      { id: "L-02", at: "SS-01-A", date: "2026-11-25", when: "post", v: 9.5, flag: "D" }] };
+  const errors = await openMap(page, data);
+  await page.locator("#showSites").check();
+  const detail = page.locator("#legsite");
+  await page.selectOption("#sitepick", spot.id);
+  await expect(detail).toContainText("2 lab results: 1 labeled post-detonation by EPA, 1 pre-detonation, with dates and no times");
+  await expect(detail).not.toContainText("with no sampling time");
+  await expect(detail).not.toContainText("no time given");
+  await expect(detail).not.toContainText("background");
+  await expect(detail.locator(".samples")).toHaveCount(1);   // the lab's list only
+  expect(errors).toEqual([]);
+});
+
 test("a site shows each instrument's results, and says which have none", async ({ page }) => {
   // made-up lab results for one air cassette, to stand in for results EPA hasn't posted
   const data = fixture("forecast"), sites = data.meta.sites;

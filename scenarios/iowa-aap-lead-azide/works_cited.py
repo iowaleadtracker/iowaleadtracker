@@ -334,10 +334,40 @@ REFERENCES = [
         "https://www.epa.gov/newsreleases/epa-scientists-conclude-controlled-detonation-iowa-army-ammunition-plant-was-not-lead"
     )
     + ".",
-    "EPA Region 7, 2026: Iowa Army Ammunition Plant response data viewer (continuous lead "
-    "monitors and air sampling stations). ArcGIS Experience, U.S. Environmental Protection "
-    "Agency, accessed 25 November 2026, "
+    # read in full 23 December 2026: "These results reaffirm the conclusion of EPA career
+    # scientists that the controlled detonation at IAAAP was not a lead deposition event"; "51
+    # unique locations had pre- and/or post-detonation samples above EPA's residential soil
+    # screening level of 200 mg/kg"; screening levels for dust of 5 (interior) and 100
+    # (exterior) ug/ft2; "All but two previously released residential tap water locations were
+    # below EPA's current lead action level"; EPA "deployed resampling at those locations". It
+    # names no location.
+    "EPA Press Office, 2026h: New lab results: EPA releases additional data sample results for "
+    "lead and non-lead in air, soil, dust, and water regarding Army&rsquo;s controlled "
+    "detonation in Iowa. News release, U.S. Environmental Protection Agency, 23 December 2026, "
+    "accessed 23 December 2026, "
+    + _a(
+        "https://www.epa.gov/newsreleases/new-lab-results-epa-releases-additional-data-sample-results-lead-and-non-lead-air-soil"
+    )
+    + ".",
+    # The map's "EPA's map" links open the app inside this viewer (tools/refresh_epa.py):
+    # "Response Sample Data Viewer v8", item 098661ee8a4a4a7c8c5cd3cb2a43aa11, on the web map
+    # ef0aa7afce004f7ab17231c5991f1144. The residential counts by area are in its layers
+    # "Residential Summaries by direction" and "Residential Summary" (service
+    # IA_AAP_Res_Quad).
+    "EPA Region 7, 2026a: Iowa Army Ammunition Plant response data viewer (continuous lead "
+    "monitors, air sampling stations, and residential results by area). ArcGIS Experience, "
+    "U.S. Environmental Protection Agency, accessed 25 November and 23 December 2026, "
     + _a("https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6")
+    + ".",
+    # one page, created 23 December 2026, 3:56 p.m. CST; transcribed in
+    # epa_residential_summary.json. "*Reporting limits were used where results came back
+    # non-detect"
+    "EPA Region 7, 2026b: Summary of US EPA residential sampling results, Iowa Army Ammunition "
+    "Plant response. U.S. Environmental Protection Agency, 23 December 2026, accessed 23 "
+    "December 2026, "
+    + _a(
+        "https://response.epa.gov/sites/17211/files/Summary%20of%20EPA%20Residential%20Sampling%20Results.pdf"
+    )
     + ".",
     (
         "EPA, 1978: National ambient air quality standards for lead. <i>Fed. Regist.</i>, "
@@ -1078,6 +1108,21 @@ ARMY_BOX_METHOD = (
 #: entry for every change to the model, its settings or its sources.
 CHANGES_HEAD = "Change log"
 CHANGES = [
+    (
+        "Dec. 23",
+        (
+            "The summary and the questions now give the results that EPA released on Dec. 23 for "
+            "soil, dust and tap water at homes (EPA Press Office 2026h, EPA Region 7 2026b). EPA "
+            "gives them by area, not by home. The maps have a new box, &ldquo;EPA residential "
+            "results by area.&rdquo; It outlines EPA&rsquo;s areas, and a tap on one opens "
+            "EPA&rsquo;s counts. EPA changed the services behind its own map, so the maps here "
+            "now read its current soil and water tables. Four soil locations no longer show a "
+            "result as pending, because EPA has posted their lab results. EPA made its list of "
+            "soil sampling times private, so the maps keep the times saved on Dec. 6. Links to "
+            "one monitor&rsquo;s readings open EPA&rsquo;s new viewer. The modeled lead "
+            "doesn&rsquo;t change."
+        ),
+    ),
     (
         "Dec. 10",
         (
