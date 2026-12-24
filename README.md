@@ -136,6 +136,9 @@ or bad.
   <https://www.aljazeera.com/news/2026/12/1/independent-team-probes-lead-contamination-after-us-army-iowa-detonations>
 - University of Iowa IIHR, Dec. 2, 2026, "Lead Azide Detonation Monitoring Results":
   <https://iihr.uiowa.edu/lead-azide-detonation-monitoring-results>
+- CBS News Chicago, Dec. 22, 2026, "Scientists who built EPA's air detection system say
+  its sensors likely missed Iowa lead plume":
+  <https://www.cbsnews.com/chicago/news/scientists-question-epa-sensor-placement-iowa-lead-azide-detonation/>
 
 ## License
 
