@@ -1364,7 +1364,8 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     # nothing from its other air instruments (checked Dec. 6), and its private v7 viewer
     for word in ("(DustTrak)", "(AreaRAE)", "(Summa)"):
         assert word in found
-    assert "a new version that the public couldn\u2019t open" in found
+    # last, after the release's citation: it isn't from the release
+    assert found.endswith("had a page for a new version that the public couldn\u2019t open.")
     assert "17 public water systems and 13 recreational water locations" in found
     waters = [s["readings"]["water"] for s in saved["sites"] if s["kind"] == "water"]
     above = [x for r in waters for x in r["lab"] if x["v"] > r["floor"]]

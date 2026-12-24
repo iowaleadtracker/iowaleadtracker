@@ -775,8 +775,7 @@ EPA_DEC5_FOUND = (
     "EPA said this means the blast did not raise lead in air, soil, water or dust outside "
     "the plant. It said all its air monitoring and sampling results were non-detect for "
     "lead. It published no results from its particulate monitors (DustTrak), gas monitors "
-    "(AreaRAE) or air canisters for volatile organic compounds (Summa). On Dec. 6, its viewer "
-    "had a page for a new version that the public couldn\u2019t open. It added water results "
+    "(AreaRAE) or air canisters for volatile organic compounds (Summa). It added water results "
     "from 17 public water systems and 13 recreational water locations. All were non-detect "
     "or well below its action level. It said normal variation in sampling explains the few "
     "results above non-detect. EPA\u2019s table gives every result that it flags U or UJ "
@@ -785,7 +784,8 @@ EPA_DEC5_FOUND = (
     "Nauvoo, Warsaw and Macomb water systems. All 8 are in water that EPA labels "
     "\u201craw.\u201d "
     "The highest of those is 7.47 parts per billion, at Hamilton on Nov. 26 "
-    f"({EPA_DEC5_CITE})."
+    f"({EPA_DEC5_CITE}). "
+    "On Dec. 6, EPA\u2019s viewer had a page for a new version that the public couldn\u2019t open."
 )
 # Illinois EPA's news release of Dec. 2, 2026, "Illinois Continues to Push Federal Officials
 # for Sampling Data After Lead Azide Detonation in Iowa", read in full Dec. 6 (Illinois EPA
