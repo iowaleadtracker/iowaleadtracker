@@ -1612,7 +1612,8 @@ def area_reach(areas: list[dict[str, Any]]) -> list[int]:
 def summary_days(summary: dict[str, Any]) -> tuple[str, str]:
     """Return the day of EPA's PDF and the day of the counts saved with it, as "Dec. 23"."""
     iowa = dt.timezone(dt.timedelta(hours=-6))
-    pdf = dt.datetime.fromisoformat(summary["source"]["created"]).astimezone(iowa)
+    created = summary["source"]["created"].replace("Z", "+00:00")  # Python 3.10 needs this
+    pdf = dt.datetime.fromisoformat(created).astimezone(iowa)
     return f"{pdf:%b. %-d}", f"{dt.date.fromisoformat(summary['counts_date']):%b. %-d}"
 
 
