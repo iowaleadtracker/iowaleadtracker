@@ -2335,7 +2335,7 @@
    }
   ],
   "name": "EPA residential results by area",
-  "note": "EPA's counts for the residential locations it sampled in each area, as posted Dec. 23: locations where the lab detected lead, and locations above a level (“exceedances”). EPA's table doesn't name the levels. Its news release gives screening levels of 5 µg/ft² for dust inside, 100 µg/ft² for dust outside and 200 mg/kg for soil. The table counts no soil exceedances, yet the release says 51 locations had soil above 200 mg/kg. The averages and ranges are from EPA's one-page summary, which counts a non-detect as the lab's reporting limit. EPA did not sample every location both before and after the blast, and one high result can come from old paint. An area is too wide to show where the cloud went. Measurements, not model estimates."
+  "note": "EPA's counts for the residential locations it sampled in each area, as posted Dec. 23: locations where the lab detected lead, and locations above a level (“exceedances”). EPA's table doesn't name the levels. Its Dec. 23 news release gives screening levels of 5 µg/ft² for dust inside, 100 µg/ft² for dust outside and 200 mg/kg for soil. The table counts no soil exceedances, yet the release says 51 locations had soil above 200 mg/kg. The averages and ranges are from EPA's one-page summary of Dec. 23, which counts a non-detect as the lab's reporting limit. EPA did not sample every location both before and after the blast, and one high result can come from old paint. An area is too wide to show where the cloud went. Measurements, not model estimates."
  },
  "event": "2026-11-25T15:00Z",
  "instruments": {
@@ -2458,13 +2458,17 @@
    "url": "https://experience.arcgis.com/experience/1ddcf8b9d8314971b00dac8893ae9cd6"
   },
   {
+   "text": "EPA's soil results for community properties (PDF)",
+   "url": "https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf"
+  },
+  {
    "text": "the monitor-placement analysis",
    "url": "https://iowaleadtracker.com/monitor-placement/"
   }
  ],
  "name": "EPA sampling sites",
- "note": "EPA's preliminary data as posted, saved Dec. 23, 2026, 10:02 p.m. CST. Of the sites on EPA's map, only the four continuous lead monitors, the air cassettes at 39 air sites, 77 water sampling spots and 55 soil sampling spots have posted results. This map also keeps EPA's earlier results at 30 water sampling spots that EPA's map no longer shows. EPA says it has collected over 3,300 samples of air, water, soil and dust: 1,634 before the detonation and 1,743 after it, as of 5:30 p.m. Dec. 1 (EPA, Dec. 2). Since Dec. 23, it gives results for homes as counts by area, not by home (EPA, Dec. 23). A reading near zero doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not model estimates.",
- "retrieved": "2026-12-24T04:02Z",
+ "note": "EPA's preliminary data as posted, saved Dec. 24, 2026, 8:12 a.m. CST. Of the sites on EPA's map, only the four continuous lead monitors, the air cassettes at 39 air sites, 77 water sampling spots and 55 soil sampling spots have posted results. This map also keeps EPA's earlier results at 30 water sampling spots that EPA's map no longer shows. EPA says it has collected over 3,300 samples of air, water, soil and dust: 1,634 before the detonation and 1,743 after it, as of 5:30 p.m. Dec. 1 (EPA, Dec. 2). Since Dec. 23, it gives results for homes as counts by area, not by home (EPA, Dec. 23). EPA also posts soil results for 27 community properties, all from Nov. 26, after the blast. Its data give each property's position, so this map leaves them out for privacy. EPA's PDF lists them by number, without places. A reading near zero doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not model estimates.",
+ "retrieved": "2026-12-24T14:12Z",
  "sites": [
   {"id": "AS01", "instruments": ["xact", "dusttrak", "arearae", "cassette", "summa"], "kind": "lead", "lat": 40.77722, "lon": -91.32383, "readings": {"arearae": null, "cassette": {"before": 0, "during": 1, "last": null, "max": null, "maxBefore": null, "nondetect": 1, "pending": 0, "posted": 1, "samples": [{"id": "AS-1", "result": "NON DETECT", "status": "nd", "t": null, "when": "“during event,” no time given"}], "unit": "", "zero": 0}, "dusttrak": null, "summa": null, "xact": {"first": "2026-11-25T13:00Z", "last": {"t": "2026-11-26T21:01Z", "v": 0.0}, "max": {"t": "2026-11-25T15:10Z", "v": 0.002084}, "maxBefore": {"t": "2026-11-25T13:00Z", "v": 0.0}, "posted": 84, "unit": "µg/m³", "url": "https://experience.arcgis.com/experience/098661ee8a4a4a7c8c5cd3cb2a43aa11/?data_filter=dataSource_8-1a214a59c41-layer-7:Air_Station_ID%3D%27AS01%27", "zero": 82}}},
   {"id": "AS02", "instruments": ["xact", "dusttrak", "arearae", "cassette", "summa"], "kind": "lead", "lat": 40.70835, "lon": -91.44983, "readings": {"arearae": null, "cassette": {"before": 0, "during": 1, "last": null, "max": null, "maxBefore": null, "nondetect": 1, "pending": 0, "posted": 1, "samples": [{"id": "AS-2", "result": "NON DETECT", "status": "nd", "t": null, "when": "“during event,” no time given"}], "unit": "", "zero": 0}, "dusttrak": null, "summa": null, "xact": {"first": "2026-11-25T13:20Z", "last": {"t": "2026-11-26T21:39Z", "v": 0.0}, "max": {"t": "2026-11-25T19:51Z", "v": 0.00427}, "maxBefore": {"t": "2026-11-25T14:41Z", "v": 0.003}, "posted": 85, "unit": "µg/m³", "url": "https://experience.arcgis.com/experience/098661ee8a4a4a7c8c5cd3cb2a43aa11/?data_filter=dataSource_8-1a214a59c41-layer-7:Air_Station_ID%3D%27AS02%27", "zero": 83}}},
