@@ -835,6 +835,11 @@ def test_a_soil_lab_row_the_wording_was_not_written_for_stops_the_refresh() -> N
         rows = [{"attributes": {**good, **change}}]
         with pytest.raises(ValueError, match=match):
             epa.summarize(SITES, READINGS, SOIL, NOW, None, None, SOIL_RESULTS, rows)
+    # labeled "Pre" on the day of the blast: it can be from before 9 a.m., so it stays as posted
+    _, x = epa.soil_lab_sample({**good, "Date": "11/25/2026", "Pre_Post_Detonation": "Pre"})
+    assert (x["date"], x["when"]) == ("2026-11-25", "pre")
+    with pytest.raises(ValueError, match="labeled Pre"):
+        epa.soil_lab_sample({**good, "Date": "11/26/2026", "Pre_Post_Detonation": "Pre"})
     assert "Non_Structures_Soils_Table_v4" in epa.READ
     with pytest.raises(SystemExit, match="soil lab results layer came back empty"):
         epa.require_records({"soil lab results": []})

@@ -1296,7 +1296,8 @@ def lab_row(
     except ValueError:
         raise stop(f"date {a.get('Date')!r}") from None
     blast = EVENT.astimezone(dt.timezone(dt.timedelta(hours=-6))).date()
-    if (when == "pre" and day >= blast) or (when == "post" and day < blast):
+    # "Pre" on the day itself can be a sample from before 9 a.m. (two water rows since Dec. 8)
+    if (when == "pre" and day > blast) or (when == "post" and day < blast):
         raise stop(f"dated {day} but labeled {a.get('Pre_Post_Detonation')}")
     return loc, {
         "id": sid,
