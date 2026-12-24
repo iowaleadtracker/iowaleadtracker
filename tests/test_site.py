@@ -99,7 +99,6 @@ def one_paragraph(text: str) -> str:
     return text.replace("</p>\n  <p>", " ")
 
 
-@pytest.mark.slow
 def epa_tables(name: str) -> list[dict[str, Any]]:
     """Return EPA's soil or water results as posted on Dec. 23, one dict for each row.
 
@@ -111,6 +110,7 @@ def epa_tables(name: str) -> list[dict[str, Any]]:
     return [dict(zip(saved[f"{name}_columns"], row, strict=True)) for row in saved[name]]
 
 
+@pytest.mark.slow
 def test_summary_carries_the_warnings(rendered: tuple[str, list, str]) -> None:
     summary, _, _ = rendered
     assert fs.CAVEAT in summary
