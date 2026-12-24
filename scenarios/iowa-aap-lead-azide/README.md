@@ -619,7 +619,8 @@ hand (Actions → "Refresh EPA data") with `branch`. The workflow refuses `main`
 `epa_residential_summary.json` is a transcription of EPA's one-page PDF of residential
 results (Dec. 23), because EPA's data service does not have its values. The refresh adds
 these values to EPA's counts for each area. If EPA posts a new PDF, transcribe it again.
-The refresh does not check the PDF for changes.
+Then update `created`, `counts` and `counts_date` too: the map's note takes its dates from
+them. The refresh does not check the PDF for changes.
 
 ### More than one day
 

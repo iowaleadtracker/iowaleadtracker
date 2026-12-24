@@ -38,6 +38,7 @@
   {"area": "SW_R15UP", "matrix": "Dust Wipe", "sub": "Exterior", "unit": "ug/ft2", "pre": {"average": 2, "min": 0.25, "max": 19.5}, "post": {"average": 3, "min": 0.25, "max": 17.2}, "total": {"average": 2.57, "min": 0.25, "max": 19.5}},
   {"area": "SW_R15UP", "matrix": "Dust Wipe", "sub": "Interior", "unit": "ug/ft2", "pre": {"average": 1, "min": 0.25, "max": 7.28}, "post": {"average": 1, "min": 0.25, "max": 10.3}, "total": {"average": 1.09, "min": 0.25, "max": 10.3}}
  ],
+ "counts_date": "2026-12-23",
  "counts_about": "The counts in EPA's service when the PDF was transcribed (Dec. 23, 2026). If a count changes, the refresh leaves out that row's averages and ranges.",
  "counts": [
   {"area": "SW_R5", "sample": "Dust, inside", "pre": {"detect": 6, "detectSamples": 6, "exceed": 0, "exceedSamples": 0, "locations": 26, "samples": 26}, "post": {"detect": 15, "detectSamples": 15, "exceed": 1, "exceedSamples": 1, "locations": 19, "samples": 19}, "total": {"detect": 16, "detectSamples": 21, "exceed": 1, "exceedSamples": 1, "locations": 26, "samples": 45}},

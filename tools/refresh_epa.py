@@ -1556,9 +1556,8 @@ AREA_NOTE = (
     "release gives screening levels of 5 µg/ft² for dust inside, 100 µg/ft² for dust outside and "
     "200 mg/kg for soil. {soil} says 51 locations had soil above 200 mg/kg. It counts 67 "
     "samples above that from before the blast and 64 from after it. The averages and ranges are "
-    "from EPA's one-page summary of Dec. 23, which counts a non-detect as the lab's reporting "
-    "limit. Its soil ranges from before the blast all end below 200 mg/kg, and the release "
-    "doesn't explain why.{changed} EPA did not sample every location both before and "
+    "from EPA's one-page summary of {pdf}, which counts a non-detect as the lab's reporting "
+    "limit.{below}{changed} EPA did not sample every location both before and "
     "after the blast, and one high result can come from old paint.{drawn} An area is too wide to "
     "show where the cloud went. Measurements, not model estimates."
 )
@@ -1610,16 +1609,34 @@ def area_reach(areas: list[dict[str, Any]]) -> list[int]:
     return [round(max(meters_between(lat, lon, *p) for p in points[k]) / 1609.344) for k in rings]
 
 
+def summary_days(summary: dict[str, Any]) -> tuple[str, str]:
+    """Return the day of EPA's PDF and the day of the counts saved with it, as "Dec. 23"."""
+    iowa = dt.timezone(dt.timedelta(hours=-6))
+    pdf = dt.datetime.fromisoformat(summary["source"]["created"]).astimezone(iowa)
+    return f"{pdf:%b. %-d}", f"{dt.date.fromisoformat(summary['counts_date']):%b. %-d}"
+
+
 def area_note(areas: list[dict[str, Any]], summary: dict[str, Any], when: str) -> str:
-    """Return the note for the areas, with the date and the limits that fit these counts."""
+    """Return the note for the areas, with the dates and the limits that fit these counts.
+
+    The dates and the sentence on soil ranges come from the transcription of EPA's PDF, so
+    they stay true when someone transcribes a newer one.
+    """
+    pdf, counted = summary_days(summary)
+    ranges = [x["pre"]["max"] for x in summary["rows"] if x["matrix"] == "Soil" and x["pre"]]
     now = {(a["id"], r["sample"]): {p: r[p] for p in AREA_PHASES} for a in areas for r in a["rows"]}
     same = now == pdf_counts(summary)
     soil = [r["total"] for a in areas for r in a["rows"] if "soil" in r["sample"].lower()]
     reach = area_reach(areas)
     none = bool(soil) and not any(n and n["exceed"] for n in soil)
     return AREA_NOTE.format(
-        when="as posted Dec. 23" if same else f"as posted when this site saved them, {when}",
+        when=f"as posted {counted}" if same else f"as posted when this site saved them, {when}",
         soil="The table counts no soil exceedances, yet the release" if none else "The release",
+        pdf=pdf,
+        below=" Its soil ranges from before the blast all end below 200 mg/kg, and the release "
+        "doesn't explain why."
+        if ranges and max(ranges) < 200
+        else "",
         changed=""
         if same
         else " EPA's counts changed after that summary, so rows with new counts don't have them.",

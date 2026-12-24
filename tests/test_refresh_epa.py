@@ -1006,7 +1006,12 @@ def test_residential_areas_give_epas_counts_as_posted(
         for a in epa.area_sites(outlines, RESIDENTIAL)
         for r in a["rows"]
     ]
-    summary = {"rows": [{**row, "pre": amount, "post": None, "total": amount}], "counts": counts}
+    summary = {
+        "source": {"created": "2026-12-23T21:56:19Z"},
+        "rows": [{**row, "pre": amount, "post": None, "total": amount}],
+        "counts_date": "2026-12-23",
+        "counts": counts,
+    }
     areas = epa.area_sites(outlines, RESIDENTIAL, summary)
     assert [(x["id"], len(x["rows"])) for x in areas] == [("SW_R5", 2), ("NE", 0)]
     assert areas[0]["label"] == "Southwest of Detonation <5 miles"  # EPA's label
@@ -1030,7 +1035,22 @@ def test_residential_areas_give_epas_counts_as_posted(
     assert "in each area, as posted Dec. 23: " in note
     assert "The table counts no soil exceedances, yet the release says" in note
     assert "67 samples above that from before the blast and 64 from after it" in note
+    assert "one-page summary of Dec. 23, which" in note
+    assert "soil ranges" not in note  # this summary has none
+    # a newer PDF, transcribed: the note has its dates, and its soil ranges if they are low
+    soils = [{**row, "matrix": "Soil", "sub": "Soil", "pre": {**amount, "max": 199}}]
+    newer = {
+        "source": {"created": "2027-01-08T03:00:00Z"},  # Jan. 7 in Iowa
+        "rows": soils,
+        "counts_date": "2027-01-08",
+        "counts": counts,
+    }
+    note = epa.area_note(areas, newer, "Jan. 9")
+    assert "in each area, as posted Jan. 8: " in note
+    assert "one-page summary of Jan. 7, which" in note
     assert "soil ranges from before the blast all end below 200 mg/kg" in note
+    soils[0]["pre"] = {**amount, "max": 201}
+    assert "soil ranges" not in epa.area_note(areas, newer, "Jan. 9")
     assert capsys.readouterr().err == ""
     # EPA changes a count: the PDF's amounts are older than it, so that row leaves them out
     changed = [RESIDENTIAL[0], _residential("SW_R5", "Dust Wipe", "Interior", "2/9", None)]
@@ -1056,7 +1076,9 @@ def test_the_areas_note_says_when_epas_outlines_and_names_disagree() -> None:
             # the corner at the center, 40.8, -91.2, is cut off, as in EPA's outline
             line = [[40.79, -91.2], [south, -91.2], [40.8, -91.25], [40.8, -91.21], [40.79, -91.2]]
             areas.append({"id": quad, "lines": [line], "rows": []})
-        return epa.area_note(areas, {}, "Jan. 5")
+        source = {"created": "2026-12-23T21:56:19Z"}
+        summary = {"source": source, "rows": [], "counts_date": "2026-12-23"}
+        return epa.area_note(areas, summary, "Jan. 5")
 
     assert "draws them out to about 10, 20 and 30 miles from the center of its areas" in note(2)
     assert "It doesn't say which is right" in note(2)
