@@ -264,23 +264,23 @@ test("the sites key's distances follow the U.S./metric switch", async ({ page })
 });
 
 // made-up areas in the shape tools/refresh_epa.py writes for EPA's residential results: one
-// west of the source (over the map's middle), and one with an outline and no results
+// far larger than the map in view, and one with an outline and no results
 function withAreas(data) {
   const { lat, lon } = data.meta, n = (locations, detect, exceed) => ({ locations, detect, exceed });
-  const box = (s, w) => [[lat + s, lon + w], [lat + s, lon + w + 0.6], [lat + s - 0.6, lon + w + 0.6], [lat + s - 0.6, lon + w], [lat + s, lon + w]];
+  const box = (d) => [[lat + d, lon - d], [lat + d, lon + d], [lat - d, lon + d], [lat - d, lon - d], [lat + d, lon - d]];
   data.meta.sites.areas = { name: "EPA residential results by area", note: "Counts as posted. Measurements, not model estimates.",
     links: [{ text: "EPA's one-page summary (PDF)", url: "https://response.epa.gov/x.pdf" }],
-    areas: [{ id: "SW", label: "Southwest <5 miles", lines: [box(0, -0.6)], rows: [
+    areas: [{ id: "SW", label: "Southwest <5 miles", lines: [box(8)], rows: [
       { sample: "Dust, <b>inside</b>", pre: n(26, 6, 0), post: n(19, 15, 1), total: n(26, 16, 1),
         amounts: { unit: "µg/ft²", pre: { average: 2, min: 0.25, max: 4.27 }, post: { average: null, min: 0.25, max: 9.53 }, total: { average: 1.57, min: 0.25, max: 9.53 } } },
       { sample: "Spigot water", pre: null, post: n(1, 0, 0), total: n(1, 0, 0) }] },
-    { id: "NE", label: "Northeast", lines: [box(0.6, 0)], rows: [] }] };
+    { id: "NE", label: "Northeast", lines: [box(0.1)], rows: [] }] };
   return data;
 }
 
 test("results by area: off at first, then the list or a tap opens an area's counts as posted", async ({ page, isMobile }) => {
   const data = withAreas(fixture("forecast"));
-  data.meta.sites.sites = data.meta.sites.sites.filter((s) => s.lat > data.meta.lat);   // none under the taps below
+  data.meta.sites.sites.forEach((s) => { s.lat += 20; });   // no site under the taps below
   const errors = await openMap(page, data);
   const key = page.locator("#legareas"), detail = page.locator("#areadetail");
   await expect(key).toBeHidden();
@@ -303,15 +303,12 @@ test("results by area: off at first, then the list or a tap opens an area's coun
   expect(violations).toEqual([]);
   await page.selectOption("#areapick", "NE");
   await expect(detail).toContainText("EPA’s table has no results for this area.");
-  // a tap on the map southwest of its middle opens the area there; another closes it
+  // a tap on the map opens the area there; another closes it
   await page.selectOption("#areapick", "");
   await expect(detail).toBeEmpty();
   await sheetTo(page, "peek");
   await page.locator("#map").scrollIntoViewIfNeeded();
-  const [x, y] = await page.evaluate(() => {
-    const r = document.getElementById("map").getBoundingClientRect(), [a, b] = toScreen(M.lat - 0.1, M.lon - 0.1);
-    return [r.left + a, r.top + b];
-  });
+  const map = await page.locator("#map").boundingBox(), x = map.x + map.width * 0.3, y = map.y + map.height * 0.3;
   const tap = () => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   await tap();
   await expect(detail.locator("caption")).toHaveText("Southwest <5 miles");

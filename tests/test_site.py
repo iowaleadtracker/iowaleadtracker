@@ -1168,7 +1168,7 @@ def test_about_box_leads_with_official_links() -> None:
     assert "said the blast was not a lead deposition event (" in lead
     assert "non-detects on all 61 air filters" in lead
     assert "soil within background at 57 locations" in lead
-    assert "Its results for homes are by area, not by location (" in lead
+    assert "It gives results for homes only by area (" in lead
     assert "safe" not in fs.ABOUT_WHEN.lower()
     moved = fs.methodology_time_html("X")
     for part in ("5-mile cone", "shelter in place", "1-800-621-3362", "army.mil/asc"):

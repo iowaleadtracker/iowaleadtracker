@@ -1491,7 +1491,7 @@ ABOUT_WHEN = (
     f"({CBS2_RESUME_CITE}). Since then, EPA reported non-detects on all 61 air filters "
     f"({EPA_CASSETTE_CITE}), soil within background at 57 locations ({EPA_SOIL_DATA_CITE}) "
     "and water under its action level. It said the blast was not a lead deposition event "
-    f"({EPA_DEC5_CITE}). Its results for homes are by area, not by location "
+    f"({EPA_DEC5_CITE}). It gives results for homes only by area "
     f"({EPA_DEC23_CITE}). Follow official instructions."
 )
 ANALYSIS_SHORT_HEAD = "Preliminary analysis."
