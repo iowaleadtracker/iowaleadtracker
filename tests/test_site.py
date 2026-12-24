@@ -1384,7 +1384,7 @@ def test_epas_water_data_set_is_given_with_its_own_tables_counts() -> None:
     counts = (len(above), len(at), len(post), len({x["at"] for x in post}))
     assert counts == fs.EPA_WATER_DATA_COUNTS
     n, places, after, _ = counts
-    assert f"In its own table, {n} results at {places} locations are above 1 part per" in found
+    assert f"In that table, {n} results at {places} locations are above 1 part per" in found
     assert f"Of these, {after} are from after the blast" in found
     assert f"All {after} are in water that EPA labels \u201craw.\u201d" in found
     assert all(x["activity"] == "raw" for x in post)
