@@ -345,11 +345,10 @@ EPA_TOTALS = (
 COMMUNITY_PDF = "https://response.epa.gov/sites/17211/files/Community%20Property%20Data.pdf"
 NOTE = (
     "EPA's preliminary data as posted, saved {when}. {which} {totals} EPA also posts "
-    "soil results for 27 community properties, all from Nov. 26, after the blast. Its data give "
-    "each property's position, so this map leaves them out for privacy. EPA's PDF lists them by "
-    "number, without places. A reading near zero "
-    "doesn't show whether a cloud missed the monitor or little lead got out. Measurements, not "
-    "model estimates."
+    "soil results for 27 community properties, all from Nov. 26, after the blast. This map "
+    "leaves them out for privacy. EPA's PDF lists them by number, without places. A reading "
+    "near zero doesn't show whether a cloud missed the monitor or little lead got out. "
+    "Measurements, not model estimates."
 )
 
 
@@ -1547,9 +1546,11 @@ AREA_NOTE = (
     "locations where the lab detected lead, and locations above a level "
     "(\u201cexceedances\u201d). EPA's table doesn't name the levels. Its Dec. 23 news "
     "release gives screening levels of 5 µg/ft² for dust inside, 100 µg/ft² for dust outside and "
-    "200 mg/kg for soil. {soil} says 51 locations had soil above 200 mg/kg. The averages and "
-    "ranges are from EPA's one-page summary of Dec. 23, which counts a non-detect as the lab's "
-    "reporting limit.{changed} EPA did not sample every location both before and "
+    "200 mg/kg for soil. {soil} says 51 locations had soil above 200 mg/kg. It counts 67 "
+    "samples above that from before the blast and 64 from after it. The averages and ranges are "
+    "from EPA's one-page summary of Dec. 23, which counts a non-detect as the lab's reporting "
+    "limit. Its soil ranges from before the blast all end below 200 mg/kg, and the release "
+    "doesn't explain why.{changed} EPA did not sample every location both before and "
     "after the blast, and one high result can come from old paint. An area is too wide to show "
     "where the cloud went. Measurements, not model estimates."
 )
@@ -1835,7 +1836,7 @@ SKIPPED = {
     "Prioirty_Water_Sample_Results",
     # soil at 27 community properties (PH-01 to PH-27, Nov. 26, all after the blast): lead and
     # five other substances. Its lead results agree with EPA's PDF "Community Property Data".
-    # The map leaves it out, because it gives the coordinates of each property. The map's note
+    # The map leaves it out, for privacy. The map's note
     # says so and links the PDF (COMMUNITY_PDF)
     "Priority_Community_Soil_Results",
 }

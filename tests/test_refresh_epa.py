@@ -1024,6 +1024,8 @@ def test_residential_areas_give_epas_counts_as_posted(
     note = epa.area_note(areas, summary, "Jan. 5")
     assert "in each area, as posted Dec. 23: " in note
     assert "The table counts no soil exceedances, yet the release says" in note
+    assert "67 samples above that from before the blast and 64 from after it" in note
+    assert "soil ranges from before the blast all end below 200 mg/kg" in note
     assert capsys.readouterr().err == ""
     # EPA changes a count: the PDF's amounts are older than it, so that row leaves them out
     changed = [RESIDENTIAL[0], _residential("SW_R5", "Dust Wipe", "Interior", "2/9", None)]

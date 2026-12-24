@@ -893,11 +893,11 @@ EPA_DEC23_PARAGRAPHS = (
     ),
     (
         "The highest soil result at 10 to 15 miles southwest was 1,300 mg/kg after the blast and "
-        f"199 before it ({EPA_RESIDENTIAL_CITE}). "
-        "EPA\u2019s table still counts no soil exceedances in any area "
-        f"({EPA_TABLES_CITE}). "
-        "But its release says 51 locations had soil above its screening level of 200 mg/kg, "
-        f"before the blast, after it or both ({EPA_DEC23_CITE})."
+        "199 before it. EPA\u2019s summary gives no soil result above 200 from before the blast "
+        f"in any area ({EPA_RESIDENTIAL_CITE}). EPA\u2019s table counts no soil exceedances in any "
+        f"area ({EPA_TABLES_CITE}). But its release says 51 locations had soil above its screening "
+        "level of 200 mg/kg. It counts 67 samples above that level from before the blast and 64 "
+        f"from after it. It doesn\u2019t explain the difference ({EPA_DEC23_CITE})."
     ),
     (
         "One home\u2019s tap water had detectable lead after the blast: 2.28 parts per billion, "

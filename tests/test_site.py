@@ -1543,11 +1543,16 @@ def test_epas_newer_soil_and_water_results_are_given_too() -> None:
     assert f"Of these, {above} were above 1 part per billion." in found
     assert f"there were {after}, and the highest was {post} parts per billion" in found
     assert f"there was one, {pre} parts per billion" in found
+    # the release's samples above 200 from before the blast aren't in the PDF's ranges
+    assert "counts 67 samples above that level from before the blast and 64 from after" in found
+    pdf = json.loads((site.HERE / "epa_residential_summary.json").read_text())
+    assert max(x["pre"]["max"] for x in pdf["rows"] if x["matrix"] == "Soil" and x["pre"]) < 200
+    assert "no soil result above 200 from before the blast in any area" in found
     assert (fs.EPA_TABLES_CITE, fs.EPA_VIEWER_URL) in fs.NAMED_SOURCES
     # EPA's PDF has amounts and no counts: the counts for homes cite the viewer's table
     assert f"and some fell ({fs.EPA_TABLES_CITE})." in found
     assert f"no soil exceedances in any area ({fs.EPA_TABLES_CITE})." in found
-    assert f"199 before it ({fs.EPA_RESIDENTIAL_CITE})." in found
+    assert f"before the blast in any area ({fs.EPA_RESIDENTIAL_CITE})." in found
 
 
 def test_illinois_epas_statement_is_quoted_whole_and_attributed() -> None:
